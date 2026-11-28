@@ -165,11 +165,12 @@ def lan_server_factory(tmp_path_factory):
     """Lazy session factory: the --lan server for web e2e (corpus indexed once, token-gated)."""
     state: dict = {}
 
-    def get():
+    def get(with_corpus: bool = True):
         if "srv" not in state:
             data_dir = tmp_path_factory.mktemp("web-lan") / "data"
-            r = cli_run(data_dir, ["add", "fixtures/corpus"])
-            assert r.returncode == 0, r.stderr
+            if with_corpus:
+                r = cli_run(data_dir, ["add", "fixtures/corpus"])
+                assert r.returncode == 0, r.stderr
             state["srv"] = start_server(data_dir, lan=True)
         return state["srv"]
 

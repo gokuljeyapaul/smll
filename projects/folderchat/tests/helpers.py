@@ -97,7 +97,9 @@ def start_server(data_dir, *, lan: bool = False, port: int | None = None,
         m = re.search(r"LAN URL: http://[\d.]+:\d+/\?token=([A-Za-z0-9_\-]+)", line)
         if m:
             token = m.group(1)
-        if "serving" in line.lower() or "LAN URL" in line:
+        # the banner ends with "Ctrl-C stops the server." (after the QR block in
+        # --lan mode) — read through it so the token AND the QR are captured
+        if "Ctrl-C stops the server" in line:
             break
     handle = ServerHandle(proc, port, token, data_dir, lines)
     while time.monotonic() < deadline:
@@ -117,14 +119,24 @@ def start_server(data_dir, *, lan: bool = False, port: int | None = None,
         f"folderchat serve did not become healthy within {timeout}s:\n" + "".join(lines))
 
 
+class CIDict(dict):
+    """Case-insensitive get() over received headers (uvicorn lowercases names)."""
+
+    def get(self, key, default=None):  # type: ignore[override]
+        for k, v in self.items():
+            if k.lower() == str(key).lower():
+                return v
+        return default
+
+
 def http_get(url: str, headers: dict | None = None, timeout: float = 10.0):
     """GET with stdlib; returns (status, body_text, headers)."""
     req = urllib.request.Request(url, headers=headers or {})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.read().decode("utf-8", "replace"), dict(r.headers)
+            return r.status, r.read().decode("utf-8", "replace"), CIDict(r.headers.items())
     except urllib.error.HTTPError as e:
-        return e.code, e.read().decode("utf-8", "replace"), dict(e.headers)
+        return e.code, e.read().decode("utf-8", "replace"), CIDict(e.headers.items())
 
 
 def http_post(url: str, body: bytes, content_type: str, headers: dict | None = None,
@@ -135,9 +147,9 @@ def http_post(url: str, body: bytes, content_type: str, headers: dict | None = N
     req = urllib.request.Request(url, data=body, headers=h, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.read().decode("utf-8", "replace"), dict(r.headers)
+            return r.status, r.read().decode("utf-8", "replace"), CIDict(r.headers.items())
     except urllib.error.HTTPError as e:
-        return e.code, e.read().decode("utf-8", "replace"), dict(e.headers)
+        return e.code, e.read().decode("utf-8", "replace"), CIDict(e.headers.items())
 
 
 def sse_events(url: str, timeout: float = 240.0):

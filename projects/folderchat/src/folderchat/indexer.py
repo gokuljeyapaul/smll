@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import pathlib
+import sqlite3
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -36,6 +37,57 @@ class AddError(Exception):
     """Adding this folder is refused (missing path, over the per-source file limit)."""
 
 
+def ensure_source(conn: sqlite3.Connection, kind: str, path: str) -> int:
+    """Get or create a source row by path; returns its id (used by add + uploads)."""
+
+    row = conn.execute("SELECT id FROM sources WHERE path=?", (path,)).fetchone()
+    if row is not None:
+        return int(row[0])
+    cur = conn.execute(
+        "INSERT INTO sources(kind, path, added_at) VALUES(?,?,?)",
+        (kind, path, datetime.datetime.now(datetime.UTC).isoformat()))
+    assert cur.lastrowid is not None
+    return int(cur.lastrowid)
+
+
+def index_file(conn: sqlite3.Connection, embedder: Any, source_id: int, root: pathlib.Path,
+               rel: str, limits: Any, chunk_chars: int = 900) -> dict[str, Any]:
+    """Parse, chunk, embed and index ONE file into an existing source.
+
+    Returns {"status": "indexed"|"skipped", "reason": str | None, "chunks": int,
+    "file_id": int}. A file that cannot be indexed is recorded with its specific
+    reason, never silently dropped (A02 semantics; the same path backs uploads)."""
+    path = root / rel
+    size = path.stat().st_size
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    parsed = parse_file(path, limits)
+    cur = conn.execute(
+        "INSERT INTO files(source_id, relpath, size_bytes, sha256, status, skip_reason, pages, chars) "
+        "VALUES(?,?,?,?,?,?,?,?)",
+        (source_id, rel, size, sha, parsed.status,
+         parsed.reason if parsed.status == "skipped" else None,
+         parsed.pages if parsed.status == "indexed" else None,
+         parsed.chars if parsed.status == "indexed" else None))
+    assert cur.lastrowid is not None
+    file_id = int(cur.lastrowid)
+    if parsed.status != "indexed":
+        return {"status": "skipped", "reason": parsed.reason or "unknown reason",
+                "chunks": 0, "file_id": file_id}
+    blocks = [{"text": b.text, "page": b.page, "heading": b.heading} for b in parsed.blocks]
+    chunk_ids: list[int] = []
+    chunk_texts: list[str] = []
+    for ord_, chunk in enumerate(chunk_blocks(blocks, max_chars=chunk_chars, overlap=120)):
+        chunk_ids.append(db.insert_chunk(conn, file_id, ord_, chunk.text, chunk.page, chunk.heading))
+        chunk_texts.append(chunk.text)
+    conn.commit()
+    B = 64
+    for start in range(0, len(chunk_ids), B):
+        vectors = embedder.encode_passages(chunk_texts[start:start + B])
+        db.add_embeddings(conn, chunk_ids[start:start + B], vectors)
+        conn.commit()
+    return {"status": "indexed", "reason": None, "chunks": len(chunk_ids), "file_id": file_id}
+
+
 def add_source(folder: str, limits: Any, data_dir: Any, embedder: Any = None, chunk_chars: int = 900) -> AddReport:
     """Index every supported file under folder (recursively). Files that cannot be
     indexed are listed with a specific reason, never silently dropped."""
@@ -58,48 +110,16 @@ def add_source(folder: str, limits: Any, data_dir: Any, embedder: Any = None, ch
 
     conn = db.open_db(data_dir, dim=embedder.dim)
     db.delete_source(conn, str(root))
-    cur = conn.execute(
-        "INSERT INTO sources(kind, path, added_at) VALUES('folder', ?, ?)",
-        (str(root), datetime.datetime.now(datetime.UTC).isoformat()))
-    assert cur.lastrowid is not None
-    source_id = int(cur.lastrowid)
+    source_id = ensure_source(conn, "folder", str(root))
 
     for rel in rel_files:
-        path = root / rel
-        size = path.stat().st_size
-        sha = hashlib.sha256(path.read_bytes()).hexdigest()
-        parsed = parse_file(path, limits)
-        cur = conn.execute(
-            "INSERT INTO files(source_id, relpath, size_bytes, sha256, status, skip_reason, pages, chars) "
-            "VALUES(?,?,?,?,?,?,?,?)",
-            (source_id, rel, size, sha, parsed.status,
-             parsed.reason if parsed.status == "skipped" else None,
-             parsed.pages if parsed.status == "indexed" else None,
-             parsed.chars if parsed.status == "indexed" else None))
-        assert cur.lastrowid is not None
-        file_id = int(cur.lastrowid)
-        if parsed.status != "indexed":
-            report.skipped.append({"relpath": rel, "reason": parsed.reason or "unknown reason"})
+        res = index_file(conn, embedder, source_id, root, rel, limits, chunk_chars)
+        if res["status"] != "indexed":
+            report.skipped.append({"relpath": rel, "reason": res["reason"]})
             continue
         report.indexed_files += 1
-        blocks = [{"text": b.text, "page": b.page, "heading": b.heading} for b in parsed.blocks]
-        for ord_, chunk in enumerate(chunk_blocks(blocks, max_chars=chunk_chars, overlap=120)):
-            db.insert_chunk(conn, file_id, ord_, chunk.text, chunk.page, chunk.heading)
-            report.chunks += 1
-            if report.chunks % 512 == 0:
-                conn.commit()
+        report.chunks += res["chunks"]
     conn.commit()
-
-    # embed all chunks of this source (batched)
-    rows = conn.execute(
-        "SELECT c.id, c.text FROM chunks c JOIN files f ON c.file_id=f.id WHERE f.source_id=? ORDER BY c.id",
-        (source_id,)).fetchall()
-    B = 64
-    for start in range(0, len(rows), B):
-        batch = rows[start:start + B]
-        vectors = embedder.encode_passages([r[1] for r in batch])
-        db.add_embeddings(conn, [int(r[0]) for r in batch], vectors)
-        conn.commit()
     db.bump_vec_sig(conn)
     conn.execute("UPDATE sources SET file_count=?, skipped_count=?, chunk_count=? WHERE id=?",
                  (report.indexed_files, len(report.skipped), report.chunks, source_id))

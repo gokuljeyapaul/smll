@@ -130,6 +130,23 @@ def delete_source(conn: sqlite3.Connection, source_path: str) -> None:
     conn.commit()
 
 
+def delete_file(conn: sqlite3.Connection, file_id: int) -> None:
+    """Purge one file and every chunk/embedding of it (D11 upload deletion).
+    Safe under either vector backend (chunks_vec exists only with sqlite-vec)."""
+    has_vec = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='chunks_vec'").fetchone()
+    if has_vec:
+        conn.execute("DELETE FROM chunks_vec WHERE chunk_id IN "
+                     "(SELECT id FROM chunks WHERE file_id=?)", (file_id,))
+    conn.execute("DELETE FROM chunks_fts WHERE chunk_id IN "
+                 "(SELECT id FROM chunks WHERE file_id=?)", (file_id,))
+    conn.execute("DELETE FROM chunk_vecs WHERE chunk_id IN "
+                 "(SELECT id FROM chunks WHERE file_id=?)", (file_id,))
+    conn.execute("DELETE FROM chunks WHERE file_id=?", (file_id,))
+    conn.execute("DELETE FROM files WHERE id=?", (file_id,))
+    conn.commit()
+
+
 def insert_chunk(conn: sqlite3.Connection, file_id: int, ord_: int, text: str,
                  page: int | None, heading: str | None) -> int:
     cur = conn.execute("INSERT INTO chunks(file_id, ord, text, page, heading) VALUES(?,?,?,?,?)",

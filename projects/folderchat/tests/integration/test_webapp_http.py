@@ -164,8 +164,10 @@ def test_upload_adds_answers_and_delete_purges(web_server, tmp_path):
     conn = _db(web_server.data_dir)
     up = conn.execute("SELECT s.id FROM sources s WHERE s.kind='uploads'").fetchone()
     assert up, "the upload must land in an 'uploads' source"
-    frow = conn.execute("SELECT id FROM files WHERE relpath='per_diem.pdf'").fetchone()
-    assert frow, "the uploaded file must be recorded"
+    frow = conn.execute(
+        "SELECT f.id FROM files f JOIN sources s ON f.source_id=s.id "
+        "WHERE f.relpath='per_diem.pdf' AND s.kind='uploads'").fetchone()
+    assert frow, "the uploaded file must be recorded in the uploads source"
     chunks = conn.execute("SELECT COUNT(*) FROM chunks WHERE file_id=?", (frow[0],)).fetchone()[0]
     assert chunks > 0, "the uploaded file must be chunked"
     # answerable with citations
