@@ -1,0 +1,1564 @@
+# S1 RED evidence — real commands, real output, 2026-11-28T16:20:08Z
+
+## $ .venv/bin/python -m pytest tests -m "fast" --junitxml=docs/evidence/S1/junit/red-fast.staging.xml -q
+## (S0 regression must stay green while the S1 behaviour is still missing)
+...............................                                          [100%]
+31 passed, 54 deselected in 41.30s
+fast exit: 0 (expected 0: the S0 regression stays intact at S1 RED)
+
+## $ .venv/bin/python -m pytest tests/e2e/test_serve.py tests/integration/test_webapp_http.py tests/e2e/web --junitxml=docs/evidence/S1/junit/red-s1.staging.xml -q
+FFFFFFFFFFFFFFFFFFFFFFEEFEEE                                             [100%]
+==================================== ERRORS ====================================
+______ ERROR at setup of test_a22_phone_uploads_answerable_and_deletable _______
+
+lan_server_factory = <function lan_server_factory.<locals>.get at 0x783bd4c2afc0>
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+
+    @pytest.fixture(scope="module")
+    def lan_page(lan_server_factory, pw_browser):
+>       srv = lan_server_factory()
+              ^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_lan_flows.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:173: in get
+    state["srv"] = start_server(data_dir, lan=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-lan2/data')
+lan = True, port = 42511, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+___________ ERROR at setup of test_a22_upload_refusals_are_specific ____________
+
+lan_server_factory = <function lan_server_factory.<locals>.get at 0x783bd4c2afc0>
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+
+    @pytest.fixture(scope="module")
+    def lan_page(lan_server_factory, pw_browser):
+>       srv = lan_server_factory()
+              ^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_lan_flows.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:173: in get
+    state["srv"] = start_server(data_dir, lan=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-lan2/data')
+lan = True, port = 42511, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_____________ ERROR at setup of test_s1_ui_accuracy_first_measured _____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x783bd5bb7360>, _basetemp=PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def slm_server_budget(tmp_path_factory):
+        """The generous-budget server (answer_timeout_s: 1800 via a limits file)."""
+        data_dir = tmp_path_factory.mktemp("slm-budget") / "data"
+        r = cli_run(data_dir, ["add", "fixtures/corpus"])
+        assert r.returncode == 0, r.stderr
+        limits = data_dir.parent / "limits1800.yaml"
+        limits.write_text("answer_timeout_s: 1800\n", encoding="utf-8")
+>       srv = start_server(data_dir, limits_file=limits)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_slm_stream.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/slm-budget0/data')
+lan = False, port = 51417
+limits_file = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/slm-budget0/limits1800.yaml')
+timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_________ ERROR at setup of test_s1_ui_budget_is_measured_plus_buffer __________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x783bd5bb7360>, _basetemp=PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def slm_server_budget(tmp_path_factory):
+        """The generous-budget server (answer_timeout_s: 1800 via a limits file)."""
+        data_dir = tmp_path_factory.mktemp("slm-budget") / "data"
+        r = cli_run(data_dir, ["add", "fixtures/corpus"])
+        assert r.returncode == 0, r.stderr
+        limits = data_dir.parent / "limits1800.yaml"
+        limits.write_text("answer_timeout_s: 1800\n", encoding="utf-8")
+>       srv = start_server(data_dir, limits_file=limits)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_slm_stream.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/slm-budget0/data')
+lan = False, port = 51417
+limits_file = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/slm-budget0/limits1800.yaml')
+timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_____ ERROR at setup of test_s1_ui_default_budget_selects_from_measurement _____
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x783bd5bb7360>, _basetemp=PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def slm_server_default(tmp_path_factory):
+        """The shipped-default-budget server (300 s, config/limits.yaml)."""
+        data_dir = tmp_path_factory.mktemp("slm-default") / "data"
+        r = cli_run(data_dir, ["add", "fixtures/corpus"])
+        assert r.returncode == 0, r.stderr
+>       srv = start_server(data_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_slm_stream.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/slm-default0/data')
+lan = False, port = 45023, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+=================================== FAILURES ===================================
+_______________________ test_serve_healthz_and_ask_page ________________________
+
+server_factory = <function server_factory.<locals>._factory at 0x783bd58e6020>
+
+    def test_serve_healthz_and_ask_page(server_factory):
+>       srv = server_factory()  # default: localhost only; no corpus needed for the page itself
+              ^^^^^^^^^^^^^^^^
+
+tests/e2e/test_serve.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:135: in _factory
+    handle = start_server(data_dir, lan=lan, limits_file=limits_file)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/test_serve_healthz_and_ask_pag0/data-0')
+lan = False, port = 47131, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_______________________ test_serve_binds_localhost_only ________________________
+
+server_factory = <function server_factory.<locals>._factory at 0x783bd58cc360>
+
+    def test_serve_binds_localhost_only(server_factory):
+>       srv = server_factory()
+              ^^^^^^^^^^^^^^^^
+
+tests/e2e/test_serve.py:31: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:135: in _factory
+    handle = start_server(data_dir, lan=lan, limits_file=limits_file)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/test_serve_binds_localhost_onl0/data-0')
+lan = False, port = 53215, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_________________ test_lan_mode_refuses_requests_without_token _________________
+
+server_factory = <function server_factory.<locals>._factory at 0x783bd58cc680>
+
+    def test_lan_mode_refuses_requests_without_token(server_factory):
+>       srv = server_factory(lan=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_serve.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:135: in _factory
+    handle = start_server(data_dir, lan=lan, limits_file=limits_file)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/test_lan_mode_refuses_requests0/data-0')
+lan = True, port = 54511, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+______________ test_lan_mode_token_grants_access_and_sets_cookie _______________
+
+server_factory = <function server_factory.<locals>._factory at 0x783bd58ccae0>
+
+    def test_lan_mode_token_grants_access_and_sets_cookie(server_factory):
+>       srv = server_factory(lan=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_serve.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:135: in _factory
+    handle = start_server(data_dir, lan=lan, limits_file=limits_file)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/test_lan_mode_token_grants_acc0/data-0')
+lan = True, port = 56131, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_______________________ test_lan_mode_prints_qr_and_url ________________________
+
+server_factory = <function server_factory.<locals>._factory at 0x783bd58cc900>
+
+    def test_lan_mode_prints_qr_and_url(server_factory):
+>       srv = server_factory(lan=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_serve.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:135: in _factory
+    handle = start_server(data_dir, lan=lan, limits_file=limits_file)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/test_lan_mode_prints_qr_and_ur0/data-0')
+lan = True, port = 49193, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_____________________ test_serve_shows_default_answer_mode _____________________
+
+server_factory = <function server_factory.<locals>._factory at 0x783bd58cd1c0>
+
+    def test_serve_shows_default_answer_mode(server_factory):
+        """The UI states the shipped (measured) default mode — honesty in the product surface."""
+>       srv = server_factory()
+              ^^^^^^^^^^^^^^^^
+
+tests/e2e/test_serve.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:135: in _factory
+    handle = start_server(data_dir, lan=lan, limits_file=limits_file)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/test_serve_shows_default_answe0/data-0')
+lan = False, port = 39235, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+__________________________ test_ask_returns_sse_shell __________________________
+
+web_server = <tests.integration.test_webapp_http.web_server.<locals>.Lazy object at 0x783bd5888440>
+
+    def test_ask_returns_sse_shell(web_server):
+>       status, body = _ask_shell(web_server)
+                       ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_webapp_http.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_webapp_http.py:49: in _ask_shell
+    status, body, _ = http_get(srv.url(f"/ask?q={q}&mode={mode}"))
+                               ^^^^^^^
+tests/integration/test_webapp_http.py:33: in __getattr__
+    return getattr(start(), name)
+                   ^^^^^^^
+tests/integration/test_webapp_http.py:28: in start
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-http0/data')
+lan = False, port = 39211, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_____________________ test_ask_over_limit_question_refused _____________________
+
+web_server = <tests.integration.test_webapp_http.web_server.<locals>.Lazy object at 0x783bd5888440>
+
+    def test_ask_over_limit_question_refused(web_server):
+        q = "x" * 1001
+>       status, body = _ask_shell(web_server, question=q)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_webapp_http.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_webapp_http.py:49: in _ask_shell
+    status, body, _ = http_get(srv.url(f"/ask?q={q}&mode={mode}"))
+                               ^^^^^^^
+tests/integration/test_webapp_http.py:33: in __getattr__
+    return getattr(start(), name)
+                   ^^^^^^^
+tests/integration/test_webapp_http.py:28: in start
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-http1/data')
+lan = False, port = 34767, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_____________________ test_sse_stream_default_mode_events ______________________
+
+web_server = <tests.integration.test_webapp_http.web_server.<locals>.Lazy object at 0x783bd5888440>
+
+    def test_sse_stream_default_mode_events(web_server):
+        """"Passages default: the stream must emit status, numbered passages and done —
+        incrementally on the wire (streaming, A08 at the protocol level)."""
+>       status, shell = _ask_shell(web_server)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_webapp_http.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_webapp_http.py:49: in _ask_shell
+    status, body, _ = http_get(srv.url(f"/ask?q={q}&mode={mode}"))
+                               ^^^^^^^
+tests/integration/test_webapp_http.py:33: in __getattr__
+    return getattr(start(), name)
+                   ^^^^^^^
+tests/integration/test_webapp_http.py:28: in start
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-http2/data')
+lan = False, port = 58803, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+____________________ test_sse_stream_unanswerable_question _____________________
+
+web_server = <tests.integration.test_webapp_http.web_server.<locals>.Lazy object at 0x783bd5888440>
+
+    def test_sse_stream_unanswerable_question(web_server):
+        """A06 semantics through the UI: unanswerable → closest passages, never a guess."""
+>       status, shell = _ask_shell(web_server, question="What is the CEO's favourite colour?")
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_webapp_http.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_webapp_http.py:49: in _ask_shell
+    status, body, _ = http_get(srv.url(f"/ask?q={q}&mode={mode}"))
+                               ^^^^^^^
+tests/integration/test_webapp_http.py:33: in __getattr__
+    return getattr(start(), name)
+                   ^^^^^^^
+tests/integration/test_webapp_http.py:28: in start
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-http3/data')
+lan = False, port = 44373, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+____________________ test_viewer_serves_only_indexed_chunks ____________________
+
+web_server = <tests.integration.test_webapp_http.web_server.<locals>.Lazy object at 0x783bd5888440>
+
+    def test_viewer_serves_only_indexed_chunks(web_server):
+>       conn = _db(web_server.data_dir)
+                   ^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_webapp_http.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_webapp_http.py:33: in __getattr__
+    return getattr(start(), name)
+                   ^^^^^^^
+tests/integration/test_webapp_http.py:28: in start
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-http4/data')
+lan = False, port = 34315, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+__________________ test_sources_page_and_remove_folder_purges __________________
+
+web_server = <tests.integration.test_webapp_http.web_server.<locals>.Lazy object at 0x783bd5888440>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/test_sources_page_and_remove_f0')
+
+    def test_sources_page_and_remove_folder_purges(web_server, tmp_path):
+        """A21: sources are listed; Remove folder purges every chunk/embedding of the source
+        and leaves the files on disk byte-identical, with no copies in the data dir."""
+        import hashlib
+        # add a second, tiny source via the CLI into the same index
+        small = tmp_path / "small-source"
+        small.mkdir()
+        (small / "tiny_note.txt").write_text("The widget audit happens every October 17th.")
+>       r = cli_run(web_server.data_dir, ["add", str(small)])
+                    ^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_webapp_http.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_webapp_http.py:33: in __getattr__
+    return getattr(start(), name)
+                   ^^^^^^^
+tests/integration/test_webapp_http.py:28: in start
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-http5/data')
+lan = False, port = 47433, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+__________________ test_upload_adds_answers_and_delete_purges __________________
+
+web_server = <tests.integration.test_webapp_http.web_server.<locals>.Lazy object at 0x783bd5888440>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/test_upload_adds_answers_and_d0')
+
+    def test_upload_adds_answers_and_delete_purges(web_server, tmp_path):
+        """A22 at the HTTP layer: an upload lands in 'Phone uploads', is answerable with
+        citations, and deleting it removes the file and its chunks."""
+        pdf = pathlib.Path("fixtures/corpus/per_diem.pdf").resolve()
+        body, ctype = multipart_body("file", "per_diem.pdf", pdf.read_bytes())
+>       status, resp, _ = http_post(web_server.url("/upload"), body, ctype,
+                                    ^^^^^^^^^^^^^^
+                                    headers={"X-Folderchat": "1"})
+
+tests/integration/test_webapp_http.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_webapp_http.py:33: in __getattr__
+    return getattr(start(), name)
+                   ^^^^^^^
+tests/integration/test_webapp_http.py:28: in start
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-http6/data')
+lan = False, port = 32931, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+______________________ test_upload_refusals_are_specific _______________________
+
+web_server = <tests.integration.test_webapp_http.web_server.<locals>.Lazy object at 0x783bd5888440>
+
+    def test_upload_refusals_are_specific(web_server):
+        # unsupported type
+        body, ctype = multipart_body("file", "junk.xyz", b"not really")
+>       status, resp, _ = http_post(web_server.url("/upload"), body, ctype,
+                                    ^^^^^^^^^^^^^^
+                                    headers={"X-Folderchat": "1"})
+
+tests/integration/test_webapp_http.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_webapp_http.py:33: in __getattr__
+    return getattr(start(), name)
+                   ^^^^^^^
+tests/integration/test_webapp_http.py:28: in start
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-http7/data')
+lan = False, port = 55919, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_______________ test_mutation_without_folderchat_header_refused ________________
+
+web_server = <tests.integration.test_webapp_http.web_server.<locals>.Lazy object at 0x783bd5888440>
+
+    def test_mutation_without_folderchat_header_refused(web_server):
+        """Cross-site hardening: a mutating POST without the app's own header is refused."""
+        body, ctype = multipart_body("file", "x.txt", b"hi")
+>       status, resp, _ = http_post(web_server.url("/upload"), body, ctype)
+                                    ^^^^^^^^^^^^^^
+
+tests/integration/test_webapp_http.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_webapp_http.py:33: in __getattr__
+    return getattr(start(), name)
+                   ^^^^^^^
+tests/integration/test_webapp_http.py:28: in start
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-http8/data')
+lan = False, port = 60331, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_________________ test_a08_ask_streamed_citations_open_source __________________
+
+localhost_server_factory = <function localhost_server_factory.<locals>.get at 0x783bd58ceb60>
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+
+    def test_a08_ask_streamed_citations_open_source(localhost_server_factory, pw_browser):
+>       srv = localhost_server_factory()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_ask_share.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:155: in get
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-local0/data')
+lan = False, port = 54191, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_______________________ test_a09_share_copies_plain_text _______________________
+
+localhost_server_factory = <function localhost_server_factory.<locals>.get at 0x783bd58ceb60>
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+
+    def test_a09_share_copies_plain_text(localhost_server_factory, pw_browser):
+>       srv = localhost_server_factory()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_ask_share.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:155: in get
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-local1/data')
+lan = False, port = 48997, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_________________ test_a20_full_flow_viewport_matrix[360x800] __________________
+
+localhost_server_factory = <function localhost_server_factory.<locals>.get at 0x783bd58ceb60>
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+viewport = (360, 800)
+
+    @pytest.mark.parametrize("viewport", VIEWPORTS, ids=["360x800", "390x844", "1280x800"])
+    def test_a20_full_flow_viewport_matrix(localhost_server_factory, pw_browser, viewport):
+>       srv = localhost_server_factory()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_ask_share.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:155: in get
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-local2/data')
+lan = False, port = 38223, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_________________ test_a20_full_flow_viewport_matrix[390x844] __________________
+
+localhost_server_factory = <function localhost_server_factory.<locals>.get at 0x783bd58ceb60>
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+viewport = (390, 844)
+
+    @pytest.mark.parametrize("viewport", VIEWPORTS, ids=["360x800", "390x844", "1280x800"])
+    def test_a20_full_flow_viewport_matrix(localhost_server_factory, pw_browser, viewport):
+>       srv = localhost_server_factory()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_ask_share.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:155: in get
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-local3/data')
+lan = False, port = 37813, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_________________ test_a20_full_flow_viewport_matrix[1280x800] _________________
+
+localhost_server_factory = <function localhost_server_factory.<locals>.get at 0x783bd58ceb60>
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+viewport = (1280, 800)
+
+    @pytest.mark.parametrize("viewport", VIEWPORTS, ids=["360x800", "390x844", "1280x800"])
+    def test_a20_full_flow_viewport_matrix(localhost_server_factory, pw_browser, viewport):
+>       srv = localhost_server_factory()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_ask_share.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:155: in get
+    state["srv"] = start_server(data_dir)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-local4/data')
+lan = False, port = 41163, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+________________ test_a26_citation_opens_token_protected_viewer ________________
+
+lan_server_factory = <function lan_server_factory.<locals>.get at 0x783bd4c2afc0>
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+
+    def test_a26_citation_opens_token_protected_viewer(lan_server_factory, pw_browser):
+>       srv = lan_server_factory()
+              ^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_lan_flows.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:173: in get
+    state["srv"] = start_server(data_dir, lan=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-lan0/data')
+lan = True, port = 51425, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+_____________ test_a26_viewer_refuses_no_token_and_unknown_chunks ______________
+
+lan_server_factory = <function lan_server_factory.<locals>.get at 0x783bd4c2afc0>
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+
+    def test_a26_viewer_refuses_no_token_and_unknown_chunks(lan_server_factory, pw_browser):
+>       srv = lan_server_factory()
+              ^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_lan_flows.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:173: in get
+    state["srv"] = start_server(data_dir, lan=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-lan1/data')
+lan = True, port = 41373, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+____________________ test_a22_upload_without_token_refused _____________________
+
+lan_server_factory = <function lan_server_factory.<locals>.get at 0x783bd4c2afc0>
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+
+    def test_a22_upload_without_token_refused(lan_server_factory, pw_browser):
+>       srv = lan_server_factory()
+              ^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_lan_flows.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:173: in get
+    state["srv"] = start_server(data_dir, lan=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-65/web-lan3/data')
+lan = True, port = 37385, limits_file = None, timeout = 90.0
+
+    def start_server(data_dir, *, lan: bool = False, port: int | None = None,
+                     limits_file=None, timeout: float = 90.0) -> ServerHandle:
+        """Start `folderchat serve` as a subprocess and wait for /healthz.
+    
+        Raises AssertionError inside the CALLING test when the server cannot start
+        (at RED time `serve` does not exist: argparse exits 2 and its message is
+        surfaced verbatim — a behavioural, not an import, failure)."""
+        port = port or free_port()
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
+        if limits_file is not None:
+            env["FOLDERCHAT_LIMITS"] = str(limits_file)
+        args = [sys.executable, "-m", "folderchat", "serve", "--port", str(port)]
+        if lan:
+            args.append("--lan")
+        proc = subprocess.Popen(args, cwd=str(PROJECT_ROOT), env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lines: list[str] = []
+        token = None
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if line == "":
+                rest = proc.stdout.read()
+                proc.stdout.close()
+                out = "".join(lines) + rest
+>               raise AssertionError(
+                    f"folderchat serve exited with rc={proc.returncode} before becoming healthy:\n{out}")
+E               AssertionError: folderchat serve exited with rc=None before becoming healthy:
+E               usage: folderchat [-h] [--version] {add,ask,doctor} ...
+E               folderchat: error: argument cmd: invalid choice: 'serve' (choose from add, ask, doctor)
+
+tests/helpers.py:94: AssertionError
+=========================== short test summary info ============================
+ERROR tests/e2e/web/test_lan_flows.py::test_a22_phone_uploads_answerable_and_deletable
+ERROR tests/e2e/web/test_lan_flows.py::test_a22_upload_refusals_are_specific
+ERROR tests/e2e/web/test_slm_stream.py::test_s1_ui_accuracy_first_measured - ...
+ERROR tests/e2e/web/test_slm_stream.py::test_s1_ui_budget_is_measured_plus_buffer
+ERROR tests/e2e/web/test_slm_stream.py::test_s1_ui_default_budget_selects_from_measurement
+FAILED tests/e2e/test_serve.py::test_serve_healthz_and_ask_page - AssertionEr...
+FAILED tests/e2e/test_serve.py::test_serve_binds_localhost_only - AssertionEr...
+FAILED tests/e2e/test_serve.py::test_lan_mode_refuses_requests_without_token
+FAILED tests/e2e/test_serve.py::test_lan_mode_token_grants_access_and_sets_cookie
+FAILED tests/e2e/test_serve.py::test_lan_mode_prints_qr_and_url - AssertionEr...
+FAILED tests/e2e/test_serve.py::test_serve_shows_default_answer_mode - Assert...
+FAILED tests/integration/test_webapp_http.py::test_ask_returns_sse_shell - As...
+FAILED tests/integration/test_webapp_http.py::test_ask_over_limit_question_refused
+FAILED tests/integration/test_webapp_http.py::test_sse_stream_default_mode_events
+FAILED tests/integration/test_webapp_http.py::test_sse_stream_unanswerable_question
+FAILED tests/integration/test_webapp_http.py::test_viewer_serves_only_indexed_chunks
+FAILED tests/integration/test_webapp_http.py::test_sources_page_and_remove_folder_purges
+FAILED tests/integration/test_webapp_http.py::test_upload_adds_answers_and_delete_purges
+FAILED tests/integration/test_webapp_http.py::test_upload_refusals_are_specific
+FAILED tests/integration/test_webapp_http.py::test_mutation_without_folderchat_header_refused
+FAILED tests/e2e/web/test_ask_share.py::test_a08_ask_streamed_citations_open_source
+FAILED tests/e2e/web/test_ask_share.py::test_a09_share_copies_plain_text - As...
+FAILED tests/e2e/web/test_ask_share.py::test_a20_full_flow_viewport_matrix[360x800]
+FAILED tests/e2e/web/test_ask_share.py::test_a20_full_flow_viewport_matrix[390x844]
+FAILED tests/e2e/web/test_ask_share.py::test_a20_full_flow_viewport_matrix[1280x800]
+FAILED tests/e2e/web/test_lan_flows.py::test_a26_citation_opens_token_protected_viewer
+FAILED tests/e2e/web/test_lan_flows.py::test_a26_viewer_refuses_no_token_and_unknown_chunks
+FAILED tests/e2e/web/test_lan_flows.py::test_a22_upload_without_token_refused
+23 failed, 5 errors in 1918.99s (0:31:58)
+S1 exit: 1 (expected non-zero: the web UI does not exist yet)
+EXIT CODE: 1

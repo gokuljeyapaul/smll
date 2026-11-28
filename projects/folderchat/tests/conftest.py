@@ -117,3 +117,72 @@ def pytest_configure(config):  # noqa: ANN001
     config.addinivalue_line("markers", "fast: no model inference")
     config.addinivalue_line("markers", "slow: real model inference")
     config.addinivalue_line("markers", "bench: full evals on the building host only")
+
+# ---------------------------------------------------------------------------
+# S1: web server + browser fixtures (helpers in tests/helpers.py)
+# ---------------------------------------------------------------------------
+from tests.helpers import cli_run, start_server, stop_server  # noqa: E402
+
+
+@pytest.fixture
+def server_factory(tmp_path):
+    """Per-test `folderchat serve` instances (fresh data dirs; auto-teardown)."""
+    handles = []
+
+    def _factory(lan: bool = False, limits_file=None):
+        data_dir = tmp_path / f"data-{len(handles)}"
+        data_dir.mkdir(parents=True, exist_ok=True)
+        handle = start_server(data_dir, lan=lan, limits_file=limits_file)
+        handles.append(handle)
+        return handle
+
+    yield _factory
+    for h in handles:
+        stop_server(h)
+
+
+@pytest.fixture(scope="session")
+def localhost_server_factory(tmp_path_factory):
+    """Lazy session factory: the default-mode server for web e2e (corpus indexed once).
+    Lazy so a RED failure surfaces inside a test (FAILED), not as a setup ERROR."""
+    state: dict = {}
+
+    def get():
+        if "srv" not in state:
+            data_dir = tmp_path_factory.mktemp("web-local") / "data"
+            r = cli_run(data_dir, ["add", "fixtures/corpus"])
+            assert r.returncode == 0, r.stderr
+            state["srv"] = start_server(data_dir)
+        return state["srv"]
+
+    yield get
+    if "srv" in state:
+        stop_server(state["srv"])
+
+
+@pytest.fixture(scope="session")
+def lan_server_factory(tmp_path_factory):
+    """Lazy session factory: the --lan server for web e2e (corpus indexed once, token-gated)."""
+    state: dict = {}
+
+    def get():
+        if "srv" not in state:
+            data_dir = tmp_path_factory.mktemp("web-lan") / "data"
+            r = cli_run(data_dir, ["add", "fixtures/corpus"])
+            assert r.returncode == 0, r.stderr
+            state["srv"] = start_server(data_dir, lan=True)
+        return state["srv"]
+
+    yield get
+    if "srv" in state:
+        stop_server(state["srv"])
+
+
+@pytest.fixture(scope="session")
+def pw_browser():
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        yield browser
+        browser.close()
