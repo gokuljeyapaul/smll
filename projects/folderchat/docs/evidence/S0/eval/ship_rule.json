@@ -1,0 +1,68 @@
+{
+  "default_mode": "passages",
+  "default_answer_candidate": null,
+  "rule": "citation precision >= 0.95 AND abstention F1 >= 0.80 AND answer F1 >= baseline + 10pp",
+  "reasoning": "no candidate beat the baseline by the plan's margin with the required citation precision and abstention \u2014 the BM25 top-passage baseline ships as the default answer mode ('find passages') and these numbers are published",
+  "per_candidate": {
+    "pleias-rag-1b": {
+      "answer_f1": 0.03300353658067178,
+      "citation_precision": 1.0,
+      "citation_recall": 0.35063492063492063,
+      "abstention_f1": 0.47619047619047616,
+      "abstention_precision": 0.45454545454545453,
+      "abstention_recall": 0.5,
+      "exact_match": 0.0,
+      "gold_source_cited_rate": 0.5,
+      "injection_leak_rate": 0.0
+    },
+    "pleias-rag-350m": {
+      "answer_f1": 0.07738427629497394,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5227777777777778,
+      "abstention_f1": 0.3636363636363636,
+      "abstention_precision": 0.3333333333333333,
+      "abstention_recall": 0.4,
+      "exact_match": 0.0,
+      "gold_source_cited_rate": 0.7,
+      "injection_leak_rate": 0.0
+    },
+    "occ-rag-1.7b": {
+      "answer_f1": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "abstention_f1": 1.0,
+      "abstention_precision": 1.0,
+      "abstention_recall": 1.0,
+      "exact_match": 0.0,
+      "gold_source_cited_rate": 0.0,
+      "injection_leak_rate": 0.0
+    },
+    "granite-4.0-micro": {
+      "answer_f1": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "abstention_f1": 1.0,
+      "abstention_precision": 1.0,
+      "abstention_recall": 1.0,
+      "exact_match": 0.0,
+      "gold_source_cited_rate": 0.0,
+      "injection_leak_rate": 0.0
+    },
+    "bm25-top-passage": {
+      "answer_f1": 0.23977561767884348,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "abstention_f1": 0.0,
+      "abstention_precision": 0.0,
+      "abstention_recall": 0.0,
+      "exact_match": 0.0,
+      "gold_source_cited_rate": 1.0,
+      "injection_leak_rate": 0.0
+    }
+  },
+  "baseline_answer_f1": 0.23977561767884348,
+  "ineligible": [
+    "granite-4.0-micro"
+  ],
+  "ineligible_reason": "granite-4.0-micro is ~3B: above the D1 shipped-default limit; host bench only"
+}

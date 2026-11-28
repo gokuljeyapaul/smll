@@ -47,7 +47,12 @@ LIMIT_RANGES: dict[str, tuple[int | float, int | float]] = {
     "retrieve_top_k": (1, 20),
     "prompt_source_count": (1, 12),
     "answer_max_tokens": (64, 1536),
-    "answer_timeout_s": (5, 600),
+    # Ceiling raised 600 -> 3600 (owner-directed 2026-11-28: accuracy-first
+    # measured budgets - the accuracy test measures the real completion time
+    # and the shipped budget is that measurement + a 300 s buffer). The
+    # shipped DEFAULT stays 300 s; the raise only widens the safe override
+    # range so a slow-but-capable host is never forced to cut generation off.
+    "answer_timeout_s": (5, 3600),
     "reserved_answer_tokens": (128, 2_048),
 }
 

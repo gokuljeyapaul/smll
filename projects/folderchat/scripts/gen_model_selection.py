@@ -37,11 +37,11 @@ def main() -> int:
     baseline_f1 = ship["baseline_answer_f1"]
 
     if mode == "slm":
-        verdict = (f"**the SLM ships as the default**: `{winner}` met all three ship-rule bars "
+        verdict = (f"the SLM ships as the default: `{winner}` met all three ship-rule bars "
                    f"(citation precision ≥ 0.95, abstention F1 ≥ 0.80, answer F1 ≥ baseline + 10 pp)")
     else:
-        verdict = ("**no candidate met all three ship-rule bars — the app ships in "
-                   "\"find passages\" mode by default** (the BM25 top-passage baseline) and "
+        verdict = ("no candidate met all three ship-rule bars — the app ships in "
+                   "\"find passages\" mode by default (the BM25 top-passage baseline) and "
                    "these numbers are published")
 
     rows = []

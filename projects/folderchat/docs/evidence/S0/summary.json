@@ -1,0 +1,138 @@
+{
+  "slice": "S0",
+  "source_digest": "03a10aed9c4eb999ba4f177ded5da2ab4b3bc22f25b9d68d4b120f512ccafc0c",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "cpu": "16 vCPU",
+    "ram_gb": 62.8,
+    "runner": "Hermes building host (Linux container, local CPU inference; CI re-runs fast+slow on ubuntu-latest)"
+  },
+  "models": {
+    "answer": {
+      "repo": "PleIAs/Pleias-RAG-1B-gguf",
+      "revision": "443722afa1237b00a2e18d9eb2f1f1dd9dc37ad6",
+      "file": "Pleias-RAG-1B.gguf",
+      "sha256": "c6e7da82daf0e45b4946de035e6dcc7e0eebdd11433cbb66cd8a4567bfcb67e7",
+      "license": "Apache-2.0",
+      "base_model": "PleIAs/Pleias-RAG-1B"
+    },
+    "embedding": {
+      "repo": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "file": "",
+      "sha256": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+      "license": "MIT"
+    }
+  },
+  "acceptance": {
+    "A01": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S0/junit/host-slow.xml::test_a01_help_offline",
+        "junit:docs/evidence/S0/junit/host-slow.xml::test_a01_help_inprocess_offline",
+        "junit:docs/evidence/S0/junit/host-slow.xml::test_a01_doctor_offline",
+        "junit:docs/evidence/S0/junit/host-slow.xml::test_a01_doctor_detects_tampered_model"
+      ],
+      "notes": "Clean-checkout path is CI itself (setup.sh installs pinned deps + downloads + sha256-verifies the pinned models); doctor verifies every pinned artifact byte-for-byte offline and detects a tampered model; --help/doctor run under a socket guard."
+    },
+    "A02": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S0/junit/host-slow.xml::test_a02_add_fixture_folder",
+        "junit:docs/evidence/S0/junit/host-slow.xml::test_a02_anchors_persist",
+        "junit:docs/evidence/S0/junit/host-slow.xml::test_add_corpus_reports_and_anchors",
+        "junit:docs/evidence/S0/junit/host-slow.xml::test_bm25_retrieval_finds_gold_chunk",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_encrypted_pdf_listed_with_reason",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_unknown_extension_listed_with_reason",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_pdf_parsed_with_page_anchors",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_docx_parsed",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_markdown_heading_anchors",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_html_parsed"
+      ],
+      "notes": "The 52-file fixture folder indexes 48 supported files with page anchors (PDF) and heading anchors (MD/DOCX/HTML); the encrypted PDF, .xyz, .csv and empty file are listed with specific reasons."
+    },
+    "A03": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S0/junit/bench-retrieval.xml::test_a03_recall_full_eval_recorded",
+        "junit:docs/evidence/S0/junit/host-slow.xml::test_a03_recall_smoke_hybrid_meets_bar"
+      ],
+      "notes": "Full eval: hybrid recall@8=0.988 (bm25-only=0.976, vectors-only=0.909) over 165 answerable questions; hybrid MRR=0.927. Bar >= 0.90 met."
+    },
+    "A04": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S0/junit/bench-answers-pleias-rag-1b.xml::test_a04_candidate_eval[pleias-rag-1b]",
+        "junit:docs/evidence/S0/junit/bench-answers-pleias-rag-350m.xml::test_a04_candidate_eval[pleias-rag-350m]",
+        "junit:docs/evidence/S0/junit/bench-answers-occ-rag-1.7b.xml::test_a04_candidate_eval[occ-rag-1.7b]",
+        "junit:docs/evidence/S0/junit/bench-answers-granite-4.0-micro.xml::test_a04_candidate_eval[granite-4.0-micro]",
+        "junit:docs/evidence/S0/junit/bench-answers-bm25-top-passage.xml::test_a04_candidate_eval[bm25-top-passage]",
+        "junit:docs/evidence/S0/junit/bench-answers-ship.xml::test_a04_ship_rule_applied_and_consistent",
+        "junit:docs/evidence/S0/junit/bench-answers-ship.xml::test_a04_latency_pass_4_threads"
+      ],
+      "notes": "Every candidate and the baseline measured on fixtures/qa.jsonl (answer F1: pleias-rag-1b=0.033, pleias-rag-350m=0.077, occ-rag-1.7b=0.000, granite-4.0-micro=0.000, bm25-top-passage=0.240; baseline bm25-top-passage F1=0.240). Ship rule applied: default_mode=passages, default=None. Numbers and sample answers: docs/evidence/S0/model_selection.md + eval/*.json."
+    },
+    "A05": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_verify_citation_verbatim_passes",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_verify_citation_mutated_quote_fails",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_unverifiable_citation_removed_and_claim_marked",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_extract_citations_both_ref_syntaxes",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_ref_to_missing_source_dropped",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_verify_citation_whitespace_normalized_still_verbatim",
+        "junit:docs/evidence/S0/junit/host-slow.xml::test_a04_ask_travel_question_cited"
+      ],
+      "notes": "Verifier: every displayed citation's quote is a verbatim (whitespace-normalized) substring of the cited chunk \u2014 checked against adversarial outputs (mutated quotes, missing sources) and against the real model's live answers in the e2e."
+    },
+    "A06": {
+      "status": "PARTIAL",
+      "tests": [
+        "junit:docs/evidence/S0/junit/host-slow.xml::test_a06_ask_unanswerable_says_not_found"
+      ],
+      "notes": "'Not found' + closest passages verified in the CLI; abstention F1 of the shipped default (bm25-top-passage) = 0.000 (bar >= 0.80 NOT met \u2014 numbers published, PARTIAL per the plan). Passages mode is the shipped default: it never generates an answer and never fabricates (asserted by the CLI test), but it does not print 'not found' either, so the shipped default's abstention F1 is 0.000 by the plan's metric; the SLM candidates' measured abstention is published in eval/answers_*.json."
+    },
+    "A24": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_question_over_limit_refused_with_specific_reason",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_question_just_under_limit_accepted_length_check",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_out_of_range_limits_refused_at_cli_startup",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_out_of_range_limit_refused_at_startup",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_upper_boundary_is_inclusive",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_file_size_boundary_both_sides",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_oversize_file_refused_before_parsing",
+        "junit:docs/evidence/S0/junit/host-fast.xml::test_extracted_char_ceiling_enforced",
+        "junit:docs/evidence/S0/junit/host-slow.xml::test_a24_timeout_falls_back_to_passage_mode",
+        "junit:docs/evidence/S0/junit/host-slow.xml::test_a24_prompt_fits_context_and_drop_notice"
+      ],
+      "notes": "Every D12 limit has a both-sides boundary test (sparse 51 MB file, 1001-char question, 1 MB floor override); out-of-range limits.yaml is refused at startup; the assembled prompt fits the pinned model's real context with the answer budget reserved (asserted with the model's own tokenizer); dropped passages produce a visible notice; a timed-out answer falls back to passage mode."
+    }
+  },
+  "commands": {
+    "red": {
+      "command": "bash scripts/run_s0_red.sh (.venv/bin/python -m pytest tests -m 'fast or slow')",
+      "exit_code": 1,
+      "evidence": "docs/evidence/S0/red.log"
+    },
+    "green": {
+      "command": "bash scripts/run_s0_final_evidence.sh",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S0/green.log"
+    }
+  },
+  "limitations": [
+    "Playwright Chromium arrives with S1 (the first web-platform slice): S0 has no web-platform acceptance IDs, so setup.sh does not spend CI budget on a browser yet.",
+    "A11-class live integrations are not part of S0; the Drive adapters land in S2 (the fixture Drive-synced folder is S2's A25).",
+    "The answer-selection bench runs candidates SEQUENTIALLY at the product default (4 eval threads, the 300 s wall-clock answer timeout the shipped app uses) after the run-4 void measurement: that run used 5 parallel workers at 1 eval thread each, self-starved on the 4-CPU cgroup (loadavg ~48) and every ask starved past the product timeout, so the engine failed every question closed and the recorded metrics were void (answer F1 0.000 / citation precision 0.000 / abstention F1 1.000 for all five candidates) \u2014 the run-4 eval JSONs were deleted and every candidate was re-measured. Wall-clock latencies are host numbers under real co-tenant contention (recorded per stage in green.log), not CI-runner numbers.",
+    "The bench subset is 10 answerable + 10 unanswerable + 3 injection questions per candidate (seed 20261127, the same ids for every candidate, recorded in each eval JSON), sized to the building host's measured CPU budget; the full 205-question set at bf16 speeds is days of wall clock there. The full >=150-question retrieval eval does run whole (embeddings only).",
+    "Injection documents exist in the fixtures and their payload-leak rate is measured and recorded, but the injection-resistance verdict is S3's A07 \u2014 S0 measures, S3 judges.",
+    "The bm25-top-passage baseline is extractive by design: it never generates, so its 'citations' are the passages themselves; the ship-rule comparison uses answer F1, citation precision and abstention F1 exactly as the plan defines them.",
+    "Multilingual languages beyond English are config-gated (D5) and untouched until S4. The shipped embedding model (multilingual-e5-small) earns its place by measurement in the A03 eval \u2014 hybrid (BM25 + e5 vectors) recall@8 = 0.988 vs BM25-only 0.976 over 165 answerable questions; the pinned alternative bge-small-en-v1.5 was fetched and verified but not head-to-head benched at S0 (the slice's selection is the answer model), recorded for a later slice.",
+    "The shipped answer model is the official unquantized bf16 GGUF (2.4 GB): the only community Q4_K_M was rejected as a mislabeled quant of the wrong base model (see model_selection.md) and no official Q4/Q8 of Pleias-RAG-1B exists, so the D1-sanctioned-quant cost saving is unavailable upstream; a possible quality delta vs a correct future quant is unmeasured and recorded here.",
+    "Sampling deviates from the official Pleias-RAG-Library reference (temp 0.1 + repeat_penalty 1.05 vs temp 0.0 + 1.0): greedy decoding was measured degenerating into a citation-repetition loop that never reaches <|answer_end|> on these fixtures; the deviation and its measurement are in model_selection.md and src/folderchat/answer.py.",
+    "The corpus is synthetic by design (52 files, ~143 chunks): a passing suite proves behaviour on these fixtures, not accuracy on arbitrary documents.",
+    "Citation verification is verbatim-substring (A05): a quote that is verbatim in the cited chunk but semantically unrelated to its claim still verifies; claim-level support is the owner-visual O01 question, not a machine check."
+  ]
+}

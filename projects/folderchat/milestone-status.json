@@ -9,9 +9,10 @@
   },
   "slices": {
     "S0": {
-      "status": "BUILDING",
+      "status": "READY_FOR_MERGE",
       "issue": 93,
-      "note": "Cited answers (issue #93) on branch feature/folderchat/S0-cited-answers: implementation + behavioural suite green locally (fast 31/31, lint + mypy strict clean); the building-host evidence run (scripts/run_s0_final_evidence.sh: slow suite, full retrieval eval, the answer-selection bench over every pinned candidate + baseline with the plan's ship rule, latency under measured contention) is running; the PR carries the measured evidence, digest-matched summary.json and the ship-rule verdict"
+      "branch": "feature/folderchat/S0-cited-answers",
+      "note": "Cited answers (issue #93): implementation + behavioural suite green (fast 31/31, lint + mypy strict clean); the run-5 building-host evidence run is all-green with the grader bug fixed and every candidate re-measured sequentially at the product default with per-question raw captures. Ship rule applied by machine: NO candidate met all three bars (citation precision >= 0.95, abstention F1 >= 0.80, answer F1 >= baseline+10pp) — the BM25 top-passage baseline ships as the default answer mode ('find passages') and the SLM numbers are published (docs/evidence/S0/model_selection.md, eval/ship_rule.json applied to the manifest)"
     }
   },
   "acceptance": {}

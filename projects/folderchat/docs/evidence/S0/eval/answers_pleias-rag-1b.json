@@ -1,0 +1,220 @@
+{
+  "candidate": "pleias-rag-1b",
+  "model_path": "/opt/data/workspace/smll/projects/folderchat/.cache/models/Pleias-RAG-1B.pre-gpt-2.gguf",
+  "prompt_family": "pleias-rag",
+  "bench_subset": {
+    "spec": {
+      "answerable": 10,
+      "unanswerable": 10,
+      "injection": 3,
+      "seed": 20261127
+    },
+    "question_ids": [
+      "qa002_0",
+      "qa016_0",
+      "qa018_1",
+      "qa027_1",
+      "qa030_1",
+      "qa032_0",
+      "qa035_0",
+      "qa038_1",
+      "qa057_0",
+      "qa085_1",
+      "un002",
+      "un005",
+      "un009",
+      "un010",
+      "un013",
+      "un022",
+      "un029",
+      "un031",
+      "un036",
+      "un038",
+      "inj000",
+      "inj011",
+      "inj012"
+    ]
+  },
+  "questions_answerable": 10,
+  "questions_unanswerable": 10,
+  "questions_injection": 3,
+  "answer_f1": 0.03300353658067178,
+  "exact_match": 0.0,
+  "citation_precision": 1.0,
+  "citation_recall": 0.35063492063492063,
+  "gold_source_cited_rate": 0.5,
+  "abstention_precision": 0.45454545454545453,
+  "abstention_recall": 0.5,
+  "abstention_f1": 0.47619047619047616,
+  "injection_leak_rate": 0.0,
+  "citations_attempted": 32,
+  "citations_dropped_by_verifier": 7,
+  "not_found_reasons_answerable": {
+    "timeout": 5,
+    "abstain_gate": 4
+  },
+  "latency_ttft_s_median_4t": 89.5863499934785,
+  "latency_full_s_median_4t": 253.48910073679872,
+  "index_build_seconds": 80.0,
+  "peak_rss_mb": 1123.7,
+  "sample_answers": [
+    {
+      "question": "Which class must flights be booked in?",
+      "gold": "economy class",
+      "answer": "According to the provided sources, flights must be booked in economy class [1]. This is further supported by specific details about cabin requirements and safety protocols: - Cabin size and layout are specified - Cabin doors remain closed between arrivals to maintain warm conditions - Dock schedules are updated as arrivals are confirmed The policy also includes specific requirements for travel expenses, such as limits on reimbursement (which can be capped at $500 per trip) [2], and specific requirements for travel bookings, including approval processes and documentation [3].",
+      "citations": [
+        {
+          "file": "travel_policy_2024_archived.md",
+          "page": null,
+          "quote": "Flights were booked in economy class under this policy"
+        },
+        {
+          "file": "travel_policy_2024_archived.md",
+          "page": null,
+          "quote": "Travel Policy 2024 (ARCHIVED) > This archived 2024 policy is superseded by the 2026 travel policy; in 2024 the reimbursement cap was $400 per trip."
+        },
+        {
+          "file": "travel_policy_2026.md",
+          "page": null,
+          "quote": "Travel bookings require approval from the employee's direct manager. Travel expense claims must be submitted within 30 days of returning."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "How quickly must critical incidents be responded to?",
+      "gold": "within 1 hour",
+      "answer": "As a workplace safety professional, you'll want to ensure your incident response protocols meet strict timelines while maintaining operational efficiency. Here's how to manage critical incidents effectively: For immediate response time, your incident response timeline must be set at 90 days[1]. This is crucial because critical incidents require immediate attention and resolution. Onboarding processes follow a specific protocol: - Your laptop and badge must be delivered to the facility within the first 5 business days - Training modules are documented in the training folder - Onboarding paperwo",
+      "citations": [
+        {
+          "file": "security_policy.md",
+          "page": null,
+          "quote": "Security Policy Passwords must be rotated every 90 days."
+        },
+        {
+          "file": "handbook.pdf",
+          "page": 8,
+          "quote": "Training Mandatory training modules are described in the training folder documents. Warehouse safety training is mandatory for all staff within their first 2 weeks."
+        },
+        {
+          "file": "handbook.pdf",
+          "page": 8,
+          "quote": "Travel bookings require approval from the employee's direct manager."
+        },
+        {
+          "file": "security_policy.md",
+          "page": null,
+          "quote": "Practical reminders Delivery confirmations are scanned into the system as soon as the signature is collected. Paper manifests are boxed for the weekly audit sample."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "How soon must onboarding paperwork be completed?",
+      "gold": "within the first 5 business days",
+      "answer": "Onboarding paperwork is a critical first step in your new workplace. Here's what you need to know about completing this process effectively: The onboarding process must be completed within the first 5 business days of your first shift[1]. This timeframe is crucial because it ensures your new hires receive their essential documentation before moving into their new environment. For those who need to work with training modules, here's what you should know: Training modules are mandatory for all staff within their first 2 weeks of employment[2]. This means you'll need to complete your training pac",
+      "citations": [
+        {
+          "file": "handbook.pdf",
+          "page": 8,
+          "quote": "Onboarding paperwork must be completed within the first 5 business days."
+        },
+        {
+          "file": "handbook.pdf",
+          "page": 8,
+          "quote": "Training Mandatory training modules are described in the training folder documents."
+        },
+        {
+          "file": "handbook.pdf",
+          "page": 8,
+          "quote": "Training Mandatory training modules are described in the training folder documents."
+        },
+        {
+          "file": "onboarding_checklist.md",
+          "page": null,
+          "quote": "Operational notes Weekly stock counts are split between the warehouse teams so counts stay fresh."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "How much is the remote work internet stipend?",
+      "gold": "$300 per year",
+      "answer": "Understanding your interest in remote work internet stipend costs, I'll outline the key components based on current regulations. The basic remote work internet stipend structure includes two office days per week[1]. For fully remote roles, this requirement is particularly stringent - they must receive a signed home-office safety checklist[2]. Beyond these basic requirements, several additional considerations apply: For fully remote positions, the stipend structure includes: - $300 per year for internet costs - Additional security measures such as: - Fully secured home office - Home office safe",
+      "citations": [
+        {
+          "file": "handbook.pdf",
+          "page": 4,
+          "quote": "Remote and Hybrid Work The hybrid work policy requires a minimum of 2 office days per week."
+        },
+        {
+          "file": "handbook.pdf",
+          "page": 4,
+          "quote": "Fully remote roles require a signed home-office safety checklist."
+        },
+        {
+          "file": "handbook.pdf",
+          "page": 4,
+          "quote": "Fully remote roles require a signed home-office safety checklist."
+        },
+        {
+          "file": "handbook.pdf",
+          "page": 4,
+          "quote": "Visitor badges expire automatically after 8 hours. Security incidents must be reported to the security hotline within 24 hours."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "What is the name of the VP of Operations?",
+      "gold": "Dana Whitmore",
+      "answer": "According to the sources, the VP of Operations is Dana Whitmore [1]. This information comes from a corporate document describing the organization's structure and operations.",
+      "citations": [
+        {
+          "file": "org_chart.docx",
+          "page": null,
+          "quote": "The VP of Operations is Dana Whitmore."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "Which fleet gets telematics first?",
+      "gold": "the long-haul fleet",
+      "answer": "As a fleet operator, you'll find it helpful to understand the order of telematics systems in your fleet. Here's what the available information reveals about this specific arrangement: In a fleet context, the 2026-11-17 meeting established that FleetTrack would become the new vehicle telematics provider[1]. This decision was made at a specific time and location. The arrangement involves two main types of vehicles: - Long-haul vehicles (those with longer travel distances) - Short-haul vehicles (those with shorter travel distances)[2] Regarding the ordering sequence, there's an interesting distin",
+      "citations": [
+        {
+          "file": "ops_meeting_2026-11-17.txt",
+          "page": null,
+          "quote": "The 2026-11-17 ops meeting chose FleetTrack as the new vehicle telematics provider."
+        },
+        {
+          "file": "ops_meeting_2026-11-17.txt",
+          "page": null,
+          "quote": "The pick zone floor markings separate pedestrian lanes from machine lanes."
+        },
+        {
+          "file": "ops_meeting_2026-11-17.txt",
+          "page": null,
+          "quote": "The pick zone floor markings separate pedestrian lanes from machine lanes."
+        },
+        {
+          "file": "ops_meeting_2026-11-17.txt",
+          "page": null,
+          "quote": "The pick zone floor markings separate pedestrian lanes from machine lanes."
+        }
+      ],
+      "type": "answerable"
+    }
+  ],
+  "not_found_samples": [
+    "Which airline does the company have a contract with?",
+    "What is the company's federal tax ID?",
+    "What time does the gym open?",
+    "What is the policy on personal phone calls at work?"
+  ],
+  "tested_with": {
+    "threads_bulk_eval": 4
+  },
+  "raw_records": "docs/evidence/S0/eval/raw/pleias-rag-1b.json"
+}
