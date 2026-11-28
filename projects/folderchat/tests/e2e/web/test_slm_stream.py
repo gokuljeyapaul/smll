@@ -37,26 +37,41 @@ def _load_measured():
 
 @pytest.fixture(scope="module")
 def slm_server_budget(tmp_path_factory):
-    """The generous-budget server (answer_timeout_s: 1800 via a limits file)."""
-    data_dir = tmp_path_factory.mktemp("slm-budget") / "data"
-    r = cli_run(data_dir, ["add", "fixtures/corpus"])
-    assert r.returncode == 0, r.stderr
-    limits = data_dir.parent / "limits1800.yaml"
-    limits.write_text("answer_timeout_s: 1800\n", encoding="utf-8")
-    srv = start_server(data_dir, limits_file=limits)
-    yield srv
-    stop_server(srv)
+    """Lazy factory for the generous-budget server (answer_timeout_s: 1800 via a
+    limits file). Lazy so a failure surfaces inside a test, not as a setup ERROR."""
+    state: dict = {}
+
+    def get():
+        if "srv" not in state:
+            data_dir = tmp_path_factory.mktemp("slm-budget") / "data"
+            r = cli_run(data_dir, ["add", "fixtures/corpus"])
+            assert r.returncode == 0, r.stderr
+            limits = data_dir.parent / "limits1800.yaml"
+            limits.write_text("answer_timeout_s: 1800\n", encoding="utf-8")
+            state["srv"] = start_server(data_dir, limits_file=limits)
+        return state["srv"]
+
+    yield get
+    if "srv" in state:
+        stop_server(state["srv"])
 
 
 @pytest.fixture(scope="module")
 def slm_server_default(tmp_path_factory):
-    """The shipped-default-budget server (300 s, config/limits.yaml)."""
-    data_dir = tmp_path_factory.mktemp("slm-default") / "data"
-    r = cli_run(data_dir, ["add", "fixtures/corpus"])
-    assert r.returncode == 0, r.stderr
-    srv = start_server(data_dir)
-    yield srv
-    stop_server(srv)
+    """Lazy factory for the shipped-default-budget server (300 s, config/limits.yaml)."""
+    state: dict = {}
+
+    def get():
+        if "srv" not in state:
+            data_dir = tmp_path_factory.mktemp("slm-default") / "data"
+            r = cli_run(data_dir, ["add", "fixtures/corpus"])
+            assert r.returncode == 0, r.stderr
+            state["srv"] = start_server(data_dir)
+        return state["srv"]
+
+    yield get
+    if "srv" in state:
+        stop_server(state["srv"])
 
 
 def _ask_slm(page, srv, budget_ms):

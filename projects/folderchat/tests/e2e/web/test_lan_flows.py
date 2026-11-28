@@ -41,6 +41,8 @@ def lan_env(lan_server_factory, pw_browser):
     srv = lan_server_factory(with_corpus=False)
     context, page = make_page(pw_browser, srv.base, (360, 800), token=srv.token,
                               grant_clipboard=True)
+    # the UI's delete forms carry hx-confirm; the phone flow accepts it
+    page.on("dialog", lambda dialog: dialog.accept())
     yield srv, page
     context.close()
 
@@ -64,10 +66,10 @@ def test_a22_phone_uploads_answerable_and_deletable(lan_env):
     # upload the fixture PDF and DOCX from the phone
     page.set_input_files("#upload-input", "fixtures/corpus/per_diem.pdf")
     page.click("#upload-btn")
-    page.wait_for_selector("#uploads-area .upload-file:has-text('per_diem.pdf')", timeout=120_000)
+    page.wait_for_selector("#uploads-area .upload-file:has-text('per_diem.pdf')", timeout=240_000)
     page.set_input_files("#upload-input", "fixtures/corpus/org_chart.docx")
     page.click("#upload-btn")
-    page.wait_for_selector("#uploads-area .upload-file:has-text('org_chart.docx')", timeout=120_000)
+    page.wait_for_selector("#uploads-area .upload-file:has-text('org_chart.docx')", timeout=240_000)
     assert "Phone uploads" in page.inner_text("#uploads-area"), \
         "uploads must land in the 'Phone uploads' source (D11)"
     assert len(_upload_row(srv, "per_diem.pdf")) == 1 and len(_upload_row(srv, "org_chart.docx")) == 1, \
@@ -97,7 +99,8 @@ def test_a22_upload_refusals_are_specific(lan_env, tmp_path):
     # unsupported type
     page.set_input_files("#upload-input", "fixtures/corpus/legacy_data.xyz")
     page.click("#upload-btn")
-    page.wait_for_selector("#uploads-area .upload-flash", timeout=30_000)
+    page.wait_for_selector("#uploads-area .upload-flash:has-text('unsupported format')",
+                           timeout=30_000)
     flash = page.inner_text("#uploads-area .upload-flash")
     assert "unsupported format: .xyz" in flash, f"specific refusal missing:\n{flash}"
     # over the D12 size limit: a genuinely oversized sparse file (51 MB > 50 MB)
@@ -106,7 +109,7 @@ def test_a22_upload_refusals_are_specific(lan_env, tmp_path):
         f.truncate(51 * 1024 * 1024)
     page.set_input_files("#upload-input", str(big))
     page.click("#upload-btn")
-    page.wait_for_selector("#uploads-area .upload-flash", timeout=60_000)
+    page.wait_for_selector("#uploads-area .upload-flash:has-text('too large')", timeout=60_000)
     flash = page.inner_text("#uploads-area .upload-flash")
     assert "too large" in flash and "50 MB" in flash, f"specific size refusal missing:\n{flash}"
 

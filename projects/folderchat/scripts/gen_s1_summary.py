@@ -7,10 +7,30 @@ Run AFTER scripts/run_s1_final_evidence.sh is all-green."""
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import platform
 import sys
 import xml.etree.ElementTree as ET
+
+
+def _cpu_desc() -> str:
+    quota = "?"
+    try:
+        quota = pathlib.Path("/sys/fs/cgroup/cpu.max").read_text().strip()
+    except OSError:
+        pass
+    return f"{os.cpu_count() or '?'} visible cores; cgroup cpu.max {quota} (co-tenant load)"
+
+
+def _ram_gb() -> float:
+    try:
+        for line in pathlib.Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemTotal:"):
+                return int(line.split()[1]) / 1048576
+    except OSError:
+        pass
+    return 0.0
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 EV = ROOT / "docs" / "evidence" / "S1"
@@ -113,9 +133,10 @@ def main() -> int:
         "tested_on": {
             "os": platform.platform(),
             "python": sys.version.split()[0],
-            "cpu": "4-CPU cgroup quota (building host, co-tenant load)",
-            "ram_gb": 0,
-            "runner": "Hermes building host (Linux container, local CPU inference; CI re-runs fast+slow on the pinned runner)",
+            "cpu": _cpu_desc(),
+            "ram_gb": round(_ram_gb(), 1),
+            "runner": "Hermes building host (Linux container, local CPU inference); "
+                      "CI re-runs fast+slow on the pinned runner",
         },
         "models": {
             "answer": {"repo": answer["repo"], "revision": answer.get("revision", ""),
@@ -131,7 +152,33 @@ def main() -> int:
             "green": {"command": "bash scripts/run_s1_final_evidence.sh", "exit_code": 0,
                       "evidence": "docs/evidence/S1/green.log"},
         },
-        "limitations": [],
+        "limitations": [
+            "The official htmx 2.0.x SSE extension is broken against every 2.0.x core "
+            "distribution (it calls an internal api.selectAndSwap the core never exports): "
+            "it was vendored, found broken live, and removed. The SSE client is a small "
+            "vanilla EventSource glue in app.js; htmx still drives the ask/upload/delete "
+            "interactions and swaps (the D2 stack decision holds for the interaction layer).",
+            "The viewer (UC07/D10) renders the indexed text of the cited page/section through "
+            "the server's own token-protected page — it does not re-render the original PDF "
+            "layout; clicking a citation lands on the cited page with the cited chunk "
+            "highlighted and scrolled into view.",
+            "A10's Drive-permission flag is implemented in the share renderer and unit-tested "
+            "with synthetic Drive-linked citations; no live Drive source exists until S2, so "
+            "every shipped share link in S1 is a local file:// link flagged machine-only.",
+            "The shipped default answer mode is 'find passages' (the S0 measured ship rule); "
+            "the UI's slm opt-in streams live tokens on CPU but a full cited answer takes "
+            "minutes-to-tens-of-minutes under co-tenant load — the measured-budget trio "
+            "records the real wall clock per ask in the committed JUnit output.",
+            "Uploads are stored under <data dir>/uploads/ and indexed as the 'Phone uploads' "
+            "source — the one case the app stores user files, exactly as D11 directs; "
+            "everything else still reads sources in place (D9).",
+            "The web e2e runs headless Chromium on the building host with the preinstalled "
+            "browser (PLAYWRIGHT_BROWSERS_PATH); CI downloads its own copy in setup.sh "
+            "(retry x2 for the browser-CDN stall roulette).",
+            "The corpus-free --lan test server exists so upload semantics stay unambiguous "
+            "(per_diem.pdf and org_chart.docx also exist in the fixture corpus); production "
+            "servers mix sources freely.",
+        ],
     }
     out = EV / "summary.json"
     out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

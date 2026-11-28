@@ -32,6 +32,9 @@ PY
 )"
   .venv/bin/folderchat serve --port "$PORT" &
   SERVER_PID=$!
+  # never leak the server: kill it however this script exits (a driver crash must
+  # not leave a serve process holding the tee pipe open)
+  trap 'kill "$SERVER_PID" 2>/dev/null; wait "$SERVER_PID" 2>/dev/null' EXIT
   for i in $(seq 1 60); do
     if "$PWD/.venv/bin/python" -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:$PORT/healthz',timeout=1)" 2>/dev/null; then
       break
@@ -44,7 +47,5 @@ PY
   FOLDERCHAT_DEMO_BASE="http://127.0.0.1:$PORT" \
     FOLDERCHAT_DEMO_OUT="$PWD/docs/evidence/S1/owner" \
     .venv/bin/python scripts/demo_web_s1.py
-  kill "$SERVER_PID" 2>/dev/null || true
-  wait "$SERVER_PID" 2>/dev/null || true
 } 2>&1 | tee "$LOG"
 echo "demo: OK (log: $LOG)"

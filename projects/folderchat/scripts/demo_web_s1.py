@@ -28,18 +28,16 @@ def run_flow(browser, width: int, height: int, tag: str, grant_clipboard: bool) 
     page.click("#ask-btn")
     page.wait_for_selector("#final .share-text", timeout=240_000)
     page.screenshot(path=str(OUT / f"ui-{tag}-answer.png"), full_page=True)
-    page.locator(".cite-link").first.click()
-    page.wait_for_selector("#cited", timeout=30_000)
-    page.screenshot(path=str(OUT / f"ui-{tag}-viewer.png"), full_page=True)
-    viewer_url = page.url
-    page.go_back()
-    page.wait_for_selector("#final .share-text", timeout=30_000)
     share = page.text_content("#share-text") or ""
     if grant_clipboard:
         page.click("#share-btn")
         page.wait_for_timeout(400)
         clip = page.evaluate("navigator.clipboard.readText()")
         assert clip == share, "clipboard != rendered share text"
+    page.locator(".cite-link").first.click()
+    page.wait_for_selector("#cited", timeout=30_000)
+    page.screenshot(path=str(OUT / f"ui-{tag}-viewer.png"), full_page=True)
+    viewer_url = page.url
     context.close()
     print(f"[{tag}] asked: {QUESTION!r}")
     print(f"[{tag}] citations rendered, source opened at {viewer_url}")

@@ -7,7 +7,6 @@ any mismatch. Used by scripts/run_s1_final_evidence.sh (negative.log).
 """
 from __future__ import annotations
 
-import os
 import pathlib
 import sys
 import tempfile
