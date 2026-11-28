@@ -38,3 +38,8 @@ select = ["E", "F", "W", "I", "UP", "B"]
 python_version = "3.11"
 strict = true
 files = ["src"]
+
+# hnswlib ships no py.typed (C extension); the import is intentionally untyped.
+[[tool.mypy.overrides]]
+module = "hnswlib"
+ignore_missing_imports = true
