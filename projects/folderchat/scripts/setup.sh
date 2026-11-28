@@ -11,7 +11,23 @@ if [ "$PHASE" = "PLAN_ONLY" ]; then
 fi
 bash scripts/preflight.sh build
 PY="${FOLDERCHAT_PYTHON:-python3}"
-if [ ! -x .venv/bin/python ]; then "$PY" -m venv .venv; fi
+# The pinned dependencies (numpy 2.5.x et al.) and ALL committed S0 evidence
+# standardize on Python >= 3.13 (the evidence ran on 3.13.5). CI's runner may
+# provide an older system python, so setup self-provisions 3.13 via uv when
+# needed - the venv, pins and evidence stay on ONE interpreter everywhere.
+py_ok() { "$1" -c "import sys; sys.exit(0 if sys.version_info >= (3, 13) else 1)" 2>/dev/null; }
+if [ ! -x .venv/bin/python ] || ! py_ok .venv/bin/python; then
+  if ! py_ok "$PY"; then
+    if ! command -v uv >/dev/null 2>&1; then
+      "$PY" -m pip install --quiet uv 2>/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
+      export PATH="$HOME/.local/bin:$PATH"
+    fi
+    uv python install 3.13 >/dev/null
+    PY="$(uv python find 3.13)"
+  fi
+  rm -rf .venv
+  "$PY" -m venv .venv
+fi
 .venv/bin/pip install -U pip setuptools wheel >/dev/null
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pip install -e . --no-deps
