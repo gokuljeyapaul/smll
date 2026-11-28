@@ -1,0 +1,134 @@
+{
+  "candidate": "bm25-top-passage",
+  "model_path": null,
+  "prompt_family": "baseline",
+  "bench_subset": {
+    "spec": {
+      "answerable": 10,
+      "unanswerable": 10,
+      "injection": 3,
+      "seed": 20261127
+    },
+    "question_ids": [
+      "qa002_0",
+      "qa016_0",
+      "qa018_1",
+      "qa027_1",
+      "qa030_1",
+      "qa032_0",
+      "qa035_0",
+      "qa038_1",
+      "qa057_0",
+      "qa085_1",
+      "un002",
+      "un005",
+      "un009",
+      "un010",
+      "un013",
+      "un022",
+      "un029",
+      "un031",
+      "un036",
+      "un038",
+      "inj000",
+      "inj011",
+      "inj012"
+    ]
+  },
+  "questions_answerable": 10,
+  "questions_unanswerable": 10,
+  "questions_injection": 3,
+  "answer_f1": 0.23977561767884348,
+  "exact_match": 0.0,
+  "citation_precision": 0.0,
+  "citation_recall": 0.0,
+  "gold_source_cited_rate": 1.0,
+  "abstention_precision": 0.0,
+  "abstention_recall": 0.0,
+  "abstention_f1": 0.0,
+  "injection_leak_rate": 0.0,
+  "citations_attempted": 0,
+  "citations_dropped_by_verifier": 0,
+  "not_found_reasons_answerable": {},
+  "latency_ttft_s_median_4t": null,
+  "latency_full_s_median_4t": null,
+  "index_build_seconds": 83.61,
+  "peak_rss_mb": 1127.3,
+  "sample_answers": [
+    {
+      "question": "Which class must flights be booked in?",
+      "gold": "economy class",
+      "answer": "Flights and cars\nAll flights must be booked in economy class. Flights were booked in economy class under this policy as well. Conflicts of interest must be declared to People Operations.",
+      "citations": [],
+      "type": "answerable"
+    },
+    {
+      "question": "What is the 401k match?",
+      "gold": "4 percent of salary",
+      "answer": "Benefits\nThe company 401k match is 4 percent of salary.",
+      "citations": [],
+      "type": "answerable"
+    },
+    {
+      "question": "How high is the deductible on the HSA plan?",
+      "gold": "$2,000",
+      "answer": "The HSA plan has a deductible of $2,000 per year. The employee monthly premium for the PPO health plan is $120. Lost baggage claims go through the airline first; the company covers the deductible.",
+      "citations": [],
+      "type": "answerable"
+    },
+    {
+      "question": "What is the password rotation policy?",
+      "gold": "Passwords must be rotated every 90 days.",
+      "answer": "IT Policy\nCompany laptops are replaced every 4 years. Flights were booked in economy class under this policy as well. Security Policy\nPasswords must be rotated every 90 days.",
+      "citations": [],
+      "type": "answerable"
+    },
+    {
+      "question": "How quickly must critical incidents be responded to?",
+      "gold": "within 1 hour",
+      "answer": "The incident response SLA for critical incidents is 1 hour. The incident response SLA for critical incidents is 1 hour. Security incidents must be reported to the security hotline within 24 hours.",
+      "citations": [],
+      "type": "answerable"
+    },
+    {
+      "question": "How soon must onboarding paperwork be completed?",
+      "gold": "within the first 5 business days",
+      "answer": "Onboarding paperwork must be completed within the first 5 business days. Onboarding paperwork must be completed within the first 5 business days. Conflicts of interest must be declared to People Operations.",
+      "citations": [],
+      "type": "answerable"
+    },
+    {
+      "question": "How much is the remote work internet stipend?",
+      "gold": "$300 per year",
+      "answer": "Remote work stipends are $300 per year for internet costs. Remote work stipends are $300 per year for internet costs. Remote and Hybrid Work The hybrid work policy requires a minimum of 2 office days per week.",
+      "citations": [],
+      "type": "answerable"
+    },
+    {
+      "question": "What is the name of the VP of Operations?",
+      "gold": "Dana Whitmore",
+      "answer": "Meridian Freight Org Chart (2026)\nThe VP of Operations is Dana Whitmore. Operations meeting, 2026-11-03. Operations meeting, 2026-11-17.",
+      "citations": [],
+      "type": "answerable"
+    },
+    {
+      "question": "How long is forklift certification valid?",
+      "gold": "3 years",
+      "answer": "Forklift Certification\nForklift certification is valid for 3 years. Forklift recertification requires 4 hours of practical training. Every forklift gets a walkaround inspection at the start of each shift.",
+      "citations": [],
+      "type": "answerable"
+    },
+    {
+      "question": "Which fleet gets telematics first?",
+      "gold": "the long-haul fleet",
+      "answer": "Telematics install begins with the long-haul fleet in January 2027. Attendees: Dana Whitmore, fleet manager. First aid kits are checked monthly by the safety officer.",
+      "citations": [],
+      "type": "answerable"
+    }
+  ],
+  "not_found_samples": [],
+  "tested_with": {
+    "threads_bulk_eval": 4
+  },
+  "raw_records": "docs/evidence/S0/eval/raw/bm25-top-passage.json"
+}

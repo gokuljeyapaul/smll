@@ -1,0 +1,25 @@
+{
+  "measured_on": "S0 building host, fixtures/corpus (~60 files)",
+  "chunks": 143,
+  "dim": 384,
+  "queries": 5,
+  "metric": "recall@8 vs exact brute-force cosine (set equality over top-8 ids; score ties can flip member choice under set equality)",
+  "chosen": "sqlite-vec",
+  "shipped_default": "sqlite-vec",
+  "results": [
+    {
+      "backend": "sqlite-vec",
+      "first_query_build_s": 0.0013,
+      "mean_query_s": 0.0009,
+      "retrieve_path_query_s": 4.1889,
+      "recall_at_8_vs_exact": 0.8
+    },
+    {
+      "backend": "hnswlib",
+      "first_query_build_s": 0.0307,
+      "mean_query_s": 0.0194,
+      "retrieve_path_query_s": 3.8925,
+      "recall_at_8_vs_exact": 0.4
+    }
+  ]
+}
