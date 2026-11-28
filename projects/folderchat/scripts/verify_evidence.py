@@ -47,7 +47,13 @@ def source_digest(root: pathlib.Path) -> str:
             files.append(p)
         elif p.is_dir():
             for f in sorted(p.rglob("*")):
-                if f.is_file() and "node_modules" not in f.parts and "__pycache__" not in f.parts:
+                if f.is_file() and "node_modules" not in f.parts and "__pycache__" not in f.parts \
+                        and not any(part.endswith(".egg-info") for part in f.parts):
+                    # .egg-info is pip's editable-install build artifact (created by
+                    # setup.sh's `pip install -e .`), not source; CI always runs
+                    # setup before verify, so hashing it made the source digest
+                    # environment-dependent (reproduced 2026-11-28: be47ea66 with
+                    # egg-info vs bcb72f99 without, same commit).
                     files.append(f)
     for f in sorted(set(files)):
         h.update(str(f.relative_to(root)).encode("utf-8") + b"\0")
