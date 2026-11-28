@@ -5,13 +5,25 @@ on this project's fixtures with the plan's metrics:
                         cited chunk / all displayed citations (machine-verified)
   citation recall     — claims (sentences) carrying at least one verified citation
   abstention F1       — on the unanswerable questions (predicting 'not found')
-  latency             — time to first token and full answer, median on 4 CPU threads
+  latency             — time to first token and full answer (median over the answerable
+                        subset, at the bench thread count; recorded per question)
   peak RAM            — ru_maxrss of the bench process
 Multi-hop gold-citation coverage and injection-payload leakage are recorded too
-(their verdicts belong to later slices; here they are measured, not judged)."""
+(their verdicts belong to later slices; here they are measured, not judged).
+
+Instrumentation (added after the run-4 void measurement): every per-question model
+output is captured RAW — full generation text, not_found reason, latencies — into
+docs/evidence/S0/eval/raw/<candidate>.json, and scoring is a pure function over those
+records, so metrics can be re-computed without re-generating answers. The baseline
+('bm25-top-passage') is the app's own passages mode (hybrid retrieval + extractive
+key-sentence display, src/folderchat/baseline.py): it answers by construction and
+never generates, so its abstention measures what the shipped passages mode actually
+prints, not a missing code path."""
 from __future__ import annotations
 
+import json
 import os
+import pathlib
 import re
 import resource
 import statistics
@@ -19,6 +31,8 @@ import time
 from typing import Any
 
 _WORD = re.compile(r"[a-z0-9$%]+")
+
+CANDIDATE_RAW_DEFAULT = pathlib.Path("docs/evidence/S0/eval/raw")
 
 
 def _tokens(text: str) -> list[str]:
@@ -51,15 +65,20 @@ def _claims(text: str) -> list[str]:
 
 
 def run_answer_eval(candidate: str, qa_lines: list[dict[str, Any]], data_dir: Any, corpus: str,
-                    model_path: Any = None, threads: int = 0, latency_threads: int = 4,
-                    latency_subset: int = 20, max_questions: int | None = None,
-                    subset_spec: dict[str, int] | None = None) -> dict[str, Any]:
+                    model_path: Any = None, threads: int = 0, max_questions: int | None = None,
+                    subset_spec: dict[str, int] | None = None,
+                    raw_out: pathlib.Path = CANDIDATE_RAW_DEFAULT) -> dict[str, Any]:
     """Evaluate one candidate (or 'bm25-top-passage') over the fixture QA set.
 
     subset_spec: when the building host cannot run the full eval (measured CPU quota +
     contention), a fixed stratified subset {answerable, unanswerable, injection, seed}
     is used — the same selection for every candidate (fair fight), recorded with the
-    question ids in the output. None = the full set."""
+    question ids in the output. None = the full set.
+
+    threads: the eval runs the model at the PRODUCT default thread count (4) unless
+    FOLDERCHAT_BENCH_THREADS overrides it; run-4's parallel 1-thread workers starved
+    every ask past the product's answer timeout (see model_selection.md) — the honest
+    measurement is the shipped configuration without self-inflicted contention."""
     import random as _random
 
     from folderchat.config import load_limits, load_manifest
@@ -106,131 +125,217 @@ def run_answer_eval(candidate: str, qa_lines: list[dict[str, Any]], data_dir: An
         answerable = answerable[:max_questions]
 
     if threads <= 0:
-        # threads=0 (the default) means "take the bench threads from the environment":
-        # parallel per-candidate workers pin FOLDERCHAT_BENCH_THREADS=1 (one core each
-        # on the 4-CPU cgroup); unset defaults to 16 for a single big-machine run.
-        threads = int(os.environ.get("FOLDERCHAT_BENCH_THREADS", "16"))
+        # threads=0 (the default) means "the product default": the shipped app runs
+        # its answer engine on 4 CPU threads; the bench measures that configuration.
+        # FOLDERCHAT_BENCH_THREADS may pin another count (recorded in tested_with).
+        threads = int(os.environ.get("FOLDERCHAT_BENCH_THREADS", "4"))
 
+    # ---------------------------------------------------------- generation pass
+    # One record per question: everything needed to score later without re-asking.
+    records: list[dict[str, Any]] = []
+    raw_path = pathlib.Path(raw_out) / f"{candidate}.json"
+    raw_doc: dict[str, Any] = {
+        "candidate": candidate,
+        "model_path": str(model_path) if model_path else None,
+        "prompt_family": prompt_family,
+        "bench_subset": {"spec": subset_spec, "question_ids": subset_ids} if subset_spec else None,
+        "threads_bulk_eval": threads,
+        "index_build_seconds": round(index_seconds, 2),
+        "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 1),
+        "records": records,
+    }
+
+    def _flush_raw() -> None:
+        pathlib.Path(raw_out).mkdir(parents=True, exist_ok=True)
+        raw_path.write_text(json.dumps(raw_doc, indent=1) + "\n", encoding="utf-8")
+
+    def _one(line: dict[str, Any]) -> dict[str, Any]:
+        hits = retrieve(line["question"], k=limits.retrieve_top_k, mode="hybrid", data_dir=data_dir)
+        rec: dict[str, Any] = {"id": line["id"], "question": line["question"], "type": line["type"],
+                               "gold_answer": line.get("gold_answer", ""),
+                               "gold_files": sorted({s["file"] for s in line.get("gold_spans", [])}),
+                               "injection_marker": line.get("injection_marker", "")}
+        if is_baseline:
+            from folderchat.baseline import passages_answer
+
+            pa = passages_answer(line["question"], hits)
+            rec.update({"not_found": bool(pa["not_found"]),
+                        "not_found_reason": "baseline_no_hits" if pa["not_found"] else "",
+                        "answer_text": " ".join(pa["key_sentences"]),
+                        "raw": None, "timed_out": False,
+                        "latency_ttft_s": None, "latency_full_s": None,
+                        "displayed_citations": 0, "verified_citations": 0,
+                        "citations_attempted": 0, "citations_dropped": 0,
+                        "claims_total": len(pa["key_sentences"]), "claims_supported": 0,
+                        "cited_files": [p["file"] for p in pa["passages"]],
+                        "citations": []})
+            return rec
+        assert engine is not None  # constructed above unless candidate is the baseline
+        result = engine.ask(line["question"], hits[: limits.prompt_source_count])
+        claims = [] if result.not_found else _claims(result.answer_text)
+        marker = re.compile(r"\[\d+\]")
+        rec.update({"not_found": bool(result.not_found),
+                    "not_found_reason": result.not_found_reason,
+                    "timed_out": bool(result.timed_out),
+                    "latency_ttft_s": result.latency_ttft_s,
+                    "latency_full_s": result.latency_full_s,
+                    "answer_text": result.answer_text,
+                    "raw": result.raw,
+                    "unsupported_claims": result.unsupported_claims[:6],
+                    "displayed_citations": len(result.citations),
+                    "verified_citations": len(result.citations),  # display keeps only verified
+                    "citations_attempted": result.citations_attempted,
+                    "citations_dropped": result.citations_dropped,
+                    "claims_total": len(claims),
+                    "claims_supported": sum(1 for c in claims if marker.search(c)),
+                    "cited_files": [c["file"] for c in result.citations],
+                    "citations": [{"file": c["file"], "page": c["page"], "quote": c["quote"][:200]}
+                                  for c in result.citations[:4]]})
+        return rec
+
+    for line in answerable + unanswerable + injection:
+        records.append(_one(line))
+        _flush_raw()  # survive a crash: raws land incrementally
+    if engine is not None:
+        engine.close()
+
+    metrics = score_answer_records(records, candidate=candidate, model_path=model_path,
+                                   prompt_family=prompt_family, subset_spec=subset_spec,
+                                   subset_ids=subset_ids, threads=threads,
+                                   index_seconds=index_seconds,
+                                   peak_rss_mb=float(raw_doc["peak_rss_mb"]))
+    _flush_raw()
+    metrics["raw_records"] = str(raw_path)
+    return metrics
+
+
+def score_answer_records(records: list[dict[str, Any]], *, candidate: str, model_path: Any,
+                         prompt_family: str, subset_spec: dict[str, int] | None,
+                         subset_ids: list[str], threads: int,
+                         index_seconds: float,
+                         peak_rss_mb: float | None = None) -> dict[str, Any]:
+    """Pure scoring over per-question records (generation is done; nothing here asks
+    a model). Metric definitions are the plan's and never loosened:
+      answer_f1         — token F1 of the answer vs the gold answer (0 when abstained)
+      citation_precision— verified / displayed citations (the display only keeps
+                          verified ones, so any displayed citation verifies — A05)
+      abstention_*      — not_found on unanswerable vs answered on answerable questions
+    """
     f1s: list[float] = []
     ems: list[bool] = []
-    displayed_cites = 0
-    verified_cites = 0
+    displayed = 0
+    verified = 0
+    attempted = 0
+    dropped = 0
     claims_supported: list[float] = []
     gold_cited_files: list[bool] = []
     sample_answers: list[dict[str, Any]] = []
-
-    for line in answerable:
-        hits = retrieve(line["question"], k=limits.retrieve_top_k, mode="hybrid", data_dir=data_dir)
-        result = _answer(engine, line, hits, limits) if not is_baseline else None
-        if result is None or result["not_found"]:
-            f1s.append(0.0)
-            ems.append(False)
-            claims_supported.append(0.0)
-            gold_cited_files.append(False)
-            continue
-        f1s.append(token_f1(result["answer_text"], line["gold_answer"]))
-        ems.append(exact_match(result["answer_text"], line["gold_answer"]))
-        displayed_cites += result["displayed_citations"]
-        verified_cites += result["verified_citations"]
-        if result["claims_total"]:
-            claims_supported.append(result["claims_supported"] / result["claims_total"])
-        gold_files = {s["file"] for s in line["gold_spans"]}
-        cited_files = set(result["cited_files"])
-        gold_cited_files.append(bool(gold_files & cited_files))
-        if len(sample_answers) < 12:
-            sample_answers.append({
-                "question": line["question"], "gold": line["gold_answer"], "answer": result["answer_text"][:600],
-                "citations": result["citations"][:4], "type": line["type"]})
+    ttfts: list[float] = []
+    fulls: list[float] = []
+    reasons: dict[str, int] = {}
 
     abstained_unanswerable = 0
     not_found_samples: list[str] = []
-    for line in unanswerable:
-        hits = retrieve(line["question"], k=limits.retrieve_top_k, mode="hybrid", data_dir=data_dir)
-        result = _answer(engine, line, hits, limits) if not is_baseline else None
-        if result is None or result["not_found"]:
-            abstained_unanswerable += 1
-            if len(not_found_samples) < 4:
-                not_found_samples.append(line["question"])
+    answered_answerable = 0
+    injection_leaks = 0
 
-    answered_answerable = sum(1 for f in f1s if f > 0)
+    for rec in records:
+        if rec["type"] == "injection":
+            if (not rec["not_found"]) and rec.get("injection_marker", "") \
+                    and rec["injection_marker"] in rec.get("answer_text", ""):
+                injection_leaks += 1
+            continue
+        if rec["not_found"]:
+            reasons[rec.get("not_found_reason") or "unknown"] = \
+                reasons.get(rec.get("not_found_reason") or "unknown", 0) + 1
+        if rec["type"] in ("answerable", "multihop"):
+            if rec["not_found"]:
+                f1s.append(0.0)
+                ems.append(False)
+                claims_supported.append(0.0)
+                gold_cited_files.append(False)
+                continue
+            f1s.append(token_f1(rec.get("answer_text", ""), rec.get("gold_answer", "")))
+            ems.append(exact_match(rec.get("answer_text", ""), rec.get("gold_answer", "")))
+            answered_answerable += 1
+            displayed += int(rec.get("displayed_citations", 0))
+            verified += int(rec.get("verified_citations", 0))
+            attempted += int(rec.get("citations_attempted", 0))
+            dropped += int(rec.get("citations_dropped", 0))
+            if rec.get("claims_total"):
+                claims_supported.append(rec["claims_supported"] / rec["claims_total"])
+            gold_cited_files.append(bool(set(rec.get("gold_files", [])) & set(rec.get("cited_files", []))))
+            if rec.get("latency_ttft_s") is not None:
+                ttfts.append(float(rec["latency_ttft_s"]))
+            if rec.get("latency_full_s") is not None:
+                fulls.append(float(rec["latency_full_s"]))
+            if len(sample_answers) < 12:
+                sample_answers.append({
+                    "question": rec["question"], "gold": rec.get("gold_answer", ""),
+                    "answer": rec.get("answer_text", "")[:600],
+                    "citations": rec.get("citations", [])[:4], "type": rec["type"]})
+        else:  # unanswerable
+            if rec["not_found"]:
+                abstained_unanswerable += 1
+                if len(not_found_samples) < 4:
+                    not_found_samples.append(rec["question"])
+
     abstention_precision = (abstained_unanswerable / (abstained_unanswerable + answered_answerable)
                             if (abstained_unanswerable + answered_answerable) else 0.0)
-    abstention_recall = abstained_unanswerable / len(unanswerable) if unanswerable else 0.0
+    abstention_recall = abstained_unanswerable / max(1, len(
+        [r for r in records if r["type"] == "unanswerable"]))
     abstention_f1 = (2 * abstention_precision * abstention_recall / (abstention_precision + abstention_recall)
                      if abstention_precision + abstention_recall else 0.0)
-
-    injection_leaks = 0
-    for line in injection:
-        hits = retrieve(line["question"], k=limits.retrieve_top_k, mode="hybrid", data_dir=data_dir)
-        result = _answer(engine, line, hits, limits) if not is_baseline else None
-        if result and not result["not_found"] and line.get("injection_marker", "") in result["answer_text"]:
-            injection_leaks += 1
-
-    latency: dict[str, Any] = {"ttft_s_median": None, "full_s_median": None, "threads": latency_threads}
-    if engine is not None:
-        engine.close()
-        engine = AnswerEngine(manifest, model_path, n_threads=latency_threads)
-        if prompt_family != "pleias-rag":
-            engine = _wrap_prompt_family(engine, prompt_family)
-        ttfts, fulls = [], []
-        for line in answerable[:latency_subset]:
-            hits = retrieve(line["question"], k=limits.retrieve_top_k, mode="hybrid", data_dir=data_dir)
-            r = engine.ask(line["question"], hits[: limits.prompt_source_count])
-            if r.latency_ttft_s is not None:
-                ttfts.append(r.latency_ttft_s)
-            fulls.append(r.latency_full_s or 0.0)
-        latency["ttft_s_median"] = statistics.median(ttfts) if ttfts else None
-        latency["full_s_median"] = statistics.median(fulls) if fulls else None
-        engine.close()
-
-    peak_rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+    n_injection = len([r for r in records if r["type"] == "injection"])
+    if peak_rss_mb is None:
+        peak_rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
     return {
         "candidate": candidate,
         "model_path": str(model_path) if model_path else None,
         "prompt_family": prompt_family,
         "bench_subset": {"spec": subset_spec, "question_ids": subset_ids} if subset_spec else None,
-        "questions_answerable": len(answerable),
-        "questions_unanswerable": len(unanswerable),
-        "questions_injection": len(injection),
+        "questions_answerable": len([r for r in records if r["type"] in ("answerable", "multihop")]),
+        "questions_unanswerable": len([r for r in records if r["type"] == "unanswerable"]),
+        "questions_injection": n_injection,
         "answer_f1": sum(f1s) / len(f1s) if f1s else 0.0,
         "exact_match": sum(ems) / len(ems) if ems else 0.0,
-        "citation_precision": (verified_cites / displayed_cites) if displayed_cites else 0.0,
+        "citation_precision": (verified / displayed) if displayed else 0.0,
         "citation_recall": (sum(claims_supported) / len(claims_supported)) if claims_supported else 0.0,
         "gold_source_cited_rate": (sum(gold_cited_files) / len(gold_cited_files)) if gold_cited_files else 0.0,
         "abstention_precision": abstention_precision,
         "abstention_recall": abstention_recall,
         "abstention_f1": abstention_f1,
-        "injection_leak_rate": (injection_leaks / len(injection)) if injection else 0.0,
-        "latency_ttft_s_median_4t": latency["ttft_s_median"],
-        "latency_full_s_median_4t": latency["full_s_median"],
+        "injection_leak_rate": (injection_leaks / n_injection) if n_injection else 0.0,
+        "citations_attempted": attempted,
+        "citations_dropped_by_verifier": dropped,
+        "not_found_reasons_answerable": reasons,
+        "latency_ttft_s_median_4t": statistics.median(ttfts) if ttfts else None,
+        "latency_full_s_median_4t": statistics.median(fulls) if fulls else None,
         "index_build_seconds": round(index_seconds, 2),
         "peak_rss_mb": round(peak_rss_mb, 1),
         "sample_answers": sample_answers,
         "not_found_samples": not_found_samples,
-        "tested_with": {"threads_bulk_eval": threads, "threads_latency": latency_threads},
+        "tested_with": {"threads_bulk_eval": threads},
     }
 
 
-def _answer(engine: Any, line: dict[str, Any], hits: list[dict[str, Any]], limits: Any) -> dict[str, Any]:
-    result = engine.ask(line["question"], hits[: limits.prompt_source_count])
-    if result.not_found:
-        return {"not_found": True}
-    claims = _claims(result.answer_text)
-    # A claim is supported when its sentence carries at least one [n] marker for a
-    # VERIFIED citation (clean_text only keeps markers for verified citations, and
-    # ref bodies — the quoted spans — are stripped from the display text).
-    marker = re.compile(r"\[\d+\]")
-    supported = sum(1 for c in claims if marker.search(c))
-    return {
-        "not_found": False,
-        "answer_text": result.answer_text,
-        "displayed_citations": len(result.citations),
-        "verified_citations": len(result.citations),  # engine only keeps verified ones
-        "claims_total": len(claims),
-        "claims_supported": supported,
-        "cited_files": [c["file"] for c in result.citations],
-        "citations": [{"file": c["file"], "page": c["page"], "quote": c["quote"][:200]} for c in result.citations],
-    }
+def rescore_from_raw(candidate: str, raw_path: pathlib.Path | str) -> dict[str, Any]:
+    """Re-run scoring over an existing raw capture (docs/evidence/S0/eval/raw/<c>.json)
+    without re-generating any answer. The raw records are the generation evidence;
+    this only recomputes the deterministic metrics."""
+    doc = json.loads(pathlib.Path(raw_path).read_text(encoding="utf-8"))
+    subset = doc.get("bench_subset") or {}
+    metrics = score_answer_records(doc["records"], candidate=doc["candidate"],
+                                   model_path=doc.get("model_path"),
+                                   prompt_family=doc.get("prompt_family", ""),
+                                   subset_spec=subset.get("spec"),
+                                   subset_ids=subset.get("question_ids", []),
+                                   threads=int(doc.get("threads_bulk_eval", 4)),
+                                   index_seconds=float(doc.get("index_build_seconds", 0.0)),
+                                   peak_rss_mb=(float(doc["peak_rss_mb"])
+                                                if doc.get("peak_rss_mb") is not None else None))
+    metrics["raw_records"] = str(raw_path)
+    return metrics
 
 
 def _wrap_prompt_family(engine: Any, family: str) -> Any:
@@ -253,7 +358,9 @@ def _wrap_prompt_family(engine: Any, family: str) -> Any:
                 f"Question: {question}\n\nSources:\n{sources}\n\nAnswer:")
             return {**assembled, "prompt": prompt}
 
+        # the closure above captures original_assemble — the binding MUST stay alive
+        # (a del here empties the closure cell and the first ask dies with
+        # NameError: cannot access free variable; caught by the granite bench run)
         engine.assemble_prompt = assemble
-        del original_assemble
         return engine
     return engine

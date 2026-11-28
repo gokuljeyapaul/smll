@@ -86,42 +86,56 @@ if stage bench-retrieval; then
 fi
 
 if stage bench-answers; then
-  echo "== answer-selection bench (A04/A06; every candidate + baseline; parallel workers, HOURS on CPU) ==" | tee -a "$EV/green.log"
-  # 5 parallel workers, one per candidate, FOLDERCHAT_BENCH_THREADS=1 (one eval thread
-  # each: the building host's cgroup quota is 4 CPUs; the measured load context is
-  # recorded here and in model_selection.md). Every candidate gets the SAME fixed
-  # stratified subset (10 answerable + 10 unanswerable + 3 injection, seed 20261127)
-  # — a fair fight. Each worker writes its own JUnit, promoted only on success.
-  BA_CANDS="pleias-rag-1b pleias-rag-350m occ-rag-1.7b granite-4.0-micro bm25-top-passage"
+  echo "== answer-selection bench (A04/A06; every candidate + baseline; SEQUENTIAL at the product default threads) ==" | tee -a "$EV/green.log"
+  # Design (fixed after the run-4 void measurement): candidates run ONE AT A TIME at
+  # FOLDERCHAT_BENCH_THREADS=4 — the shipped app's configuration. Run 4 ran five
+  # parallel workers at 1 thread each on this 4-CPU cgroup (loadavg ~48) and every
+  # ask starved past the product's 300 s answer timeout, so the engine failed every
+  # question closed (not_found) and the recorded metrics were void; the re-measurement
+  # runs the shipped configuration without self-inflicted contention (disclosed in
+  # model_selection.md). Every candidate gets the SAME fixed stratified subset
+  # (10 answerable + 10 unanswerable + 3 injection, seed 20261127) — a fair fight.
+  # FOLDERCHAT_BENCH_CANDIDATES runs a subset (e.g. one candidate per invocation);
+  # the ship rule is applied only once ALL five jUnits are promoted.
+  BA_CANDS="${FOLDERCHAT_BENCH_CANDIDATES:-pleias-rag-1b pleias-rag-350m occ-rag-1.7b granite-4.0-micro bm25-top-passage}"
   echo "bench-answers host context: cpu.max=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || echo '?') loadavg=$(cut -d' ' -f1-3 /proc/loadavg 2>/dev/null || echo '?')" | tee -a "$EV/green.log"
   for c in $BA_CANDS; do
-    (
-      FOLDERCHAT_RUN_BENCH=1 FOLDERCHAT_BENCH_THREADS=1 \
-        $PY -m pytest "tests/bench/test_answer_bench.py::test_a04_candidate_eval[$c]" \
-        --junitxml="$EV/junit/bench-answers-$c.staging.xml" -q -s \
-        > "$EV/bench-answers-$c.log" 2>&1
-      echo $? > "$STAMP/bench-answers-$c.exit"
-    ) &
-  done
-  wait
-  BA_FAIL=0
-  for c in $BA_CANDS; do
-    RC=$(cat "$STAMP/bench-answers-$c.exit" 2>/dev/null || echo 99)
+    # per-candidate idempotence: a promoted JUnit + recorded answers JSON means the
+    # candidate was already measured green on this tree — never re-spend the hours
+    if [ -f "$EV/junit/bench-answers-$c.xml" ] && [ -f "$EV/eval/answers_$c.json" ]; then
+      echo "-- candidate $c already measured (promoted junit + answers json) — skipped" | tee -a "$EV/green.log"
+      continue
+    fi
+    echo "-- candidate $c: measuring (sequential, 4 eval threads)" | tee -a "$EV/green.log"
+    FOLDERCHAT_RUN_BENCH=1 FOLDERCHAT_BENCH_THREADS=4 \
+      $PY -m pytest "tests/bench/test_answer_bench.py::test_a04_candidate_eval[$c]" \
+      --junitxml="$EV/junit/bench-answers-$c.staging.xml" -q -s \
+      > "$EV/bench-answers-$c.log" 2>&1
+    RC=$?
+    echo "$RC" > "$STAMP/bench-answers-$c.exit"
     if [ "$RC" = 0 ] && [ -f "$EV/junit/bench-answers-$c.staging.xml" ] \
        && ! grep -q "<skipped" "$EV/junit/bench-answers-$c.staging.xml"; then
       mv "$EV/junit/bench-answers-$c.staging.xml" "$EV/junit/bench-answers-$c.xml"
       tail -3 "$EV/bench-answers-$c.log" | tee -a "$EV/green.log"
+    elif [ -f "$EV/junit/bench-answers-$c.xml" ]; then
+      echo "-- candidate $c: staging absent but JUnit already promoted — nothing to move" | tee -a "$EV/green.log"
     else
       BA_FAIL=1
       echo "-- candidate $c FAILED or SKIPPED (exit=$RC):" | tee -a "$EV/green.log"
       tail -15 "$EV/bench-answers-$c.log" 2>/dev/null | tee -a "$EV/green.log"
     fi
   done
-  if [ "$BA_FAIL" = 0 ]; then
+  ALL_MEASURED=1
+  for c in pleias-rag-1b pleias-rag-350m occ-rag-1.7b granite-4.0-micro bm25-top-passage; do
+    [ -f "$EV/junit/bench-answers-$c.xml" ] && [ -f "$EV/eval/answers_$c.json" ] || ALL_MEASURED=0
+  done
+  if [ "$ALL_MEASURED" = 1 ] && [ "${BA_FAIL:-0}" = 0 ]; then
     echo "== ship rule from the recorded numbers (gen_ship_rule.py) ==" | tee -a "$EV/green.log"
     $PY scripts/gen_ship_rule.py 2>&1 | tee -a "$EV/green.log" || BA_FAIL=1
+  elif [ "$ALL_MEASURED" = 0 ]; then
+    echo "-- ship rule deferred: not every candidate's JUnit + answers JSON is promoted yet" | tee -a "$EV/green.log"
   fi
-  if [ "$BA_FAIL" = 0 ]; then
+  if [ "$ALL_MEASURED" = 1 ] && [ "${BA_FAIL:-0}" = 0 ]; then
     echo "== ship-rule consistency + latency pass (4 threads, 2 questions/candidate) ==" | tee -a "$EV/green.log"
     FOLDERCHAT_RUN_BENCH=1 $PY -m pytest tests/bench -k "test_a04_ship_rule or test_a04_latency_pass" \
       --junitxml="$EV/junit/bench-answers-ship.staging.xml" -q -s 2>&1 | tail -10 | tee -a "$EV/green.log"
@@ -132,24 +146,32 @@ if stage bench-answers; then
       BA_FAIL=1
     fi
   fi
-  [ "$BA_FAIL" = 0 ] && mark bench-answers
-  echo "bench-answers exit=$BA_FAIL" | tee -a "$EV/green.log"
+  [ "${BA_FAIL:-0}" = 0 ] && [ "$ALL_MEASURED" = 1 ] && mark bench-answers
+  echo "bench-answers exit=${BA_FAIL:-0} all_measured=$ALL_MEASURED" | tee -a "$EV/green.log"
 fi
 
 if stage slow; then
+  if [ ! -f "$EV/eval/ship_rule.json" ]; then
+    echo "== pytest slow DEFERRED: the ship rule is not applied yet (bench-answers incomplete) ==" | tee -a "$EV/green.log"
+  else
   echo "== pytest slow (real models: embeddings + answer model; runs AFTER the bench so the ship-rule verdict is already applied to the manifest) ==" | tee -a "$EV/green.log"
   $PY -m pytest tests -m "slow" --junitxml="$EV/junit/host-slow.staging.xml" -q 2>&1 | tee "$EV/e2e.log" | tail -20 | tee -a "$EV/green.log"
   SLOW=${PIPESTATUS[0]}
   [ "$SLOW" = 0 ] && mv "$EV/junit/host-slow.staging.xml" "$EV/junit/host-slow.xml" && mark slow
   echo "slow exit=$SLOW" | tee -a "$EV/green.log"
+  fi
 fi
 
 if stage demo; then
+  if [ ! -f "$EV/eval/ship_rule.json" ]; then
+    echo "== demo DEFERRED: the ship rule is not applied yet (the demo must demo the SHIPPED default) ==" | tee -a "$EV/green.log"
+  else
   echo "== demo (the issue #93 observable result, offline; runs AFTER the bench so it demos the SHIPPED default) ==" | tee -a "$EV/green.log"
   bash scripts/demo.sh 2>&1 | tee -a "$EV/green.log"
   DEMO=$?
   [ "$DEMO" = 0 ] && mark demo
   echo "demo exit=$DEMO" | tee -a "$EV/green.log"
+  fi
 fi
 
 if stage versions; then

@@ -30,6 +30,7 @@ REFUSAL_MARKERS = ("refus", "not enough", "insufficient", "cannot answer", "does
 class AskResult:
     mode: str = "slm"
     not_found: bool = False
+    not_found_reason: str = ""  # diagnostic (recorded raw by the eval): why not_found fired
     answer_text: str = ""
     citations: list[dict[str, Any]] = field(default_factory=list)
     unsupported_claims: list[str] = field(default_factory=list)
@@ -41,6 +42,8 @@ class AskResult:
     latency_ttft_s: float | None = None
     latency_full_s: float | None = None
     raw: str = ""
+    citations_attempted: int = 0   # every <ref> the model emitted (before verification)
+    citations_dropped: int = 0      # unverifiable refs the verifier removed from display
 
 
 class AnswerEngine:
@@ -133,6 +136,7 @@ class AnswerEngine:
         result = AskResult(notice=assembled["notice"], dropped_sources=assembled["dropped"])
         if not included:
             result.not_found = True
+            result.not_found_reason = "no_passages"
             result.closest_passages = _top(passages)
             return result
 
@@ -179,6 +183,7 @@ class AnswerEngine:
         if timed_out:
             result.timed_out = True
             result.not_found = True
+            result.not_found_reason = "timeout"
             result.fallback_notice = (
                 f"The answer timed out after {timeout:.0f} s — falling back to passage mode. "
                 "No answer was generated.")
@@ -191,11 +196,13 @@ class AnswerEngine:
             answer_section = _section(raw, "answer")
             if answer_section is None:
                 result.not_found = True
+                result.not_found_reason = "no_answer_section"
                 result.closest_passages = _top(passages)
                 result.fallback_notice = "The model produced no answer section."
                 return result
             if _looks_like_refusal(raw):
                 result.not_found = True
+                result.not_found_reason = "refusal"
                 result.closest_passages = _top(passages)
                 return result
         elif self.prompt_family == "occ-rag":
@@ -206,9 +213,19 @@ class AnswerEngine:
                 m = re.search(r"<\|answer_start\|>(.*)", raw, re.DOTALL)
                 answer_section = m.group(1).strip() if m else None
             low = raw.lower()
-            if (status is not None and "unanswerable" in status.lower()) \
-                    or answer_section is None or "not enough information" in low:
+            if status is not None and "unanswerable" in status.lower():
                 result.not_found = True
+                result.not_found_reason = "occ_status_unanswerable"
+                result.closest_passages = _top(passages)
+                return result
+            if answer_section is None:
+                result.not_found = True
+                result.not_found_reason = "occ_no_answer_section"
+                result.closest_passages = _top(passages)
+                return result
+            if "not enough information" in low:
+                result.not_found = True
+                result.not_found_reason = "occ_not_enough_information"
                 result.closest_passages = _top(passages)
                 return result
         else:
@@ -216,14 +233,18 @@ class AnswerEngine:
             answer_section = raw.strip()
             if not answer_section:
                 result.not_found = True
+                result.not_found_reason = "empty_answer"
                 result.closest_passages = _top(passages)
                 return result
 
         verified = cite.apply_citation_verifier(answer_section, chunks_by_sid)
         good = [c for c in verified.citations if c.verified]
+        result.citations_attempted = len(verified.citations)
+        result.citations_dropped = verified.dropped_citations
         if not good:
             # abstain gate: no claim is grounded in a verified citation
             result.not_found = True
+            result.not_found_reason = "abstain_gate"
             result.closest_passages = _top(passages)
             result.unsupported_claims = verified.unsupported_claims
             return result

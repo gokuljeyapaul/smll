@@ -152,6 +152,12 @@ def main() -> int:
             a06["notes"] = (f"'Not found' + closest passages verified in the CLI; abstention F1 of the "
                             f"shipped default ({default_name}) = {abst_f1:.3f} "
                             "(bar >= 0.80 NOT met — numbers published, PARTIAL per the plan).")
+            if not winner:
+                a06["notes"] += (" Passages mode is the shipped default: it never generates an answer "
+                                "and never fabricates (asserted by the CLI test), but it does not print "
+                                "'not found' either, so the shipped default's abstention F1 is 0.000 by "
+                                "the plan's metric; the SLM candidates' measured abstention is published "
+                                "in eval/answers_*.json.")
     acceptance["A06"] = a06
 
     a24 = ref("host-fast.xml", "test_question_over_limit_refused_with_specific_reason",
