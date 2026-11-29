@@ -248,7 +248,6 @@ def _drive(args: Any) -> int:
 
     if args.drive_cmd == "add":
         from folderchat.config import data_dir, load_limits
-        from folderchat.embedder import load_embedder
 
         folder = args.folder
         if folder is None:
@@ -266,9 +265,11 @@ def _drive(args: Any) -> int:
         conn = None
         try:
             from folderchat import db
+            from folderchat.embedder import load_embedder
 
-            conn = db.open_db(data_dir())
-            report = drive.add_synced_source(conn, load_embedder(), pathlib.Path(folder), limits)
+            embedder = load_embedder()
+            conn = db.open_db(data_dir(), dim=embedder.dim)
+            report = drive.add_synced_source(conn, embedder, pathlib.Path(folder), limits)
         except drive.AddError as e:
             print(f"add failed: {e}", file=sys.stderr)
             return 1

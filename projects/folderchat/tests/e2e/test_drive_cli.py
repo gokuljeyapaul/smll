@@ -53,7 +53,7 @@ def test_drive_detect_fake_home(tmp_path):
 def test_drive_detect_offers_nothing_when_absent(tmp_path):
     r = _run(tmp_path / "data", ["drive", "detect", "--home", str(tmp_path / "nohome")])
     assert r.returncode == 0, r.stderr
-    assert "no synced Google Drive folder" in r.stdout.lower(), r.stdout
+    assert "no synced google drive folder" in r.stdout.lower(), r.stdout
 
 
 def test_drive_add_indexes_and_lists_shortcuts(work):
