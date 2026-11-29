@@ -187,3 +187,40 @@ def pw_browser():
         browser = pw.chromium.launch()
         yield browser
         browser.close()
+
+
+# --------------------------------------------------------------------------- S2
+DRIVE_MIRROR = FIXTURES / "drive_synced" / "mirror" / "GoogleDrive-fixture@example.com"
+DRIVE_CONTRACTS = FIXTURES / "drive_contracts"
+
+
+@pytest.fixture(scope="session")
+def shared_embedder():
+    """The real pinned embedding model, loaded ONCE for the Drive unit tests.
+
+    Sync behaviour may never be stubbed (AGENTS: stubs are not evidence for
+    sync), so these tests run the real embedder; sharing one loaded instance
+    keeps the Drive suite inside the CI budget."""
+    from folderchat.embedder import load_embedder
+
+    return load_embedder()
+
+
+@pytest.fixture
+def drive_root(tmp_path):
+    """A mutable copy of the synthetic Drive for desktop mirror fixture."""
+    import shutil
+
+    dst = tmp_path / "GoogleDrive-fixture@example.com"
+    shutil.copytree(DRIVE_MIRROR, dst)
+    return dst
+
+
+@pytest.fixture
+def mem_keyring():
+    """An in-memory keyring backend installed as the process backend (test-only)."""
+    from tests.fake_drive import MemoryKeyring
+
+    mk = MemoryKeyring()
+    mk.install()
+    return mk

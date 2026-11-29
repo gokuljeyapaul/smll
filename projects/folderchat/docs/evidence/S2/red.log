@@ -1,0 +1,64 @@
+# S2 RED evidence — real commands, real output, 2026-11-29T01:59:56Z
+
+## $ .venv/bin/python -m pytest tests -m fast --ignore-glob="**/test_drive_*.py" -q
+## (the S0+S1 regression must stay green while the S2 behaviour is still missing)
+......................................                                   [100%]
+38 passed, 54 deselected in 44.57s
+regression-fast exit: 0 (expected 0: S0+S1 stay intact at S2 RED)
+
+## $ .venv/bin/python -m pytest tests/unit/test_drive_share.py tests/unit/test_drive_sync.py tests/unit/test_drive_contract.py tests/unit/test_drive_audit.py tests/unit/test_drive_connect.py -q
+FAILED tests/unit/test_drive_sync.py::test_sync_new_file_indexes_it - ImportE...
+FAILED tests/unit/test_drive_sync.py::test_sync_unshared_file_purged_and_never_cited
+FAILED tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed
+FAILED tests/unit/test_drive_sync.py::test_sync_unchanged_full_run_reembeds_nothing
+FAILED tests/unit/test_drive_sync.py::test_direct_connection_wins_no_double_index
+FAILED tests/unit/test_drive_contract.py::test_files_list_paginates_every_file_once
+FAILED tests/unit/test_drive_contract.py::test_export_google_doc_sheet_slides
+FAILED tests/unit/test_drive_contract.py::test_download_plain_file - ImportEr...
+FAILED tests/unit/test_drive_contract.py::test_permissions_recorded - ImportE...
+FAILED tests/unit/test_drive_contract.py::test_401_refreshes_token_and_retries
+FAILED tests/unit/test_drive_contract.py::test_429_backoff_honours_retry_after
+FAILED tests/unit/test_drive_contract.py::test_persistent_403_fails_closed - ...
+FAILED tests/unit/test_drive_audit.py::test_only_read_only_drive_scopes_in_source
+FAILED tests/unit/test_drive_audit.py::test_audit_catches_a_seeded_violation
+FAILED tests/unit/test_drive_audit.py::test_drive_http_calls_are_get_only_and_token_post_only
+FAILED tests/unit/test_drive_audit.py::test_dependencies_contain_no_drive_sdk
+FAILED tests/unit/test_drive_connect.py::test_load_client_secrets_env - Impor...
+FAILED tests/unit/test_drive_connect.py::test_load_client_secrets_absent - Im...
+FAILED tests/unit/test_drive_connect.py::test_connect_refused_without_client_config
+FAILED tests/unit/test_drive_connect.py::test_auth_url_requests_read_only_scope
+FAILED tests/unit/test_drive_connect.py::test_code_exchange_stores_token - Im...
+FAILED tests/unit/test_drive_connect.py::test_token_store_requires_usable_keyring
+FAILED tests/unit/test_drive_connect.py::test_token_store_roundtrip_and_delete
+FAILED tests/unit/test_drive_connect.py::test_reset_purges_stored_tokens - Im...
+43 failed, 2 passed, 1 warning, 5 errors in 16.04s
+S2 unit exit: 1 (expected non-zero: the Drive capability is missing)
+
+## $ .venv/bin/python -m pytest tests/e2e/test_drive_cli.py tests/integration/test_drive_web.py tests/e2e/web/test_drive_flows.py -q
+ERROR tests/e2e/web/test_drive_flows.py::test_a26_citation_of_synced_drive_file_opens_viewer
+ERROR tests/e2e/web/test_drive_flows.py::test_share_text_uses_readable_drive_location
+ERROR tests/e2e/web/test_drive_flows.py::test_sync_unshare_then_gone_in_browser
+ERROR tests/e2e/web/test_drive_flows.py::test_sync_status_shows_last_synced
+FAILED tests/e2e/test_drive_cli.py::test_drive_detect_fake_home - AssertionEr...
+FAILED tests/e2e/test_drive_cli.py::test_drive_detect_offers_nothing_when_absent
+FAILED tests/e2e/test_drive_cli.py::test_drive_add_indexes_and_lists_shortcuts
+FAILED tests/e2e/test_drive_cli.py::test_drive_add_refuses_missing_folder - A...
+FAILED tests/e2e/test_drive_cli.py::test_drive_add_auto_detect_absent - Asser...
+FAILED tests/e2e/test_drive_cli.py::test_drive_status_shows_source - Assertio...
+FAILED tests/e2e/test_drive_cli.py::test_drive_connect_refused_without_client_config
+FAILED tests/e2e/test_drive_cli.py::test_ask_spans_local_and_drive - Assertio...
+FAILED tests/e2e/test_drive_cli.py::test_unshared_file_disappears_from_answers_after_sync
+FAILED tests/e2e/test_drive_cli.py::test_reset_clears_index_and_uploads_keeps_models
+FAILED tests/e2e/test_drive_cli.py::test_reset_models_flag_deletes_models - A...
+FAILED tests/integration/test_drive_web.py::test_sources_page_offers_synced_drive_and_hides_direct
+FAILED tests/integration/test_drive_web.py::test_sources_page_lists_shortcuts_with_reason_and_link
+FAILED tests/integration/test_drive_web.py::test_sync_now_updates_status - As...
+FAILED tests/integration/test_drive_web.py::test_ask_cites_synced_drive_file_with_readable_location
+FAILED tests/integration/test_drive_web.py::test_viewer_shows_drive_location
+FAILED tests/integration/test_drive_web.py::test_unshared_file_gone_from_web_after_sync
+FAILED tests/integration/test_drive_web.py::test_remove_synced_source_purges
+FAILED tests/integration/test_drive_web.py::test_add_synced_via_http_and_later_reset
+FAILED tests/integration/test_drive_web.py::test_direct_connect_hidden_even_when_posted_without_config
+20 failed, 5 errors in 37.69s
+S2 e2e exit: 1 (expected non-zero: no Drive CLI, no Drive web surface)
+EXIT CODE: 1
