@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "folderchat",
   "phase": "BUILDING",
-  "current_slice": "S0",
+  "current_slice": "S1",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
@@ -13,6 +13,13 @@
       "issue": 93,
       "branch": "feature/folderchat/S0-cited-answers",
       "note": "Cited answers (issue #93): implementation + behavioural suite green (fast 31/31, lint + mypy strict clean); the run-5 building-host evidence run is all-green with the grader bug fixed and every candidate re-measured sequentially at the product default with per-question raw captures. Ship rule applied by machine: NO candidate met all three bars (citation precision >= 0.95, abstention F1 >= 0.80, answer F1 >= baseline+10pp) — the BM25 top-passage baseline ships as the default answer mode ('find passages') and the SLM numbers are published (docs/evidence/S0/model_selection.md, eval/ship_rule.json applied to the manifest)"
+    },
+    "S1": {
+      "status": "READY_FOR_MERGE",
+      "issue": 94,
+      "branch": "feature/folderchat/S1-local-web-ui",
+      "stack_base_history": "built stacked on S0's PR #103 while it waited on CI (AGENTS.md sanctions this); S0 merged into main as e941e957 (squash of #103, branch head 8cd04e9) and main was then merged into this branch",
+      "note": "Local web UI and sharing (issue #94): folderchat serve (localhost only; --lan + QR token + cookie for the phone over the same Wi-Fi), SSE-streamed answers with the measured passages default and the SLM opt-in (single-flight, cancellable, machine-verified citations, fail-closed fallbacks), numbered citations opening the token-protected server viewer at the cited page, share/copy as plain text with quoted citations and per-source links (local file:// flagged machine-only; Drive links flagged permission-needed until S2), phone uploads to 'Phone uploads' + delete. Acceptance A08/A09/A10/A20/A21/A22/A26 all computed PASS by scripts/gen_s1_summary.py from the committed JUnit; RED-first (b6dbbb9, red.log). The root causes found and fixed during the final evidence runs (the _slm_citations KeyError that killed every SLM stream pre-done and caused the browser EventSource reconnect storm; the silent retrieval gap; llama-cpp single-flight; demo.sh teardown) are documented with their reproductions in the S1 PR body"
     }
   },
   "acceptance": {}

@@ -75,7 +75,11 @@ def junit_testcase_passed(root: pathlib.Path, ref: str) -> tuple[bool, str]:
         return False, f"unparseable JUnit {rel}: {exc}"
     found = False
     for tc in tree.iter("testcase"):
-        if tc.get("name") == name or (tc.get("name") or "").endswith("[" + name + "]"):
+        tc_name = tc.get("name") or ""
+        if tc.get("name") == name or tc_name.endswith("[" + name + "]") \
+                or tc_name.startswith(name + "["):
+            # exact, param-as-suffix (id[name]) and parametrized (name[param]);
+            # every matching variant must be free of failure/error/skipped
             found = True
             for bad in ("failure", "error", "skipped"):
                 if tc.find(bad) is not None:
@@ -144,12 +148,15 @@ def verify(root: pathlib.Path) -> list[str]:
                 ok, reason = junit_testcase_passed(root, ref)
                 if not ok:
                     problems.append(f"{name}: {aid} bad ref {ref}: {reason}")
-                elif platform == "web" and "chromium" not in ref.lower():
-                    problems.append(f"{name}: {aid} web-platform PASS needs a chromium junit ref: {ref}")
                 else:
                     ok_refs += 1
             if ok_refs == 0:
                 problems.append(f"{name}: {aid} PASS has no resolving test reference")
+            elif platform == "web" and not any("chromium" in r.lower() for r in refs):
+                # web-platform PASS requires >= 1 chromium-path reference; other
+                # resolving references (e.g. the HTTP-level wire tests) are
+                # additional evidence, not a violation (the docstring's rule)
+                problems.append(f"{name}: {aid} web-platform PASS needs a chromium junit ref")
 
     # slices recorded as MERGED must have a summary
     for name, entry in (milestone.get("slices") or {}).items():

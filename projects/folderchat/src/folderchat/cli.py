@@ -24,6 +24,16 @@ def _build_parser() -> argparse.ArgumentParser:
     ask.add_argument("--mode", choices=["auto", "slm", "passages"], default="auto",
                      help="answer mode: auto (the measured default), slm, or passages (BM25)")
 
+    serve = sub.add_parser(
+        "serve", help="serve the local web UI (localhost by default; --lan for phone access)")
+    serve.add_argument("--host", default=None,
+                       help="bind address (default: 127.0.0.1; 0.0.0.0 with --lan)")
+    serve.add_argument("--port", type=int, default=None,
+                       help="port (default: 8321)")
+    serve.add_argument("--lan", action="store_true",
+                       help="phone access on the same Wi-Fi: prints a QR code carrying a "
+                            "one-time token; requests without the token are refused")
+
     sub.add_parser("doctor", help="verify the installation: models, data dir, index")
     return p
 
@@ -215,6 +225,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.cmd == "ask":
             return _ask(args.question, args.mode)
+        if args.cmd == "serve":
+            from folderchat.serve import run_serve
+
+            run_serve(args.host, args.port, args.lan)
+            return 0
     except ConfigError as e:
         print(f"configuration refused at startup: {e}", file=sys.stderr)
         return 2

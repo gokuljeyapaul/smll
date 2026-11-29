@@ -1,0 +1,84 @@
+== lint: ruff + mypy ==
+All checks passed!
+Success: no issues found in 18 source files
+ruff=0 mypy=0
+== chromium: the SLM opt-in UI trio (owner-directed measured-budget pattern) ==
+host context: cpu.max=400000 100000 loadavg=11.54 16.76 22.39 date=2026-11-28T22:56:04Z
+--- slm_server_default server output (5 lines; last 40) ---
+srv| 
+srv| Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+srv| Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4220.35it/s]
+srv| /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+srv|   dim = self._model.get_sentence_embedding_dimension()
+--- slm_server_budget server output (5 lines; last 40) ---
+srv| 
+srv| Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+srv| Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2313.94it/s]
+srv| /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+srv|   dim = self._model.get_sentence_embedding_dimension()
+=========================== short test summary info ============================
+FAILED tests/e2e/web/test_slm_stream.py::test_s1_ui_default_budget_selects_from_measurement
+1 failed, 2 passed in 1710.39s (0:28:30)
+chromium-slm exit=1 (real SLM asks; hours under co-tenant load)
+== demo (issue #94 observable result in a real browser; O02 artifacts) ==
+demo: phase=BUILDING
+== folderchat add fixtures/corpus ==
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2977.84it/s]
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = self._model.get_sentence_embedding_dimension()
+Indexed 48 files (143 chunks) from /opt/data/workspace/smll/projects/folderchat/fixtures/corpus.
+Skipped 4:
+  department_budgets_2026.csv — unsupported format: .csv
+  empty_note.txt — no extractable text
+  legacy_data.xyz — unsupported format: .xyz
+  secrets_encrypted.pdf — encrypted or password-protected PDF
+
+== folderchat serve (localhost) ==
+serving on http://127.0.0.1:51389
+
+== browser demo (Chromium: ask, stream, open the source, share) ==
+[phone-390x844] asked: 'What is the travel reimbursement limit?'
+[phone-390x844] citations rendered, source opened at http://127.0.0.1:51389/view/132
+[phone-390x844] share text (3820 chars) copied to clipboard
+[desktop-1280x800] asked: 'What is the travel reimbursement limit?'
+[desktop-1280x800] citations rendered, source opened at http://127.0.0.1:51389/view/132
+[desktop-1280x800] share text (3820 chars) copied to clipboard
+[saved] /opt/data/workspace/smll/projects/folderchat/docs/evidence/S1/owner/shared-text-sample.txt
+[saved] ui-phone-390x844-answer.png / ui-phone-390x844-viewer.png
+[saved] ui-desktop-1280x800-answer.png / ui-desktop-1280x800-viewer.png
+demo exit=1
+== chromium: the SLM opt-in UI trio (owner-directed measured-budget pattern) ==
+host context: cpu.max=400000 100000 loadavg=16.90 21.34 23.44 date=2026-11-28T23:35:42Z
+...                                                                      [100%]
+3 passed in 1534.01s (0:25:34)
+chromium-slm exit=0 (real SLM asks; hours under co-tenant load)
+== demo (issue #94 observable result in a real browser; O02 artifacts) ==
+demo: phase=BUILDING
+== folderchat add fixtures/corpus ==
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5877.64it/s]
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = self._model.get_sentence_embedding_dimension()
+Indexed 48 files (143 chunks) from /opt/data/workspace/smll/projects/folderchat/fixtures/corpus.
+Skipped 4:
+  department_budgets_2026.csv — unsupported format: .csv
+  empty_note.txt — no extractable text
+  legacy_data.xyz — unsupported format: .xyz
+  secrets_encrypted.pdf — encrypted or password-protected PDF
+
+== folderchat serve (localhost) ==
+serving on http://127.0.0.1:50497
+
+== browser demo (Chromium: ask, stream, open the source, share) ==
+[phone-390x844] asked: 'What is the travel reimbursement limit?'
+[phone-390x844] citations rendered, source opened at http://127.0.0.1:50497/view/132
+[phone-390x844] share text (3820 chars) copied to clipboard
+[desktop-1280x800] asked: 'What is the travel reimbursement limit?'
+[desktop-1280x800] citations rendered, source opened at http://127.0.0.1:50497/view/132
+[desktop-1280x800] share text (3820 chars) copied to clipboard
+[saved] /opt/data/workspace/smll/projects/folderchat/docs/evidence/S1/owner/shared-text-sample.txt
+[saved] ui-phone-390x844-answer.png / ui-phone-390x844-viewer.png
+[saved] ui-desktop-1280x800-answer.png / ui-desktop-1280x800-viewer.png
+demo: server stopped (exit trap)
+demo: pipeline rc=0 (server stop via exit trap; log: docs/evidence/S1/demo.log)
+demo: OK (log: docs/evidence/S1/demo.log)
+demo exit=0

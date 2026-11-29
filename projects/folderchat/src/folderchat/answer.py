@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -127,8 +128,12 @@ class AnswerEngine:
 
     # ------------------------------------------------------------- answering
     def ask(self, question: str, passages: list[dict[str, Any]], *, timeout_s: float | None = None,
-            mode: str = "slm") -> AskResult:
-        """Answer a question from the retrieved passages (A04/A05/A06 core path)."""
+            mode: str = "slm", on_token: Callable[[str], None] | None = None) -> AskResult:
+        """Answer a question from the retrieved passages (A04/A05/A06 core path).
+
+        on_token: optional callback fired per detokenized generation piece — the
+        web UI's SSE stream (S1) passes one to stream tokens to the browser as
+        they are produced; None keeps the S0 CLI behaviour untouched."""
         timeout = float(timeout_s) if timeout_s is not None else self.timeout_s
         assembled = self.assemble_prompt(question, passages)
         included = assembled["included"]
@@ -176,6 +181,8 @@ class AnswerEngine:
                 if piece in stop_pieces:
                     break
                 pieces.append(piece)
+                if on_token is not None:
+                    on_token(piece)
         except Exception:  # noqa: BLE001 — any generation failure fails closed to passages
             timed_out = True
         result.latency_ttft_s = ttft

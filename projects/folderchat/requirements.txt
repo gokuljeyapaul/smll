@@ -19,4 +19,13 @@ pytest==9.2.0
 ruff==0.17.6
 mypy==2.4.1
 types-PyYAML==6.0.12.20261122
+
+# S1 (local web UI + sharing): FastAPI + HTMX (vendored, see src/folderchat/static/vendor/),
+# uvicorn server, terminal QR for `serve --lan`, Playwright Chromium for web e2e.
+# playwright==1.65.2 wants browser revision chromium-1255 (also pinned by this version).
+fastapi==0.165.0
+uvicorn==0.55.0
+python-multipart==0.0.34
+qrcode==8.2
+playwright==1.65.2
 gguf==0.19.0  # directly imported by scripts/fetch_model.py (GGUF metadata read/patch)

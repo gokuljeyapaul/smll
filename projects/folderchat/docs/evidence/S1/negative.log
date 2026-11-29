@@ -1,0 +1,19 @@
+== negative controls (expected == observed; PASS == the refusal worked) ==
+-- viewer for a non-indexed chunk (localhost): EXPECTED 404 | OBSERVED 404 | PASS
+-- mutating POST without the app header: EXPECTED 403 | OBSERVED 403 | PASS
+-- upload of an unsupported type refused: EXPECTED True | OBSERVED True | PASS
+-- upload over the 50 MB limit refused with the specific numbers: EXPECTED True | OBSERVED True | PASS
+-- --lan request without the token refused: EXPECTED 403 | OBSERVED 403 | PASS
+-- --lan request with a wrong token refused: EXPECTED 403 | OBSERVED 403 | PASS
+-- --lan tokenless upload refused: EXPECTED 403 | OBSERVED 403 | PASS
+negative probes: ALL PASS
+-- S0 CLI controls (re-verified on this tree) --
+-- folderchat ask <1001 chars>  EXPECTED exit=2  OBSERVED exit=2
+Question too long: 1001 > 1000 characters.
+-- pytest negative suite --
+tests/negative/test_negative.py::test_a24_timeout_falls_back_to_passage_mode
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+6 passed, 1 warning in 517.64s (0:08:37)
