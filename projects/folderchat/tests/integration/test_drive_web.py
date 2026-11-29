@@ -45,10 +45,10 @@ def drive_server(tmp_path_factory):
         stop_server(state["srv"])
 
 
-def _post(srv, path, form: dict):
+def _post(srv, path, form: dict, timeout: float = 600):
     body = urllib.parse.urlencode(form).encode()
     return http_post(srv.url(path), body, "application/x-www-form-urlencoded",
-                     headers={"X-Folderchat": "1"})
+                     headers={"X-Folderchat": "1"}, timeout=timeout)
 
 
 def test_sources_page_offers_synced_drive_and_hides_direct(drive_server):
@@ -155,7 +155,11 @@ def test_add_synced_via_http_and_later_reset(tmp_path):
         assert status == 200, body[:400]
         assert "cleared" in body.lower(), body[:600]
         status, body, _ = http_get(srv.url("/sources"))
-        assert "Google Drive (synced folder)" not in body, "reset must leave no sources behind"
+        # the always-present Drive OFFER card may remain (it is the way in),
+        # but the source itself must be gone: no files, no rows, no sync status
+        assert "expense_policy.md" not in body.lower(), "reset must leave no sources behind"
+        assert "Last synced" not in body and "Remove folder" not in body, \
+            "reset must leave no source rows behind"
         assert not (data_dir / "index.db").exists() or _sources_empty(data_dir)
     finally:
         stop_server(srv)

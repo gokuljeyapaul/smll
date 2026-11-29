@@ -253,9 +253,12 @@ def _drive(args: Any) -> int:
         if folder is None:
             found = drive.detect_synced_drive_folders()
             if not found:
-                print("add failed: no synced Google Drive folder found at the default "
-                      "locations — pass the folder path explicitly (Drive for desktop "
-                      "mirrors My Drive into a normal folder).", file=sys.stderr)
+                print("no synced Google Drive folder found at the default locations "
+                      "(macOS: ~/Library/CloudStorage/GoogleDrive-*; Windows: the Drive "
+                      "for desktop drive letter). Pass the folder path explicitly: "
+                      "folderchat drive add <folder> (Drive for desktop mirrors My "
+                      "Drive into a normal folder).")
+                print("add failed: no synced Google Drive folder found", file=sys.stderr)
                 return 1
             folder = str(found[0])
             if len(found) > 1:

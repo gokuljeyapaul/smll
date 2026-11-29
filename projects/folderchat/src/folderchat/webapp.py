@@ -24,7 +24,7 @@ from collections.abc import Callable, Generator, Iterator
 from dataclasses import dataclass
 from typing import Annotated, Any
 
-from fastapi import FastAPI, File, Request, UploadFile
+from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -604,7 +604,8 @@ def _uploads_fragment(data_dir: pathlib.Path, flash: str = "", flash_kind: str =
 
 
 def _viewer_page(row: Any, siblings: list[Any]) -> str:
-    _, text, page, heading, _, relpath, src_path, kind, _file_id = row
+    chunk_id, page, heading, relpath = row[0], row[2], row[3], row[5]
+    src_path, kind = str(row[6]), str(row[7])
     row_drive_link = row[9] if len(row) > 9 else None
     row_drive_location = row[10] if len(row) > 10 else None
     meta = _esc(relpath)
@@ -615,8 +616,8 @@ def _viewer_page(row: Any, siblings: list[Any]) -> str:
     meta += f" &middot; source: {_esc(_source_display(kind, str(src_path)))}"
     cards = []
     for sib_id, sib_text, sib_page, sib_heading in siblings:
-        cls = "chunk cited" if sib_id == row[0] else "chunk"
-        ident = 'id="cited"' if sib_id == row[0] else ""
+        cls = "chunk cited" if sib_id == chunk_id else "chunk"
+        ident = 'id="cited"' if sib_id == chunk_id else ""
         anchor = f", p. {int(sib_page)}" if sib_page is not None else (
             f" — {_esc(sib_heading)}" if sib_heading else "")
         cards.append(f'<div class="{cls}" {ident}><a class="cite-link" href="/view/{sib_id}">'
@@ -727,7 +728,7 @@ def create_app(settings: WebSettings) -> FastAPI:
         return HTMLResponse(_sources_fragment(settings.data_dir))
 
     @app.post("/drive/add-synced", response_class=HTMLResponse)
-    def drive_add_synced(path: str = "") -> HTMLResponse:
+    def drive_add_synced(path: str = Form("")) -> HTMLResponse:
         """(a) The zero-setup synced Drive folder (D3): add it from the UI."""
         import pathlib
 

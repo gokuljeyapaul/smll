@@ -63,9 +63,9 @@ if stage negative; then
 fi
 
 if stage host-slow; then
-  log "== pytest host-slow (S0 regression trio + S1 serve/http behaviours; real models) =="
+  log "== pytest host-slow (S0 regression trio + S1 serve/http behaviours + the S2 Drive CLI/e2e flows; real models) =="
   hostctx | tee -a "$EV/green.log"
-  $PY -m pytest tests/integration tests/e2e/test_cli.py tests/e2e/test_serve.py -m "slow" \
+  $PY -m pytest tests/integration tests/e2e/test_cli.py tests/e2e/test_serve.py tests/e2e/test_drive_cli.py -m "slow" \
     --junitxml="$EV/junit/host-slow.staging.xml" -q 2>&1 | tee "$EV/slow-host.log" | tail -15 | tee -a "$EV/green.log"
   SLOW=${PIPESTATUS[0]}
   [ "$SLOW" = 0 ] && mv "$EV/junit/host-slow.staging.xml" "$EV/junit/host-slow.xml" && mark host-slow
