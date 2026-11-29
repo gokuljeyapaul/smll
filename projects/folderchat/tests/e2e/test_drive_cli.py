@@ -18,7 +18,7 @@ import pytest
 
 from tests.conftest import DRIVE_MIRROR
 
-PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[1]
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
 PER_DIEM_Q = "What is the per-diem meal reimbursement limit?"
 ACME_Q = "When does the ACME master services agreement renew?"
 

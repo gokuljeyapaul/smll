@@ -177,23 +177,29 @@ def _engine(limits: Any) -> Any:
 
 
 def _hits_enriched(data_dir: pathlib.Path, hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Add abs_path + source kind to each retrieved hit (for share links)."""
+    """Add abs_path + source kind + Drive link/location to each retrieved hit
+    (for share links and the viewer)."""
     if not hits:
         return hits
     conn = db.open_db(data_dir)
     try:
         marks = ",".join("?" * len(hits))
         rows = conn.execute(
-            f"SELECT c.id, s.path, s.kind FROM chunks c JOIN files f ON c.file_id=f.id "
-            f"JOIN sources s ON f.source_id=s.id WHERE c.id IN ({marks})",
+            f"SELECT c.id, s.path, s.kind, f.drive_link, f.drive_location FROM chunks c "
+            f"JOIN files f ON c.file_id=f.id JOIN sources s ON f.source_id=s.id "
+            f"WHERE c.id IN ({marks})",
             [h["chunk_id"] for h in hits]).fetchall()
-        by_chunk = {int(r[0]): (r[1], r[2]) for r in rows}
+        by_chunk = {int(r[0]): (r[1], r[2], r[3], r[4]) for r in rows}
     finally:
         conn.close()
     for h in hits:
-        src_path, kind = by_chunk.get(h["chunk_id"], (None, None))
+        src_path, kind, drive_link, drive_location = by_chunk.get(h["chunk_id"], (None, None, None, None))
         h["abs_path"] = f"{src_path}/{h['file']}" if src_path else h["file"]
         h["source_kind"] = kind
+        if drive_link:
+            h["drive_link"] = str(drive_link)
+        if drive_location:
+            h["drive_location"] = str(drive_location)
     return hits
 
 
@@ -405,7 +411,15 @@ def _render_slm_result(question: str, hits: list[dict[str, Any]],
 # sources + uploads fragments
 # --------------------------------------------------------------------------
 def _source_display(kind: str, path: str) -> str:
-    return "Phone uploads" if kind == "uploads" else path
+    if kind == "uploads":
+        return "Phone uploads"
+    from folderchat.drive import DIRECT_DISPLAY, SYNCED_DISPLAY
+
+    if kind == "drive_synced":
+        return SYNCED_DISPLAY
+    if kind == "drive_direct":
+        return DIRECT_DISPLAY
+    return path
 
 
 def _delete_form(target: str, confirm: str, label: str, area: str) -> str:
@@ -414,25 +428,113 @@ def _delete_form(target: str, confirm: str, label: str, area: str) -> str:
             f'<button class="btn upload-delete" type="submit">{label}</button></form>')
 
 
+def _drive_card(data_dir: pathlib.Path) -> str:
+    """The Google Drive section (D3): the synced Drive for desktop folder is
+    the default, zero-setup way in; the direct connection appears only when
+    the owner configured an OAuth client (A25)."""
+    from folderchat.drive import SECRETS_ENV, detect_synced_drive_folders
+
+    detected = detect_synced_drive_folders()
+    det_html = ""
+    if detected:
+        det_html = ('<p class="drive-detected">Detected: <code class="path">'
+                    + "</code> <code class=\"path\">".join(_esc(str(p)) for p in detected)
+                    + "</code></p>")
+    connect_html: str
+    try:
+        from folderchat.drive import load_client_secrets
+
+        configured = load_client_secrets() is not None
+    except Exception:  # noqa: BLE001 — a bad config path must not break the page
+        configured = False
+    if configured:
+        connect_html = ('<form hx-post="/drive/connect" ' + _HXH +
+                        ' hx-target="#drive-area" hx-swap="outerHTML">'
+                        '<button class="btn ghost" type="submit">Sign in to Google Drive '
+                        'directly</button></form>'
+                        '<p class="mode-note">The direct connection is optional and '
+                        'read-only; it also indexes Google Docs text and files shared '
+                        'with you.</p>')
+    else:
+        connect_html = ('<p class="mode-note">Optional direct Drive sign-in needs an OAuth '
+                        'client config from the owner (' + _esc(SECRETS_ENV) +
+                        '); it is not configured here. The synced folder above needs no '
+                        'sign-in.</p>')
+    return (
+        '<section class="card" id="drive-area"><h2>Google Drive</h2>'
+        "<p>Add your Google Drive (synced folder) — Google's own Drive for desktop app "
+        "mirrors My Drive into a normal folder; folderchat indexes it like any local "
+        "folder, with no sign-in.</p>"
+        f"{det_html}"
+        '<form hx-post="/drive/add-synced" ' + _HXH +
+        ' hx-target="#drive-area" hx-swap="outerHTML">'
+        '<input type="text" name="path" placeholder="path to the mirrored Google Drive '
+        'folder (e.g. ~/Library/CloudStorage/GoogleDrive-you@example.com)" '
+        'aria-label="Synced Drive folder path">'
+        '<button class="btn primary" type="submit">Add synced folder</button></form>'
+        f"{connect_html}"
+        "</section>")
+
+
+def _drive_files_details(conn: Any, sid: int, listed_count: int) -> str:
+    """The per-file listing for a Drive source: indexed files with their chunk
+    counts, listed files with their specific reasons (the Google-native
+    'connect directly' notice, dedup, download restrictions) and the Drive
+    link built from a shortcut's id. The untrusted email never appears."""
+    rows = conn.execute(
+        "SELECT relpath, status, skip_reason, drive_link, "
+        "(SELECT COUNT(*) FROM chunks WHERE file_id=files.id) FROM files "
+        "WHERE source_id=? ORDER BY relpath LIMIT 200", (sid,)).fetchall()
+    items = []
+    for rel, status, reason, link, chunks in rows:
+        if status == "indexed":
+            items.append(f"<li>{_esc(rel)} ({int(chunks)} chunks)</li>")
+        else:
+            link_html = f' — <a href="{_esc(link)}" rel="noopener">Open in Drive</a>' if link else ""
+            items.append(f"<li>{_esc(rel)} — {_esc(reason or 'not indexed')}{link_html}</li>")
+    hidden = listed_count - len(rows) if listed_count > len(rows) else 0
+    more = f"<li>… and {hidden} more</li>" if hidden > 0 else ""
+    if not items:
+        return ""
+    return ('<details class="drive-files"><summary>Listed files (indexed + '
+            f"not indexed)</summary><ul>{''.join(items)}{more}</ul></details>")
+
+
 def _sources_fragment(data_dir: pathlib.Path) -> str:
     conn = db.open_db(data_dir)
     try:
         rows = conn.execute(
-            "SELECT id, kind, path, file_count, chunk_count FROM sources "
+            "SELECT id, kind, path, file_count, chunk_count, skipped_count, synced_at FROM sources "
             "ORDER BY kind DESC, id").fetchall()
         parts = ['<section class="card" id="sources-area"><h2>Sources</h2>']
         if not rows:
             parts.append("<p>No sources yet. Run <code>folderchat add &lt;folder&gt;</code>.</p>")
         parts.append('<table class="sources"><tr><th>Source</th><th>Files</th>'
                      "<th>Chunks</th><th></th></tr>")
-        for sid, kind, path, fcount, ccount in rows:
+        for sid, kind, path, fcount, ccount, lcount, synced_at in rows:
             name = _esc(_source_display(kind, path))
             action = ""
-            if kind != "uploads":
+            if kind in ("folder", "drive_synced"):
                 action = _delete_form(f"/sources/{sid}/remove",
                                       "Remove this folder from the index? Files on disk are kept.",
                                       "Remove folder", "sources-area")
-            parts.append(f"<tr><td>{name}</td><td>{int(fcount)}</td><td>{int(ccount)}</td>"
+            elif kind == "drive_direct":
+                action = _delete_form(f"/sources/{sid}/remove",
+                                      "Disconnect Google Drive? Its indexed text and the "
+                                      "stored sign-in token are removed; nothing on Drive changes.",
+                                      "Disconnect Drive", "sources-area")
+            status_html = ""
+            if kind in ("drive_synced", "drive_direct"):
+                when = f"Last synced: {_esc(str(synced_at))}" if synced_at else "never synced"
+                status_html = (
+                    f'<div class="sync-status">{when} — <span class="counts">'
+                    f"{int(lcount)} listed, not indexed</span></div>"
+                    + '<form hx-post="/drive/sync" ' + _HXH +
+                    ' hx-target="#sources-area" hx-swap="outerHTML">'
+                    '<button class="btn ghost sync-now" type="submit">Sync now</button></form>'
+                    + _drive_files_details(conn, int(sid), int(lcount)))
+            parts.append(f"<tr><td>{name}{status_html}</td><td>{int(fcount)}</td>"
+                         f"<td>{int(ccount)}</td>"
                          f"<td>{action}</td></tr>")
         for sid, in conn.execute("SELECT id FROM sources WHERE kind='uploads'").fetchall():
             parts.append("<h3>Phone uploads</h3><ul>")
@@ -447,10 +549,27 @@ def _sources_fragment(data_dir: pathlib.Path) -> str:
                                             "Delete this upload and its indexed chunks?",
                                             "Delete", "sources-area") + "</li>")
             parts.append("</ul>")
-        parts.append("</table></section>")
+        parts.append("</table>")
+        parts.append('<form class="reset-form" hx-post="/reset" ' + _HXH +
+                     ' hx-target="#sources-area" hx-swap="outerHTML" '
+                     'hx-confirm="Clear ALL folderchat data on this machine? The index, '
+                     'phone uploads, temp files and every stored Drive token are deleted. '
+                     'Model files are kept.">'
+                     '<button class="btn danger" type="submit">Clear all data</button></form>')
+        parts.append("</section>")
         return "".join(parts)
     finally:
         conn.close()
+
+
+def _sources_fragment_flash(data_dir: pathlib.Path, flash: str, kind: str = "ok") -> str:
+    flash_html = f'<div class="flash {kind}">{_esc(flash)}</div>'
+    return flash_html + _sources_fragment(data_dir)
+
+
+def _drive_card_flash(data_dir: pathlib.Path, flash: str, kind: str = "ok") -> str:
+    flash_html = f'<div class="flash {kind}">{_esc(flash)}</div>'
+    return _page("Sources", flash_html + _drive_card(data_dir) + _sources_fragment(data_dir))
 
 
 def _uploads_fragment(data_dir: pathlib.Path, flash: str = "", flash_kind: str = "ok") -> str:
@@ -486,6 +605,8 @@ def _uploads_fragment(data_dir: pathlib.Path, flash: str = "", flash_kind: str =
 
 def _viewer_page(row: Any, siblings: list[Any]) -> str:
     _, text, page, heading, _, relpath, src_path, kind, _file_id = row
+    row_drive_link = row[9] if len(row) > 9 else None
+    row_drive_location = row[10] if len(row) > 10 else None
     meta = _esc(relpath)
     if page is not None:
         meta += f" — p. {int(page)}"
@@ -500,11 +621,26 @@ def _viewer_page(row: Any, siblings: list[Any]) -> str:
             f" — {_esc(sib_heading)}" if sib_heading else "")
         cards.append(f'<div class="{cls}" {ident}><a class="cite-link" href="/view/{sib_id}">'
                      f"[{_esc(relpath)}{_esc(anchor)}]</a>{_esc(sib_text)}</div>")
+    where_html: str
+    if kind in ("drive_synced", "drive_direct") and row_drive_location:
+        where_html = ('<p class="viewer-meta">Google Drive: <code class="path">'
+                      + _esc(str(row_drive_location)) + "</code></p>")
+    elif kind in ("drive_synced", "drive_direct"):
+        where_html = ('<p class="viewer-meta">Google Drive file (synced folder — open it in your '
+                      'Drive for desktop folder on this machine)</p>')
+    else:
+        where_html = ('<p class="viewer-meta">Local path: <code class="path">'
+                      + _esc(f"{src_path}/{relpath}") + "</code></p>")
+    open_in_drive = ""
+    if row_drive_link:
+        open_in_drive = ('<p><a class="btn" href="' + _esc(str(row_drive_link))
+                         + '" rel="noopener">Open in Drive</a> '
+                         '<span class="mode-note">(recipients need Drive permission)</span></p>')
     body = (f'<p class="viewer-meta">{meta}</p>'
             '<p><a class="btn" href="/">Back to the answer</a></p>'
             + "".join(cards)
-            + "<p class=\"viewer-meta\">Local path: <code class=\"path\">"
-            + _esc(f"{src_path}/{relpath}") + "</code></p>")
+            + where_html
+            + open_in_drive)
     return _page("Source", body)
 
 
@@ -572,18 +708,159 @@ def create_app(settings: WebSettings) -> FastAPI:
 
     @app.get("/sources", response_class=HTMLResponse)
     def sources() -> HTMLResponse:
-        return HTMLResponse(_page("Sources", _sources_fragment(settings.data_dir)))
+        return HTMLResponse(_page("Sources", _drive_card(settings.data_dir)
+                                  + _sources_fragment(settings.data_dir)))
 
     @app.post("/sources/{sid}/remove", response_class=HTMLResponse)
     def remove_source(sid: int) -> HTMLResponse:
         conn = db.open_db(settings.data_dir)
         try:
             row = conn.execute("SELECT path, kind FROM sources WHERE id=?", (sid,)).fetchone()
-            if row is not None and row[1] != "uploads":
+            if row is not None and row[1] == "drive_direct":
+                from folderchat.drive import disconnect_source
+
+                disconnect_source(conn, sid)  # purge chunks + the keyring token (D9/A23)
+            elif row is not None and row[1] != "uploads":
                 db.delete_source(conn, str(row[0]))
         finally:
             conn.close()
         return HTMLResponse(_sources_fragment(settings.data_dir))
+
+    @app.post("/drive/add-synced", response_class=HTMLResponse)
+    def drive_add_synced(path: str = "") -> HTMLResponse:
+        """(a) The zero-setup synced Drive folder (D3): add it from the UI."""
+        import pathlib
+
+        from folderchat import drive
+        from folderchat.config import load_limits
+
+        def fail(message: str) -> HTMLResponse:
+            return HTMLResponse(_drive_card_flash(settings.data_dir, message, "error"))
+
+        folder = (path or "").strip() or None
+        if folder is None:
+            found = drive.detect_synced_drive_folders()
+            if not found:
+                return fail("No synced Google Drive folder found at the default locations — "
+                            "enter the folder path (Drive for desktop mirrors My Drive into "
+                            "a normal folder).")
+            folder = str(found[0])
+        try:
+            limits = load_limits()
+        except ConfigError as e:
+            return fail(f"configuration refused: {e}")
+        try:
+            from folderchat.embedder import load_embedder
+
+            embedder = load_embedder()
+            conn = db.open_db(settings.data_dir, dim=embedder.dim)
+            try:
+                report = drive.add_synced_source(conn, embedder,
+                                                 pathlib.Path(folder), limits)
+            finally:
+                conn.close()
+        except drive.AddError as e:
+            return fail(f"Could not add the synced folder: {e}")
+        except Exception as e:  # noqa: BLE001 — a refused add is a visible flash, never a crash
+            return fail(f"Could not add the synced folder: {type(e).__name__}: {e}")
+        return HTMLResponse(_drive_card_flash(
+            settings.data_dir,
+            f"Added Google Drive (synced folder): {report.source_path} — "
+            f"added {report.indexed}, listed {report.listed} (with reasons).",
+            "ok"))
+
+    @app.post("/drive/sync", response_class=HTMLResponse)
+    def drive_sync() -> HTMLResponse:
+        """Incremental sync of every Drive source from the UI (A13/A14)."""
+        import pathlib
+
+        from folderchat import drive
+        from folderchat.config import data_dir, load_limits
+
+        try:
+            limits = load_limits()
+        except ConfigError as e:
+            return HTMLResponse(_sources_fragment_flash(settings.data_dir,
+                                                        f"configuration refused: {e}", "error"))
+        conn = db.open_db(settings.data_dir)
+        notes: list[str] = []
+        failed = False
+        try:
+            rows = conn.execute(
+                "SELECT id, kind, path FROM sources WHERE kind IN ('drive_synced','drive_direct') "
+                "ORDER BY id").fetchall()
+            for sid, kind, path in rows:
+                display = _source_display(str(kind), str(path))
+                try:
+                    if kind == "drive_synced":
+                        report = drive.sync_synced_source(conn, None, int(sid),
+                                                          pathlib.Path(path), limits)
+                    else:
+                        account = str(path).removeprefix("drive://")
+                        store = drive.TokenStore(account)
+                        if store.get() is None:
+                            notes.append(f"{display}: token missing — sign in again "
+                                         "(the synced folder needs no sign-in)")
+                            failed = True
+                            continue
+                        report = drive.sync_direct_source(
+                            conn, None, drive.DriveClient(store, account), limits, data_dir())
+                    notes.append(f"{display}: {report.counts_line()}")
+                except (drive.DriveError, drive.DriveUnavailable) as e:
+                    notes.append(f"{display}: sync failed — {e}")
+                    failed = True
+        finally:
+            conn.close()
+        flash = "synced — " + "; ".join(notes) if notes else "no Drive sources to sync"
+        return HTMLResponse(_sources_fragment_flash(settings.data_dir, flash,
+                                                    "error" if failed else "ok"))
+
+    @app.post("/drive/connect", response_class=HTMLResponse)
+    def drive_connect() -> HTMLResponse:
+        """(b) The optional direct connection. WITHOUT the owner's OAuth client
+        config this is refused (A25) — the synced folder is the default way in."""
+        from folderchat import drive
+
+        try:
+            configured = drive.load_client_secrets() is not None
+        except drive.DriveUnavailable as e:
+            configured = False
+            _ = e
+        if not configured:
+            return HTMLResponse(_page("Refused", (
+                '<div class="not-found"><h2>Direct connection not configured</h2>'
+                "<p>No OAuth client config is set on this machine "
+                "(FOLDERCHAT_GOOGLE_CLIENT_SECRETS). The optional direct Drive sign-in "
+                "needs one from the owner; the synced Drive folder works with no "
+                "sign-in at all.</p></div>")), status_code=403)
+        account_holder: dict[str, str] = {}
+
+        def run_flow() -> None:
+            try:
+                account_holder["account"] = drive.run_connect_flow(None)
+            except Exception:  # noqa: BLE001 — the flow page reports the failure
+                account_holder["account"] = ""
+
+        import threading
+
+        threading.Thread(target=run_flow, daemon=True).start()
+        return HTMLResponse(_page("Sign in to Google", (
+            '<div class="card"><h2>Google Drive sign-in started</h2>'
+            "<p>The read-only consent page opens on this machine (or see the server "
+            "terminal for the URL). After you approve, run <em>Sync now</em> on the "
+            "Sources page to index your Drive.</p></div>")))
+
+    @app.post("/reset", response_class=HTMLResponse)
+    def reset() -> HTMLResponse:
+        """A23/D13: clear everything the app has stored (index, uploads, temp
+        files, keyring tokens); model files are kept."""
+        from folderchat import drive
+
+        drive.reset_everything(models=False)
+        flash = ("Cleared: the index, all phone uploads, temp files and every stored "
+                 "Google Drive token were deleted. Model files were kept. The app now "
+                 "behaves like a fresh install.")
+        return HTMLResponse(_sources_fragment_flash(settings.data_dir, flash, "ok"))
 
     @app.get("/ask", response_class=HTMLResponse)
     def ask(q: str = "", mode: str = "auto") -> HTMLResponse:
@@ -637,7 +914,8 @@ def create_app(settings: WebSettings) -> FastAPI:
         try:
             row = conn.execute(
                 "SELECT c.id, c.text, c.page, c.heading, c.ord, f.relpath, s.path, s.kind, "
-                "c.file_id FROM chunks c JOIN files f ON c.file_id=f.id "
+                "c.file_id, f.drive_link, f.drive_location FROM chunks c "
+                "JOIN files f ON c.file_id=f.id "
                 "JOIN sources s ON f.source_id=s.id WHERE c.id=?", (chunk_id,)).fetchone()
             if row is None:
                 return HTMLResponse(_page("Not found", (

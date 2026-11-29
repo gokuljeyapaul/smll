@@ -24,7 +24,8 @@ CREATE TABLE IF NOT EXISTS sources(
   added_at TEXT NOT NULL,
   file_count INTEGER NOT NULL DEFAULT 0,
   skipped_count INTEGER NOT NULL DEFAULT 0,
-  chunk_count INTEGER NOT NULL DEFAULT 0
+  chunk_count INTEGER NOT NULL DEFAULT 0,
+  synced_at TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS sources_path ON sources(path);
 CREATE TABLE IF NOT EXISTS files(
@@ -36,7 +37,13 @@ CREATE TABLE IF NOT EXISTS files(
   status TEXT NOT NULL DEFAULT 'indexed',
   skip_reason TEXT,
   pages INTEGER,
-  chars INTEGER
+  chars INTEGER,
+  drive_id TEXT,
+  drive_location TEXT,
+  drive_link TEXT,
+  drive_shared INTEGER,
+  drive_can_download INTEGER,
+  drive_owner TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS files_source_rel ON files(source_id, relpath);
 CREATE TABLE IF NOT EXISTS chunks(
@@ -57,6 +64,66 @@ CREATE TABLE IF NOT EXISTS chunk_vecs(
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value BLOB);
 """
 
+# columns added after S1 (S2: Google Drive sources) — migrated in place for
+# databases created by earlier slices.
+_MIGRATION_COLUMNS: dict[str, list[tuple[str, str]]] = {
+    "files": [
+        ("drive_id", "TEXT"), ("drive_location", "TEXT"), ("drive_link", "TEXT"),
+        ("drive_shared", "INTEGER"), ("drive_can_download", "INTEGER"), ("drive_owner", "TEXT"),
+    ],
+    "sources": [("synced_at", "TEXT")],
+}
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    for table, columns in _MIGRATION_COLUMNS.items():
+        have = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        for name, decl in columns:
+            if name not in have:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {decl}")
+
+
+def insert_listed_file(conn: sqlite3.Connection, source_id: int, relpath: str, size: int,
+                       reason: str, *, drive_id: str | None = None,
+                       drive_link: str | None = None,
+                       can_download: int | None = None) -> int:
+    """Record a file that is LISTED with a reason but never indexed (a
+    Google-native shortcut, a canDownload=false Drive file, a deduped copy).
+    Nothing is silently dropped (A02/D7 semantics)."""
+    cur = conn.execute(
+        "INSERT INTO files(source_id, relpath, size_bytes, sha256, status, skip_reason, "
+        "drive_id, drive_link, drive_can_download) VALUES(?,?,?,?,?,?,?,?,?) "
+        "ON CONFLICT(source_id, relpath) DO UPDATE SET size_bytes=excluded.size_bytes, "
+        "sha256=excluded.sha256, status='listed', skip_reason=excluded.skip_reason, "
+        "drive_id=excluded.drive_id, drive_link=excluded.drive_link, "
+        "drive_can_download=excluded.drive_can_download",
+        (source_id, relpath, size, "", "listed", reason, drive_id, drive_link, can_download))
+    assert cur.lastrowid is not None
+    fid = int(cur.lastrowid)
+    row = conn.execute("SELECT id FROM files WHERE source_id=? AND relpath=?",
+                       (source_id, relpath)).fetchone()
+    return fid if row is None else int(row[0])
+
+
+def list_source_files(conn: sqlite3.Connection, source_id: int) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        "SELECT id, relpath, sha256, status, size_bytes, drive_id FROM files "
+        "WHERE source_id=?", (source_id,)).fetchall()
+    return [{"id": r[0], "relpath": r[1], "sha256": r[2], "status": r[3],
+             "size": r[4], "drive_id": r[5]} for r in rows]
+
+
+def file_id_by_drive_id(conn: sqlite3.Connection, drive_id: str) -> int | None:
+    row = conn.execute("SELECT id FROM files WHERE drive_id=?", (drive_id,)).fetchone()
+    return None if row is None else int(row[0])
+
+
+def update_file_relpath(conn: sqlite3.Connection, file_id: int, relpath: str,
+                        drive_location: str | None) -> None:
+    conn.execute("UPDATE files SET relpath=?, drive_location=? WHERE id=?",
+                 (relpath, drive_location, file_id))
+    conn.commit()
+
 VECTOR_BACKEND = os.environ.get("FOLDERCHAT_VECTOR_BACKEND", "sqlite-vec")
 
 
@@ -75,6 +142,7 @@ def open_db(data_dir: pathlib.Path | str, dim: int | None = None) -> sqlite3.Con
     conn = sqlite3.connect(data_dir / "index.db")
     conn.execute("PRAGMA journal_mode=WAL")
     conn.executescript(SCHEMA)
+    _migrate(conn)
     if VECTOR_BACKEND == "sqlite-vec":
         import sqlite_vec  # type: ignore[import-untyped]
 
@@ -220,6 +288,8 @@ def chunk_rows_by_ids(conn: sqlite3.Connection, chunk_ids: list[int]) -> list[di
         return []
     marks = ",".join("?" * len(chunk_ids))
     rows = conn.execute(
-        f"SELECT c.id, c.text, c.page, c.heading, f.relpath FROM chunks c "
+        f"SELECT c.id, c.text, c.page, c.heading, f.relpath, f.drive_id, f.drive_location, "
+        f"f.drive_link FROM chunks c "
         f"JOIN files f ON c.file_id=f.id WHERE c.id IN ({marks})", chunk_ids).fetchall()
-    return [{"chunk_id": r[0], "text": r[1], "page": r[2], "heading": r[3], "file": r[4]} for r in rows]
+    return [{"chunk_id": r[0], "text": r[1], "page": r[2], "heading": r[3], "file": r[4],
+             "drive_id": r[5], "drive_location": r[6], "drive_link": r[7]} for r in rows]

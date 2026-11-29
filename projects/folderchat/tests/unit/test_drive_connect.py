@@ -115,7 +115,7 @@ def test_token_store_requires_usable_keyring():
     import keyring
     from keyring.backends import fail
 
-    keyring.set_keyring(fail.Keyring)  # type: ignore[attr-defined]
+    keyring.set_keyring(fail.Keyring())  # type: ignore[attr-defined]
     drive = _drive()
     with pytest.raises(drive.DriveUnavailable, match="keyring"):
         drive.TokenStore("fixture@example.com").store("t", "r")
@@ -136,17 +136,21 @@ def test_token_store_roundtrip_and_delete(mem_keyring):
 
 def test_reset_purges_stored_tokens(mem_keyring, data_dir):
     """A23: `folderchat reset` deletes every stored token (OS keyring entries
-    included) — via the same purge path the CLI and the UI action call."""
+    included) — every account the app ever registered, plus every direct
+    source still in the index."""
     drive = _drive()
-    store = drive.TokenStore("purge@example.com")
-    store.store("a", "r")
-    # an account registered in the index meta is purged too
+    # tokens are only ever created by flows that also register the account
+    # (connect / direct sync) — mirror that here for both accounts
+    drive.TokenStore("purge@example.com").store("a", "r")
     from folderchat import db
 
     conn = db.open_db(data_dir)
-    db.set_meta(conn, "drive_accounts", ["another@example.com"])
+    drive.register_account(conn, "purge@example.com")
     conn.close()
     drive.TokenStore("another@example.com").store("a", "r")
+    conn = db.open_db(data_dir)
+    drive.register_account(conn, "another@example.com")
+    conn.close()
     drive.purge_all_tokens()  # the reset path
     assert drive.TokenStore("purge@example.com").get() is None
     assert drive.TokenStore("another@example.com").get() is None

@@ -7,7 +7,7 @@ from __future__ import annotations
 import pathlib
 import re
 
-PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[1]
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = PROJECT_ROOT / "src" / "folderchat"
 
 ALLOWED_SCOPES = {
@@ -22,6 +22,9 @@ FORBIDDEN_PATTERNS = [
     r"auth/drive\.install",
     r"files\.update",
     r"files\.create\(",
+    r"files\(\)\.create\(",
+    r"files\(\)\.update\(",
+    r"files\(\)\.trash\(",
     r"files\.trash",
     r"permissions\.create",
     r"permissions\.update",
@@ -85,7 +88,7 @@ def test_audit_catches_a_seeded_violation():
     )
     findings = audit_text(seeded)
     assert any("auth/drive" in f for f in findings), findings
-    assert any("files.create" in f for f in findings), findings
+    assert any("create" in f and "files" in f for f in findings), findings
     assert any("upload/drive" in f or "multipart" in f for f in findings), findings
 
 

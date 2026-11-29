@@ -10,7 +10,6 @@ the test, never baked into the recorded bodies.
 from __future__ import annotations
 
 import http.server
-import json
 import pathlib
 import threading
 import urllib.parse
@@ -24,15 +23,16 @@ class FakeDriveServer:
     def __init__(self, fixtures_dir: pathlib.Path = FIXTURES) -> None:
         self.fixtures = pathlib.Path(fixtures_dir)
         self.requests: list[tuple[str, str, dict]] = []  # (method, path+query, headers-ish dict)
-        self.fail_mode: str | None = None  # None | "401_once" | "429_twice" | "403_forever"
+        self._fail_mode: str | None = None  # None | "401_once" | "429_twice" | "403_forever"
         self._fail_used = 0
+        self._changes_requested = False  # export revisions advance after the change stream
         self.port: int = 0
         self._server: http.server.ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
         self.tokens_seen: list[str] = []
 
     # -- lifecycle ---------------------------------------------------------
-    def start(self) -> "FakeDriveServer":
+    def start(self) -> FakeDriveServer:
         outer = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -57,6 +57,15 @@ class FakeDriveServer:
             self._server.server_close()
             self._thread = None if self._thread is None else self._thread
         self._server = None
+
+    @property
+    def fail_mode(self) -> str | None:
+        return self._fail_mode
+
+    @fail_mode.setter
+    def fail_mode(self, mode: str | None) -> None:
+        self._fail_mode = mode
+        self._fail_used = 0
 
     @property
     def url(self) -> str:
@@ -127,6 +136,7 @@ class FakeDriveServer:
             return
 
         if method == "GET" and path == "/drive/v3/changes":
+            self._changes_requested = True
             page = q.get("pageToken", [""])[0]
             if page in ("start-token-100", ""):
                 self._respond(h, 200, (self.fixtures / "changes_page1.json").read_bytes())
@@ -137,22 +147,22 @@ class FakeDriveServer:
         if method == "GET" and path.startswith("/drive/v3/files/"):
             rest = path.removeprefix("/drive/v3/files/")
             if rest.endswith("/permissions"):
-                assert rest.startswith("4y7vV2sBFxEeT7iJiSEc"), rest
+                assert rest.startswith("4y7vV2sBFxEeT7iIhRdBfRT5Z"), rest
                 self._respond(h, 200, (self.fixtures / "permissions_shared_brief.json").read_bytes())
             elif q.get("alt", [""])[0] == "media":
                 self._respond(h, 200, (self.fixtures / "download_shared_brief.md").read_bytes(),
                              content_type="text/markdown")
             elif rest.endswith("/export"):
                 fid = rest.removesuffix("/export")
-                mime = q.get("mimeType", [""])[0]
                 name = {
                     "1v4rS9pYCuBbq4fEeOaYcOQ2WlIhjKxLmNpQrStUvW": "export_aurora_notes.txt",
                     "9b2zZ6wEFyDdS0kKgVFaHT3ZqNmOPbPcQrTtVvWx": "export_q1_plan.txt",
                 }.get(fid)
                 if fid == "2w5sT0qZDvCcR5gFfPbZdPR3XmJiKLyMnOrQsTtVw":
-                    # revision 2 body after the changes fixture reports an edit
-                    name = ("export_launch_tracker_v2.csv"
-                            if mime == "text/csv" else "export_launch_tracker.csv")
+                    # the changes fixture reports an edit: the exported revision
+                    # advances once the change stream has been read
+                    name = ("export_launch_tracker_v2.csv" if self._changes_requested
+                            else "export_launch_tracker.csv")
                 if fid == "3x6uU1rAEwDdS6hGgQcAeQS4YnKjLMzNoPsRuUuW":
                     name = "export_strategy_deck.txt"
                 if name is None:

@@ -51,23 +51,37 @@ def ensure_source(conn: sqlite3.Connection, kind: str, path: str) -> int:
 
 
 def index_file(conn: sqlite3.Connection, embedder: Any, source_id: int, root: pathlib.Path,
-               rel: str, limits: Any, chunk_chars: int = 900) -> dict[str, Any]:
+               rel: str, limits: Any, chunk_chars: int = 900, *,
+               drive: Any = None) -> dict[str, Any]:
     """Parse, chunk, embed and index ONE file into an existing source.
 
     Returns {"status": "indexed"|"skipped", "reason": str | None, "chunks": int,
     "file_id": int}. A file that cannot be indexed is recorded with its specific
-    reason, never silently dropped (A02 semantics; the same path backs uploads)."""
+    reason, never silently dropped (A02 semantics; the same path backs uploads
+    and Drive files). `drive` (optional, DriveFileMeta) records the Drive
+    link/location/ACL columns for Drive sources (D4/D7)."""
     path = root / rel
-    size = path.stat().st_size
-    sha = hashlib.sha256(path.read_bytes()).hexdigest()
-    parsed = parse_file(path, limits)
+    try:
+        size = path.stat().st_size
+        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        parsed = parse_file(path, limits)
+    except OSError as e:
+        # a mirrored file the OS could not read (Drive for desktop streaming
+        # fetch failed, permissions, …) is listed with a reason, never a crash (D3a)
+        reason = f"could not read locally (streaming file unavailable?): {type(e).__name__}"
+        fid = db.insert_listed_file(conn, source_id, rel, _try_size(path), reason)
+        return {"status": "skipped", "reason": reason, "chunks": 0, "file_id": fid}
     cur = conn.execute(
-        "INSERT INTO files(source_id, relpath, size_bytes, sha256, status, skip_reason, pages, chars) "
-        "VALUES(?,?,?,?,?,?,?,?)",
+        "INSERT INTO files(source_id, relpath, size_bytes, sha256, status, skip_reason, pages, chars, "
+        "drive_id, drive_location, drive_link, drive_shared, drive_can_download, drive_owner) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (source_id, rel, size, sha, parsed.status,
          parsed.reason if parsed.status == "skipped" else None,
          parsed.pages if parsed.status == "indexed" else None,
-         parsed.chars if parsed.status == "indexed" else None))
+         parsed.chars if parsed.status == "indexed" else None,
+         getattr(drive, "id", None), getattr(drive, "location", None),
+         getattr(drive, "link", None), getattr(drive, "shared", None),
+         getattr(drive, "can_download", None), getattr(drive, "owner", None)))
     assert cur.lastrowid is not None
     file_id = int(cur.lastrowid)
     if parsed.status != "indexed":
@@ -86,6 +100,13 @@ def index_file(conn: sqlite3.Connection, embedder: Any, source_id: int, root: pa
         db.add_embeddings(conn, chunk_ids[start:start + B], vectors)
         conn.commit()
     return {"status": "indexed", "reason": None, "chunks": len(chunk_ids), "file_id": file_id}
+
+
+def _try_size(path: pathlib.Path) -> int:
+    try:
+        return path.stat().st_size
+    except OSError:
+        return 0
 
 
 def add_source(folder: str, limits: Any, data_dir: Any, embedder: Any = None, chunk_chars: int = 900) -> AddReport:

@@ -13,13 +13,13 @@ import sqlite3
 
 import pytest
 
-from tests.fake_drive import FakeDriveServer, MemoryKeyring
+from tests.fake_drive import FakeDriveServer
 
 ACCOUNT = "fixture@example.com"
 AURORA_ID = "1v4rS9pYCuBbq4fEeOaYcOQ2WlIhjKxLmNpQrStUvW"
 LAUNCH_ID = "2w5sT0qZDvCcR5gFfPbZdPR3XmJiKLyMnOrQsTtVw"
 DECK_ID = "3x6uU1rAEwDdS6hGgQcAeQS4YnKjLMzNoPsRuUuW"
-BRIEF_ID = "4y7vV2sBFxEeT7iJiSEcGSU6ZqMkLjKLyMnOrQsTtVw"
+BRIEF_ID = "4y7vV2sBFxEeT7iIhRdBfRT5ZoLkMNzOpQsTtVw"
 Q1_ID = "9b2zZ6wEFyDdS0kKgVFaHT3ZqNmOPbPcQrTtVvWx"
 
 
@@ -59,6 +59,7 @@ def sleeper():
 def _client(server, token_store, sleeper=None):
     drive = _drive()
     return drive.DriveClient(token_store, ACCOUNT, base_url=server.url,
+                             token_uri=f"{server.url}/o/oauth2/token",
                              sleeper=sleeper if sleeper is not None else (lambda s: None))
 
 
@@ -151,8 +152,8 @@ def test_persistent_403_fails_closed(server, mem_keyring, sleeper):
 def direct_state(tmp_path, shared_embedder, server, mem_keyring):
     """A fresh data dir whose direct source has been synced once (full list)."""
     drive = _drive()
-    from folderchat.config import load_limits
     from folderchat import db
+    from folderchat.config import load_limits
 
     data_dir = tmp_path / "data"
     conn = db.open_db(data_dir, dim=shared_embedder.dim)
@@ -192,8 +193,9 @@ def test_direct_sync_indexes_exports_and_lists(direct_state):
 
 def test_direct_sync_no_copy_of_drive_content_in_data_dir(direct_state):
     data_dir, conn, client, report = direct_state
+    allowed = {"index.db", "index.db-wal", "index.db-shm"}  # sqlite's own WAL sidecars
     for p in pathlib.Path(data_dir).rglob("*"):
-        if p.is_file() and p.name != "index.db":
+        if p.is_file() and p.name not in allowed:
             pytest.fail(f"unexpected file in the data dir (D9 — only the index lives here): {p}")
 
 

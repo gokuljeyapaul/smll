@@ -8,7 +8,6 @@ the missing module into a behavioural failure naming the missing capability).
 from __future__ import annotations
 
 import json
-import pathlib
 import sqlite3
 
 import pytest
@@ -90,20 +89,22 @@ def test_shortcut_email_field_never_leaks(drive_root):
 def test_shortcut_malformed_listed_not_crashed(drive_root):
     drive = _drive()
     assert drive.parse_shortcut(drive_root / "My Drive" / "roadmap.gslides") is None
-    reason = drive.shortcut_reason(drive_root / "My Drive" / "roadmap.gslides")
-    assert "malformed" in reason.lower(), f"the malformed shortcut must be listed with a specific reason: {reason}"
+    reason, info = drive.shortcut_reason(drive_root / "My Drive" / "roadmap.gslides")
+    assert info is None and "malformed" in reason.lower(), \
+        f"the malformed shortcut must be listed with a specific reason: {reason}"
 
 
 def test_shortcut_zero_bytes_listed(drive_root):
     drive = _drive()
     assert drive.parse_shortcut(drive_root / "My Drive" / "empty.gdoc") is None
-    reason = drive.shortcut_reason(drive_root / "My Drive" / "empty.gdoc")
-    assert "zero" in reason.lower() or "empty" in reason.lower(), reason
+    reason, info = drive.shortcut_reason(drive_root / "My Drive" / "empty.gdoc")
+    assert info is None and ("zero" in reason.lower() or "empty" in reason.lower()), reason
 
 
 def test_shortcut_reason_is_the_google_native_notice(drive_root):
     drive = _drive()
-    assert drive.GOOGLE_NATIVE_REASON in drive.shortcut_reason(drive_root / "My Drive" / "notes.gdoc")
+    reason, info = drive.shortcut_reason(drive_root / "My Drive" / "notes.gdoc")
+    assert drive.GOOGLE_NATIVE_REASON in reason and info is not None
 
 
 # ---------------------------------------------------------------- location text
@@ -153,12 +154,13 @@ def test_detect_ignores_non_drive_cloudstorage(tmp_path):
     assert drive.detect_synced_drive_folders(home) == [], "Dropbox under CloudStorage is not a Drive mount"
 
 
-def test_windows_drive_roots_filter():
+def test_windows_drive_roots_filter(tmp_path):
     drive = _drive()
-    g = pathlib.Path("/fake/roots/G")
+    g = tmp_path / "G"
     (g / "My Drive").mkdir(parents=True)
-    (pathlib.Path("/fake/roots/E") / "regular").mkdir(parents=True)
-    found = drive.windows_drive_roots([g, pathlib.Path("/fake/roots/E")])
+    e = tmp_path / "E"
+    (e / "regular").mkdir(parents=True)
+    found = drive.windows_drive_roots([g, e])
     assert [p.name for p in found] == ["G"], \
         "a Windows Drive for desktop drive letter contains 'My Drive'; a regular drive does not"
 
@@ -226,7 +228,7 @@ def test_sync_edit_reindexes_only_that_file(data_dir, drive_root, counting):
     rep = drive.sync_synced_source(conn, counting, first.source_id, drive_root, _limits())
     assert rep.reindexed == 1, rep.summary()
     assert rep.purged == 0 and rep.moved == 0
-    assert rep.unchanged == 5, rep.summary()
+    assert rep.unchanged == 9, rep.summary()  # 5 untouched indexed files + 4 listed shortcuts
     assert counting.batches >= 1, "the edited file must be re-embedded"
     assert all("15,900" in t or "kickoff" in t.lower() for t in counting.texts), \
         "no other file may be re-embedded (no full re-index)"

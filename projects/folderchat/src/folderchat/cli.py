@@ -34,6 +34,30 @@ def _build_parser() -> argparse.ArgumentParser:
                        help="phone access on the same Wi-Fi: prints a QR code carrying a "
                             "one-time token; requests without the token are refused")
 
+    drive = sub.add_parser(
+        "drive", help="Google Drive sources: the synced Drive for desktop folder by default "
+                      "(zero setup), or an optional read-only direct connection")
+    dsub = drive.add_subparsers(dest="drive_cmd")
+    d_add = dsub.add_parser("add", help="add the synced Drive for desktop folder (auto-detected "
+                                         "at its default location when no path is given)")
+    d_add.add_argument("folder", nargs="?", default=None,
+                       help="path to the mirrored Google Drive folder (e.g. "
+                            "~/Library/CloudStorage/GoogleDrive-<account>)")
+    d_detect = dsub.add_parser("detect", help="show the default synced Drive folder locations")
+    d_detect.add_argument("--home", default=None, help="look under this home directory")
+    dsub.add_parser("sync", help="incremental sync of every Drive source "
+                                 "(edits, moves, new and vanished files)")
+    dsub.add_parser("status", help="every Drive source with its sync status")
+    dsub.add_parser("connect", help="sign in to Google Drive directly (read-only, optional; "
+                                     "needs the owner's OAuth client config)")
+
+    reset = sub.add_parser("reset", help="clear everything the app has stored: the index, "
+                                         "phone uploads, temp files and every Drive token")
+    reset.add_argument("--yes", action="store_true",
+                       help="do not ask for confirmation (non-interactive use)")
+    reset.add_argument("--models", action="store_true",
+                       help="also delete the downloaded model files")
+
     sub.add_parser("doctor", help="verify the installation: models, data dir, index")
     return p
 
@@ -201,6 +225,217 @@ def _print_result(result: Any, limits: Any) -> int:
     return 0
 
 
+# --------------------------------------------------------------------------- S2: Drive
+
+def _drive(args: Any) -> int:
+    """The `folderchat drive …` surface (S2): synced folder by default, direct
+    connection optional, respect sharing."""
+    import pathlib
+
+    from folderchat import drive
+
+    if args.drive_cmd == "detect":
+        home = pathlib.Path(args.home) if args.home else None
+        found = drive.detect_synced_drive_folders(home)
+        if not found:
+            print("no synced Google Drive folder found at the default locations "
+                  "(macOS: ~/Library/CloudStorage/GoogleDrive-*; Windows: the Drive for "
+                  "desktop drive letter). Add it by hand: folderchat drive add <folder>")
+            return 0
+        for p in found:
+            print(p)
+        return 0
+
+    if args.drive_cmd == "add":
+        from folderchat.config import data_dir, load_limits
+        from folderchat.embedder import load_embedder
+
+        folder = args.folder
+        if folder is None:
+            found = drive.detect_synced_drive_folders()
+            if not found:
+                print("add failed: no synced Google Drive folder found at the default "
+                      "locations — pass the folder path explicitly (Drive for desktop "
+                      "mirrors My Drive into a normal folder).", file=sys.stderr)
+                return 1
+            folder = str(found[0])
+            if len(found) > 1:
+                print(f"multiple synced folders detected; using {folder} "
+                      "(pass a path to choose another)")
+        limits = load_limits()
+        conn = None
+        try:
+            from folderchat import db
+
+            conn = db.open_db(data_dir())
+            report = drive.add_synced_source(conn, load_embedder(), pathlib.Path(folder), limits)
+        except drive.AddError as e:
+            print(f"add failed: {e}", file=sys.stderr)
+            return 1
+        finally:
+            if conn is not None:
+                conn.close()
+        print(f"Added {drive.SYNCED_DISPLAY}: {report.source_path}")
+        indexed, listed, chunks = _drive_counts(report.source_path)
+        print(f"Indexed {indexed} files ({chunks} chunks).")
+        if report.skipped:
+            print(f"Listed, not indexed ({len(report.skipped)}):")
+            for rel, reason in report.skipped:
+                print(f"  {rel} — {reason}")
+        print("Next: folderchat ask — or folderchat drive sync after Drive syncs changes.")
+        return 0
+
+    if args.drive_cmd == "sync":
+        return _drive_sync_all()
+
+    if args.drive_cmd == "status":
+        return _drive_status()
+
+    if args.drive_cmd == "connect":
+        try:
+            account = drive.run_connect_flow(None)
+        except drive.DriveUnavailable as e:
+            print(str(e), file=sys.stderr)
+            return 2
+        print(f"Google Drive connected directly as {account} (read-only). "
+              "Run folderchat drive sync to index.")
+        return 0
+
+    _build_parser().error("drive: a subcommand is required (add, detect, sync, status, connect)")
+    return 2
+
+
+def _drive_counts(source_path: str) -> tuple[int, int, int]:
+    import sqlite3
+
+    from folderchat.config import data_dir
+
+    db_file = data_dir() / "index.db"
+    if not db_file.is_file():
+        return 0, 0, 0
+    conn = sqlite3.connect(db_file)
+    try:
+        row = conn.execute(
+            "SELECT (SELECT COUNT(*) FROM files f JOIN sources s ON f.source_id=s.id "
+            "WHERE s.path=? AND f.status='indexed'), "
+            "(SELECT COUNT(*) FROM files f JOIN sources s ON f.source_id=s.id "
+            "WHERE s.path=? AND f.status='listed'), "
+            "(SELECT COUNT(*) FROM chunks c JOIN files f ON c.file_id=f.id "
+            "JOIN sources s ON f.source_id=s.id WHERE s.path=?)",
+            (source_path, source_path, source_path)).fetchone()
+        return int(row[0]), int(row[1]), int(row[2])
+    finally:
+        conn.close()
+
+
+def _drive_rows() -> list[tuple[int, str, str, int, int, int, str | None]]:
+    import sqlite3
+
+    from folderchat.config import data_dir
+
+    db_file = data_dir() / "index.db"
+    if not db_file.is_file():
+        return []
+    conn = sqlite3.connect(db_file)
+    try:
+        return [(int(r[0]), str(r[1]), str(r[2]), int(r[3]), int(r[4]), int(r[5]),
+                 str(r[6]) if r[6] else None)
+                for r in conn.execute(
+                    "SELECT id, kind, path, file_count, skipped_count, chunk_count, synced_at "
+                    "FROM sources WHERE kind IN ('drive_synced','drive_direct') "
+                    "ORDER BY id").fetchall()]
+    finally:
+        conn.close()
+
+
+def _drive_status() -> int:
+    from folderchat import drive
+
+    rows = _drive_rows()
+    if not rows:
+        print("No Drive sources. Add the synced Drive for desktop folder: "
+              "folderchat drive add")
+        return 0
+    for _sid, kind, path, files, listed, chunks, synced_at in rows:
+        display = drive.SYNCED_DISPLAY if kind == "drive_synced" else drive.DIRECT_DISPLAY
+        when = f"last synced {synced_at}" if synced_at else "never synced"
+        print(f"{display} — {path}: {files} files ({listed} listed), {chunks} chunks, {when}")
+    return 0
+
+
+def _drive_sync_all() -> int:
+    import pathlib
+
+    from folderchat import db, drive
+    from folderchat.config import data_dir, load_limits
+
+    rows = _drive_rows()
+    if not rows:
+        print("no Drive sources configured — nothing to sync "
+              "(add the synced folder first: folderchat drive add)")
+        return 0
+    limits = load_limits()
+    conn = db.open_db(data_dir())
+    failed = 0
+    try:
+        embedder: Any = None
+        for sid, kind, path, _f, _l, _c, _s in rows:
+            display = drive.SYNCED_DISPLAY if kind == "drive_synced" else drive.DIRECT_DISPLAY
+            try:
+                if kind == "drive_synced":
+                    report = drive.sync_synced_source(conn, embedder, sid,
+                                                      pathlib.Path(path), limits)
+                else:
+                    account = path.removeprefix("drive://")
+                    store = drive.TokenStore(account)
+                    if store.get() is None:
+                        print(f"{display}: token missing — run folderchat drive connect "
+                              "(the synced folder needs no sign-in)")
+                        failed += 1
+                        continue
+                    client = drive.DriveClient(store, account)
+                    report = drive.sync_direct_source(conn, embedder, client, limits, data_dir())
+                print(f"{display}: {report.counts_line()}")
+                for rel, reason in report.skipped:
+                    print(f"  listed {rel} — {reason}")
+            except (drive.DriveError, drive.DriveUnavailable) as e:
+                print(f"{display}: sync failed — {e}", file=sys.stderr)
+                failed += 1
+    finally:
+        conn.close()
+    return 1 if failed else 0
+
+
+def _reset(args: Any) -> int:
+    """A23: clear everything the app has stored (index, uploads, temp files,
+    keyring tokens); keep model files unless --models."""
+    from folderchat import drive
+
+    will_delete = ["the whole index (every source, chunk and embedding)",
+                   "all phone uploads",
+                   "temp files",
+                   "every stored Google Drive token (OS keyring included)"]
+    keep = "Model files will be kept." if not args.models else \
+        "Model files will be DELETED too (--models)."
+    print("folderchat reset will delete:")
+    for item in will_delete:
+        print(f"  - {item}")
+    print(f"  {keep}")
+    if not args.yes:
+        try:
+            answer = input("Type 'yes' to confirm: ").strip().lower()
+        except EOFError:
+            answer = ""
+        if answer != "yes":
+            print("aborted — nothing was deleted.")
+            return 0
+    drive.reset_everything(models=bool(args.models))
+    print("folderchat reset: cleared the index, all phone uploads, temp files and every "
+          "stored Google Drive token.")
+    print(keep)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     from folderchat.config import ConfigError
 
@@ -230,6 +465,10 @@ def main(argv: list[str] | None = None) -> int:
 
             run_serve(args.host, args.port, args.lan)
             return 0
+        if args.cmd == "drive":
+            return _drive(args)
+        if args.cmd == "reset":
+            return _reset(args)
     except ConfigError as e:
         print(f"configuration refused at startup: {e}", file=sys.stderr)
         return 2
