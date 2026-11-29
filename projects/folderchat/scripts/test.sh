@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# S1 real test suite: ruff, mypy (strict on src/), pytest fast+slow with JUnit.
+# S2 real test suite: ruff, mypy (strict on src/), pytest fast+slow with JUnit.
 # 'bench' (full evals + candidate benches) runs on the building host only, via
-# scripts/run_s0_final_evidence.sh (S0) / run_s1_final_evidence.sh (S1).
-# The suite now includes the web e2e (Playwright Chromium against a real server).
+# scripts/run_s0_final_evidence.sh (S0) / run_s1_final_evidence.sh (S1) /
+# run_s2_final_evidence.sh (S2).
+# The suite includes the web e2e (Playwright Chromium) and the Drive suites
+# (recorded Drive API contract fixtures via a local fake server; no credentials).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 PHASE="$(bash "$(dirname "${BASH_SOURCE[0]}")/_phase.sh")"
@@ -11,12 +13,12 @@ if [ "$PHASE" = "PLAN_ONLY" ]; then
   echo "test: FAIL phase is PLAN_ONLY but this is the real test script" >&2
   exit 1
 fi
-.venv/bin/ruff check src tests scripts/gen_fixtures.py scripts/fetch_model.py scripts/verify_evidence.py scripts/gen_ship_rule.py scripts/gen_s0_summary.py scripts/gen_s1_summary.py scripts/demo_web_s1.py scripts/s1_negative_probes.py
+.venv/bin/ruff check src tests scripts/gen_fixtures.py scripts/fetch_model.py scripts/verify_evidence.py scripts/gen_ship_rule.py scripts/gen_s0_summary.py scripts/gen_s1_summary.py scripts/gen_s2_summary.py scripts/demo_web_s1.py scripts/demo_web_s2.py scripts/s1_negative_probes.py scripts/s2_negative_probes.py
 .venv/bin/mypy
 if [ -d /opt/data/home/.cache/ms-playwright ]; then
   export PLAYWRIGHT_BROWSERS_PATH=/opt/data/home/.cache/ms-playwright
 fi
-EV="${FOLDERCHAT_EVIDENCE_DIR:-docs/evidence/S1}"
+EV="${FOLDERCHAT_EVIDENCE_DIR:-docs/evidence/S2}"
 mkdir -p "$EV/junit"
 # two-pass junit bootstrap: stage first, promote only after green (never leave a
 # truncated JUnit behind for the evidence-integrity checks to read)

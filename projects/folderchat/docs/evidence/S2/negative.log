@@ -1,0 +1,39 @@
+== negative controls (expected == observed; PASS == the refusal worked) ==
+-- drive add of a missing folder: exit code: EXPECTED 1 | OBSERVED 1 | PASS
+-- drive add of a missing folder: reason names the path: EXPECTED True | OBSERVED True | PASS
+-- drive connect without client config: exit code: EXPECTED 2 | OBSERVED 2 | PASS
+-- drive connect refusal names the env var: EXPECTED True | OBSERVED True | PASS
+-- drive connect refusal points to the synced folder: EXPECTED True | OBSERVED True | PASS
+-- drive connect with a bad config path: non-zero: EXPECTED True | OBSERVED True | PASS
+-- drive connect with a bad config path: reason: EXPECTED True | OBSERVED True | PASS
+-- drive sync with no sources: exit code: EXPECTED 0 | OBSERVED 0 | PASS
+-- drive sync with no sources: honest message: EXPECTED True | OBSERVED True | PASS
+-- drive detect with nothing found: exit code: EXPECTED 0 | OBSERVED 0 | PASS
+-- drive detect with nothing found: offers nothing: EXPECTED True | OBSERVED True | PASS
+-- drive add of the fixture mirror: exit code: EXPECTED 0 | OBSERVED 0 | PASS
+-- malformed shortcut listed with its reason: EXPECTED True | OBSERVED True | PASS
+-- zero-byte shortcut listed with its reason: EXPECTED True | OBSERVED True | PASS
+-- the shortcut's untrusted email is never shown: EXPECTED True | OBSERVED True | PASS
+-- reset: exit code: EXPECTED 0 | OBSERVED 0 | PASS
+-- reset: the index file is gone: EXPECTED True | OBSERVED True | PASS
+-- reset: no Drive sources remain: EXPECTED True | OBSERVED True | PASS
+-- drive add with an unreadable file: exit code: EXPECTED 0 | OBSERVED 0 | PASS
+-- the unreadable file is listed with a read reason: EXPECTED True | OBSERVED True | PASS
+-- POST /drive/connect without client config: status: EXPECTED 403 | OBSERVED 403 | PASS
+-- POST /drive/connect refusal names the config: EXPECTED True | OBSERVED True | PASS
+-- POST /drive/connect refusal points to the synced folder: EXPECTED True | OBSERVED True | PASS
+-- the direct-connection option is hidden in the UI: EXPECTED False | OBSERVED False | PASS
+-- the synced-folder offer is present (A25): EXPECTED True | OBSERVED True | PASS
+-- persistent 403: raises DriveError: EXPECTED True | OBSERVED True | PASS
+-- persistent 403: bounded retries (4 backoffs): EXPECTED 4 | OBSERVED 4 | PASS
+-- negative controls: 0 failure(s)
+-- S0/S1 CLI controls (re-verified on this tree) --
+-- folderchat ask <1001 chars>  EXPECTED exit=2  OBSERVED exit=2
+Question too long: 1001 > 1000 characters.
+-- pytest negative suite --
+tests/negative/test_negative.py::test_a24_timeout_falls_back_to_passage_mode
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+6 passed, 1 warning in 523.76s (0:08:43)

@@ -1,0 +1,461 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="5" failures="20" skipped="0" tests="25" time="37.681" timestamp="2026-11-29T02:01:06.483914+00:00" hostname="a3a76cec2ba0"><testcase classname="tests.e2e.test_drive_cli" name="test_drive_detect_fake_home" time="0.470"><failure message="AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/test_drive_detect_fake_home0')
+
+    def test_drive_detect_fake_home(tmp_path):
+        home = tmp_path / "home"
+        mount = home / "Library" / "CloudStorage" / "GoogleDrive-owner@example.com"
+        (mount / "My Drive").mkdir(parents=True)
+        r = _run(tmp_path / "data", ["drive", "detect", "--home", str(home)])
+&gt;       assert r.returncode == 0, r.stderr
+E       AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/e2e/test_drive_cli.py:49: AssertionError</failure></testcase><testcase classname="tests.e2e.test_drive_cli" name="test_drive_detect_offers_nothing_when_absent" time="0.453"><failure message="AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/test_drive_detect_offers_nothi0')
+
+    def test_drive_detect_offers_nothing_when_absent(tmp_path):
+        r = _run(tmp_path / "data", ["drive", "detect", "--home", str(tmp_path / "nohome")])
+&gt;       assert r.returncode == 0, r.stderr
+E       AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/e2e/test_drive_cli.py:55: AssertionError</failure></testcase><testcase classname="tests.e2e.test_drive_cli" name="test_drive_add_indexes_and_lists_shortcuts" time="0.406"><failure message="AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">work = (PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/drive-cli0/data'), PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/drive-cli1/GoogleDrive-fixture@example.com'))
+
+    def test_drive_add_indexes_and_lists_shortcuts(work):
+        data, root = work
+        r = _run(data, ["drive", "add", str(root)])
+&gt;       assert r.returncode == 0, r.stderr
+E       AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/e2e/test_drive_cli.py:62: AssertionError</failure></testcase><testcase classname="tests.e2e.test_drive_cli" name="test_drive_add_refuses_missing_folder" time="0.468"><failure message="AssertionError: (2, '', &quot;usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &quot;)&#10;assert 2 == 1&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/test_drive_add_refuses_missing0')
+
+    def test_drive_add_refuses_missing_folder(tmp_path):
+        r = _run(tmp_path / "data", ["drive", "add", str(tmp_path / "nope")])
+&gt;       assert r.returncode == 1, (r.returncode, r.stdout, r.stderr)
+E       AssertionError: (2, '', "usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E         ")
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/e2e/test_drive_cli.py:75: AssertionError</failure></testcase><testcase classname="tests.e2e.test_drive_cli" name="test_drive_add_auto_detect_absent" time="0.466"><failure message="AssertionError: (2, '')&#10;assert 2 == 1&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/test_drive_add_auto_detect_abs0')
+
+    def test_drive_add_auto_detect_absent(tmp_path):
+        r = _run(tmp_path / "data", ["drive", "add"])
+&gt;       assert r.returncode == 1, (r.returncode, r.stdout)
+E       AssertionError: (2, '')
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/e2e/test_drive_cli.py:81: AssertionError</failure></testcase><testcase classname="tests.e2e.test_drive_cli" name="test_drive_status_shows_source" time="0.505"><failure message="AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">work = (PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/drive-cli0/data'), PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/drive-cli1/GoogleDrive-fixture@example.com'))
+
+    def test_drive_status_shows_source(work):
+        data, root = work
+        r = _run(data, ["drive", "status"])
+&gt;       assert r.returncode == 0, r.stderr
+E       AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/e2e/test_drive_cli.py:89: AssertionError</failure></testcase><testcase classname="tests.e2e.test_drive_cli" name="test_drive_connect_refused_without_client_config" time="0.478"><failure message="AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 'FOLDERCHAT_GOOGLE_CLIENT_SECRETS' in &quot;usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;&#10;[+1 more line; full report in element text]">work = (PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/drive-cli0/data'), PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/drive-cli1/GoogleDrive-fixture@example.com'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7e689f7215b0&gt;
+
+    def test_drive_connect_refused_without_client_config(work, monkeypatch):
+        data, _ = work
+        env_home = data.parent  # keep the keyring default; no secrets anywhere
+        r = _run(env_home, ["drive", "connect"])
+        assert r.returncode == 2, (r.returncode, r.stdout, r.stderr)
+&gt;       assert "FOLDERCHAT_GOOGLE_CLIENT_SECRETS" in r.stderr, r.stderr
+E       AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E         
+E       assert 'FOLDERCHAT_GOOGLE_CLIENT_SECRETS' in "usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n"
+E        +  where "usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n" = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").stderr
+
+tests/e2e/test_drive_cli.py:98: AssertionError</failure></testcase><testcase classname="tests.e2e.test_drive_cli" name="test_ask_spans_local_and_drive" time="0.538"><failure message="AssertionError: add failed: folder not found: /opt/data/workspace/smll/projects/folderchat/tests/fixtures/corpus&#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'add', '/o...stdout='', stderr='add failed: folder not found: /opt/data/workspace/smll/projects/folderchat/tests/fixtures/corpus\n').returncode">work = (PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/drive-cli0/data'), PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/drive-cli1/GoogleDrive-fixture@example.com'))
+
+    def test_ask_spans_local_and_drive(work):
+        data, root = work
+        r = _run(data, ["add", str(PROJECT_ROOT / "fixtures" / "corpus")])
+&gt;       assert r.returncode == 0, r.stderr
+E       AssertionError: add failed: folder not found: /opt/data/workspace/smll/projects/folderchat/tests/fixtures/corpus
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'add', '/o...stdout='', stderr='add failed: folder not found: /opt/data/workspace/smll/projects/folderchat/tests/fixtures/corpus\n').returncode
+
+tests/e2e/test_drive_cli.py:105: AssertionError</failure></testcase><testcase classname="tests.e2e.test_drive_cli" name="test_unshared_file_disappears_from_answers_after_sync" time="22.397"><failure message="AssertionError: precondition: the shared file is answerable&#10;assert 'acme_msa' in 'No sources have been indexed yet. Run: folderchat add &lt;folder&gt;\n'&#10; +  where 'No sources have been indexed yet. Run: folderchat add &lt;folder&gt;\n' = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'ask', 'Wh...sion` method has been renamed to `get_embedding_dimension`.\n  dim = self._model.get_sentence_embedding_dimension()\n').stdout">work = (PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/drive-cli0/data'), PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/drive-cli1/GoogleDrive-fixture@example.com'))
+
+    def test_unshared_file_disappears_from_answers_after_sync(work):
+        """The S2 observable result: delete the shared file from the mirror
+        (an upstream unshare does exactly this to a Drive for desktop folder),
+        sync, and it is never cited again."""
+        data, root = work
+        before = _run(data, ["ask", ACME_Q])
+&gt;       assert "acme_msa" in before.stdout, "precondition: the shared file is answerable"
+E       AssertionError: precondition: the shared file is answerable
+E       assert 'acme_msa' in 'No sources have been indexed yet. Run: folderchat add &lt;folder&gt;\n'
+E        +  where 'No sources have been indexed yet. Run: folderchat add &lt;folder&gt;\n' = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'ask', 'Wh...sion` method has been renamed to `get_embedding_dimension`.\n  dim = self._model.get_sentence_embedding_dimension()\n').stdout
+
+tests/e2e/test_drive_cli.py:121: AssertionError</failure></testcase><testcase classname="tests.e2e.test_drive_cli" name="test_reset_clears_index_and_uploads_keeps_models" time="0.450"><failure message="AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/test_reset_clears_index_and_up0')
+
+    def test_reset_clears_index_and_uploads_keeps_models(tmp_path):
+        data = tmp_path / "data"
+        fake_models = tmp_path / "models"
+        fake_models.mkdir()
+        (fake_models / "model.file").write_bytes(b"fake")
+        r2 = _run(data, ["drive", "add", str(DRIVE_MIRROR)])
+&gt;       assert r2.returncode == 0, r2.stderr
+E       AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/e2e/test_drive_cli.py:137: AssertionError</failure></testcase><testcase classname="tests.e2e.test_drive_cli" name="test_reset_models_flag_deletes_models" time="0.429"><failure message="AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'reset' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'reset', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'reset' (choose from add, ask, serve, doctor)\n&quot;).returncode">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/test_reset_models_flag_deletes0')
+
+    def test_reset_models_flag_deletes_models(tmp_path):
+        data = tmp_path / "data"
+        fake_models = tmp_path / "models"
+        fake_models.mkdir()
+        (fake_models / "model.file").write_bytes(b"fake")
+        env = dict(os.environ)
+        env["FOLDERCHAT_DATA_DIR"] = str(data)
+        env["FOLDERCHAT_MODEL_DIR"] = str(fake_models)
+        rr = subprocess.run([sys.executable, "-m", "folderchat", "reset", "--yes", "--models"],
+                            cwd=str(PROJECT_ROOT), env=env, capture_output=True, text=True, timeout=120)
+&gt;       assert rr.returncode == 0, rr.stderr
+E       AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'reset' (choose from add, ask, serve, doctor)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'reset', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'reset' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/e2e/test_drive_cli.py:164: AssertionError</failure></testcase><testcase classname="tests.integration.test_drive_web" name="test_sources_page_offers_synced_drive_and_hides_direct" time="0.464"><failure message="AssertionError: drive add failed at fixture setup:&#10;  &#10;  usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">drive_server = &lt;tests.integration.test_drive_web.drive_server.&lt;locals&gt;.Lazy object at 0x7e689f79b4d0&gt;
+
+    def test_sources_page_offers_synced_drive_and_hides_direct(drive_server):
+&gt;       status, body, _ = http_get(drive_server.url("/sources"))
+                                   ^^^^^^^^^^^^^^^^
+
+tests/integration/test_drive_web.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_drive_web.py:41: in __getattr__
+    return getattr(start()["srv"], name)
+                   ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def start():
+        if "srv" not in state:
+            data_dir = tmp_path_factory.mktemp("drive-web") / "data"
+            root = data_dir.parent / "GoogleDrive-fixture@example.com"
+            shutil.copytree(DRIVE_MIRROR, root)
+            r = cli_run(data_dir, ["drive", "add", str(root)])
+&gt;           assert r.returncode == 0, f"drive add failed at fixture setup:\n{r.stdout}\n{r.stderr}"
+E           AssertionError: drive add failed at fixture setup:
+E             
+E             usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E             folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E             
+E           assert 2 == 0
+E            +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/integration/test_drive_web.py:34: AssertionError</failure></testcase><testcase classname="tests.integration.test_drive_web" name="test_sources_page_lists_shortcuts_with_reason_and_link" time="0.485"><failure message="AssertionError: drive add failed at fixture setup:&#10;  &#10;  usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">drive_server = &lt;tests.integration.test_drive_web.drive_server.&lt;locals&gt;.Lazy object at 0x7e689f79b4d0&gt;
+
+    def test_sources_page_lists_shortcuts_with_reason_and_link(drive_server):
+&gt;       status, body, _ = http_get(drive_server.url("/sources"))
+                                   ^^^^^^^^^^^^^^^^
+
+tests/integration/test_drive_web.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_drive_web.py:41: in __getattr__
+    return getattr(start()["srv"], name)
+                   ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def start():
+        if "srv" not in state:
+            data_dir = tmp_path_factory.mktemp("drive-web") / "data"
+            root = data_dir.parent / "GoogleDrive-fixture@example.com"
+            shutil.copytree(DRIVE_MIRROR, root)
+            r = cli_run(data_dir, ["drive", "add", str(root)])
+&gt;           assert r.returncode == 0, f"drive add failed at fixture setup:\n{r.stdout}\n{r.stderr}"
+E           AssertionError: drive add failed at fixture setup:
+E             
+E             usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E             folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E             
+E           assert 2 == 0
+E            +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/integration/test_drive_web.py:34: AssertionError</failure></testcase><testcase classname="tests.integration.test_drive_web" name="test_sync_now_updates_status" time="0.481"><failure message="AssertionError: drive add failed at fixture setup:&#10;  &#10;  usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">drive_server = &lt;tests.integration.test_drive_web.drive_server.&lt;locals&gt;.Lazy object at 0x7e689f79b4d0&gt;
+
+    def test_sync_now_updates_status(drive_server):
+&gt;       status, body, _ = http_get(drive_server.url("/sources"))
+                                   ^^^^^^^^^^^^^^^^
+
+tests/integration/test_drive_web.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_drive_web.py:41: in __getattr__
+    return getattr(start()["srv"], name)
+                   ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def start():
+        if "srv" not in state:
+            data_dir = tmp_path_factory.mktemp("drive-web") / "data"
+            root = data_dir.parent / "GoogleDrive-fixture@example.com"
+            shutil.copytree(DRIVE_MIRROR, root)
+            r = cli_run(data_dir, ["drive", "add", str(root)])
+&gt;           assert r.returncode == 0, f"drive add failed at fixture setup:\n{r.stdout}\n{r.stderr}"
+E           AssertionError: drive add failed at fixture setup:
+E             
+E             usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E             folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E             
+E           assert 2 == 0
+E            +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/integration/test_drive_web.py:34: AssertionError</failure></testcase><testcase classname="tests.integration.test_drive_web" name="test_ask_cites_synced_drive_file_with_readable_location" time="0.486"><failure message="AssertionError: drive add failed at fixture setup:&#10;  &#10;  usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">drive_server = &lt;tests.integration.test_drive_web.drive_server.&lt;locals&gt;.Lazy object at 0x7e689f79b4d0&gt;
+
+    def test_ask_cites_synced_drive_file_with_readable_location(drive_server):
+        q = urllib.parse.quote(QUESTION)
+&gt;       events = list(sse_events(drive_server.url(f"/ask/stream?q={q}&amp;mode=passages"), timeout=180))
+                                 ^^^^^^^^^^^^^^^^
+
+tests/integration/test_drive_web.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_drive_web.py:41: in __getattr__
+    return getattr(start()["srv"], name)
+                   ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def start():
+        if "srv" not in state:
+            data_dir = tmp_path_factory.mktemp("drive-web") / "data"
+            root = data_dir.parent / "GoogleDrive-fixture@example.com"
+            shutil.copytree(DRIVE_MIRROR, root)
+            r = cli_run(data_dir, ["drive", "add", str(root)])
+&gt;           assert r.returncode == 0, f"drive add failed at fixture setup:\n{r.stdout}\n{r.stderr}"
+E           AssertionError: drive add failed at fixture setup:
+E             
+E             usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E             folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E             
+E           assert 2 == 0
+E            +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/integration/test_drive_web.py:34: AssertionError</failure></testcase><testcase classname="tests.integration.test_drive_web" name="test_viewer_shows_drive_location" time="0.411"><failure message="AssertionError: drive add failed at fixture setup:&#10;  &#10;  usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">drive_server = &lt;tests.integration.test_drive_web.drive_server.&lt;locals&gt;.Lazy object at 0x7e689f79b4d0&gt;
+
+    def test_viewer_shows_drive_location(drive_server):
+        import sqlite3
+    
+&gt;       data_dir = pathlib.Path(drive_server.data_dir)
+                                ^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_drive_web.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_drive_web.py:41: in __getattr__
+    return getattr(start()["srv"], name)
+                   ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def start():
+        if "srv" not in state:
+            data_dir = tmp_path_factory.mktemp("drive-web") / "data"
+            root = data_dir.parent / "GoogleDrive-fixture@example.com"
+            shutil.copytree(DRIVE_MIRROR, root)
+            r = cli_run(data_dir, ["drive", "add", str(root)])
+&gt;           assert r.returncode == 0, f"drive add failed at fixture setup:\n{r.stdout}\n{r.stderr}"
+E           AssertionError: drive add failed at fixture setup:
+E             
+E             usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E             folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E             
+E           assert 2 == 0
+E            +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/integration/test_drive_web.py:34: AssertionError</failure></testcase><testcase classname="tests.integration.test_drive_web" name="test_unshared_file_gone_from_web_after_sync" time="0.442"><failure message="AssertionError: drive add failed at fixture setup:&#10;  &#10;  usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">drive_server = &lt;tests.integration.test_drive_web.drive_server.&lt;locals&gt;.Lazy object at 0x7e689f79b4d0&gt;
+
+    def test_unshared_file_gone_from_web_after_sync(drive_server):
+&gt;       root = pathlib.Path(drive_server.data_dir).parent / "GoogleDrive-fixture@example.com"
+                            ^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_drive_web.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_drive_web.py:41: in __getattr__
+    return getattr(start()["srv"], name)
+                   ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def start():
+        if "srv" not in state:
+            data_dir = tmp_path_factory.mktemp("drive-web") / "data"
+            root = data_dir.parent / "GoogleDrive-fixture@example.com"
+            shutil.copytree(DRIVE_MIRROR, root)
+            r = cli_run(data_dir, ["drive", "add", str(root)])
+&gt;           assert r.returncode == 0, f"drive add failed at fixture setup:\n{r.stdout}\n{r.stderr}"
+E           AssertionError: drive add failed at fixture setup:
+E             
+E             usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E             folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E             
+E           assert 2 == 0
+E            +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/integration/test_drive_web.py:34: AssertionError</failure></testcase><testcase classname="tests.integration.test_drive_web" name="test_remove_synced_source_purges" time="0.418"><failure message="AssertionError: drive add failed at fixture setup:&#10;  &#10;  usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n&quot;).returncode">drive_server = &lt;tests.integration.test_drive_web.drive_server.&lt;locals&gt;.Lazy object at 0x7e689f79b4d0&gt;
+
+    def test_remove_synced_source_purges(drive_server):
+        import sqlite3
+    
+&gt;       data_dir = pathlib.Path(drive_server.data_dir)
+                                ^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_drive_web.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_drive_web.py:41: in __getattr__
+    return getattr(start()["srv"], name)
+                   ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def start():
+        if "srv" not in state:
+            data_dir = tmp_path_factory.mktemp("drive-web") / "data"
+            root = data_dir.parent / "GoogleDrive-fixture@example.com"
+            shutil.copytree(DRIVE_MIRROR, root)
+            r = cli_run(data_dir, ["drive", "add", str(root)])
+&gt;           assert r.returncode == 0, f"drive add failed at fixture setup:\n{r.stdout}\n{r.stderr}"
+E           AssertionError: drive add failed at fixture setup:
+E             
+E             usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E             folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E             
+E           assert 2 == 0
+E            +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/integration/test_drive_web.py:34: AssertionError</failure></testcase><testcase classname="tests.integration.test_drive_web" name="test_add_synced_via_http_and_later_reset" time="2.447"><failure message="assert 'Add your Google Drive (synced folder)' in '&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial...d passages&amp;rdquo; — the measured winner (docs/evidence/S0); the local model is an opt-in.&lt;/footer&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/test_add_synced_via_http_and_l0')
+
+    def test_add_synced_via_http_and_later_reset(tmp_path):
+        """The whole web loop on a fresh server: add the synced folder through the
+        UI, see the source, reset everything from the UI, and the app is fresh."""
+        data_dir = tmp_path / "data"
+        srv = start_server(data_dir)
+        try:
+            root = tmp_path / "GoogleDrive-fixture@example.com"
+            shutil.copytree(DRIVE_MIRROR, root)
+            status, body, _ = http_get(srv.url("/sources"))
+&gt;           assert "Add your Google Drive (synced folder)" in body
+E           assert 'Add your Google Drive (synced folder)' in '&lt;!doctype html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width, initial...d passages&amp;rdquo; — the measured winner (docs/evidence/S0); the local model is an opt-in.&lt;/footer&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;'
+
+tests/integration/test_drive_web.py:149: AssertionError</failure></testcase><testcase classname="tests.integration.test_drive_web" name="test_direct_connect_hidden_even_when_posted_without_config" time="2.022"><failure message="AssertionError: (404, '{&quot;detail&quot;:&quot;Not Found&quot;}')&#10;assert 404 == 403">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101/test_direct_connect_hidden_eve0')
+
+    def test_direct_connect_hidden_even_when_posted_without_config(tmp_path):
+        """A25, negative: the connect endpoint refuses without the OAuth client
+        config even if someone posts to it directly."""
+        data_dir = tmp_path / "data"
+        srv = start_server(data_dir)
+        try:
+            status, body, _ = _post(srv, "/drive/connect", {})
+&gt;           assert status == 403, (status, body[:300])
+E           AssertionError: (404, '{"detail":"Not Found"}')
+E           assert 404 == 403
+
+tests/integration/test_drive_web.py:180: AssertionError</failure></testcase><testcase classname="tests.e2e.web.test_drive_flows" name="test_sources_shows_synced_source_and_hides_direct" time="2.454"><error message="failed on setup with &quot;AssertionError: drive add failed at fixture setup:&#10;  &#10;  usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10;[+1 more line; full report in element text]">tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=&lt;pluggy._tracing.TagTracerSub object at 0x7e689f7715b0&gt;, _basetemp=PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101'), _retention_count=3, _retention_policy='all')
+pw_browser = &lt;Browser type=&lt;BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome&gt; version=159.0.8154.6&gt;
+
+    @pytest.fixture(scope="module")
+    def drive_lan_env(tmp_path_factory, pw_browser):
+        data_dir = tmp_path_factory.mktemp("drive-lan") / "data"
+        root = data_dir.parent / "GoogleDrive-fixture@example.com"
+        shutil.copytree(DRIVE_MIRROR, root)
+        r = cli_run(data_dir, ["drive", "add", str(root)])
+&gt;       assert r.returncode == 0, f"drive add failed at fixture setup:\n{r.stdout}\n{r.stderr}"
+E       AssertionError: drive add failed at fixture setup:
+E         
+E         usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/e2e/web/test_drive_flows.py:30: AssertionError</error></testcase><testcase classname="tests.e2e.web.test_drive_flows" name="test_a26_citation_of_synced_drive_file_opens_viewer" time="0.001"><error message="failed on setup with &quot;AssertionError: drive add failed at fixture setup:&#10;  &#10;  usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10;[+1 more line; full report in element text]">tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=&lt;pluggy._tracing.TagTracerSub object at 0x7e689f7715b0&gt;, _basetemp=PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101'), _retention_count=3, _retention_policy='all')
+pw_browser = &lt;Browser type=&lt;BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome&gt; version=159.0.8154.6&gt;
+
+    @pytest.fixture(scope="module")
+    def drive_lan_env(tmp_path_factory, pw_browser):
+        data_dir = tmp_path_factory.mktemp("drive-lan") / "data"
+        root = data_dir.parent / "GoogleDrive-fixture@example.com"
+        shutil.copytree(DRIVE_MIRROR, root)
+        r = cli_run(data_dir, ["drive", "add", str(root)])
+&gt;       assert r.returncode == 0, f"drive add failed at fixture setup:\n{r.stdout}\n{r.stderr}"
+E       AssertionError: drive add failed at fixture setup:
+E         
+E         usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/e2e/web/test_drive_flows.py:30: AssertionError</error></testcase><testcase classname="tests.e2e.web.test_drive_flows" name="test_share_text_uses_readable_drive_location" time="0.001"><error message="failed on setup with &quot;AssertionError: drive add failed at fixture setup:&#10;  &#10;  usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10;[+1 more line; full report in element text]">tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=&lt;pluggy._tracing.TagTracerSub object at 0x7e689f7715b0&gt;, _basetemp=PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101'), _retention_count=3, _retention_policy='all')
+pw_browser = &lt;Browser type=&lt;BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome&gt; version=159.0.8154.6&gt;
+
+    @pytest.fixture(scope="module")
+    def drive_lan_env(tmp_path_factory, pw_browser):
+        data_dir = tmp_path_factory.mktemp("drive-lan") / "data"
+        root = data_dir.parent / "GoogleDrive-fixture@example.com"
+        shutil.copytree(DRIVE_MIRROR, root)
+        r = cli_run(data_dir, ["drive", "add", str(root)])
+&gt;       assert r.returncode == 0, f"drive add failed at fixture setup:\n{r.stdout}\n{r.stderr}"
+E       AssertionError: drive add failed at fixture setup:
+E         
+E         usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/e2e/web/test_drive_flows.py:30: AssertionError</error></testcase><testcase classname="tests.e2e.web.test_drive_flows" name="test_sync_unshare_then_gone_in_browser" time="0.000"><error message="failed on setup with &quot;AssertionError: drive add failed at fixture setup:&#10;  &#10;  usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10;[+1 more line; full report in element text]">tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=&lt;pluggy._tracing.TagTracerSub object at 0x7e689f7715b0&gt;, _basetemp=PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101'), _retention_count=3, _retention_policy='all')
+pw_browser = &lt;Browser type=&lt;BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome&gt; version=159.0.8154.6&gt;
+
+    @pytest.fixture(scope="module")
+    def drive_lan_env(tmp_path_factory, pw_browser):
+        data_dir = tmp_path_factory.mktemp("drive-lan") / "data"
+        root = data_dir.parent / "GoogleDrive-fixture@example.com"
+        shutil.copytree(DRIVE_MIRROR, root)
+        r = cli_run(data_dir, ["drive", "add", str(root)])
+&gt;       assert r.returncode == 0, f"drive add failed at fixture setup:\n{r.stdout}\n{r.stderr}"
+E       AssertionError: drive add failed at fixture setup:
+E         
+E         usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/e2e/web/test_drive_flows.py:30: AssertionError</error></testcase><testcase classname="tests.e2e.web.test_drive_flows" name="test_sync_status_shows_last_synced" time="0.126"><error message="failed on setup with &quot;AssertionError: drive add failed at fixture setup:&#10;  &#10;  usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)&#10;  &#10;assert 2 == 0&#10;[+1 more line; full report in element text]">tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=&lt;pluggy._tracing.TagTracerSub object at 0x7e689f7715b0&gt;, _basetemp=PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-101'), _retention_count=3, _retention_policy='all')
+pw_browser = &lt;Browser type=&lt;BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome&gt; version=159.0.8154.6&gt;
+
+    @pytest.fixture(scope="module")
+    def drive_lan_env(tmp_path_factory, pw_browser):
+        data_dir = tmp_path_factory.mktemp("drive-lan") / "data"
+        root = data_dir.parent / "GoogleDrive-fixture@example.com"
+        shutil.copytree(DRIVE_MIRROR, root)
+        r = cli_run(data_dir, ["drive", "add", str(root)])
+&gt;       assert r.returncode == 0, f"drive add failed at fixture setup:\n{r.stdout}\n{r.stderr}"
+E       AssertionError: drive add failed at fixture setup:
+E         
+E         usage: folderchat [-h] [--version] {add,ask,serve,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'drive', '...k,serve,doctor} ...\nfolderchat: error: argument cmd: invalid choice: 'drive' (choose from add, ask, serve, doctor)\n").returncode
+
+tests/e2e/web/test_drive_flows.py:30: AssertionError</error></testcase></testsuite></testsuites>

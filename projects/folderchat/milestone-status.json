@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "folderchat",
   "phase": "BUILDING",
-  "current_slice": "S1",
+  "current_slice": "S2",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
@@ -15,11 +15,22 @@
       "note": "Cited answers (issue #93): implementation + behavioural suite green (fast 31/31, lint + mypy strict clean); the run-5 building-host evidence run is all-green with the grader bug fixed and every candidate re-measured sequentially at the product default with per-question raw captures. Ship rule applied by machine: NO candidate met all three bars (citation precision >= 0.95, abstention F1 >= 0.80, answer F1 >= baseline+10pp) — the BM25 top-passage baseline ships as the default answer mode ('find passages') and the SLM numbers are published (docs/evidence/S0/model_selection.md, eval/ship_rule.json applied to the manifest)"
     },
     "S1": {
-      "status": "READY_FOR_MERGE",
+      "status": "MERGED",
       "issue": 94,
       "branch": "feature/folderchat/S1-local-web-ui",
       "stack_base_history": "built stacked on S0's PR #103 while it waited on CI (AGENTS.md sanctions this); S0 merged into main as e941e957 (squash of #103, branch head 8cd04e9) and main was then merged into this branch",
-      "note": "Local web UI and sharing (issue #94): folderchat serve (localhost only; --lan + QR token + cookie for the phone over the same Wi-Fi), SSE-streamed answers with the measured passages default and the SLM opt-in (single-flight, cancellable, machine-verified citations, fail-closed fallbacks), numbered citations opening the token-protected server viewer at the cited page, share/copy as plain text with quoted citations and per-source links (local file:// flagged machine-only; Drive links flagged permission-needed until S2), phone uploads to 'Phone uploads' + delete. Acceptance A08/A09/A10/A20/A21/A22/A26 all computed PASS by scripts/gen_s1_summary.py from the committed JUnit; RED-first (b6dbbb9, red.log). The root causes found and fixed during the final evidence runs (the _slm_citations KeyError that killed every SLM stream pre-done and caused the browser EventSource reconnect storm; the silent retrieval gap; llama-cpp single-flight; demo.sh teardown) are documented with their reproductions in the S1 PR body"
+      "note": "Local web UI and sharing (issue #94): merged. Acceptance A08/A09/A10/A20/A21/A22/A26 all PASS (docs/evidence/S1/summary.json, computed from the committed JUnit); squash-merge 71d9cd8 (PR #104), main verify green on it.",
+      "merge": {
+        "pr": 104,
+        "merge_sha": "71d9cd818ef8ef1d159a875c29cb01d22a1b4822"
+      }
+    },
+    "S2": {
+      "status": "READY_FOR_MERGE",
+      "issue": 95,
+      "branch": "feature/folderchat/S2-drive",
+      "base": "main @ 71d9cd8 (S1 merged, verify green)",
+      "note": "Google Drive (issue #95): synced Drive for desktop folder by default (auto-detect, zero setup, Google-native shortcuts listed-not-indexed with the doc-id Drive link, untrusted email never stored), direct connection optional (OAuth read-only, tokens in the OS keyring, hidden without the owner's client config), respect sharing (unshared/vanished files purged on sync and never cited again; canDownload=false listed not indexed), read-only scope + no-write-call audit, folderchat reset purges everything. The full staged evidence run is all-green (scripts/run_s2_final_evidence.sh): lint+mypy, fast 88/88, negative controls, host-slow 49/49 (S0 accuracy trio + S1 serve/http + S2 CLI/e2e), chromium-main/lan (S1 regressions), chromium-drive 5/5 (A26 synced-Drive citations in the token-protected viewer), chromium-slm (the SLM trio, 28:39), the real demo + O03 owner artifacts, versions.json, and summary.json with every acceptance status computed from the committed JUnit (A12/A13/A14/A15/A23/A25 PASS; A11 NOT_RUN, owner-gated live row — docs/evidence/S2/A11_LIVE_CHECKLIST.md)."
     }
   },
   "acceptance": {}

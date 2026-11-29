@@ -29,3 +29,7 @@ python-multipart==0.0.34
 qrcode==8.2
 playwright==1.65.2
 gguf==0.19.0  # directly imported by scripts/fetch_model.py (GGUF metadata read/patch)
+
+# S2 (Google Drive): the direct connection's OAuth token lives in the OS keyring
+# (D3) — never on disk. The synced Drive folder needs no keyring at all.
+keyring==25.7.0

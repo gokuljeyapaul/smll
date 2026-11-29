@@ -1,0 +1,123 @@
+{
+  "slice": "S2",
+  "source_digest": "85d22d6256c07f0cf7ea9ffabc7ee315dc2bbb37c0774a092e525c1595f6a31b",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "cpu": "16 visible cores; cgroup cpu.max 400000 100000 (co-tenant load)",
+    "ram_gb": 62.8,
+    "runner": "Hermes building host (Linux container, local CPU inference); CI re-runs fast+slow on the pinned runner"
+  },
+  "models": {
+    "answer": {
+      "repo": "PleIAs/Pleias-RAG-1B-gguf",
+      "revision": "443722afa1237b00a2e18d9eb2f1f1dd9dc37ad6",
+      "file": "Pleias-RAG-1B.gguf",
+      "sha256": "c6e7da82daf0e45b4946de035e6dcc7e0eebdd11433cbb66cd8a4567bfcb67e7",
+      "license": "Apache-2.0"
+    },
+    "embedding": {
+      "repo": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "file": "",
+      "sha256": "",
+      "license": "MIT"
+    }
+  },
+  "acceptance": {
+    "A11": {
+      "status": "NOT_RUN",
+      "tests": [],
+      "notes": "Live direct-connection sign-in on the owner's real Google account: owner-gated. This runner has no OAuth client config (FOLDERCHAT_GOOGLE_CLIENT_SECRETS) and no test account, so the live row is NOT_RUN per the plan. The adapter itself is fully proven against the recorded contract fixtures (A12–A15). The exact owner checklist: docs/evidence/S2/A11_LIVE_CHECKLIST.md."
+    },
+    "A12": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_files_list_paginates_every_file_once",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_export_google_doc_sheet_slides",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_download_plain_file",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_direct_sync_indexes_exports_and_lists",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_401_refreshes_token_and_retries",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_429_backoff_honours_retry_after",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_persistent_403_fails_closed"
+      ]
+    },
+    "A13": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_sync_edit_reindexes_only_that_file",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_sync_rename_moves_without_reembed",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_sync_new_file_indexes_it",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_sync_unchanged_full_run_reembeds_nothing",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_direct_sync_changes_update_only_affected_files"
+      ]
+    },
+    "A14": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_sync_unshared_file_purged_and_never_cited",
+        "junit:docs/evidence/S2/junit/host-slow.xml::test_unshared_file_disappears_from_answers_after_sync",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_direct_sync_changes_update_only_affected_files",
+        "junit:docs/evidence/S2/junit/chromium-drive.xml::test_sync_unshare_then_gone_in_browser"
+      ]
+    },
+    "A15": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_audit_passes_on_the_real_source",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_only_read_only_drive_scopes_in_source",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_audit_catches_a_seeded_violation",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_drive_http_calls_are_get_only_and_token_post_only",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_direct_source_requests_are_read_only",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_dependencies_contain_no_drive_sdk"
+      ]
+    },
+    "A23": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_reset_purges_stored_tokens",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_disconnect_direct_purges_chunks_and_token",
+        "junit:docs/evidence/S2/junit/host-slow.xml::test_reset_clears_index_and_uploads_keeps_models",
+        "junit:docs/evidence/S2/junit/host-slow.xml::test_reset_models_flag_deletes_models",
+        "junit:docs/evidence/S2/junit/host-slow.xml::test_add_synced_via_http_and_later_reset",
+        "junit:docs/evidence/S2/junit/host-slow.xml::test_remove_synced_source_purges"
+      ]
+    },
+    "A25": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_detect_synced_folder_macos_fake_home",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_detect_offers_nothing_when_absent",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_add_synced_indexes_and_lists_shortcuts",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_shortcut_email_field_never_leaks",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_shortcut_malformed_listed_not_crashed",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_direct_connection_wins_no_double_index",
+        "junit:docs/evidence/S2/junit/host-fast.xml::test_synced_file_uses_readable_drive_location",
+        "junit:docs/evidence/S2/junit/host-slow.xml::test_drive_connect_refused_without_client_config",
+        "junit:docs/evidence/S2/junit/host-slow.xml::test_sources_page_offers_synced_drive_and_hides_direct",
+        "junit:docs/evidence/S2/junit/chromium-drive.xml::test_sources_shows_synced_source_and_hides_direct",
+        "junit:docs/evidence/S2/junit/chromium-drive.xml::test_share_text_uses_readable_drive_location"
+      ]
+    }
+  },
+  "commands": {
+    "red": {
+      "command": "bash scripts/run_s2_red.sh",
+      "exit_code": 1,
+      "evidence": "docs/evidence/S2/red.log"
+    },
+    "green": {
+      "command": "bash scripts/run_s2_final_evidence.sh",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S2/green.log"
+    }
+  },
+  "limitations": [
+    "A11 (the live direct-connection sign-in on the owner's real account) is owner-gated NOT_RUN: no OAuth client config and no test account exist on this runner. The adapter, the OAuth URL/exchange pieces and the token store are exercised deterministically (A12–A15, docs/evidence/S2/A11_LIVE_CHECKLIST.md); nothing was ever mocked as a real account and no credentials were ever committed.",
+    "The direct connection (D3(b)) indexes everything the signed-in account can read (My Drive + Shared with me + shared drives) — a per-folder picker is not part of this slice; the A11 checklist tells the owner exactly what the live run exercises.",
+    "Google's OAuth apps in 'Testing' mode have refresh tokens that expire after 7 days; the product surfaces an expired token as a 'token missing — sign in again' state, never a crash (docs/KNOWN_LIMITS.md).",
+    "Drive for desktop does not exist on Linux (the building host): the synced-folder support is proven on the documented-format fixture (A25) and on the owner's real folder only via O03 (docs/KNOWN_LIMITS.md).",
+    "Synced Google Docs/Sheets/Slides are placeholder shortcut files with no text: they are listed with the 'connect Drive directly' notice and never indexed empty (D3(a)); their text is only reachable through the (owner-gated) direct connection.",
+    "The share text for synced files uses the readable Drive location (D4) — the mirrored folder does not expose per-file Drive links; direct-connection files do get their webViewLink."
+  ]
+}

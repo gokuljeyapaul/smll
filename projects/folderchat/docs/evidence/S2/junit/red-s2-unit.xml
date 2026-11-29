@@ -1,0 +1,787 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="5" failures="43" skipped="0" tests="50" time="16.023" timestamp="2026-11-29T02:00:45.216398+00:00" hostname="a3a76cec2ba0"><testcase classname="tests.unit.test_drive_share" name="test_synced_file_uses_readable_drive_location" time="0.002"><failure message="AssertionError: ('file://My Drive/Policies/expense_policy.md#page=1', 'local file — opens only on the machine running folderchat')&#10;assert 'file://My Dr...icy.md#page=1' == 'Google Drive...licy.md, p. 1'&#10;  &#10;  - Google Drive › My Drive › Policies › expense_policy.md, p. 1&#10;  + file://My Drive/Policies/expense_policy.md#page=1">def test_synced_file_uses_readable_drive_location():
+        url, note = link_for(SYNCED_CITATION)
+&gt;       assert url == "Google Drive › My Drive › Policies › expense_policy.md, p. 1", (url, note)
+E       AssertionError: ('file://My Drive/Policies/expense_policy.md#page=1', 'local file — opens only on the machine running folderchat')
+E       assert 'file://My Dr...icy.md#page=1' == 'Google Drive...licy.md, p. 1'
+E         
+E         - Google Drive › My Drive › Policies › expense_policy.md, p. 1
+E         + file://My Drive/Policies/expense_policy.md#page=1
+
+tests/unit/test_drive_share.py:44: AssertionError</failure></testcase><testcase classname="tests.unit.test_drive_share" name="test_synced_share_text_has_no_file_url" time="0.001"><failure message="assert 'Google Drive › My Drive › Policies › expense_policy.md' in 'Q: What is the meal limit?\n\n45 dollars per day.\n\nSources:\n[1] &quot;The per-diem meal reimbursement limit is 45 dolla...verything ran locally; nothing was uploaded.\nLocal-file links open only on the computer that indexed these documents.'">def test_synced_share_text_has_no_file_url():
+        text = render_share_text("What is the meal limit?", ["45 dollars per day."], [SYNCED_CITATION])
+&gt;       assert "Google Drive › My Drive › Policies › expense_policy.md" in text
+E       assert 'Google Drive › My Drive › Policies › expense_policy.md' in 'Q: What is the meal limit?\n\n45 dollars per day.\n\nSources:\n[1] "The per-diem meal reimbursement limit is 45 dolla...verything ran locally; nothing was uploaded.\nLocal-file links open only on the computer that indexed these documents.'
+
+tests/unit/test_drive_share.py:51: AssertionError</failure></testcase><testcase classname="tests.unit.test_drive_share" name="test_direct_file_keeps_web_view_link" time="0.000" /><testcase classname="tests.unit.test_drive_share" name="test_mixed_sources_carry_both_notes" time="0.001"><failure message="assert 'Google Drive › My Drive › Policies › expense_policy.md' in 'Q: q\n\nanswer line\n\nSources:\n[1] &quot;The per-diem meal reimbursement limit is 45 dollars per day.&quot; — My Drive/Polici...that indexed these documents.\nGoogle Drive links require permission: recipients need access to the file to open them.'">def test_mixed_sources_carry_both_notes():
+        text = render_share_text("q", ["answer line"], [SYNCED_CITATION, DIRECT_CITATION, LOCAL_CITATION])
+        assert "recipients need" in text.lower() or "permission" in text.lower()
+        assert "only on the computer" in text, "the machine-only note for local links must survive (A10)"
+&gt;       assert "Google Drive › My Drive › Policies › expense_policy.md" in text
+E       assert 'Google Drive › My Drive › Policies › expense_policy.md' in 'Q: q\n\nanswer line\n\nSources:\n[1] "The per-diem meal reimbursement limit is 45 dollars per day." — My Drive/Polici...that indexed these documents.\nGoogle Drive links require permission: recipients need access to the file to open them.'
+
+tests/unit/test_drive_share.py:67: AssertionError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_shortcut_valid_gdoc" time="0.011"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_shortcut_valid_gdoc0/GoogleDrive-fixture@example.com')
+
+    def test_shortcut_valid_gdoc(drive_root):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_shortcut_email_field_never_leaks" time="0.016"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_shortcut_email_field_neve0/GoogleDrive-fixture@example.com')
+
+    def test_shortcut_email_field_never_leaks(drive_root):
+        """The shortcut's embedded email is untrusted content: parse may expose the
+        doc id (to build a Drive link) but NEVER the account email."""
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_shortcut_malformed_listed_not_crashed" time="0.007"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_shortcut_malformed_listed0/GoogleDrive-fixture@example.com')
+
+    def test_shortcut_malformed_listed_not_crashed(drive_root):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_shortcut_zero_bytes_listed" time="0.010"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_shortcut_zero_bytes_liste0/GoogleDrive-fixture@example.com')
+
+    def test_shortcut_zero_bytes_listed(drive_root):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_shortcut_reason_is_the_google_native_notice" time="0.006"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_shortcut_reason_is_the_go0/GoogleDrive-fixture@example.com')
+
+    def test_shortcut_reason_is_the_google_native_notice(drive_root):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_drive_location_my_drive" time="0.001"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">def test_drive_location_my_drive():
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_drive_location_shared_drives_both_shapes" time="0.001"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">def test_drive_location_shared_drives_both_shapes():
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_detect_synced_folder_macos_fake_home" time="0.002"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_detect_synced_folder_maco0')
+
+    def test_detect_synced_folder_macos_fake_home(tmp_path):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_detect_two_accounts_picks_both" time="0.003"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_detect_two_accounts_picks0')
+
+    def test_detect_two_accounts_picks_both(tmp_path):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_detect_offers_nothing_when_absent" time="0.001"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_detect_offers_nothing_whe0')
+
+    def test_detect_offers_nothing_when_absent(tmp_path):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_detect_ignores_non_drive_cloudstorage" time="0.001"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_detect_ignores_non_drive_0')
+
+    def test_detect_ignores_non_drive_cloudstorage(tmp_path):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_windows_drive_roots_filter" time="0.001"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">def test_windows_drive_roots_filter():
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_add_synced_indexes_and_lists_shortcuts" time="14.479"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_add_synced_indexes_and_li0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_add_synced_indexes_and_li0/GoogleDrive-fixture@example.com')
+shared_embedder = &lt;folderchat.embedder.Embedder object at 0x749dfe1a8830&gt;
+
+    def test_add_synced_indexes_and_lists_shortcuts(data_dir, drive_root, shared_embedder):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_add_synced_twice_refuses" time="0.010"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_add_synced_twice_refuses0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_add_synced_twice_refuses0/GoogleDrive-fixture@example.com')
+shared_embedder = &lt;folderchat.embedder.Embedder object at 0x749dfe1a8830&gt;
+
+    def test_add_synced_twice_refuses(data_dir, drive_root, shared_embedder):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_sync_edit_reindexes_only_that_file" time="0.019"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_sync_edit_reindexes_only_0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_sync_edit_reindexes_only_0/GoogleDrive-fixture@example.com')
+counting = &lt;tests.unit.test_drive_sync._CountingEmbedder object at 0x749d86087380&gt;
+
+    def test_sync_edit_reindexes_only_that_file(data_dir, drive_root, counting):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_sync_rename_moves_without_reembed" time="0.009"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_sync_rename_moves_without0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_sync_rename_moves_without0/GoogleDrive-fixture@example.com')
+counting = &lt;tests.unit.test_drive_sync._CountingEmbedder object at 0x749d85fb82d0&gt;
+
+    def test_sync_rename_moves_without_reembed(data_dir, drive_root, counting):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:246: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_sync_new_file_indexes_it" time="0.007"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_sync_new_file_indexes_it0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_sync_new_file_indexes_it0/GoogleDrive-fixture@example.com')
+counting = &lt;tests.unit.test_drive_sync._CountingEmbedder object at 0x749d85fb8410&gt;
+
+    def test_sync_new_file_indexes_it(data_dir, drive_root, counting):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:265: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_sync_unshared_file_purged_and_never_cited" time="0.010"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_sync_unshared_file_purged0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_sync_unshared_file_purged0/GoogleDrive-fixture@example.com')
+counting = &lt;tests.unit.test_drive_sync._CountingEmbedder object at 0x749d8602bbb0&gt;
+
+    def test_sync_unshared_file_purged_and_never_cited(data_dir, drive_root, counting):
+        """A25/A14: a file that vanishes from the mirrored folder (unshared or
+        deleted upstream — Drive for desktop removes it locally) is purged on the
+        next sync and never cited again."""
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_sync_unreadable_streaming_file_listed" time="0.013"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_sync_unreadable_streaming0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_sync_unreadable_streaming0/GoogleDrive-fixture@example.com')
+shared_embedder = &lt;folderchat.embedder.Embedder object at 0x749dfe1a8830&gt;
+
+    def test_sync_unreadable_streaming_file_listed(data_dir, drive_root, shared_embedder):
+        """D3(a): a mirrored file the OS cannot read (streaming fetch failed) is
+        listed with a reason, never a crash."""
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:303: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_sync_unchanged_full_run_reembeds_nothing" time="0.007"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_sync_unchanged_full_run_r0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_sync_unchanged_full_run_r0/GoogleDrive-fixture@example.com')
+counting = &lt;tests.unit.test_drive_sync._CountingEmbedder object at 0x749d85fc4050&gt;
+
+    def test_sync_unchanged_full_run_reembeds_nothing(data_dir, drive_root, counting):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:315: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_sync" name="test_direct_connection_wins_no_double_index" time="0.008"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_direct_connection_wins_no0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_direct_connection_wins_no0/GoogleDrive-fixture@example.com')
+shared_embedder = &lt;folderchat.embedder.Embedder object at 0x749dfe1a8830&gt;
+
+    def test_direct_connection_wins_no_double_index(data_dir, drive_root, shared_embedder):
+        """D3: with both the synced folder and a direct connection configured for
+        the same files, the direct connection wins and the synced copies are not
+        indexed twice."""
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_sync.py:328: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_sync.py:24: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_contract" name="test_files_list_paginates_every_file_once" time="0.040"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">server = &lt;tests.fake_drive.FakeDriveServer object at 0x749d86086a50&gt;
+mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d86087b60&gt;
+
+    def test_files_list_paginates_every_file_once(server, mem_keyring):
+&gt;       client = _client(server, _store_with_token(mem_keyring))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_contract.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_drive_contract.py:66: in _store_with_token
+    drive = _drive()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_contract.py:28: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_contract" name="test_export_google_doc_sheet_slides" time="0.002"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">server = &lt;tests.fake_drive.FakeDriveServer object at 0x749d86086a50&gt;
+mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d85fbb390&gt;
+
+    def test_export_google_doc_sheet_slides(server, mem_keyring):
+&gt;       client = _client(server, _store_with_token(mem_keyring))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_contract.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_drive_contract.py:66: in _store_with_token
+    drive = _drive()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_contract.py:28: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_contract" name="test_download_plain_file" time="0.002"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">server = &lt;tests.fake_drive.FakeDriveServer object at 0x749d86086a50&gt;
+mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d85fbb4d0&gt;
+
+    def test_download_plain_file(server, mem_keyring):
+&gt;       client = _client(server, _store_with_token(mem_keyring))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_contract.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_drive_contract.py:66: in _store_with_token
+    drive = _drive()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_contract.py:28: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_contract" name="test_permissions_recorded" time="0.004"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">server = &lt;tests.fake_drive.FakeDriveServer object at 0x749d86086a50&gt;
+mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d6fdb8770&gt;
+
+    def test_permissions_recorded(server, mem_keyring):
+&gt;       client = _client(server, _store_with_token(mem_keyring))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_contract.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_drive_contract.py:66: in _store_with_token
+    drive = _drive()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_contract.py:28: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_contract" name="test_401_refreshes_token_and_retries" time="0.004"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">server = &lt;tests.fake_drive.FakeDriveServer object at 0x749d86086a50&gt;
+mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d85fc5350&gt;
+
+    def test_401_refreshes_token_and_retries(server, mem_keyring):
+        server.fail_mode = "401_once"
+        try:
+&gt;           client = _client(server, _store_with_token(mem_keyring))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_contract.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_drive_contract.py:66: in _store_with_token
+    drive = _drive()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_contract.py:28: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_contract" name="test_429_backoff_honours_retry_after" time="0.003"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">server = &lt;tests.fake_drive.FakeDriveServer object at 0x749d86086a50&gt;
+mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d871f0830&gt;
+sleeper = &lt;tests.unit.test_drive_contract._Sleeper object at 0x749d7440e7b0&gt;
+
+    def test_429_backoff_honours_retry_after(server, mem_keyring, sleeper):
+        server.fail_mode = "429_twice"
+        try:
+&gt;           client = _client(server, _store_with_token(mem_keyring), sleeper=sleeper)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_contract.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_drive_contract.py:66: in _store_with_token
+    drive = _drive()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_contract.py:28: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_contract" name="test_persistent_403_fails_closed" time="0.003"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">server = &lt;tests.fake_drive.FakeDriveServer object at 0x749d86086a50&gt;
+mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d860b6ad0&gt;
+sleeper = &lt;tests.unit.test_drive_contract._Sleeper object at 0x749d85fbb4d0&gt;
+
+    def test_persistent_403_fails_closed(server, mem_keyring, sleeper):
+        server.fail_mode = "403_forever"
+        try:
+&gt;           drive = _drive()
+                    ^^^^^^^^
+
+tests/unit/test_drive_contract.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_contract.py:28: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_contract" name="test_direct_sync_indexes_exports_and_lists" time="0.003"><error message="failed on setup with &quot;ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)&quot;">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_direct_sync_indexes_expor0')
+shared_embedder = &lt;folderchat.embedder.Embedder object at 0x749dfe1a8830&gt;
+server = &lt;tests.fake_drive.FakeDriveServer object at 0x749d86086a50&gt;
+mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d860b68b0&gt;
+
+    @pytest.fixture
+    def direct_state(tmp_path, shared_embedder, server, mem_keyring):
+        """A fresh data dir whose direct source has been synced once (full list)."""
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_contract.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_contract.py:28: ImportError</error></testcase><testcase classname="tests.unit.test_drive_contract" name="test_direct_sync_no_copy_of_drive_content_in_data_dir" time="0.004"><error message="failed on setup with &quot;ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)&quot;">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_direct_sync_no_copy_of_dr0')
+shared_embedder = &lt;folderchat.embedder.Embedder object at 0x749dfe1a8830&gt;
+server = &lt;tests.fake_drive.FakeDriveServer object at 0x749d86086a50&gt;
+mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d86037d50&gt;
+
+    @pytest.fixture
+    def direct_state(tmp_path, shared_embedder, server, mem_keyring):
+        """A fresh data dir whose direct source has been synced once (full list)."""
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_contract.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_contract.py:28: ImportError</error></testcase><testcase classname="tests.unit.test_drive_contract" name="test_direct_sync_changes_update_only_affected_files" time="0.003"><error message="failed on setup with &quot;ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)&quot;">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_direct_sync_changes_updat0')
+shared_embedder = &lt;folderchat.embedder.Embedder object at 0x749dfe1a8830&gt;
+server = &lt;tests.fake_drive.FakeDriveServer object at 0x749d86086a50&gt;
+mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d6fda5d50&gt;
+
+    @pytest.fixture
+    def direct_state(tmp_path, shared_embedder, server, mem_keyring):
+        """A fresh data dir whose direct source has been synced once (full list)."""
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_contract.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_contract.py:28: ImportError</error></testcase><testcase classname="tests.unit.test_drive_contract" name="test_direct_source_requests_are_read_only" time="0.003"><error message="failed on setup with &quot;ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)&quot;">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_direct_source_requests_ar0')
+shared_embedder = &lt;folderchat.embedder.Embedder object at 0x749dfe1a8830&gt;
+server = &lt;tests.fake_drive.FakeDriveServer object at 0x749d86086a50&gt;
+mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d6fdecb90&gt;
+
+    @pytest.fixture
+    def direct_state(tmp_path, shared_embedder, server, mem_keyring):
+        """A fresh data dir whose direct source has been synced once (full list)."""
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_contract.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_contract.py:28: ImportError</error></testcase><testcase classname="tests.unit.test_drive_contract" name="test_disconnect_direct_purges_chunks_and_token" time="0.284"><error message="failed on setup with &quot;ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)&quot;">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_disconnect_direct_purges_0')
+shared_embedder = &lt;folderchat.embedder.Embedder object at 0x749dfe1a8830&gt;
+server = &lt;tests.fake_drive.FakeDriveServer object at 0x749d86086a50&gt;
+mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d6fdec140&gt;
+
+    @pytest.fixture
+    def direct_state(tmp_path, shared_embedder, server, mem_keyring):
+        """A fresh data dir whose direct source has been synced once (full list)."""
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_contract.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_contract.py:28: ImportError</error></testcase><testcase classname="tests.unit.test_drive_audit" name="test_audit_passes_on_the_real_source" time="0.004" /><testcase classname="tests.unit.test_drive_audit" name="test_only_read_only_drive_scopes_in_source" time="0.002"><failure message="AssertionError: the read-only scope constant must exist (the direct connection uses it)&#10;assert set()">def test_only_read_only_drive_scopes_in_source():
+        text = _source_text()
+        found = set(re.findall(r"https://www\.googleapis\.com/auth/[a-z.]+", text))
+&gt;       assert found, "the read-only scope constant must exist (the direct connection uses it)"
+E       AssertionError: the read-only scope constant must exist (the direct connection uses it)
+E       assert set()
+
+tests/unit/test_drive_audit.py:73: AssertionError</failure></testcase><testcase classname="tests.unit.test_drive_audit" name="test_audit_catches_a_seeded_violation" time="0.002"><failure message="AssertionError: ['non-read-only Google scope requested: https://www.googleapis.com/auth/drive', 'Drive write call pattern \'googleapis...y)[\\\\&quot;\\\'/]\': \'googleapis.com/auth/drive&quot;\'', &quot;Drive write call pattern 'multipart/related': 'multipart/related'&quot;]&#10;assert False&#10; +  where False = any(&lt;generator object test_audit_catches_a_seeded_violation.&lt;locals&gt;.&lt;genexpr&gt; at 0x749d6fde3780&gt;)">def test_audit_catches_a_seeded_violation():
+        """The detector must actually flag violations (seeded sample), or a green
+        audit proves nothing."""
+        seeded = (
+            'SCOPES = ("https://www.googleapis.com/auth/drive",)\n'
+            'service.files().create(body={"name": "x"}).execute()\n'
+            'requests.post("https://www.googleapis.com/upload/drive/v3/files",\n'
+            '             data=open("payload.bin", "rb"), headers={"Content-Type": "multipart/related"})\n'
+        )
+        findings = audit_text(seeded)
+        assert any("auth/drive" in f for f in findings), findings
+&gt;       assert any("files.create" in f for f in findings), findings
+E       AssertionError: ['non-read-only Google scope requested: https://www.googleapis.com/auth/drive', 'Drive write call pattern \'googleapis...y)[\\\\"\\\'/]\': \'googleapis.com/auth/drive"\'', "Drive write call pattern 'multipart/related': 'multipart/related'"]
+E       assert False
+E        +  where False = any(&lt;generator object test_audit_catches_a_seeded_violation.&lt;locals&gt;.&lt;genexpr&gt; at 0x749d6fde3780&gt;)
+
+tests/unit/test_drive_audit.py:88: AssertionError</failure></testcase><testcase classname="tests.unit.test_drive_audit" name="test_drive_http_calls_are_get_only_and_token_post_only" time="0.001"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/folderchat/tests/src/folderchat/drive.py'">def test_drive_http_calls_are_get_only_and_token_post_only():
+        """The adapter speaks GET to every Drive endpoint; the only POST goes to
+        the OAuth token endpoint (refresh + code exchange) — checked on the actual
+        request-invocation code, not just endpoint strings."""
+&gt;       drive_py = (SRC / "drive.py").read_text(encoding="utf-8")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_audit.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.13/pathlib/_local.py:548: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/workspace/smll/projects/folderchat/tests/src/folderchat/drive.py')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/folderchat/tests/src/folderchat/drive.py'
+
+/usr/lib/python3.13/pathlib/_local.py:539: FileNotFoundError</failure></testcase><testcase classname="tests.unit.test_drive_audit" name="test_dependencies_contain_no_drive_sdk" time="0.001"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/folderchat/tests/requirements.txt'">def test_dependencies_contain_no_drive_sdk():
+        """Dependency audit: the app pins no Google Drive SDK — every Drive call is
+        one our own audited code makes over stdlib HTTP."""
+&gt;       req = (PROJECT_ROOT / "requirements.txt").read_text(encoding="utf-8").lower()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_audit.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.13/pathlib/_local.py:548: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/workspace/smll/projects/folderchat/tests/requirements.txt')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/folderchat/tests/requirements.txt'
+
+/usr/lib/python3.13/pathlib/_local.py:539: FileNotFoundError</failure></testcase><testcase classname="tests.unit.test_drive_connect" name="test_load_client_secrets_env" time="0.003"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">secrets_file = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_load_client_secrets_env0/client_secrets.json')
+
+    def test_load_client_secrets_env(secrets_file):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_connect.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_connect.py:19: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_connect" name="test_load_client_secrets_absent" time="0.002"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x749d85f01c50&gt;
+
+    def test_load_client_secrets_absent(monkeypatch):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_connect.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_connect.py:19: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_connect" name="test_connect_refused_without_client_config" time="0.002"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x749d74409f30&gt;
+
+    def test_connect_refused_without_client_config(monkeypatch):
+        """D3(b): without the owner's OAuth client config the direct connection is
+        refused with the synced-folder alternative named — the option may never
+        half-work or ask for anything else."""
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_connect.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_connect.py:19: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_connect" name="test_auth_url_requests_read_only_scope" time="0.003"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">secrets_file = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_auth_url_requests_read_on0/client_secrets.json')
+
+    def test_auth_url_requests_read_only_scope(secrets_file):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_connect.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_connect.py:19: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_connect" name="test_code_exchange_stores_token" time="0.004"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">secrets_file = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_code_exchange_stores_toke0/client_secrets.json')
+mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d85fe0830&gt;
+
+    def test_code_exchange_stores_token(secrets_file, mem_keyring):
+        """The code exchange runs against the fake OAuth endpoint (recorded
+        fixture token_exchange.json) and the token lands in the keyring — never on
+        disk."""
+        from tests.fake_drive import FakeDriveServer
+    
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_connect.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_connect.py:19: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_connect" name="test_token_store_requires_usable_keyring" time="0.002"><failure message="TypeError: The keyring must be an instance of KeyringBackend">def test_token_store_requires_usable_keyring():
+        """D3: tokens live in the OS keyring. With no usable backend the store
+        fails closed — a token is never written anywhere else."""
+        import keyring
+        from keyring.backends import fail
+    
+&gt;       keyring.set_keyring(fail.Keyring)  # type: ignore[attr-defined]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_connect.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+keyring = &lt;class 'keyring.backends.fail.Keyring'&gt;
+
+    def set_keyring(keyring: backend.KeyringBackend) -&gt; None:
+        """Set current keyring backend."""
+        global _keyring_backend
+        if not isinstance(keyring, backend.KeyringBackend):
+&gt;           raise TypeError("The keyring must be an instance of KeyringBackend")
+E           TypeError: The keyring must be an instance of KeyringBackend
+
+.venv/lib/python3.13/site-packages/keyring/core.py:28: TypeError</failure></testcase><testcase classname="tests.unit.test_drive_connect" name="test_token_store_roundtrip_and_delete" time="0.004"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749dbb67add0&gt;
+
+    def test_token_store_roundtrip_and_delete(mem_keyring):
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_connect.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_connect.py:19: ImportError</failure></testcase><testcase classname="tests.unit.test_drive_connect" name="test_reset_purges_stored_tokens" time="0.004"><failure message="ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)">mem_keyring = &lt;tests.fake_drive.MemoryKeyring object at 0x749d6fde1b20&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-100/test_reset_purges_stored_token0/folderchat-data')
+
+    def test_reset_purges_stored_tokens(mem_keyring, data_dir):
+        """A23: `folderchat reset` deletes every stored token (OS keyring entries
+        included) — via the same purge path the CLI and the UI action call."""
+&gt;       drive = _drive()
+                ^^^^^^^^
+
+tests/unit/test_drive_connect.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _drive():
+        try:
+&gt;           from folderchat import drive
+E           ImportError: cannot import name 'drive' from 'folderchat' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/__init__.py)
+
+tests/unit/test_drive_connect.py:19: ImportError</failure></testcase></testsuite></testsuites>

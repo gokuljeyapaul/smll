@@ -1,0 +1,11 @@
+S2 evidence directory map (see docs/status.md S2 row for the full list):
+- red.log, junit/red-*.xml          RED evidence (regression intact, S2 missing)
+- green.log                         the staged final evidence run transcript
+- junit/host-fast.xml               fast suite incl. all Drive unit/contract/audit tests
+- junit/negative.xml                negative controls (expected == observed)
+- junit/host-slow.xml               S0 regression trio + S1 serve/http + S2 CLI/web/reset
+- junit/chromium-*.xml              S1 UI regressions + the S2 Drive phone flows
+- negative.log, slow-host.log, chromium-*.log, demo.log, demo-server.log
+- owner/                            O03 owner-visual artifacts
+- A11_LIVE_CHECKLIST.md              the owner-gated live row (NOT_RUN here, honestly)
+- versions.json, summary.json

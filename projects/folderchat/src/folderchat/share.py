@@ -14,6 +14,8 @@ from typing import Any
 
 _LOCAL_NOTE = "local file — opens only on the machine running folderchat"
 _DRIVE_NOTE = "Google Drive link — recipients need Drive permission to open it"
+_DRIVE_LOCATION_NOTE = ("Google Drive file (readable location — the synced folder "
+                        "has no link) — recipients need Drive permission to open it")
 
 
 def _norm(s: str) -> str:
@@ -21,7 +23,13 @@ def _norm(s: str) -> str:
 
 
 def format_location(c: dict[str, Any]) -> str:
-    """'travel_policy_2026.md — Remote work reimbursement, p. 3' style location."""
+    """'travel_policy_2026.md — Remote work reimbursement, p. 3' style location.
+    A synced Drive file uses its readable Drive location (D4/S2)."""
+    if c.get("drive_location"):
+        where = str(c["drive_location"])
+        if c.get("page") is not None:
+            where = f"{where}, p. {c['page']}"
+        return where
     where = str(c.get("file") or "?")
     if c.get("page") is not None:
         where = f"{where}, p. {c['page']}"
@@ -31,10 +39,16 @@ def format_location(c: dict[str, Any]) -> str:
 
 
 def link_for(c: dict[str, Any]) -> tuple[str, str]:
-    """(url, note) for one citation. Drive links win when present (D4)."""
+    """(url, note) for one citation. A known Drive link wins (D4); a synced
+    Drive file without a link uses its readable Drive location (D4/S2); local
+    files get the machine-only file:// link."""
     drive = c.get("drive_link")
     if drive:
         return str(drive), _DRIVE_NOTE
+    location = c.get("drive_location")
+    if location:
+        page = f", p. {c['page']}" if c.get("page") is not None else ""
+        return f"{location}{page}", _DRIVE_LOCATION_NOTE
     abs_path = str(c.get("abs_path") or c.get("file") or "")
     anchor = f"#page={c['page']}" if c.get("page") is not None else ""
     return f"file://{abs_path}{anchor}", _LOCAL_NOTE
@@ -52,8 +66,8 @@ def render_share_text(question: str, answer_lines: list[str],
         url, note = link_for(c)
         parts.append(f'[{c.get("n", "?")}] "{_norm(str(c.get("quote", "")))}" — {format_location(c)}')
         parts.append(f"    {url} ({note})")
-    has_local = any(not c.get("drive_link") for c in citations)
-    has_drive = any(c.get("drive_link") for c in citations)
+    has_local = any(not (c.get("drive_link") or c.get("drive_location")) for c in citations)
+    has_drive = any(c.get("drive_link") or c.get("drive_location") for c in citations)
     notes: list[str] = []
     if has_local:
         notes.append("Local-file links open only on the computer that indexed these documents.")

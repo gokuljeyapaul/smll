@@ -1,0 +1,202 @@
+== lint: ruff + mypy ==
+All checks passed!
+Success: no issues found in 19 source files
+ruff=0 mypy=0
+== pytest fast (no model inference; the S2 Drive suites are deterministic) ==
+host context: cpu.max=400000 100000 loadavg=24.46 29.11 27.78 date=2026-11-29T03:38:02Z
+........................................................................ [ 81%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+tests/unit/test_drive_contract.py::test_direct_sync_indexes_exports_and_lists
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+88 passed, 79 deselected, 1 warning in 413.55s (0:06:53)
+fast exit=0
+negative exit=0 cli-control=2 suite=0
+== pytest host-slow (S0 regression trio + S1 serve/http behaviours + the S2 Drive CLI/e2e flows; real models) ==
+host context: cpu.max=400000 100000 loadavg=25.33 26.55 26.72 date=2026-11-29T03:55:38Z
+.................................................                        [100%]
+=============================== warnings summary ===============================
+tests/integration/test_add_index.py::test_add_corpus_reports_and_anchors
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+49 passed, 1 warning in 5931.44s (1:38:51)
+host-slow exit=0
+== chromium: A08/A09/A20 ask->cite->share (S1 regression; localhost server) ==
+host context: cpu.max=400000 100000 loadavg=10.68 25.22 31.59 date=2026-11-29T05:35:36Z
+.....                                                                    [100%]
+5 passed in 540.03s (0:09:00)
+chromium-main exit=0
+== chromium: A22/A26 phone flows (S1 regression; --lan, token) ==
+host context: cpu.max=400000 100000 loadavg=11.58 20.91 27.44 date=2026-11-29T05:44:38Z
+.....                                                                    [100%]
+5 passed in 56.70s
+chromium-lan exit=0
+== chromium: the S2 Drive phone flows (A26 synced-Drive citation, offer/notice, unshare->gone) ==
+host context: cpu.max=400000 100000 loadavg=22.86 22.15 27.44 date=2026-11-29T05:45:37Z
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.fill: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator("#question")
+
+.venv/lib/python3.13/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/e2e/web/test_drive_flows.py::test_sources_shows_synced_source_and_hides_direct
+FAILED tests/e2e/web/test_drive_flows.py::test_a26_citation_of_synced_drive_file_opens_viewer
+FAILED tests/e2e/web/test_drive_flows.py::test_share_text_uses_readable_drive_location
+FAILED tests/e2e/web/test_drive_flows.py::test_sync_unshare_then_gone_in_browser
+4 failed, 1 passed in 138.66s (0:02:18)
+chromium-drive exit=1
+== chromium: the SLM opt-in UI trio (S1 regression; owner-directed measured-budget pattern) ==
+host context: cpu.max=400000 100000 loadavg=10.53 18.03 25.22 date=2026-11-29T05:47:57Z
+...                                                                      [100%]
+3 passed in 1719.62s (0:28:39)
+chromium-slm exit=0 (real SLM asks; hours under co-tenant load)
+== demo (issue #95 observable result in a real browser; O03 owner artifacts) ==
+demo: phase=BUILDING
+== folderchat drive detect (demo home with a fake CloudStorage mount) ==
+/opt/data/cache/scratch/tmp.MXGpIYVDP6/Library/CloudStorage/GoogleDrive-demo@example.com
+
+== folderchat drive add <the synthetic Drive for desktop mirror> ==
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2687.58it/s]
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = self._model.get_sentence_embedding_dimension()
+Added Google Drive (synced folder): /opt/data/workspace/smll/projects/folderchat/fixtures/drive_synced/mirror/GoogleDrive-fixture@example.com
+Indexed 6 files (6 chunks).
+Listed, not indexed (4):
+  My Drive/budget.gsheet — Google-native file: connect Drive directly to index its text — https://drive.google.com/file/d/2w5sT0qZDvCcR5gFfPbZdPR3XmJiKLyMnOrQsTtVw/view
+  My Drive/empty.gdoc — empty Google-native shortcut file (zero bytes)
+  My Drive/notes.gdoc — Google-native file: connect Drive directly to index its text — https://drive.google.com/file/d/1v4rS9pYCuBbq4fEeOaYcOQ2WlIhjKxLmNpQrStUvW/view
+  My Drive/roadmap.gslides — malformed Google-native shortcut file (no document id)
+Next: folderchat ask — or folderchat drive sync after Drive syncs changes.
+
+== folderchat add fixtures/corpus (asking spans local + Drive) ==
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3246.18it/s]
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = self._model.get_sentence_embedding_dimension()
+Indexed 48 files (143 chunks) from /opt/data/workspace/smll/projects/folderchat/fixtures/corpus.
+Skipped 4:
+  department_budgets_2026.csv — unsupported format: .csv
+  empty_note.txt — no extractable text
+  legacy_data.xyz — unsupported format: .xyz
+  secrets_encrypted.pdf — encrypted or password-protected PDF
+
+== folderchat drive status ==
+Google Drive (synced folder) — /opt/data/workspace/smll/projects/folderchat/fixtures/drive_synced/mirror/GoogleDrive-fixture@example.com: 6 files (4 listed), 6 chunks, last synced 2026-11-29T06:17:25+00:00
+
+== folderchat serve (localhost) ==
+serving on http://127.0.0.1:33767
+
+== browser demo (Chromium 390x844: sources, ask across local+Drive, viewer, share, unshare -> Sync now -> gone) ==
+[sources] synced offer present, direct hidden, Google-native notice shown
+Traceback (most recent call last):
+  File "/opt/data/workspace/smll/projects/folderchat/scripts/demo_web_s2.py", line 170, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/opt/data/workspace/smll/projects/folderchat/scripts/demo_web_s2.py", line 120, in main
+    assert "file://" not in share
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+demo: server stopped (exit trap)
+demo exit=1
+== versions.json ==
+== chromium: the S2 Drive phone flows (A26 synced-Drive citation, offer/notice, unshare->gone) ==
+host context: cpu.max=400000 100000 loadavg=9.43 17.07 20.88 date=2026-11-29T06:28:19Z
+.....                                                                    [100%]
+5 passed in 75.61s (0:01:15)
+chromium-drive exit=0
+== demo (issue #95 observable result in a real browser; O03 owner artifacts) ==
+demo: phase=BUILDING
+== folderchat drive detect (demo home with a fake CloudStorage mount) ==
+/opt/data/cache/scratch/tmp.31aKR88M2p/Library/CloudStorage/GoogleDrive-demo@example.com
+
+== folderchat drive add <the synthetic Drive for desktop mirror> ==
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3363.18it/s]
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = self._model.get_sentence_embedding_dimension()
+Added Google Drive (synced folder): /opt/data/workspace/smll/projects/folderchat/fixtures/drive_synced/mirror/GoogleDrive-fixture@example.com
+Indexed 6 files (6 chunks).
+Listed, not indexed (4):
+  My Drive/budget.gsheet — Google-native file: connect Drive directly to index its text — https://drive.google.com/file/d/2w5sT0qZDvCcR5gFfPbZdPR3XmJiKLyMnOrQsTtVw/view
+  My Drive/empty.gdoc — empty Google-native shortcut file (zero bytes)
+  My Drive/notes.gdoc — Google-native file: connect Drive directly to index its text — https://drive.google.com/file/d/1v4rS9pYCuBbq4fEeOaYcOQ2WlIhjKxLmNpQrStUvW/view
+  My Drive/roadmap.gslides — malformed Google-native shortcut file (no document id)
+Next: folderchat ask — or folderchat drive sync after Drive syncs changes.
+
+== folderchat add fixtures/corpus (asking spans local + Drive) ==
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3540.22it/s]
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = self._model.get_sentence_embedding_dimension()
+Indexed 48 files (143 chunks) from /opt/data/workspace/smll/projects/folderchat/fixtures/corpus.
+Skipped 4:
+  department_budgets_2026.csv — unsupported format: .csv
+  empty_note.txt — no extractable text
+  legacy_data.xyz — unsupported format: .xyz
+  secrets_encrypted.pdf — encrypted or password-protected PDF
+
+== folderchat drive status ==
+Google Drive (synced folder) — /opt/data/workspace/smll/projects/folderchat/fixtures/drive_synced/mirror/GoogleDrive-fixture@example.com: 6 files (4 listed), 6 chunks, last synced 2026-11-29T06:30:20+00:00
+
+== folderchat serve (localhost) ==
+serving on http://127.0.0.1:33147
+
+== browser demo (Chromium 390x844: sources, ask across local+Drive, viewer, share, unshare -> Sync now -> gone) ==
+[sources] synced offer present, direct hidden, Google-native notice shown
+[ask] Drive file cited; viewer shows the readable Drive location
+[unshare] purged on sync, never cited again
+[saved] /opt/data/workspace/smll/projects/folderchat/docs/evidence/S2/owner
+demo: server stopped (exit trap)
+demo: pipeline rc=0 (server stop via exit trap; log: docs/evidence/S2/demo.log)
+demo: OK (log: docs/evidence/S2/demo.log)
+demo exit=0
+== demo (issue #95 observable result in a real browser; O03 owner artifacts) ==
+demo: phase=BUILDING
+== folderchat drive detect (demo home with a fake CloudStorage mount) ==
+/opt/data/cache/scratch/tmp.gP3FxdR4LV/Library/CloudStorage/GoogleDrive-demo@example.com
+
+== folderchat drive add <the synthetic Drive for desktop mirror> ==
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3870.70it/s]
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = self._model.get_sentence_embedding_dimension()
+Added Google Drive (synced folder): /opt/data/cache/scratch/tmp.q4dHQMuZub/GoogleDrive-fixture@example.com
+Indexed 6 files (6 chunks).
+Listed, not indexed (4):
+  My Drive/budget.gsheet — Google-native file: connect Drive directly to index its text — https://drive.google.com/file/d/2w5sT0qZDvCcR5gFfPbZdPR3XmJiKLyMnOrQsTtVw/view
+  My Drive/empty.gdoc — empty Google-native shortcut file (zero bytes)
+  My Drive/notes.gdoc — Google-native file: connect Drive directly to index its text — https://drive.google.com/file/d/1v4rS9pYCuBbq4fEeOaYcOQ2WlIhjKxLmNpQrStUvW/view
+  My Drive/roadmap.gslides — malformed Google-native shortcut file (no document id)
+Next: folderchat ask — or folderchat drive sync after Drive syncs changes.
+
+== folderchat add fixtures/corpus (asking spans local + Drive) ==
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2627.20it/s]
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = self._model.get_sentence_embedding_dimension()
+Indexed 48 files (143 chunks) from /opt/data/workspace/smll/projects/folderchat/fixtures/corpus.
+Skipped 4:
+  department_budgets_2026.csv — unsupported format: .csv
+  empty_note.txt — no extractable text
+  legacy_data.xyz — unsupported format: .xyz
+  secrets_encrypted.pdf — encrypted or password-protected PDF
+
+== folderchat drive status ==
+Google Drive (synced folder) — /opt/data/cache/scratch/tmp.q4dHQMuZub/GoogleDrive-fixture@example.com: 6 files (4 listed), 6 chunks, last synced 2026-11-29T06:43:56+00:00
+
+== folderchat serve (localhost) ==
+serving on http://127.0.0.1:50565
+
+== browser demo (Chromium 390x844: sources, ask across local+Drive, viewer, share, unshare -> Sync now -> gone) ==
+[sources] synced offer present, direct hidden, Google-native notice shown
+[ask] Drive file cited; viewer shows the readable Drive location
+[unshare] purged on sync, never cited again
+[saved] /opt/data/workspace/smll/projects/folderchat/docs/evidence/S2/owner
+demo: server stopped (exit trap)
+demo: pipeline rc=0 (server stop via exit trap; log: docs/evidence/S2/demo.log)
+demo: OK (log: docs/evidence/S2/demo.log)
+demo exit=0
