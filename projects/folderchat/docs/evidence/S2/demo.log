@@ -1,0 +1,44 @@
+== folderchat drive detect (demo home with a fake CloudStorage mount) ==
+/opt/data/cache/scratch/tmp.MXGpIYVDP6/Library/CloudStorage/GoogleDrive-demo@example.com
+
+== folderchat drive add <the synthetic Drive for desktop mirror> ==
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2687.58it/s]
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = self._model.get_sentence_embedding_dimension()
+Added Google Drive (synced folder): /opt/data/workspace/smll/projects/folderchat/fixtures/drive_synced/mirror/GoogleDrive-fixture@example.com
+Indexed 6 files (6 chunks).
+Listed, not indexed (4):
+  My Drive/budget.gsheet — Google-native file: connect Drive directly to index its text — https://drive.google.com/file/d/2w5sT0qZDvCcR5gFfPbZdPR3XmJiKLyMnOrQsTtVw/view
+  My Drive/empty.gdoc — empty Google-native shortcut file (zero bytes)
+  My Drive/notes.gdoc — Google-native file: connect Drive directly to index its text — https://drive.google.com/file/d/1v4rS9pYCuBbq4fEeOaYcOQ2WlIhjKxLmNpQrStUvW/view
+  My Drive/roadmap.gslides — malformed Google-native shortcut file (no document id)
+Next: folderchat ask — or folderchat drive sync after Drive syncs changes.
+
+== folderchat add fixtures/corpus (asking spans local + Drive) ==
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3246.18it/s]
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = self._model.get_sentence_embedding_dimension()
+Indexed 48 files (143 chunks) from /opt/data/workspace/smll/projects/folderchat/fixtures/corpus.
+Skipped 4:
+  department_budgets_2026.csv — unsupported format: .csv
+  empty_note.txt — no extractable text
+  legacy_data.xyz — unsupported format: .xyz
+  secrets_encrypted.pdf — encrypted or password-protected PDF
+
+== folderchat drive status ==
+Google Drive (synced folder) — /opt/data/workspace/smll/projects/folderchat/fixtures/drive_synced/mirror/GoogleDrive-fixture@example.com: 6 files (4 listed), 6 chunks, last synced 2026-11-29T06:17:25+00:00
+
+== folderchat serve (localhost) ==
+serving on http://127.0.0.1:33767
+
+== browser demo (Chromium 390x844: sources, ask across local+Drive, viewer, share, unshare -> Sync now -> gone) ==
+[sources] synced offer present, direct hidden, Google-native notice shown
+Traceback (most recent call last):
+  File "/opt/data/workspace/smll/projects/folderchat/scripts/demo_web_s2.py", line 170, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/opt/data/workspace/smll/projects/folderchat/scripts/demo_web_s2.py", line 120, in main
+    assert "file://" not in share
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+demo: server stopped (exit trap)

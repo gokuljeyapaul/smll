@@ -117,7 +117,13 @@ def main() -> int:
         page.wait_for_selector("#final .share-text", timeout=240_000)
         share = page.inner_text("#share-text")
         assert "Google Drive › My Drive › Policies › expense_policy.md" in share, share[:300]
-        assert "file://" not in share
+        # local corpus hits may carry machine-only file:// links (that is D4),
+        # but the SYNCED DRIVE citation itself must use the readable location
+        lines = share.splitlines()
+        for i, ln in enumerate(lines):
+            if ln.startswith("[") and "Google Drive ›" in ln:
+                assert not lines[i + 1].lstrip().startswith("file://"), \
+                    f"a synced Drive file must not carry a machine-local link: {ln}"
         page.screenshot(path=str(OUT / "ask-drive-citation.png"), full_page=True)
         page.locator(".passage .cite-link").first.click()
         page.wait_for_selector("#cited", timeout=30_000)
