@@ -26,11 +26,11 @@
       }
     },
     "S2": {
-      "status": "IN_PROGRESS",
+      "status": "READY_FOR_MERGE",
       "issue": 95,
       "branch": "feature/folderchat/S2-drive",
       "base": "main @ 71d9cd8 (S1 merged, verify green)",
-      "note": "Google Drive (issue #95): synced Drive for desktop folder by default (auto-detect, zero setup, Google-native shortcuts listed-not-indexed with the doc-id Drive link, untrusted email never stored), direct connection optional (OAuth read-only, tokens in the OS keyring, hidden without the owner's client config), respect sharing (unshared/vanished files purged on sync and never cited again; canDownload=false listed not indexed), read-only scope + no-write-call audit, folderchat reset purges everything. A11 is the plan's live row: owner-gated NOT_RUN on this runner (docs/evidence/S2/A11_LIVE_CHECKLIST.md). RED committed: the S0+S1 regression stayed green while every S2 behavioural test failed on the missing Drive capability (docs/evidence/S2/red.log)."
+      "note": "Google Drive (issue #95): synced Drive for desktop folder by default (auto-detect, zero setup, Google-native shortcuts listed-not-indexed with the doc-id Drive link, untrusted email never stored), direct connection optional (OAuth read-only, tokens in the OS keyring, hidden without the owner's client config), respect sharing (unshared/vanished files purged on sync and never cited again; canDownload=false listed not indexed), read-only scope + no-write-call audit, folderchat reset purges everything. The full staged evidence run is all-green (scripts/run_s2_final_evidence.sh): lint+mypy, fast 88/88, negative controls, host-slow 49/49 (S0 accuracy trio + S1 serve/http + S2 CLI/e2e), chromium-main/lan (S1 regressions), chromium-drive 5/5 (A26 synced-Drive citations in the token-protected viewer), chromium-slm (the SLM trio, 28:39), the real demo + O03 owner artifacts, versions.json, and summary.json with every acceptance status computed from the committed JUnit (A12/A13/A14/A15/A23/A25 PASS; A11 NOT_RUN, owner-gated live row — docs/evidence/S2/A11_LIVE_CHECKLIST.md)."
     }
   },
   "acceptance": {}

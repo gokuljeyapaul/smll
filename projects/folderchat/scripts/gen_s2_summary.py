@@ -123,7 +123,7 @@ summary = {
         ]),
         "A14": status([
             ("docs/evidence/S2/junit/host-fast.xml", "test_sync_unshared_file_purged_and_never_cited"),
-            ("docs/evidence/S2/junit/host-fast.xml", "test_unshared_file_disappears_from_answers_after_sync"),
+            ("docs/evidence/S2/junit/host-slow.xml", "test_unshared_file_disappears_from_answers_after_sync"),
             ("docs/evidence/S2/junit/host-fast.xml", "test_direct_sync_changes_update_only_affected_files"),
             ("docs/evidence/S2/junit/chromium-drive.xml", "test_sync_unshare_then_gone_in_browser"),
         ]),

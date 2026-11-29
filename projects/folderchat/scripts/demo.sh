@@ -23,7 +23,11 @@ LOG="${FOLDERCHAT_DEMO_LOG:-docs/evidence/S2/demo.log}"
 mkdir -p "$(dirname "$LOG")" docs/evidence/S2/owner
 export FOLDERCHAT_DATA_DIR="$(mktemp -d)/folderchat-demo"
 mkdir -p "$FOLDERCHAT_DATA_DIR"
-MIRROR="$PWD/fixtures/drive_synced/mirror/GoogleDrive-fixture@example.com"
+# The demo unshares a file mid-flow (deleting it from the mirrored folder â
+# exactly what Drive for desktop does on an upstream unshare). It therefore
+# runs on a SCRATCH COPY of the fixture; the committed fixture is never mutated.
+MIRROR="$(mktemp -d)/GoogleDrive-fixture@example.com"
+cp -r "$PWD/fixtures/drive_synced/mirror/GoogleDrive-fixture@example.com" "$MIRROR"
 {
   echo "== folderchat drive detect (demo home with a fake CloudStorage mount) =="
   DEMO_HOME="$(mktemp -d)"
