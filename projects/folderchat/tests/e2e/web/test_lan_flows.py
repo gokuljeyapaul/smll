@@ -51,6 +51,12 @@ def _ask(page, question, timeout_ms=180_000):
     page.fill("#question", question)
     page.select_option("#mode", "auto")
     page.click("#ask-btn")
+    # The previous answer's #final .share-text is still in the DOM when the
+    # click fires; on a fast runner the htmx swap lags the click, so waiting
+    # for .share-text alone can return the STALE previous answer (observed in
+    # CI run 46206254428: ask 2 read ask 1's blob). Wait for the swap to clear
+    # the old final first, then for the new answer to land.
+    page.wait_for_selector("#final .share-text", state="detached", timeout=timeout_ms)
     page.wait_for_selector("#final .share-text", timeout=timeout_ms)
     return page.locator("#answer-area").inner_text()
 
