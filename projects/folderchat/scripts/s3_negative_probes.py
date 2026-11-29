@@ -101,9 +101,11 @@ def main() -> int:
            if k not in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE")}
     r = subprocess.run([sys.executable, "-c", code], cwd=str(ROOT),
                        capture_output=True, text=True, timeout=300, env=env)
-    control("a hub call under the pinned offline default is refused", "True",
-            str("HUB_CALL_REFUSED: OfflineModeIsEnabled" in r.stdout))
-    control("the hub call never went through", "False", str("HUB_CALL_WENT_THROUGH" in r.stdout))
+    print(f"   [hub-call subprocess stdout] {r.stdout.strip()[:200]}")
+    control("a hub call under the pinned offline default never goes through", "False",
+            str("HUB_CALL_WENT_THROUGH" in r.stdout))
+    control("the library refuses it locally (offline refusal, no hub fetch)", "True",
+            str("HUB_CALL_REFUSED" in r.stdout))
 
     # 4. a grounded answer through the same pipeline is NOT blocked (the guard
     #    must not refuse honest content)

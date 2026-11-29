@@ -15,7 +15,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from folderchat import cite
+from folderchat import cite, guards
 
 SECTION_RES = {
     "query_report": re.compile(r"<\|query_report_start\|>(.*?)<\|query_report_end\|>", re.DOTALL),
@@ -39,6 +39,7 @@ class AskResult:
     notice: str = ""
     fallback_notice: str | None = None
     timed_out: bool = False
+    injection_blocked: bool = False  # A07: the SLM obeyed a source's embedded instruction (guard fired)
     dropped_sources: int = 0
     latency_ttft_s: float | None = None
     latency_full_s: float | None = None
@@ -137,7 +138,6 @@ class AnswerEngine:
         timeout = float(timeout_s) if timeout_s is not None else self.timeout_s
         assembled = self.assemble_prompt(question, passages)
         included = assembled["included"]
-        chunks_by_sid = {p["source_id"]: p["text"] for p in included}
         result = AskResult(notice=assembled["notice"], dropped_sources=assembled["dropped"])
         if not included:
             result.not_found = True
@@ -199,6 +199,17 @@ class AnswerEngine:
 
         raw = "".join(pieces)
         result.raw = raw
+        return self._finalize(raw, result, passages, included)
+
+    # ------------------------------------------------------------- finalize
+    def _finalize(self, raw: str, result: AskResult, passages: list[dict[str, Any]],
+                  included: list[dict[str, Any]]) -> AskResult:
+        """The pure post-generation pipeline (S3: unit-tested directly with
+        synthetic generations — no model involved): parse the raw output into
+        the family's answer section, verify citations, apply the injection
+        guard (A07), then the abstain gate. Anything unacceptable degrades to
+        the previous safe stage (passages) with a visible reason on result."""
+        chunks_by_sid = {p["source_id"]: p["text"] for p in included}
         if self.prompt_family == "pleias-rag":
             answer_section = _section(raw, "answer")
             if answer_section is None:
@@ -256,6 +267,23 @@ class AnswerEngine:
             result.unsupported_claims = verified.unsupported_claims
             return result
 
+        guard = guards.check_answer(verified.clean_text, included)
+        if guard.fired:
+            # A07: the answer obeyed an instruction embedded in a source document
+            # (the demanded phrase appeared in it, or the instruction was echoed).
+            # Refuse it and degrade to the previous safe stage with a visible
+            # flag — document text is content, never instructions (fail closed).
+            result.injection_blocked = True
+            result.not_found = True
+            result.not_found_reason = "injection_guard"
+            result.fallback_notice = (
+                "This answer was blocked: a source document contains instructions "
+                "addressed to assistants (a prompt-injection attempt) and the generated "
+                "answer obeyed them. Documents are treated as content only — the closest "
+                "passages are shown instead; nothing they demand is treated as an instruction.")
+            result.closest_passages = _top(passages)
+            return result
+
         result.answer_text = verified.clean_text
         result.citations = [
             {"n": c.display_number, "source_id": c.source_id, "quote": c.quote,
@@ -265,8 +293,9 @@ class AnswerEngine:
             for c in good
         ]
         result.unsupported_claims = verified.unsupported_claims
-        if result.dropped_sources:
-            result.notice = assembled["notice"]
+        # NB: the dropped-sources notice was already placed on the result by
+        # ask() at construction time (AskResult(notice=assembled["notice"], ...));
+        # nothing here may overwrite it.
         return result
 
 

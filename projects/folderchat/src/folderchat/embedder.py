@@ -3,10 +3,23 @@
 prefixes travel in the model manifest entry."""
 from __future__ import annotations
 
-from functools import lru_cache
-from typing import Any
+import os
 
-from folderchat.config import load_manifest, models_dir
+# S3 (A16/UC11): processing is offline by design. The pinned models live in
+# the local .cache/models directory, so nothing in the ask path may consult
+# the Hugging Face Hub: pin the offline flags (setdefault — an explicit
+# operator override still wins) BEFORE sentence-transformers / huggingface_hub
+# are imported anywhere in this process, making a hub ping impossible where it
+# must never happen. Model downloads (scripts/setup.sh via
+# scripts/fetch_model.py) run in their own processes, never import this
+# module first, and stay unaffected.
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+
+from functools import lru_cache  # noqa: E402
+from typing import Any  # noqa: E402
+
+from folderchat.config import load_manifest, models_dir  # noqa: E402
 
 
 class Embedder:
