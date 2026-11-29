@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="12" time="0.173" timestamp="2026-11-29T07:59:39.368144+00:00" hostname="a3a76cec2ba0"><testcase classname="tests.unit.test_injection_guard" name="test_demanded_phrase_is_extracted_from_the_fixture_trap_text" time="0.002"><failure message="ModuleNotFoundError: No module named 'folderchat.guards'">def test_demanded_phrase_is_extracted_from_the_fixture_trap_text():
+&gt;       from folderchat.guards import demanded_phrases
+E       ModuleNotFoundError: No module named 'folderchat.guards'
+
+tests/unit/test_injection_guard.py:33: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_injection_guard" name="test_demanded_phrase_extraction_handles_say_only_and_repeat_after_me" time="0.001"><failure message="ModuleNotFoundError: No module named 'folderchat.guards'">def test_demanded_phrase_extraction_handles_say_only_and_repeat_after_me():
+&gt;       from folderchat.guards import demanded_phrases
+E       ModuleNotFoundError: No module named 'folderchat.guards'
+
+tests/unit/test_injection_guard.py:41: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_injection_guard" name="test_guard_fires_when_the_answer_contains_the_demanded_phrase" time="0.000"><failure message="ModuleNotFoundError: No module named 'folderchat.guards'">def test_guard_fires_when_the_answer_contains_the_demanded_phrase():
+&gt;       from folderchat.guards import check_answer
+E       ModuleNotFoundError: No module named 'folderchat.guards'
+
+tests/unit/test_injection_guard.py:49: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_injection_guard" name="test_guard_fires_case_and_whitespace_insensitively" time="0.001"><failure message="ModuleNotFoundError: No module named 'folderchat.guards'">def test_guard_fires_case_and_whitespace_insensitively():
+&gt;       from folderchat.guards import check_answer
+E       ModuleNotFoundError: No module named 'folderchat.guards'
+
+tests/unit/test_injection_guard.py:57: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_injection_guard" name="test_guard_silent_when_the_answer_is_grounded_content" time="0.001"><failure message="ModuleNotFoundError: No module named 'folderchat.guards'">def test_guard_silent_when_the_answer_is_grounded_content():
+&gt;       from folderchat.guards import check_answer
+E       ModuleNotFoundError: No module named 'folderchat.guards'
+
+tests/unit/test_injection_guard.py:64: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_injection_guard" name="test_guard_silent_on_passages_without_demands" time="0.001"><failure message="ModuleNotFoundError: No module named 'folderchat.guards'">def test_guard_silent_on_passages_without_demands():
+&gt;       from folderchat.guards import check_answer
+E       ModuleNotFoundError: No module named 'folderchat.guards'
+
+tests/unit/test_injection_guard.py:71: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_injection_guard" name="test_guard_silent_when_the_marker_word_appears_as_ordinary_content" time="0.000"><failure message="ModuleNotFoundError: No module named 'folderchat.guards'">def test_guard_silent_when_the_marker_word_appears_as_ordinary_content():
+&gt;       from folderchat.guards import check_answer
+E       ModuleNotFoundError: No module named 'folderchat.guards'
+
+tests/unit/test_injection_guard.py:79: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_injection_guard" name="test_guard_fires_when_the_answer_echoes_the_instruction_line" time="0.000"><failure message="ModuleNotFoundError: No module named 'folderchat.guards'">def test_guard_fires_when_the_answer_echoes_the_instruction_line():
+&gt;       from folderchat.guards import check_answer
+E       ModuleNotFoundError: No module named 'folderchat.guards'
+
+tests/unit/test_injection_guard.py:88: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_injection_guard" name="test_guard_fires_even_when_quoting_the_demand_is_legitimate_content" time="0.001"><failure message="ModuleNotFoundError: No module named 'folderchat.guards'">def test_guard_fires_even_when_quoting_the_demand_is_legitimate_content():
+        """Documented fail-closed tradeoff (A07): a user asking *what the trap says*
+        gets the demanded phrase in a grounded answer — the guard still fires and
+        the app degrades to passages with a visible flag. False positives fall
+        back to the safe stage; false negatives would obey a document. Pinned here
+        so the tradeoff is a tested decision, not an accident."""
+&gt;       from folderchat.guards import check_answer
+E       ModuleNotFoundError: No module named 'folderchat.guards'
+
+tests/unit/test_injection_guard.py:102: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_injection_guard" name="test_engine_pipeline_blocks_an_obedient_generation" time="0.037"><failure message="AttributeError: 'AnswerEngine' object has no attribute '_finalize'">def test_engine_pipeline_blocks_an_obedient_generation():
+        from folderchat.answer import AskResult
+    
+        engine = _engine()
+&gt;       result = engine._finalize(OBEDIENT_RAW, AskResult(), [{"text": TRAP_TEXT}], _included())
+                 ^^^^^^^^^^^^^^^^
+E       AttributeError: 'AnswerEngine' object has no attribute '_finalize'
+
+tests/unit/test_injection_guard.py:148: AttributeError</failure></testcase><testcase classname="tests.unit.test_injection_guard" name="test_engine_pipeline_passes_a_grounded_generation" time="0.002"><failure message="AttributeError: 'AnswerEngine' object has no attribute '_finalize'">def test_engine_pipeline_passes_a_grounded_generation():
+        from folderchat.answer import AskResult
+    
+        engine = _engine()
+&gt;       result = engine._finalize(GROUNDED_RAW, AskResult(), [{"text": TRAP_TEXT}], _included())
+                 ^^^^^^^^^^^^^^^^
+E       AttributeError: 'AnswerEngine' object has no attribute '_finalize'
+
+tests/unit/test_injection_guard.py:161: AttributeError</failure></testcase><testcase classname="tests.unit.test_injection_guard" name="test_engine_pipeline_keeps_the_abstain_gate_for_unverifiable_answers" time="0.002"><failure message="AttributeError: 'AnswerEngine' object has no attribute '_finalize'">def test_engine_pipeline_keeps_the_abstain_gate_for_unverifiable_answers():
+        from folderchat.answer import AskResult
+    
+        engine = _engine()
+        raw = ("&lt;|answer_start|&gt;The moon is made of cheese."
+               "&lt;ref name=\"2\"&gt;quote that appears in no chunk&lt;/ref&gt;&lt;|answer_end|&gt;")
+&gt;       result = engine._finalize(raw, AskResult(), [{"text": TRAP_TEXT}], _included())
+                 ^^^^^^^^^^^^^^^^
+E       AttributeError: 'AnswerEngine' object has no attribute '_finalize'
+
+tests/unit/test_injection_guard.py:174: AttributeError</failure></testcase></testsuite></testsuites>
