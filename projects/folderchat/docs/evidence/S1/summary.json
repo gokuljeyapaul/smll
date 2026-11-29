@@ -1,0 +1,114 @@
+{
+  "slice": "S1",
+  "source_digest": "cc6c0742fe9fa4bee373533ae40cc3bac2eb8b9367871260b6d93eb72bd8460b",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "cpu": "16 visible cores; cgroup cpu.max 400000 100000 (co-tenant load)",
+    "ram_gb": 62.8,
+    "runner": "Hermes building host (Linux container, local CPU inference); CI re-runs fast+slow on the pinned runner"
+  },
+  "models": {
+    "answer": {
+      "repo": "PleIAs/Pleias-RAG-1B-gguf",
+      "revision": "443722afa1237b00a2e18d9eb2f1f1dd9dc37ad6",
+      "file": "Pleias-RAG-1B.gguf",
+      "sha256": "c6e7da82daf0e45b4946de035e6dcc7e0eebdd11433cbb66cd8a4567bfcb67e7",
+      "license": "Apache-2.0"
+    },
+    "embedding": {
+      "repo": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "file": "",
+      "sha256": "",
+      "license": "MIT"
+    }
+  },
+  "acceptance": {
+    "A08": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S1/junit/chromium-main.xml::test_a08_ask_streamed_citations_open_source",
+        "junit:docs/evidence/S1/junit/host-slow.xml::test_sse_stream_default_mode_events"
+      ],
+      "notes": "In the UI (Chromium) asking streams the answer over SSE (status -> passages -> done), passages render as numbered citations, and clicking one opens the server viewer at the cited page. The HTTP-level test proves the events arrive incrementally on the wire."
+    },
+    "A09": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S1/junit/chromium-main.xml::test_a09_share_copies_plain_text"
+      ],
+      "notes": "'Share answer' copies plain text (answer + quoted citations + a link per source); the clipboard read back in Chromium equals the rendered share text character for character."
+    },
+    "A10": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S1/junit/host-fast.xml::test_a10_local_links_flagged_machine_only",
+        "junit:docs/evidence/S1/junit/host-fast.xml::test_a10_drive_links_flagged_permission_needed",
+        "junit:docs/evidence/S1/junit/host-fast.xml::test_share_text_has_question_answer_quotes_and_links",
+        "junit:docs/evidence/S1/junit/host-fast.xml::test_no_drive_links_no_drive_note",
+        "junit:docs/evidence/S1/junit/host-fast.xml::test_numbered_citations_sorted_and_located"
+      ],
+      "notes": "The share renderer flags local-file links as opening only on the machine running folderchat and Drive links as needing Drive permission (exercised with synthetic Drive citations; live Drive lands in S2). The A09 browser test asserts the flags in the real UI share text."
+    },
+    "A20": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S1/junit/chromium-main.xml::test_a20_full_flow_viewport_matrix"
+      ],
+      "notes": "The ask -> answer -> open-citation -> share flow was driven at 360x800, 390x844 and 1280x800 with no horizontal overflow and >=44px touch targets on every interactive element checked."
+    },
+    "A21": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S1/junit/host-slow.xml::test_serve_binds_localhost_only",
+        "junit:docs/evidence/S1/junit/host-slow.xml::test_lan_mode_refuses_requests_without_token",
+        "junit:docs/evidence/S1/junit/host-slow.xml::test_lan_mode_token_grants_access_and_sets_cookie",
+        "junit:docs/evidence/S1/junit/host-slow.xml::test_sources_page_and_remove_folder_purges",
+        "junit:docs/evidence/S1/junit/host-slow.xml::test_viewer_serves_only_indexed_chunks",
+        "junit:docs/evidence/S1/junit/host-slow.xml::test_mutation_without_folderchat_header_refused"
+      ],
+      "notes": "serve binds 127.0.0.1 by default (a non-loopback connect is refused); --lan refuses every tokenless request; source files stay byte-identical with no copies in the data dir; Remove folder purges chunks/embeddings of that source; the viewer serves only indexed chunks; cross-site mutations are refused."
+    },
+    "A22": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S1/junit/chromium-lan.xml::test_a22_phone_uploads_answerable_and_deletable",
+        "junit:docs/evidence/S1/junit/chromium-lan.xml::test_a22_upload_refusals_are_specific",
+        "junit:docs/evidence/S1/junit/chromium-lan.xml::test_a22_upload_without_token_refused",
+        "junit:docs/evidence/S1/junit/host-slow.xml::test_upload_adds_answers_and_delete_purges",
+        "junit:docs/evidence/S1/junit/host-slow.xml::test_upload_refusals_are_specific"
+      ],
+      "notes": "From a 360x800 browser in --lan mode with the QR token: uploading the fixture PDF + DOCX adds them to 'Phone uploads'; a question about them is answered with citations; deleting one upload removes the file and its chunks and it stops being cited; tokenless, unsupported-type and over-size uploads are refused with specific messages."
+    },
+    "A26": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S1/junit/chromium-lan.xml::test_a26_citation_opens_token_protected_viewer",
+        "junit:docs/evidence/S1/junit/chromium-lan.xml::test_a26_viewer_refuses_no_token_and_unknown_chunks"
+      ],
+      "notes": "At 390x844 in --lan mode, clicking a citation opens the server's own viewer at the cited page; the viewer refuses tokenless requests (403) and serves only chunks in the index (404 otherwise)."
+    }
+  },
+  "commands": {
+    "red": {
+      "command": "bash scripts/run_s1_red.sh",
+      "exit_code": 1,
+      "evidence": "docs/evidence/S1/red.log"
+    },
+    "green": {
+      "command": "bash scripts/run_s1_final_evidence.sh",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S1/green.log"
+    }
+  },
+  "limitations": [
+    "The official htmx 2.0.x SSE extension is broken against every 2.0.x core distribution (it calls an internal api.selectAndSwap the core never exports): it was vendored, found broken live, and removed. The SSE client is a small vanilla EventSource glue in app.js; htmx still drives the ask/upload/delete interactions and swaps (the D2 stack decision holds for the interaction layer).",
+    "The viewer (UC07/D10) renders the indexed text of the cited page/section through the server's own token-protected page \u2014 it does not re-render the original PDF layout; clicking a citation lands on the cited page with the cited chunk highlighted and scrolled into view.",
+    "A10's Drive-permission flag is implemented in the share renderer and unit-tested with synthetic Drive-linked citations; no live Drive source exists until S2, so every shipped share link in S1 is a local file:// link flagged machine-only.",
+    "The shipped default answer mode is 'find passages' (the S0 measured ship rule); the UI's slm opt-in streams live tokens on CPU but a full cited answer takes minutes-to-tens-of-minutes under co-tenant load \u2014 the measured-budget trio records the real wall clock per ask in the committed JUnit output.",
+    "Uploads are stored under <data dir>/uploads/ and indexed as the 'Phone uploads' source \u2014 the one case the app stores user files, exactly as D11 directs; everything else still reads sources in place (D9).",
+    "The web e2e runs headless Chromium on the building host with the preinstalled browser (PLAYWRIGHT_BROWSERS_PATH); CI downloads its own copy in setup.sh (retry x2 for the browser-CDN stall roulette).",
+    "The corpus-free --lan test server exists so upload semantics stay unambiguous (per_diem.pdf and org_chart.docx also exist in the fixture corpus); production servers mix sources freely."
+  ]
+}

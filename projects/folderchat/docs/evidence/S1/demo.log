@@ -1,0 +1,25 @@
+== folderchat add fixtures/corpus ==
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5877.64it/s]
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = self._model.get_sentence_embedding_dimension()
+Indexed 48 files (143 chunks) from /opt/data/workspace/smll/projects/folderchat/fixtures/corpus.
+Skipped 4:
+  department_budgets_2026.csv — unsupported format: .csv
+  empty_note.txt — no extractable text
+  legacy_data.xyz — unsupported format: .xyz
+  secrets_encrypted.pdf — encrypted or password-protected PDF
+
+== folderchat serve (localhost) ==
+serving on http://127.0.0.1:50497
+
+== browser demo (Chromium: ask, stream, open the source, share) ==
+[phone-390x844] asked: 'What is the travel reimbursement limit?'
+[phone-390x844] citations rendered, source opened at http://127.0.0.1:50497/view/132
+[phone-390x844] share text (3820 chars) copied to clipboard
+[desktop-1280x800] asked: 'What is the travel reimbursement limit?'
+[desktop-1280x800] citations rendered, source opened at http://127.0.0.1:50497/view/132
+[desktop-1280x800] share text (3820 chars) copied to clipboard
+[saved] /opt/data/workspace/smll/projects/folderchat/docs/evidence/S1/owner/shared-text-sample.txt
+[saved] ui-phone-390x844-answer.png / ui-phone-390x844-viewer.png
+[saved] ui-desktop-1280x800-answer.png / ui-desktop-1280x800-viewer.png
+demo: server stopped (exit trap)
