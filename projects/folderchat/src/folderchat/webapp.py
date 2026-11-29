@@ -20,7 +20,7 @@ import queue
 import re
 import threading
 import urllib.parse
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 from dataclasses import dataclass
 from typing import Annotated, Any
 
@@ -109,10 +109,53 @@ def _sse(event: str, data: str) -> str:
     return f"event: {event}\n" + "".join(f"data: {line}\n" for line in lines) + "\n"
 
 
+class _StreamError(Exception):
+    """Retrieval failed inside a pumped stream (surfaced as a notice, never a dropped response)."""
+
+
+def _retrieve_pumped(data_dir: pathlib.Path, question: str, k: int) -> Generator[
+        str, None, list[dict[str, Any]]]:
+    """Retrieve on a worker thread while yielding SSE heartbeats.
+
+    The embedder's first load takes minutes under co-tenant load and the
+    stream must not go silent meanwhile: a read-timeout client dies on the
+    old silent-retrieval behaviour (measured 2026-11-28: a 30 s read-timeout
+    client was killed by the silence). Returns the hits via StopIteration
+    value — use `hits = yield from _retrieve_pumped(...)`.
+    """
+    out: queue.Queue[tuple[str, Any]] = queue.Queue()
+
+    def work() -> None:
+        from folderchat.retrieve import retrieve
+        try:
+            out.put(("hits", retrieve(question, k=k, mode="hybrid", data_dir=data_dir)))
+        except Exception as e:  # noqa: BLE001 — surfaced as a visible notice
+            out.put(("error", f"{type(e).__name__}: {e}"))
+
+    threading.Thread(target=work, daemon=True).start()
+    while True:
+        try:
+            kind, payload = out.get(timeout=0.5)
+        except queue.Empty:
+            yield ": keep-alive\n\n"  # SSE comment heartbeat
+            continue
+        if kind == "hits":
+            hits: list[dict[str, Any]] = payload
+            return hits
+        raise _StreamError(str(payload))
+
+
 # --------------------------------------------------------------------------
 # engine + index helpers
 # --------------------------------------------------------------------------
 _ENGINES: dict[tuple[Any, ...], Any] = {}
+_ASK_ACTIVE: set[tuple[Any, ...]] = set()  # engine keys with a live SLM generation (single-flight)
+
+
+class _AskCancelled(Exception):
+    """Raised inside on_token once the stream's client is gone — the engine's
+    generation loop catches (its broad except) and returns, so the worker
+    thread ends instead of burning CPU on an unread queue."""
 
 
 def _engine(limits: Any) -> Any:
@@ -155,14 +198,38 @@ def _hits_enriched(data_dir: pathlib.Path, hits: list[dict[str, Any]]) -> list[d
 
 
 def _slm_citations(result: Any, included: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Map the engine's verified citations to their chunks (viewer links)."""
-    by_sid = {int(p["source_id"]): p for p in included}
+    """Map the engine's verified citations to their chunks (viewer links).
+
+    The engine assigns source_id 1..N itself in assemble_prompt — over the
+    passages we passed it, skipping any that do not fit the context budget —
+    so OUR list is not indexed by source_id. Reading that field here
+    (KeyError) killed every SLM stream after verification and before the done
+    event (2026-11-28): the SSE response died mid-answer, the browser's
+    EventSource auto-reconnected, and each retry re-ran a full generation —
+    the observed endless token flood. The citation's quote is machine-verified
+    to be a verbatim substring of its source chunk (A05), so match on that;
+    fall back to the engine-resolved file/page/heading."""
+    def _norm(s: Any) -> str:
+        return re.sub(r"\s+", " ", str(s)).strip()
+
     out: list[dict[str, Any]] = []
     for c in result.citations:
-        h = by_sid.get(int(c.get("source_id", 0)))
-        if h is None:
+        hit = None
+        q = _norm(c.get("quote", ""))
+        if q:
+            for p in included:
+                if q in _norm(p["text"]):
+                    hit = p
+                    break
+        if hit is None:  # engine-resolved metadata fallback
+            for p in included:
+                if (p.get("file"), p.get("page"), p.get("heading")) == \
+                        (c.get("file"), c.get("page"), c.get("heading")):
+                    hit = p
+                    break
+        if hit is None:
             continue
-        out.append({**c, "chunk_id": h["chunk_id"], "abs_path": h["abs_path"]})
+        out.append({**c, "chunk_id": hit["chunk_id"], "abs_path": hit["abs_path"]})
     return out
 
 
@@ -176,10 +243,14 @@ def _no_sources_block() -> str:
 
 def _stream_passages(data_dir: pathlib.Path, question: str, limits: Any) -> Iterator[str]:
     from folderchat.baseline import passages_answer
-    from folderchat.retrieve import retrieve
 
     yield _sse("status", "Searching your documents&hellip;")
-    hits = retrieve(question, k=limits.retrieve_top_k, mode="hybrid", data_dir=data_dir)
+    try:
+        hits = yield from _retrieve_pumped(data_dir, question, limits.retrieve_top_k)
+    except _StreamError as e:
+        yield _sse("notice", f"Searching failed ({_esc(e)}) — no passages could be shown.")
+        yield _sse("done", '<div class="not-found">The search failed — see the notice above.</div>')
+        return
     if not hits:
         yield _sse("done", _no_sources_block())
         return
@@ -213,10 +284,13 @@ def _stream_passages_tail(question: str, hits: list[dict[str, Any]]) -> Iterator
 
 
 def _stream_slm(data_dir: pathlib.Path, question: str, limits: Any) -> Iterator[str]:
-    from folderchat.retrieve import retrieve
-
     yield _sse("status", "Searching your documents&hellip;")
-    hits = retrieve(question, k=limits.retrieve_top_k, mode="hybrid", data_dir=data_dir)
+    try:
+        hits = yield from _retrieve_pumped(data_dir, question, limits.retrieve_top_k)
+    except _StreamError as e:
+        yield _sse("notice", f"Searching failed ({_esc(e)}) — no answer was generated.")
+        yield _sse("done", '<div class="not-found">The search failed — see the notice above.</div>')
+        return
     if not hits:
         yield _sse("done", _no_sources_block())
         return
@@ -227,37 +301,72 @@ def _stream_slm(data_dir: pathlib.Path, question: str, limits: Any) -> Iterator[
         yield from _stream_passages(data_dir, question, limits)
         return
     yield _sse("status", "Consulting the local model — this can take a few minutes on CPU&hellip;")
+    # Single-flight: llama-cpp is not thread-safe. Two concurrent generate()
+    # calls on one Llama corrupt the context and degenerate into an endless
+    # citation-repetition stream (observed 2026-11-28 under the reconnect
+    # storm). One ask at a time; a second ask fails closed to passages with
+    # a visible reason.
+    key = (limits.answer_timeout_s, limits.answer_max_tokens, limits.reserved_answer_tokens)
+    if key in _ASK_ACTIVE:
+        yield _sse("notice", "Another SLM answer is already generating in this server — "
+                             "showing passages instead (the local model answers one ask at a time).")
+        yield from _stream_passages_tail(question, hits)
+        return
     events: queue.Queue[tuple[str, Any]] = queue.Queue()
+    cancel = threading.Event()
 
     def on_token(piece: str) -> None:
+        if cancel.is_set():
+            raise _AskCancelled()
         events.put(("token", piece))
 
     def worker() -> None:
+        _ASK_ACTIVE.add(key)
         try:
             result = eng.ask(question, included, on_token=on_token)
             events.put(("result", result))
         except Exception as e:  # noqa: BLE001 — fail closed to passages, visible reason
             events.put(("error", f"{type(e).__name__}: {e}"))
+        finally:
+            _ASK_ACTIVE.discard(key)
 
     threading.Thread(target=worker, daemon=True).start()
     result: Any = None
-    while True:
-        try:
-            kind, payload = events.get(timeout=0.5)
-        except queue.Empty:
-            yield ": keep-alive\n\n"  # SSE comment heartbeat (slow asks must not look dead)
-            continue
-        if kind == "token":
-            shown = _SPECIAL_TOKEN.sub("", str(payload))
-            if shown:
-                yield _sse("token", _esc(shown))
-            continue
-        if kind == "error":
-            yield _sse("notice", f"The answer failed ({_esc(payload)}) — showing passages instead.")
-            yield from _stream_passages_tail(question, hits)
-            return
-        result = payload
-        break
+    try:
+        while True:
+            try:
+                kind, payload = events.get(timeout=0.5)
+            except queue.Empty:
+                yield ": keep-alive\n\n"  # SSE comment heartbeat (slow asks must not look dead)
+                continue
+            if kind == "token":
+                shown = _SPECIAL_TOKEN.sub("", str(payload))
+                if shown:
+                    yield _sse("token", _esc(shown))
+                continue
+            if kind == "error":
+                yield _sse("notice", f"The answer failed ({_esc(payload)}) — showing passages instead.")
+                yield from _stream_passages_tail(question, hits)
+                return
+            result = payload
+            break
+    finally:
+        cancel.set()  # the client is gone (GeneratorExit) — stop the generation
+    try:
+        yield from _render_slm_result(question, hits, included, result)
+    except Exception as e:  # noqa: BLE001 — NEVER die mid-stream: a dropped response
+        # makes the browser's EventSource reconnect and re-ask forever, and
+        # every retry re-runs a full SLM generation (observed 2026-11-28).
+        # Fail closed to passages with the visible reason instead.
+        yield _sse("notice", f"Showing the answer failed ({_esc(f'{type(e).__name__}: {e}')}) "
+                             "— showing passages instead.")
+        yield from _stream_passages_tail(question, hits)
+        return
+
+
+def _render_slm_result(question: str, hits: list[dict[str, Any]],
+                       included: list[dict[str, Any]], result: Any) -> Iterator[str]:
+    """Yield the post-generation events (notices -> citations -> done)."""
     numbered = [{**p, "n": i, "quote": p["text"]} for i, p in enumerate(hits[:3], 1)]
     if result.not_found or not result.citations:
         if result.fallback_notice:

@@ -30,11 +30,18 @@ import socket
 s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()
 PY
 )"
-  .venv/bin/folderchat serve --port "$PORT" &
+  # The server's output goes to a file, NOT this tee pipe: uvicorn/torch spawn
+  # helper processes that inherit stdout and would hold the pipe open after
+  # the server dies, so the pipeline never EOFs (observed twice as a hang
+  # until something SIGTERMed it, "demo exit=143", after the flows completed).
+  .venv/bin/folderchat serve --port "$PORT" \
+    > "$(dirname "$LOG")/demo-server.log" 2>&1 &
   SERVER_PID=$!
-  # never leak the server: kill it however this script exits (a driver crash must
-  # not leave a serve process holding the tee pipe open)
-  trap 'kill "$SERVER_PID" 2>/dev/null; wait "$SERVER_PID" 2>/dev/null' EXIT
+  # never leak the server: TERM, a bounded wait, then KILL however this script
+  # exits (a driver crash must not leave a serve process running). NOTE: no
+  # group-kill — a group kill on a possibly-reaped pid can hit an innocent
+  # recycled process group (the second "demo exit=143" happened with one).
+  trap 'set +e; kill "$SERVER_PID" 2>/dev/null; for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$SERVER_PID" 2>/dev/null || break; sleep 1; done; kill -9 "$SERVER_PID" 2>/dev/null; wait "$SERVER_PID" 2>/dev/null; echo "demo: server stopped (exit trap)"' EXIT
   for i in $(seq 1 60); do
     if "$PWD/.venv/bin/python" -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:$PORT/healthz',timeout=1)" 2>/dev/null; then
       break
@@ -48,4 +55,7 @@ PY
     FOLDERCHAT_DEMO_OUT="$PWD/docs/evidence/S1/owner" \
     .venv/bin/python scripts/demo_web_s1.py
 } 2>&1 | tee "$LOG"
+PIPE_RC=$?
+echo "demo: pipeline rc=$PIPE_RC (server stop via exit trap; log: $LOG)"
+[ "$PIPE_RC" = 0 ] || exit "$PIPE_RC"
 echo "demo: OK (log: $LOG)"
