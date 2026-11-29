@@ -95,6 +95,9 @@ def main() -> int:
         # 1. the sources page: synced offer + hidden direct + native notice
         page.goto(BASE + "/sources")
         page.wait_for_selector("text=Google Drive (synced folder)", timeout=30_000)
+        # the per-file listing lives in a collapsed <details>: expand it first
+        page.click("details.drive-files summary")
+        page.wait_for_selector("text=not indexed", timeout=10_000)
         body = page.inner_text("#sources-area") + page.inner_text("#drive-area")
         assert "Add your Google Drive (synced folder)" in body
         assert "Sign in to Google Drive directly" not in body, \

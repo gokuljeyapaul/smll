@@ -1,2 +1,58 @@
 == lint: ruff + mypy ==
 All checks passed!
+Success: no issues found in 19 source files
+ruff=0 mypy=0
+== pytest fast (no model inference; the S2 Drive suites are deterministic) ==
+host context: cpu.max=400000 100000 loadavg=24.46 29.11 27.78 date=2026-11-29T03:38:02Z
+........................................................................ [ 81%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+tests/unit/test_drive_contract.py::test_direct_sync_indexes_exports_and_lists
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+88 passed, 79 deselected, 1 warning in 413.55s (0:06:53)
+fast exit=0
+negative exit=0 cli-control=2 suite=0
+== pytest host-slow (S0 regression trio + S1 serve/http behaviours + the S2 Drive CLI/e2e flows; real models) ==
+host context: cpu.max=400000 100000 loadavg=25.33 26.55 26.72 date=2026-11-29T03:55:38Z
+.................................................                        [100%]
+=============================== warnings summary ===============================
+tests/integration/test_add_index.py::test_add_corpus_reports_and_anchors
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:19: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+49 passed, 1 warning in 5931.44s (1:38:51)
+host-slow exit=0
+== chromium: A08/A09/A20 ask->cite->share (S1 regression; localhost server) ==
+host context: cpu.max=400000 100000 loadavg=10.68 25.22 31.59 date=2026-11-29T05:35:36Z
+.....                                                                    [100%]
+5 passed in 540.03s (0:09:00)
+chromium-main exit=0
+== chromium: A22/A26 phone flows (S1 regression; --lan, token) ==
+host context: cpu.max=400000 100000 loadavg=11.58 20.91 27.44 date=2026-11-29T05:44:38Z
+.....                                                                    [100%]
+5 passed in 56.70s
+chromium-lan exit=0
+== chromium: the S2 Drive phone flows (A26 synced-Drive citation, offer/notice, unshare->gone) ==
+host context: cpu.max=400000 100000 loadavg=22.86 22.15 27.44 date=2026-11-29T05:45:37Z
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.fill: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator("#question")
+
+.venv/lib/python3.13/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/e2e/web/test_drive_flows.py::test_sources_shows_synced_source_and_hides_direct
+FAILED tests/e2e/web/test_drive_flows.py::test_a26_citation_of_synced_drive_file_opens_viewer
+FAILED tests/e2e/web/test_drive_flows.py::test_share_text_uses_readable_drive_location
+FAILED tests/e2e/web/test_drive_flows.py::test_sync_unshare_then_gone_in_browser
+4 failed, 1 passed in 138.66s (0:02:18)
+chromium-drive exit=1
+== chromium: the SLM opt-in UI trio (S1 regression; owner-directed measured-budget pattern) ==
+host context: cpu.max=400000 100000 loadavg=10.53 18.03 25.22 date=2026-11-29T05:47:57Z

@@ -37,8 +37,8 @@ def drive_lan_env(tmp_path_factory, pw_browser):
     stop_server(srv)
 
 
-def _ask(page, question, timeout_ms=240_000):
-    page.goto(page.url.split("?")[0])
+def _ask(page, base, question, timeout_ms=240_000):
+    page.goto(base + "/")
     page.fill("#question", question)
     page.select_option("#mode", "passages")
     page.click("#ask-btn")
@@ -50,18 +50,22 @@ def _ask(page, question, timeout_ms=240_000):
 def test_sources_shows_synced_source_and_hides_direct(drive_lan_env):
     srv, page, root = drive_lan_env
     page.goto(f"{srv.base}/sources")
+    # the per-file listing lives in a collapsed <details>: expand it first
+    page.click("details.drive-files summary")
+    page.wait_for_selector("text=not indexed", timeout=10_000)
     body = page.locator("#sources-area").inner_text()
     assert "Google Drive (synced folder)" in body, body[:400]
     assert "Connect Drive directly" not in body, \
         "with no OAuth client config the direct option must be hidden (A25)"
     assert "Google-native file: connect Drive directly" in body, \
         "the Google-native notice must be visible in the listing (O03)"
+    assert "notes.gdoc" in body, "the listed shortcut files must be visible"
     assert "contractor@example.com" not in body, "the untrusted email must never be shown"
 
 
 def test_a26_citation_of_synced_drive_file_opens_viewer(drive_lan_env):
     srv, page, root = drive_lan_env
-    _ask(page, QUESTION_PER_DIEM)
+    _ask(page, srv.base, QUESTION_PER_DIEM)
     link = page.locator(".passage .cite-link").first
     file_label = link.inner_text()
     assert "expense_policy.md" in file_label, file_label
@@ -72,7 +76,7 @@ def test_a26_citation_of_synced_drive_file_opens_viewer(drive_lan_env):
 
 def test_share_text_uses_readable_drive_location(drive_lan_env):
     srv, page, root = drive_lan_env
-    _ask(page, QUESTION_PER_DIEM)
+    _ask(page, srv.base, QUESTION_PER_DIEM)
     share = page.locator("#share-text").inner_text()
     assert "Google Drive › My Drive › Policies › expense_policy.md" in share, share[:400]
     assert "file://" not in share, "a synced Drive file is not a machine-local file:// link"
@@ -80,13 +84,13 @@ def test_share_text_uses_readable_drive_location(drive_lan_env):
 
 def test_sync_unshare_then_gone_in_browser(drive_lan_env):
     srv, page, root = drive_lan_env
-    before = _ask(page, QUESTION_ACME)
+    before = _ask(page, srv.base, QUESTION_ACME)
     assert "acme_msa" in before, "precondition: the shared file is answerable"
     (root / "My Drive" / "Shared with me" / "acme_msa.md").unlink()
     page.goto(f"{srv.base}/sources")
     page.click("#sources-area button.sync-now")
     page.wait_for_selector("text=purged 1", timeout=120_000)
-    after = _ask(page, QUESTION_ACME)
+    after = _ask(page, srv.base, QUESTION_ACME)
     assert "acme_msa" not in after, "the unshared file must never be cited again after sync"
 
 
