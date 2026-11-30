@@ -1,6 +1,10 @@
-# folderchat — final conformance report (S5, phase COMPLETE)
+# folderchat — final conformance report (S5, the last planned slice)
 
 **Every acceptance ID A01–A26, accounted for honestly on the final tree.**
+The accounting is complete; the project's `COMPLETE` phase additionally
+requires the owner's confirmation of the O01–O04 owner-visual items
+(the plan's Conformance rule) — those are `PENDING_OWNER_REVIEW`, never
+ticked by the agent.
 24 IDs are `PASS`, each pointing at committed JUnit from the S5 final run
 (`bash scripts/run_s5_final_evidence.sh`, all stage exits in `green.log`) that
 passed on this exact tree — Chromium wherever the plan's platform column says
