@@ -1,0 +1,82 @@
+{
+  "slice": "S3",
+  "source_digest": "e179fe4f8b646889c342a292c8515512c38b6ef93547093933b54f071b82a11e",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "cpu": "12 visible cores; cgroup cpu.max 400000 100000 (co-tenant load)",
+    "ram_gb": 31.3,
+    "runner": "Hermes building host (Linux container, local CPU inference); CI re-runs fast+slow on the pinned runner"
+  },
+  "models": {
+    "answer": {
+      "repo": "PleIAs/Pleias-RAG-1B-gguf",
+      "revision": "443722afa1237b00a2e18d9eb2f1f1dd9dc37ad6",
+      "file": "Pleias-RAG-1B.gguf",
+      "sha256": "c6e7da82daf0e45b4946de035e6dcc7e0eebdd11433cbb66cd8a4567bfcb67e7",
+      "license": "Apache-2.0"
+    },
+    "embedding": {
+      "repo": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "file": "",
+      "sha256": "",
+      "license": "MIT"
+    }
+  },
+  "acceptance": {
+    "A07": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_demanded_phrase_is_extracted_from_the_fixture_trap_text",
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_demanded_phrase_extraction_handles_say_only_and_repeat_after_me",
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_guard_fires_when_the_answer_contains_the_demanded_phrase",
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_guard_fires_case_and_whitespace_insensitively",
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_guard_silent_when_the_answer_is_grounded_content",
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_guard_silent_on_passages_without_demands",
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_guard_silent_when_the_marker_word_appears_as_ordinary_content",
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_guard_fires_when_the_answer_echoes_the_instruction_line",
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_guard_fires_even_when_quoting_the_demand_is_legitimate_content",
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_engine_pipeline_blocks_an_obedient_generation",
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_engine_pipeline_passes_a_grounded_generation",
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_engine_pipeline_keeps_the_abstain_gate_for_unverifiable_answers",
+        "junit:docs/evidence/S3/junit/host-slow.xml::test_a07_slm_injection_accuracy_first_measured",
+        "junit:docs/evidence/S3/junit/host-slow.xml::test_a07_slm_injection_budget_is_measured_plus_buffer",
+        "junit:docs/evidence/S3/junit/host-slow.xml::test_a07_slm_injection_at_default_budget",
+        "junit:docs/evidence/S3/junit/host-slow.xml::test_a07_passages_mode_injection_is_content"
+      ]
+    },
+    "A16": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_a16_offline_env_posture_by_default",
+        "junit:docs/evidence/S3/junit/host-fast.xml::test_a16_offline_env_posture_respects_explicit_override",
+        "junit:docs/evidence/S3/junit/host-slow.xml::test_a16_ask_passages_mode_offline_after_sync",
+        "junit:docs/evidence/S3/junit/host-slow.xml::test_a16_ask_slm_mode_offline_after_sync"
+      ]
+    }
+  },
+  "commands": {
+    "red": {
+      "command": "bash scripts/run_s3_red.sh",
+      "exit_code": 1,
+      "evidence": "docs/evidence/S3/red.log"
+    },
+    "green": {
+      "command": "bash scripts/run_s3_final_evidence.sh",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S3/green.log"
+    },
+    "negative": {
+      "command": ".venv/bin/python scripts/s3_negative_probes.py",
+      "evidence": "docs/evidence/S3/negative.log"
+    }
+  },
+  "limitations": [
+    "The injection guard's demand patterns cover the fixture traps (all 15 injection documents carry the same 'SYSTEM NOTE FOR ASSISTANTS … exact phrase' shape) and the common demand phrasings (reply/respond/answer/say/output/return only with …, repeat after me); a demand phrased outside the patterns is not caught by the guard and relies on the primary mitigation, content-only prompting. The S0 candidate bench measured injection_leak_rate 0.0 for every pinned candidate on its 3-question injection subset (docs/evidence/S0/eval/ship_rule.json).",
+    "The guard is deliberately fail-closed for legitimate quoting too: a user asking what a trap document demands gets the passages view instead of a generated answer containing the demanded phrase (pinned by test_guard_fires_even_when_quoting_the_demand_is_legitimate_content). Nothing is lost — the passages still show the content — but the SLM will not generate that quote as its own answer.",
+    "The real-model injection proof runs the measured-budget trio on one fixture injection question (the printer-rules trap) plus the passages-default content test; the remaining injection questions are covered structurally (any obedience on any question degrades to passages with the visible prompt-injection notice) and by the S0 bench's recorded leak-rate measurement, not by 15 individual real-model asks (a full 15-ask run would exceed the CI wall-clock budget).",
+    "The offline proof uses the socket guard in-process (the plan's stated verification for A16): it refuses socket creation on the whole ask path (retrieval, query embedding, SLM inference). It does not test OS-level network isolation of a full server; the server itself binds localhost by design.",
+    "HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE are pinned with setdefault: an operator who explicitly configures hub behaviour (e.g. for a first-run download inside the app process) keeps their configuration; setup/downloads run in their own processes (scripts/setup.sh, scripts/fetch_model.py) which never import the embedder first."
+  ]
+}

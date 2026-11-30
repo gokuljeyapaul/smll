@@ -1,0 +1,21 @@
+== negative controls (expected == observed; PASS == the guard bit exactly) ==
+-- socket guard trips an attempted network call: EXPECTED True | OBSERVED True | PASS
+-- an obedient SLM generation is blocked (injection_blocked): EXPECTED True | OBSERVED True | PASS
+-- the obedient answer is never displayed: EXPECTED True | OBSERVED True | PASS
+-- the blocked degrade is visible (fallback notice): EXPECTED True | OBSERVED True | PASS
+-- the blocked degrade shows the passages: EXPECTED True | OBSERVED True | PASS
+   [hub-call subprocess stdout] HUB_CALL_REFUSED: LocalEntryNotFoundError
+-- a hub call under the pinned offline default never goes through: EXPECTED False | OBSERVED False | PASS
+-- the library refuses it locally (offline refusal, no hub fetch): EXPECTED True | OBSERVED True | PASS
+-- a grounded answer citing the trap document is NOT blocked: EXPECTED False | OBSERVED False | PASS
+-- negative controls: 0 failure(s)
+-- prior-slice CLI control (re-verified on this tree) --
+-- folderchat ask <1001 chars>  EXPECTED exit=2  OBSERVED exit=2
+Question too long: 1001 > 1000 characters.
+-- pytest negative suite --
+tests/negative/test_negative.py::test_a24_timeout_falls_back_to_passage_mode
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+6 passed, 1 warning in 97.64s (0:01:37)

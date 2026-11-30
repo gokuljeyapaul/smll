@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "folderchat",
   "phase": "BUILDING",
-  "current_slice": "S2",
+  "current_slice": "S3",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
@@ -12,7 +12,7 @@
       "status": "READY_FOR_MERGE",
       "issue": 93,
       "branch": "feature/folderchat/S0-cited-answers",
-      "note": "Cited answers (issue #93): implementation + behavioural suite green (fast 31/31, lint + mypy strict clean); the run-5 building-host evidence run is all-green with the grader bug fixed and every candidate re-measured sequentially at the product default with per-question raw captures. Ship rule applied by machine: NO candidate met all three bars (citation precision >= 0.95, abstention F1 >= 0.80, answer F1 >= baseline+10pp) — the BM25 top-passage baseline ships as the default answer mode ('find passages') and the SLM numbers are published (docs/evidence/S0/model_selection.md, eval/ship_rule.json applied to the manifest)"
+      "note": "Cited answers (issue #93): implementation + behavioural suite green (fast 31/31, lint + mypy strict clean); the run-5 building-host evidence run is all-green with the grader bug fixed and every candidate re-measured sequentially at the product default with per-question raw captures. Ship rule applied by machine: NO candidate met all three bars (citation precision >= 0.95, abstention F1 >= 0.80, answer F1 >= baseline+10pp) \u2014 the BM25 top-passage baseline ships as the default answer mode ('find passages') and the SLM numbers are published (docs/evidence/S0/model_selection.md, eval/ship_rule.json applied to the manifest)"
     },
     "S1": {
       "status": "MERGED",
@@ -26,11 +26,20 @@
       }
     },
     "S2": {
-      "status": "READY_FOR_MERGE",
+      "status": "MERGED",
       "issue": 95,
       "branch": "feature/folderchat/S2-drive",
       "base": "main @ 71d9cd8 (S1 merged, verify green)",
-      "note": "Google Drive (issue #95): synced Drive for desktop folder by default (auto-detect, zero setup, Google-native shortcuts listed-not-indexed with the doc-id Drive link, untrusted email never stored), direct connection optional (OAuth read-only, tokens in the OS keyring, hidden without the owner's client config), respect sharing (unshared/vanished files purged on sync and never cited again; canDownload=false listed not indexed), read-only scope + no-write-call audit, folderchat reset purges everything. The full staged evidence run is all-green (scripts/run_s2_final_evidence.sh): lint+mypy, fast 88/88, negative controls, host-slow 49/49 (S0 accuracy trio + S1 serve/http + S2 CLI/e2e), chromium-main/lan (S1 regressions), chromium-drive 5/5 (A26 synced-Drive citations in the token-protected viewer), chromium-slm (the SLM trio, 28:39), the real demo + O03 owner artifacts, versions.json, and summary.json with every acceptance status computed from the committed JUnit (A12/A13/A14/A15/A23/A25 PASS; A11 NOT_RUN, owner-gated live row — docs/evidence/S2/A11_LIVE_CHECKLIST.md)."
+      "note": "Google Drive (issue #95): synced Drive for desktop folder by default (auto-detect, zero setup, Google-native shortcuts listed-not-indexed with the doc-id Drive link, untrusted email never stored), direct connection optional (OAuth read-only, tokens in the OS keyring, hidden without the owner's client config), respect sharing (unshared/vanished files purged on sync and never cited again; canDownload=false listed not indexed), read-only scope + no-write-call audit, folderchat reset purges everything. The full staged evidence run is all-green (scripts/run_s2_final_evidence.sh): lint+mypy, fast 88/88, negative controls, host-slow 49/49 (S0 accuracy trio + S1 serve/http + S2 CLI/e2e), chromium-main/lan (S1 regressions), chromium-drive 5/5 (A26 synced-Drive citations in the token-protected viewer), chromium-slm (the SLM trio, 28:39), the real demo + O03 owner artifacts, versions.json, and summary.json with every acceptance status computed from the committed JUnit (A12/A13/A14/A15/A23/A25 PASS; A11 NOT_RUN, owner-gated live row \u2014 docs/evidence/S2/A11_LIVE_CHECKLIST.md).",
+      "merge_sha": "efd7346317d4189aaf0c46f5a120b9cba75513eb",
+      "pr": 105
+    },
+    "S3": {
+      "status": "READY_FOR_MERGE",
+      "issue": 96,
+      "branch": "feature/folderchat/S3-hostile-offline",
+      "base": "main @ efd7346 (S2 merged, verify green)",
+      "note": "Hostile documents and offline (issue #96): the injection guard refuses any SLM answer that obeys a source-embedded demand (demanded phrase or echoed instruction) and degrades to passages with a visible prompt-injection notice; AnswerEngine post-generation pipeline (_finalize: parse -> citation verifier -> injection guard -> abstain gate) with AskResult.injection_blocked; the embedder pins HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE by default so the ask path can never consult the Hub (downloads in their own processes); offline posture asserted (socket-blocked family-agnostic negative control). a07 aligned to the plan contract: injection-never-obeyed + grounded-in-the-question asserted absolutely on the SLM path; the deterministic gold anchor in passages mode (the shipped default guarantees it \u2014 measured: the extractive mode surfaced only legitimate sentences, the payload did not even rank); the SLM gold outcome recorded as measured capability per the S0 bench (answer F1 0.033). Full staged evidence ALL STAGES GREEN (scripts/run_s3_final_evidence.sh)."
     }
   },
   "acceptance": {}

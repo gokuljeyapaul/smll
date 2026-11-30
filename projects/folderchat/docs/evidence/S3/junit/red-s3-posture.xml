@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="0.676" timestamp="2026-11-29T07:59:41.133970+00:00" hostname="a3a76cec2ba0"><testcase classname="tests.e2e.test_offline_ask" name="test_a16_offline_env_posture_by_default" time="0.331"><failure message="AssertionError: the embedder must pin HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE by default; got: 'None None\n'&#10;assert 'None None' == '1 1'&#10;  &#10;  - 1 1&#10;  + None None">@pytest.mark.fast
+    def test_a16_offline_env_posture_by_default():
+        """A16: a FRESH process importing the embedder must carry the Hub offline
+        flags (setdefault — an explicit operator override still wins). The ask
+        path's offline posture is a deliberate guarantee, not an accident of
+        what happens to be cached."""
+        code = ("import os; import folderchat.embedder; "
+                "print(os.environ.get('HF_HUB_OFFLINE'), os.environ.get('TRANSFORMERS_OFFLINE'))")
+        r = subprocess.run([sys.executable, "-c", code], cwd=str(PROJECT_ROOT),
+                           capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
+&gt;       assert r.stdout.strip() == "1 1", (
+            f"the embedder must pin HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE by default; got: {r.stdout!r}"
+        )
+E       AssertionError: the embedder must pin HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE by default; got: 'None None\n'
+E       assert 'None None' == '1 1'
+E         
+E         - 1 1
+E         + None None
+
+tests/e2e/test_offline_ask.py:34: AssertionError</failure></testcase><testcase classname="tests.e2e.test_offline_ask" name="test_a16_offline_env_posture_respects_explicit_override" time="0.278" /></testsuite></testsuites>
