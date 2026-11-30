@@ -178,9 +178,10 @@ if stage versions; then
     echo '  "packages": {'
     $PY -m pip freeze --local 2>/dev/null | grep -v "^-e" | sort | awk -F== '{printf "    \"%s\": \"%s\",\n", $1, $2}' | sed '$ s/,$//'
     echo "  },"
-    echo '  "vendored_web_assets": {'
-    echo '    "htmx.min.js": "'"$($PY -c 'import hashlib;print(hashlib.sha256(open("src/folderchat/static/vendor/htmx.min.js","rb").read()).hexdigest())")"'",'
-    echo '    "license": "Zero-Clause BSD (htmx.org) — see src/folderchat/static/vendor/LICENSES.md"'
+    HTMX_SHA="$($PY -c 'import hashlib;print(hashlib.sha256(open("src/folderchat/static/vendor/htmx.min.js","rb").read()).hexdigest())')"
+    echo "  \"vendored_web_assets\": {"
+    echo "    \"htmx.min.js\": \"$HTMX_SHA\","
+    echo "    \"license\": \"Zero-Clause BSD (htmx.org) - see src/folderchat/static/vendor/LICENSES.md\""
     echo "  }"
     echo "}"
   } > "$EV/versions.json"
