@@ -1,0 +1,23 @@
+audit_deps (S5 — A18) — SEEDED-VIOLATION NEGATIVE CONTROL
+python 3.13.5; root /opt/data/workspace/smll/projects/folderchat
+
+VIOLATIONS FOUND (17):
+  - D1: pinned dependency pypdf==9.9.9-not-installed is NOT installed in the project venv
+  - D2: acme-widget==0.1.0: no resolvable license (UNKNOWN)
+  - D2: folderchat-analytics==1.2.3: no resolvable license (UNKNOWN)
+  - D3a: installed package folderchat-analytics==1.2.3 matches telemetry blocklist /(^|[-_])(telemetry|analytics)([-_]|$)/
+  - D3b: evil.py references remote origin telemetry.example.com outside the documented allowlist ['127.0.0.1', 'drive.google.com', 'localhost', 'oauth2.googleapis.com', 'www.googleapis.com']
+  - D3b: UI static asset static/app.js references remote origin cdn.example.net — the UI must load no remote resource
+  - D2: model role answer has no recorded license
+  - D4: role answer: revision 'not-a-commit-sha' is not a 40-hex commit SHA
+  - D4: role answer: no recorded license
+  - D4: role answer: sha256 'deadbeef' is not 64-hex
+  - D4: role answer: url 'https://evil.example.com/PleIAs/Pleias-RAG-1B-gguf/resolve/x/Pleias-RAG-1B.gguf' is not on the pinned host huggingface.co
+  - D4: cached Pleias-RAG-1B.gguf does NOT byte-hash to the pinned sha256 (role answer)
+  - D4: cached Pleias-RAG-1B.gguf size 53 != pinned 2393458272 (role answer)
+  - D4: cached Pleias-RAG-1B.gguf does NOT byte-hash to the pinned sha256 (candidate pleias-rag-1b)
+  - D4: cached Pleias-RAG-1B.gguf size 53 != pinned 2393458272 (candidate pleias-rag-1b)
+  - D5: vendored htmx.min.js missing from static/vendor/
+  - D5: static/vendor/LICENSES.md missing (vendored assets must record their licenses)
+
+seeded negative control: every detector class tripped (D1, D2, D3a, D3b, D4, D4-bytes).

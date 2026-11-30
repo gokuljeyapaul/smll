@@ -27,8 +27,11 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+# resolve(): the concat demuxer resolves list entries relative to the LIST
+# FILE's directory, so relative OUT paths (the evidence script exports
+# FOLDERCHAT_DEMO_VIDEO_DIR=.cache/...) must be made absolute up front.
 OUT = pathlib.Path(os.environ.get("FOLDERCHAT_DEMO_VIDEO_DIR",
-                                  ROOT / ".cache" / "demo-video" / "s5"))
+                                  ROOT / ".cache" / "demo-video" / "s5")).resolve()
 DEMO = ROOT / "docs" / "demo"
 MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"

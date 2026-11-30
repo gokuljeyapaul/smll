@@ -130,6 +130,14 @@ def test_s5_conformance_report_accounts_for_every_acceptance_id():
     # the honesty line every green suite owes its reader
     assert "does not prove" in text.lower(), \
         "the report must state what a green suite does not prove"
+    # the report is the human-readable view of summary.json: per-ID statuses
+    # must agree with the machine-checked summary when both are committed
+    summary_path = REPORT.parent / "summary.json"
+    if summary_path.is_file():
+        acc = json.loads(summary_path.read_text(encoding="utf-8")).get("acceptance", {})
+        for aid, entry in acc.items():
+            assert rows.get(aid) == entry["status"], \
+                f"{aid}: report says {rows.get(aid)!r}, summary.json says {entry['status']!r}"
 
 
 def test_s5_known_limits_record_the_honest_boundary():

@@ -60,14 +60,20 @@ if stage demo-video; then
   log "== demo video (A19/O04): record the real run (pytest driver), then build the <=15MB 720p mp4 + manifest =="
   hostctx | tee -a "$EV/green.log"
   export FOLDERCHAT_DEMO_VIDEO_DIR=.cache/demo-video/s5
-  FOLDERCHAT_RUN_BENCH=1 $PY -m pytest tests/e2e/web/test_demo_video.py \
-    --junitxml="$EV/junit/chromium-demo.staging.xml" -q -s 2>&1 | tee "$EV/chromium-demo.log" | tail -6 | tee -a "$EV/green.log"
-  DRIVE=${PIPESTATUS[0]}
-  [ "$DRIVE" = 0 ] && mv "$EV/junit/chromium-demo.staging.xml" "$EV/junit/chromium-demo.xml" && mark demo-video-driver
-  $PY scripts/make_demo_video.py 2>&1 | tee "$EV/video-build.log" | tail -14 | tee -a "$EV/green.log"
-  BUILD=${PIPESTATUS[0]}
-  log "demo-video exit: driver=$DRIVE builder=$BUILD (builder hard-fails if the 15MB budget is blown)"
-  [ "$DRIVE" = 0 ] && [ "$BUILD" = 0 ] && mark demo-video
+  if stage demo-video-driver; then
+    FOLDERCHAT_RUN_BENCH=1 $PY -m pytest tests/e2e/web/test_demo_video.py \
+      --junitxml="$EV/junit/chromium-demo.staging.xml" -q -s 2>&1 | tee "$EV/chromium-demo.log" | tail -6 | tee -a "$EV/green.log"
+    DRIVE=${PIPESTATUS[0]}
+    [ "$DRIVE" = 0 ] && mv "$EV/junit/chromium-demo.staging.xml" "$EV/junit/chromium-demo.xml" && mark demo-video-driver
+    log "demo-video driver exit=$DRIVE"
+  fi
+  if stage demo-video-builder; then
+    $PY scripts/make_demo_video.py 2>&1 | tee "$EV/video-build.log" | tail -14 | tee -a "$EV/green.log"
+    BUILD=${PIPESTATUS[0]}
+    log "demo-video builder exit=$BUILD (hard-fails if the 15MB budget is blown)"
+    [ "$BUILD" = 0 ] && mark demo-video-builder
+  fi
+  [ -f "$STAMP/demo-video-driver" ] && [ -f "$STAMP/demo-video-builder" ] && mark demo-video
 fi
 
 if stage fast; then
