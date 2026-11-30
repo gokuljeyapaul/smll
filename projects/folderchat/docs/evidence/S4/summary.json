@@ -1,0 +1,104 @@
+{
+  "slice": "S4",
+  "source_digest": "57a89d3b9ea9096113846fddf3f1c5f4d6e4075154d2c1b1826f5f92d8b74ac9",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "cpu": "12 visible cores; cgroup cpu.max 400000 100000 (co-tenant load)",
+    "ram_gb": 31.3,
+    "runner": "Hermes building host (Linux container, local CPU inference); CI re-runs fast+slow on the pinned runner"
+  },
+  "models": {
+    "answer": {
+      "repo": "PleIAs/Pleias-RAG-1B-gguf",
+      "revision": "443722afa1237b00a2e18d9eb2f1f1dd9dc37ad6",
+      "file": "Pleias-RAG-1B.gguf",
+      "sha256": "c6e7da82daf0e45b4946de035e6dcc7e0eebdd11433cbb66cd8a4567bfcb67e7",
+      "license": "Apache-2.0"
+    },
+    "embedding": {
+      "repo": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "file": "",
+      "sha256": "",
+      "license": "MIT"
+    }
+  },
+  "acceptance": {
+    "A17": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S4/junit/host-fast.xml::test_config_carries_the_language_schema",
+        "junit:docs/evidence/S4/junit/host-fast.xml::test_enabled_language_has_passed_its_eval",
+        "junit:docs/evidence/S4/junit/host-fast.xml::test_enabled_without_pass_is_refused_at_startup",
+        "junit:docs/evidence/S4/junit/host-fast.xml::test_enabled_with_missing_evidence_is_refused_at_startup",
+        "junit:docs/evidence/S4/junit/host-fast.xml::test_malformed_language_entry_is_refused_at_startup",
+        "junit:docs/evidence/S4/junit/host-fast.xml::test_default_language_must_be_enabled",
+        "junit:docs/evidence/S4/junit/host-fast.xml::test_detection_identifies_every_fixture_question_language",
+        "junit:docs/evidence/S4/junit/host-fast.xml::test_detection_falls_back_to_the_default_language_when_inconclusive",
+        "junit:docs/evidence/S4/junit/host-fast.xml::test_gate_supports_enabled_languages_without_notice",
+        "junit:docs/evidence/S4/junit/host-fast.xml::test_gate_refuses_a_configured_but_failing_language",
+        "junit:docs/evidence/S4/junit/host-fast.xml::test_committed_evals_back_every_configured_language",
+        "junit:docs/evidence/S4/junit/host-fast.xml::test_slm_language_capability_is_measured_not_assumed",
+        "junit:docs/evidence/S4/junit/host-fast.xml::test_supported_languages_pass_their_evals_and_are_answered",
+        "junit:docs/evidence/S4/junit/host-slow.xml::test_a17_unsupported_language_gets_notice_and_keyword_results",
+        "junit:docs/evidence/S4/junit/host-slow.xml::test_a17_slm_mode_is_never_silently_attempted_for_unsupported",
+        "junit:docs/evidence/S4/junit/host-slow.xml::test_languages_subcommand_lists_the_configured_languages",
+        "junit:docs/evidence/S4/junit/host-slow.xml::test_a17_sse_unsupported_language_notice_and_passages",
+        "junit:docs/evidence/S4/junit/host-slow.xml::test_a17_enabled_language_answered_in_that_language",
+        "junit:docs/evidence/S4/junit/host-slow.xml::test_a17_sse_enabled_language_answered_without_notice"
+      ]
+    }
+  },
+  "measured_languages": {
+    "en": {
+      "verdict": "pass",
+      "recall_at_8": 0.9878787878787879,
+      "answer_span_surfacing": 0.911,
+      "slm_answer_f1": 0.0434,
+      "slm_ship_rule_pass": false
+    },
+    "es": {
+      "verdict": "pass",
+      "recall_at_8": 1.0,
+      "answer_span_surfacing": 0.9524,
+      "slm_answer_f1": 0.0294,
+      "slm_ship_rule_pass": false
+    },
+    "ja": {
+      "verdict": "fail",
+      "recall_at_8": 1.0,
+      "answer_span_surfacing": 0.2,
+      "slm_answer_f1": 0.0,
+      "slm_ship_rule_pass": false
+    }
+  },
+  "commands": {
+    "red": {
+      "command": "bash scripts/run_s4_red.sh",
+      "exit_code": 1,
+      "evidence": "docs/evidence/S4/red.log"
+    },
+    "green": {
+      "command": "bash scripts/run_s4_final_evidence.sh",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S4/green.log"
+    },
+    "language_eval": {
+      "command": ".venv/bin/python scripts/run_s4_language_eval.py",
+      "evidence": "docs/evidence/S4/eval/"
+    },
+    "negative": {
+      "command": ".venv/bin/python scripts/s4_negative_probes.py",
+      "evidence": "docs/evidence/S4/negative.log"
+    }
+  },
+  "limitations": [
+    "Language detection is deterministic over the CONFIGURED languages only (script + configured function words, src/folderchat/langs.py): a question in an unconfigured language either falls to the configured default or is detected as its closest configured relative (e.g. a French question may score enough Spanish function words to be detected as Spanish). Either way it never gets a generated answer the build has not measured — enabled languages answer, everything else gets keyword results — but the notice names the detected configured language, not the user's actual language.",
+    "A question with too little signal (fewer than 3 word tokens, or no letters) falls back to the configured default language and is answered there; the detector never refuses a terse English question, at the cost of not being able to flag terse questions in other languages.",
+    "Each per-language eval indexes ONLY that language's synthetic corpus (the language is measured in isolation); a mixed-language index is the real-world case and is exercised by the e2e tests and the demo, not by the eval bars.",
+    "The per-language SLM measurement (the 'slm' block in each eval JSON) is a small fixed subset (3-4 answerable + 1 unanswerable questions per language, ids recorded, raw per-question captures committed) run at the product budget — it discloses the pinned model's measured capability per language, not a full per-language bench; the S0 full-set English measurement stands as the English record (docs/evidence/S0/eval/).",
+    "CJK text has no BM25 keywords in this stack (the term regex and SQLite FTS5's unicode61 tokenizer yield no word tokens for Japanese), so keyword results for CJK-script questions come from the vector side (the pinned multilingual-e5 embedder) — and the extractive key-sentence answer path cannot surface gold spans without term overlap, which is the measured reason Japanese fails its answer eval (see docs/evidence/S4/eval/ja.json). Proper CJK word segmentation is future work.",
+    "The per-language eval re-verification (scripts/run_s4_language_eval.py --verify) recomputes retrieval+answer verdicts on the final tree but not the SLM subsets (real asks are non-deterministic in latency and degenerate output; their raw captures are the committed evidence)."
+  ]
+}
