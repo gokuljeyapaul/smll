@@ -1,0 +1,94 @@
+{
+  "file": "docs/demo/folderchat-demo.mp4",
+  "sha256": "a6eacd4a71c023abae88cc67f8cb71e0dd5d182e2c5326c45aa393c55571f336",
+  "size_bytes": 676282,
+  "size_budget_bytes": 15728640,
+  "budget_check": "PASS (\u2264 15 MB)",
+  "duration_s": 54.4,
+  "resolution": "1280x720",
+  "fps": 15,
+  "codec": "H.264 Constrained Baseline, yuv420p, no audio",
+  "encode": "CRF 30 one-pass (under budget directly)",
+  "segments": [
+    {
+      "label": "terminal-add",
+      "source": "terminal (real pty session, rendered)",
+      "real_duration_s": 83.58,
+      "shown_duration_s": 11.7,
+      "compression_factor": 7,
+      "caption": "$ folderchat add fixtures/corpus \u2014 \u00d77 time-compression"
+    },
+    {
+      "label": "terminal-drive",
+      "source": "terminal (real pty session, rendered)",
+      "real_duration_s": 23.0,
+      "shown_duration_s": 5.31,
+      "compression_factor": 4,
+      "caption": "$ folderchat drive add <Drive for desktop mirror> \u2014 \u00d74 time-compression"
+    },
+    {
+      "label": "sources",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 2.06,
+      "shown_duration_s": 2.06,
+      "compression_factor": 1,
+      "caption": "Sources: the local folder and the synced Google Drive folder, both indexed"
+    },
+    {
+      "label": "ask-local",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 12.33,
+      "shown_duration_s": 12.33,
+      "compression_factor": 1,
+      "caption": "Ask the local folder \u2014 streamed answer, numbered citations, verbatim quotes"
+    },
+    {
+      "label": "viewer-local",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 1.89,
+      "shown_duration_s": 1.89,
+      "compression_factor": 1,
+      "caption": "Click the citation \u2014 the source opens at the cited page"
+    },
+    {
+      "label": "ask-drive",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 5.6,
+      "shown_duration_s": 5.6,
+      "compression_factor": 1,
+      "caption": "Ask about a Drive file \u2014 cited with its readable Drive location"
+    },
+    {
+      "label": "viewer-drive",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 1.92,
+      "shown_duration_s": 1.92,
+      "compression_factor": 1,
+      "caption": "The Drive citation opens the source in the token-protected viewer"
+    },
+    {
+      "label": "share",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 5.91,
+      "shown_duration_s": 5.91,
+      "compression_factor": 1,
+      "caption": "Share answer \u2014 plain text with quoted citations + links, copied to the clipboard"
+    }
+  ],
+  "capture": {
+    "terminal": "real pty sessions of the CLI adds, rendered with their real chunk timing",
+    "browser": "Playwright Chromium 1280x720 recordVideo of the live web UI (localhost server)",
+    "driver_junit": "docs/evidence/S5/junit/chromium-demo.xml::test_a19_real_end_to_end_demo_recorded",
+    "driver_assertions": "in-run assertions at every stage (the video records a PASSING run)",
+    "raw_markers": ".cache/demo-video/s5/markers.json (gitignored raw capture)",
+    "terminal_transcript": "committed in docs/evidence/S5/demo-video-terminal-transcript.txt"
+  },
+  "compression_disclosure": "only the terminal indexing stages are time-compressed; the factor is printed on screen per segment and recorded here; every browser stage runs at natural pace",
+  "gif_comparison": {
+    "file": ".cache/demo-video/s5/build/folderchat-demo.gif (raw build dir, not committed)",
+    "size_bytes": 911158,
+    "smaller": "mp4",
+    "note": "the plan's committed artifact is the mp4 (docs/demo/folderchat-demo.mp4); both sizes are recorded here for the comparison"
+  },
+  "generated": "2026-11-30T04:47:42Z"
+}

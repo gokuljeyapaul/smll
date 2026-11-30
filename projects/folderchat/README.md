@@ -23,6 +23,11 @@ bash scripts/demo.sh             # S2: add the synced Drive fixture + ask across
 bash scripts/verify.sh           # plan lint + evidence integrity
 ```
 
+Final docs (S5): the conformance accounting for every acceptance ID lives in
+`docs/evidence/S5/conformance_report.md` (+ `summary.json`, machine-checked);
+`docs/KNOWN_LIMITS.md` records the honest boundary; the demo video is
+`docs/demo/folderchat-demo.mp4` (with `video_manifest.json`).
+
 Using the app:
 
 ```bash
