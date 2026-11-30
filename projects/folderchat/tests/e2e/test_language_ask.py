@@ -21,7 +21,7 @@ import pytest
 
 from tests.helpers import cli_run, sse_events, start_server, stop_server
 
-PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[1]
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
 QA_ES = PROJECT_ROOT / "fixtures" / "qa_es.jsonl"
 QA_JA = PROJECT_ROOT / "fixtures" / "qa_ja.jsonl"
 
@@ -129,9 +129,9 @@ def test_languages_subcommand_lists_the_configured_languages(tmp_path) -> None:
     for code in enabled:
         assert f"{code} " in r.stdout and "enabled" in r.stdout.lower()
     for code in disabled:
-        assert "UNSUPPORTED_LANGUAGE" in r.stdout, (
-            "a configured-but-failing language must be marked with its refusal state:\n"
-            + r.stdout)
+        assert code in r.stdout and "UNSUPPORTED_LANGUAGE" in r.stdout, (
+            f"a configured-but-failing language ({code}) must be marked with its "
+            f"refusal state:\n{r.stdout}")
 
 
 # ------------------------------------------------------------- the web UI (SSE)

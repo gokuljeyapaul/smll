@@ -1,9 +1,57 @@
-# folderchat languages (D5). A language ships only after passing the answer + retrieval
-# eval for that language; anything else must be answered with UNSUPPORTED_LANGUAGE and
-# keyword results. S0 ships English; the eval set is fixtures/qa.jsonl (see
-# docs/evidence/S0/).
+# folderchat languages (D5). A language is DATA: it ships enabled only after
+# passing its per-language eval (answer + retrieval, measured with the real
+# pinned components on that language's own synthetic fixtures — the evidence
+# file records the numbers and the per-question raw captures). A configured
+# language that has not passed is answered with a clear UNSUPPORTED_LANGUAGE
+# notice and keyword results, and the pinned model is never silently attempted
+# for it (validated at startup: enabled requires a recorded passing eval).
+#
+# Detection is deterministic (src/folderchat/langs.py): script first (a
+# CJK-script question routes to the configured CJK language), then the
+# function-word ratio of the configured Latin languages; no signal falls back
+# to the default. The measured evals live in docs/evidence/S4/eval/<code>.json.
 default: en
 languages:
   en:
+    name: English
     enabled: true
-    eval: "fixtures/qa.jsonl (S0, English)"
+    eval:
+      set: fixtures/qa.jsonl
+      corpus: fixtures/corpus
+      verdict: pass
+      evidence: docs/evidence/S4/eval/en.json
+    detection:
+      script: latin
+      # English function words for the deterministic detector (chosen to avoid
+      # Spanish collisions: no "a", "no", "me", "su" — and no YAML-1.1 boolean
+      # spellings like "on": the schema refuses non-string stopwords).
+      stopwords: [the, of, and, to, in, is, are, was, were, what, which, who, how,
+                  when, where, does, do, did, for, with, by, from, this, that, it,
+                  its, be, been, can, must, should, will, there, their, or,
+                  an, at, as, have, has, had]
+  es:
+    name: Español
+    enabled: true
+    eval:
+      set: fixtures/qa_es.jsonl
+      corpus: fixtures/corpus_es
+      verdict: pass
+      evidence: docs/evidence/S4/eval/es.json
+    detection:
+      script: latin
+      stopwords: [el, la, los, las, de, del, que, en, un, una, por, con, para,
+                  como, pero, se, al, es, está, son, hay, cuál, cómo, cuánto,
+                  cuándo, dónde, qué, puede, deben, sus, les]
+  ja:
+    name: Japanese (日本語)
+    enabled: false
+    eval:
+      set: fixtures/qa_ja.jsonl
+      corpus: fixtures/corpus_ja
+      verdict: fail
+      evidence: docs/evidence/S4/eval/ja.json
+    detection:
+      # CJK script detection routes Japanese questions here (Hiragana/Katakana/
+      # Han); the function words are the secondary signal.
+      script: cjk
+      stopwords: [の, は, を, に, が, で, です, ます, か, いくら, なん, どこ, だれ, いつ]

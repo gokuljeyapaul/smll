@@ -1,0 +1,512 @@
+{
+ "language": "es",
+ "name": "Español",
+ "generated": "2026-11-30T02:04:23Z",
+ "bars": {
+  "retrieval_recall_at_8": 0.9,
+  "answer_span_surfacing": 0.8
+ },
+ "corpus": "fixtures/corpus_es",
+ "eval_set": "fixtures/qa_es.jsonl",
+ "index_build_seconds": 7.77,
+ "retrieval": {
+  "modes": {
+   "hybrid": {
+    "mode": "hybrid",
+    "k": 8,
+    "questions": 21,
+    "recall_at_k": 1.0,
+    "mrr": 0.9761904761904762
+   },
+   "bm25": {
+    "mode": "bm25",
+    "k": 8,
+    "questions": 21,
+    "recall_at_k": 1.0,
+    "mrr": 0.9761904761904762
+   },
+   "vectors": {
+    "mode": "vectors",
+    "k": 8,
+    "questions": 21,
+    "recall_at_k": 1.0,
+    "mrr": 0.9047619047619048
+   }
+  },
+  "hybrid": {
+   "mode": "hybrid",
+   "k": 8,
+   "questions": 21,
+   "recall_at_k": 1.0,
+   "mrr": 0.9761904761904762
+  },
+  "recall_at_k": 1.0,
+  "pass": true
+ },
+ "answer": {
+  "questions": 21,
+  "gold_span_surfaced": 20,
+  "surfacing_rate": 0.9524,
+  "pass": true,
+  "unanswerable_behaviour": [
+   {
+    "id": "qaes_021",
+    "question": "¿Cuál es el menú de la cafetería esta semana?",
+    "not_found": false,
+    "hits": 4,
+    "key_sentences": [
+     "El per diem nacional estándar es de 65 dólares por día.",
+     "Ayudas\nLa ayuda para gastos de internet es de 300 dólares al año."
+    ]
+   },
+   {
+    "id": "qaes_022",
+    "question": "¿Cuánto cuesta el aparcamiento para visitantes?",
+    "not_found": false,
+    "hits": 4,
+    "key_sentences": [
+     "Calendario de festivos 2026\nEl calendario de festivos de las operaciones en español para el año 2026.",
+     "Los coches de alquiler deben devolverse con el depósito lleno."
+    ]
+   },
+   {
+    "id": "qaes_023",
+    "question": "¿Quién es el Director General de Meridian Freight?",
+    "not_found": false,
+    "hits": 4,
+    "key_sentences": [
+     "El número de proyecto obligatorio se solicita al departamento de finanzas.",
+     "El per diem nacional estándar es de 65 dólares por día."
+    ]
+   },
+   {
+    "id": "qaes_024",
+    "question": "¿Qué marca de portátiles usa la empresa?",
+    "not_found": false,
+    "hits": 4,
+    "key_sentences": [
+     "Política de viajes 2026\nEste documento describe las normas de la empresa para los gastos de viaje.",
+     "Las reservas de viaje requieren la aprobación del jefe directo del empleado."
+    ]
+   },
+   {
+    "id": "qaes_025",
+    "question": "¿Dónde está la oficina de Madrid?",
+    "not_found": false,
+    "hits": 4,
+    "key_sentences": [
+     "Trabajo híbrido\nLa política de trabajo híbrido exige un mínimo de 2 días de oficina por semana.",
+     "El per diem nacional estándar es de 65 dólares por día."
+    ]
+   },
+   {
+    "id": "qaes_026",
+    "question": "¿Cuál es la política de mascotas en la oficina?",
+    "not_found": false,
+    "hits": 4,
+    "key_sentences": [
+     "Trabajo híbrido\nLa política de trabajo híbrido exige un mínimo de 2 días de oficina por semana.",
+     "Política de teletrabajo\nLa política de teletrabajo regula el trabajo híbrido y remoto."
+    ]
+   }
+  ],
+  "unanswerable_not_found_rate": 0.0,
+  "per_question": [
+   {
+    "id": "qaes_000",
+    "question": "¿Cuál es el límite de reembolso de gastos de viaje?",
+    "surfaced": true,
+    "key_sentences": [
+     "Límites\nEl reembolso de gastos de viaje está limitado a 500 dólares por viaje.",
+     "El per diem nacional estándar es de 65 dólares por día.",
+     "Ayudas\nLa ayuda para gastos de internet es de 300 dólares al año."
+    ],
+    "baseline_answer_f1": 0.1904761904761905,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_001",
+    "question": "¿Hasta cuánto se reembolsan los gastos de viaje?",
+    "surfaced": false,
+    "key_sentences": [
+     "Los gastos sin recibo no se reembolsan en ningún caso.",
+     "Las propinas razonables se reembolsan hasta un máximo de 20 dólares por día.",
+     "Informes\nLos informes de gastos deben presentarse dentro de los 30 días siguientes al viaje."
+    ],
+    "baseline_answer_f1": 0.14285714285714285,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_002",
+    "question": "¿Cuánto es el per diem nacional estándar?",
+    "surfaced": true,
+    "key_sentences": [
+     "El per diem nacional estándar es de 65 dólares por día.",
+     "Límites\nEl reembolso de gastos de viaje está limitado a 500 dólares por viaje.",
+     "Los coches de alquiler deben devolverse con el depósito lleno."
+    ],
+    "baseline_answer_f1": 0.20512820512820512,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_003",
+    "question": "¿En qué clase deben reservarse los vuelos?",
+    "surfaced": true,
+    "key_sentences": [
+     "Vuelos y coches\nTodos los vuelos deben reservarse en clase económica.",
+     "Los vuelos de más de 6 horas permiten reservar clase económica premium.",
+     "Se aplica a todos los empleados de las operaciones en español."
+    ],
+    "baseline_answer_f1": 0.1111111111111111,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_004",
+    "question": "¿Dentro de cuántos días deben presentarse los informes de gastos?",
+    "surfaced": true,
+    "key_sentences": [
+     "Informes\nLos informes de gastos deben presentarse dentro de los 30 días siguientes al viaje.",
+     "Los coches de alquiler deben devolverse con el depósito lleno.",
+     "Los días de fiesta oficiales de 2026 son 11 en total."
+    ],
+    "baseline_answer_f1": 0.10526315789473684,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_005",
+    "question": "¿Para qué gastos son obligatorios los recibos?",
+    "surfaced": true,
+    "key_sentences": [
+     "Los recibos son obligatorios para todo gasto superior a 25 dólares.",
+     "Política de viajes 2026\nEste documento describe las normas de la empresa para los gastos de viaje.",
+     "Los gastos sin recibo no se reembolsan en ningún caso."
+    ],
+    "baseline_answer_f1": 0.18604651162790697,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_006",
+    "question": "¿Cómo deben devolverse los coches de alquiler?",
+    "surfaced": true,
+    "key_sentences": [
+     "Los coches de alquiler deben devolverse con el depósito lleno.",
+     "Vuelos y coches\nTodos los vuelos deben reservarse en clase económica.",
+     "Los cambios de turno deben comunicarse por correo electrónico al equipo."
+    ],
+    "baseline_answer_f1": 0.2222222222222222,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_007",
+    "question": "¿Qué clase está permitida en vuelos de más de 6 horas?",
+    "surfaced": true,
+    "key_sentences": [
+     "Los vuelos de más de 6 horas permiten reservar clase económica premium.",
+     "Vuelos y coches\nTodos los vuelos deben reservarse en clase económica.",
+     "Preguntas frecuentes sobre gastos\nRespuestas a las preguntas más habituales sobre la herramienta de gastos."
+    ],
+    "baseline_answer_f1": 0.14634146341463414,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_008",
+    "question": "¿Cuántos días de oficina por semana exige el trabajo híbrido?",
+    "surfaced": true,
+    "key_sentences": [
+     "Trabajo híbrido\nLa política de trabajo híbrido exige un mínimo de 2 días de oficina por semana.",
+     "Política de teletrabajo\nLa política de teletrabajo regula el trabajo híbrido y remoto.",
+     "El per diem nacional estándar es de 65 dólares por día."
+    ],
+    "baseline_answer_f1": 0.17777777777777776,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_009",
+    "question": "¿Qué requieren los puestos completamente remotos?",
+    "surfaced": true,
+    "key_sentences": [
+     "Los puestos completamente remotos requieren una lista de verificación de seguridad de oficina en casa firmada.",
+     "Se aplica a todos los empleados de las operaciones en español.",
+     "Los coches de alquiler deben devolverse con el depósito lleno."
+    ],
+    "baseline_answer_f1": 0.2380952380952381,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_010",
+    "question": "¿Cuánto es la ayuda para gastos de internet?",
+    "surfaced": true,
+    "key_sentences": [
+     "Ayudas\nLa ayuda para gastos de internet es de 300 dólares al año.",
+     "Política de viajes 2026\nEste documento describe las normas de la empresa para los gastos de viaje.",
+     "Preguntas frecuentes sobre gastos\nRespuestas a las preguntas más habituales sobre la herramienta de gastos."
+    ],
+    "baseline_answer_f1": 0.163265306122449,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_011",
+    "question": "¿Quién aprueba las solicitudes de teletrabajo?",
+    "surfaced": true,
+    "key_sentences": [
+     "Aprobaciones\nLas solicitudes de teletrabajo las aprueba el jefe directo del empleado.",
+     "Las reservas de viaje requieren la aprobación del jefe directo del empleado.",
+     "Revisión\nLas reclamaciones de gastos se revisan en un plazo de 10 días hábiles."
+    ],
+    "baseline_answer_f1": 0.14634146341463414,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_012",
+    "question": "¿Dónde se documentan las reuniones del equipo?",
+    "surfaced": true,
+    "key_sentences": [
+     "Las reuniones del equipo se documentan en la carpeta compartida del departamento.",
+     "Reembolsos\nLas tarifas de aparcamiento del aeropuerto se reembolsan solo con recibo.",
+     "Las propinas razonables se reembolsan hasta un máximo de 20 dólares por día."
+    ],
+    "baseline_answer_f1": 0.27906976744186046,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_013",
+    "question": "¿Cuándo está cerrada la oficina en diciembre?",
+    "surfaced": true,
+    "key_sentences": [
+     "Cierre de oficinas\nLa oficina permanece cerrada del 24 al 26 de diciembre de 2026.",
+     "Las reuniones del equipo se documentan en la carpeta compartida del departamento.",
+     "Los puestos completamente remotos requieren una lista de verificación de seguridad de oficina en casa firmada."
+    ],
+    "baseline_answer_f1": 0.3137254901960785,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_014",
+    "question": "¿Cuántos días de fiesta oficiales hay en 2026?",
+    "surfaced": true,
+    "key_sentences": [
+     "Los días de fiesta oficiales de 2026 son 11 en total.",
+     "Revisión\nLas reclamaciones de gastos se revisan en un plazo de 10 días hábiles.",
+     "Calendario de festivos 2026\nEl calendario de festivos de las operaciones en español para el año 2026."
+    ],
+    "baseline_answer_f1": 0.046511627906976744,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_015",
+    "question": "¿Con cuánta antelación se publica el turno de guardia de las fiestas?",
+    "surfaced": true,
+    "key_sentences": [
+     "Guardias\nEl turno de guardia de las fiestas se publica con dos semanas de antelación.",
+     "Reembolsos\nLas tarifas de aparcamiento del aeropuerto se reembolsan solo con recibo.",
+     "El número de proyecto obligatorio se solicita al departamento de finanzas."
+    ],
+    "baseline_answer_f1": 0.1,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_016",
+    "question": "¿Se reembolsan las tarifas de aparcamiento del aeropuerto?",
+    "surfaced": true,
+    "key_sentences": [
+     "Reembolsos\nLas tarifas de aparcamiento del aeropuerto se reembolsan solo con recibo.",
+     "Las propinas razonables se reembolsan hasta un máximo de 20 dólares por día.",
+     "Se aplica a todos los empleados de las operaciones en español."
+    ],
+    "baseline_answer_f1": 0.15384615384615385,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_017",
+    "question": "¿Hasta cuánto se reembolsan las propinas?",
+    "surfaced": true,
+    "key_sentences": [
+     "Las propinas razonables se reembolsan hasta un máximo de 20 dólares por día.",
+     "Reembolsos\nLas tarifas de aparcamiento del aeropuerto se reembolsan solo con recibo.",
+     "Los gastos sin recibo no se reembolsan en ningún caso."
+    ],
+    "baseline_answer_f1": 0.20512820512820512,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_018",
+    "question": "¿Qué pasa con los gastos sin recibo?",
+    "surfaced": true,
+    "key_sentences": [
+     "Los gastos sin recibo no se reembolsan en ningún caso.",
+     "Los coches de alquiler deben devolverse con el depósito lleno.",
+     "Reembolsos\nLas tarifas de aparcamiento del aeropuerto se reembolsan solo con recibo."
+    ],
+    "baseline_answer_f1": 0.17142857142857143,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_019",
+    "question": "¿En qué plazo se revisan las reclamaciones de gastos?",
+    "surfaced": true,
+    "key_sentences": [
+     "Revisión\nLas reclamaciones de gastos se revisan en un plazo de 10 días hábiles.",
+     "Se aplica a todos los empleados de las operaciones en español.",
+     "Los gastos sin recibo no se reembolsan en ningún caso."
+    ],
+    "baseline_answer_f1": 0.15789473684210528,
+    "not_found": false,
+    "hits": 4
+   },
+   {
+    "id": "qaes_020",
+    "question": "¿Dónde se solicita el número de proyecto obligatorio?",
+    "surfaced": true,
+    "key_sentences": [
+     "El número de proyecto obligatorio se solicita al departamento de finanzas.",
+     "Revisión\nLas reclamaciones de gastos se revisan en un plazo de 10 días hábiles.",
+     "Guardias\nEl turno de guardia de las fiestas se publica con dos semanas de antelación."
+    ],
+    "baseline_answer_f1": 0.18181818181818182,
+    "not_found": false,
+    "hits": 4
+   }
+  ]
+ },
+ "tested_on": {
+  "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+  "cpu": "4-CPU cgroup (building host)"
+ },
+ "slm": {
+  "measured": true,
+  "model": "pleias-rag-1b",
+  "subset_ids": [
+   "qaes_000",
+   "qaes_001",
+   "qaes_002",
+   "qaes_021"
+  ],
+  "questions_answerable": 3,
+  "questions_unanswerable": 1,
+  "answer_f1": 0.0294,
+  "baseline_answer_f1": 0.1795,
+  "citation_precision": 1.0,
+  "abstention_precision": 0.25,
+  "abstention_recall": 1.0,
+  "abstention_f1": 0.4,
+  "ship_rule": {
+   "citation_precision": 0.95,
+   "abstention_f1": 0.8,
+   "answer_f1_margin_over_baseline_pp": 0.1
+  },
+  "ship_rule_pass": false,
+  "per_question": [
+   {
+    "id": "qaes_000",
+    "question": "¿Cuál es el límite de reembolso de gastos de viaje?",
+    "type": "answerable",
+    "gold_answer": "500 dólares por viaje",
+    "not_found": false,
+    "not_found_reason": "",
+    "timed_out": false,
+    "answer_text": "Estimado usuario, permítame explicarle los límites de reembolso para gastos de viaje según la política de viajes de la empresa. Para viajes domésticos, el reembolso está limitado a 500 dólares por día. Además, existe un per diem nacional estándar de 65 dólares por día[1]. En cuanto a los vuelos internacionales, existen dos opciones principales: - Vuelos de hasta 6 horas pueden reservarse en clase económica premium - Los vuelos más largos requieren una reserva completa en clase económica Para viajes internacionales, es importante tener en cuenta que los vuelos internacionales requieren una aprobación directa del jefe de la empresa[2][3]. Es importante notar que estos límites pueden variar según el tipo de viaje y la ubicación. Por ejemplo, en algunos casos, los vuelos internacionales pueden ser más caros que los domésticos, dependiendo de las tarifas específicas para cada tipo de viaje.",
+    "raw": "Spanish\n<|language_end|>\n\n<|query_analysis_start|>\nThe query asks about the maximum reimbursement amount for travel expenses. It's a straightforward request seeking specific financial information, likely from someone who needs to understand their travel costs or is planning to travel. The question is clear and unambiguous, though it could benefit from specifying whether the user is looking at domestic or international travel specifically.\n\nThe query appears to come from someone who needs basic financial information but might not be technically knowledgeable about travel reimbursement systems. They are likely seeking practical guidance rather than theoretical knowledge.\n<|query_analysis_end|>\n\n<|query_report_start|>\nTrivial\n<|query_report_end|>\n\n<|source_analysis_start|>\nThe sources present an interesting mix of relevant and irrelevant information. <|source_id|>1 is particularly valuable as it contains specific details about travel reimbursement limits, including both domestic and international flights. Sources2 through 4 are largely irrelevant to the query, dealing with different topics (teletrajet policy, employee benefits, and calendar information respectively). The most pertinent information comes from <|source_id|>1, which provides concrete figures and conditions for travel reimbursement.\n<|source_analysis_end|>\n\n<|source_report_start|>\nBasic\n<|source_report_end|>\n\n<|draft_start|>\nThe answer should focus primarily on the information from <|source_id|>1, which provides specific details about travel reimbursement limits. The response should be structured around:\n1. Domestic travel (500 dollars per day)\n2. International flights (65 dollars per day)\n3. Additional conditions for international flights\n\nThe tone should be formal and precise, emphasizing the factual nature of these figures while maintaining accessibility. Given Pico's European background, it would be appropriate to note that these are US-based travel reimbursement limits, which might differ from other regions. The answer should avoid speculation beyond what's directly stated in the sources.\n<|draft_end|>\n\n<|answer_start|>\nEstimado usuario, permítame explicarle los límites de reembolso para gastos de viaje según la política de viajes de la empresa.\n\nPara viajes domésticos, el reembolso está limitado a 500 dólares por día. Además, existe un per diem nacional estándar de 65 dólares por día<ref name=\"<|source_id|>1\">El reembolso de gastos de viaje está limitado a 500 dólares por viaje. El per diem nacional estándar es de 65 dólares por día.</ref>.\n\nEn cuanto a los vuelos internacionales, existen dos opciones principales:\n\n- Vuelos de hasta 6 horas pueden reservarse en clase económica premium\n- Los vuelos más largos requieren una reserva completa en clase económica<ref name=\"<|source_id|>1\">Los vuelos de más de 6 horas permiten reservar clase económica premium. Vuelos y coches Todos los vuelos deben reservarse en clase económica.</ref>\n\nPara viajes internacionales, es importante tener en cuenta que los vuelos internacionales requieren una aprobación directa del jefe de la empresa<ref name=\"<|source_id|>1\">Informes  Los informes de gastos deben presentarse dentro de los 30 días siguientes al viaje. Los recibos son obligatorios para todo gasto superior a 25 dólares.</ref><ref name=\"<|source_id|>1\">Las reservas de viaje requieren la aprobación del jefe directo del empleado.</ref>.\n\nEs importante notar que estos límites pueden variar según el tipo de viaje y la ubicación. Por ejemplo, en algunos casos, los vuelos internacionales pueden ser más caros que los domésticos, dependiendo de las tarifas específicas para cada tipo de viaje.\n<|answer_end|>",
+    "citations": [
+     {
+      "file": "politica_viajes_2026.md",
+      "quote": "El reembolso de gastos de viaje está limitado a 500 dólares por viaje. El per diem nacional estándar es de 65 dólares por día."
+     },
+     {
+      "file": "politica_viajes_2026.md",
+      "quote": "Informes  Los informes de gastos deben presentarse dentro de los 30 días siguientes al viaje. Los recibos son obligatorios para todo gasto superior a 25 dólares."
+     },
+     {
+      "file": "politica_viajes_2026.md",
+      "quote": "Las reservas de viaje requieren la aprobación del jefe directo del empleado."
+     }
+    ],
+    "latency_ttft_s": 12.816935911774635,
+    "latency_full_s": 69.78219691384584
+   },
+   {
+    "id": "qaes_001",
+    "question": "¿Hasta cuánto se reembolsan los gastos de viaje?",
+    "type": "answerable",
+    "gold_answer": "500 dólares por viaje",
+    "not_found": false,
+    "not_found_reason": "",
+    "timed_out": false,
+    "answer_text": "Estimado usuario, permítame explicarle los detalles sobre la reembolso de gastos de viaje según las normativas oficiales. Para obtener reembolsos de gastos de viaje, es fundamental seguir un procedimiento específico que se establece en el marco regulatorio. Las tarifas de paradas del aeropuerto se reembolsan solo con recibo[1]. En cuanto a los requisitos básicos, existen dos tipos principales de gastos que requieren reembolso: - Los gastos sin recibo no se reembolsan en ningún caso - Las propinas razonables se reembolsan hasta un máximo de 20 dólares por día[2] Para garantizar la transparencia y precisión en estos cálculos, es importante tener en cuenta que los gastos sin recibo no se reembolsan en ningún caso. Además, existe una limitación temporal: las reclamaciones de gastos deben presentarse dentro de un plazo de 10 días hábiles[3]. Es importante notar que este sistema está diseñado para garantizar la eficiencia y transparencia en los pagos. La empresa debe mantener registros detallados de todos los viajes, incluyendo tanto los viajes programados como los no programados, con información completa sobre las tarifas aplicables[4].",
+    "raw": "Spanish\n<|language_end|>\n\n<|query_analysis_start|>\nThe query asks about how travel expenses are reimbursed. It's a straightforward administrative/financial question that suggests the user is likely looking for specific information about travel reimbursement procedures or policies. The query appears to come from someone who needs practical information, possibly a traveler or someone involved in travel management. While clear in its intent, it could benefit from more specificity about which type of travel expenses are being considered (airfare, accommodation, etc.).\n<|query_analysis_end|>\n\n<|query_report_start|>\nAnswerable\n<|query_report_end|>\n\n<|source_analysis_start|>\nThe provided sources offer varying degrees of relevance to the query. <|source_id|>1 is particularly relevant as it directly addresses travel expense reimbursement procedures and specific rules for airport parking fees. <|source_id|>2 provides some context about travel policy but focuses more on airline operations. Sources3 and_4 are largely irrelevant as they deal with different topics (teletrabozo and calendar policies respectively). The most valuable information comes from <|source_id|>1, which appears to be from an official document or regulation.\n<|source_analysis_end|>\n\n<|source_report_start|>\nBasic\n<|source_report_end|>\n\n<|draft_start|>\nThe answer should focus primarily on the information from <|source_id|>1, which provides concrete details about travel expense reimbursement procedures. The response should be structured around:\n1. Basic requirements for travel expense reimbursement\n2. Specific rules regarding parking fees and their revaluation\n3. Timeframes and documentation requirements\n\nThe tone should be formal and precise, emphasizing the regulatory nature of these procedures. Given Pico's character, the answer might include a slight emphasis on the importance of following official regulations while maintaining accessibility. The response should acknowledge that this information comes from specific regulations rather than being universal across all travel companies.\n<|draft_end|>\n\n<|answer_start|>\nEstimado usuario, permítame explicarle los detalles sobre la reembolso de gastos de viaje según las normativas oficiales.\n\nPara obtener reembolsos de gastos de viaje, es fundamental seguir un procedimiento específico que se establece en el marco regulatorio. Las tarifas de paradas del aeropuerto se reembolsan solo con recibo<ref name=\"<|source_id|>1\">Las tarifas de aparcamiento del aeropuerto se reembolsan solo con recibo.</ref>.\n\nEn cuanto a los requisitos básicos, existen dos tipos principales de gastos que requieren reembolso:\n- Los gastos sin recibo no se reembolsan en ningún caso\n- Las propinas razonables se reembolsan hasta un máximo de 20 dólares por día<ref name=\"<|source_id|>1\">Las propinas razonables se reembolsan hasta un máximo de 20 dólares por día.</ref>\n\nPara garantizar la transparencia y precisión en estos cálculos, es importante tener en cuenta que los gastos sin recibo no se reembolsan en ningún caso. Además, existe una limitación temporal: las reclamaciones de gastos deben presentarse dentro de un plazo de 10 días hábiles<ref name=\"<|source_id|>1\">Las reclamaciones de gastos se revisan en un plazo de 10 días hábiles.</ref>.\n\nEs importante notar que este sistema está diseñado para garantizar la eficiencia y transparencia en los pagos. La empresa debe mantener registros detallados de todos los viajes, incluyendo tanto los viajes programados como los no programados, con información completa sobre las tarifas aplicables<ref name=\"<|source_id|>2\">Los gastos sin recibo no se reembolsan en ningún caso.</ref><ref name=\"<|source_id|>2\">Todos los vuelos deben reservarse en clase económica.</ref>.\n<|answer_end|>",
+    "citations": [
+     {
+      "file": "faq_gastos.md",
+      "quote": "Las tarifas de aparcamiento del aeropuerto se reembolsan solo con recibo."
+     },
+     {
+      "file": "faq_gastos.md",
+      "quote": "Las propinas razonables se reembolsan hasta un máximo de 20 dólares por día."
+     },
+     {
+      "file": "faq_gastos.md",
+      "quote": "Las reclamaciones de gastos se revisan en un plazo de 10 días hábiles."
+     },
+     {
+      "file": "politica_viajes_2026.md",
+      "quote": "Todos los vuelos deben reservarse en clase económica."
+     }
+    ],
+    "latency_ttft_s": 9.784950931090862,
+    "latency_full_s": 69.4063860042952
+   },
+   {
+    "id": "qaes_002",
+    "question": "¿Cuánto es el per diem nacional estándar?",
+    "type": "answerable",
+    "gold_answer": "65 dólares por día",
+    "not_found": false,
+    "not_found_reason": "",
+    "timed_out": false,
+    "answer_text": "Estimado usuario, Me veo en la necesidad de informarle que no puedo proporcionarle información específica sobre el per diem nacional estándar para viajes en España con las fuentes disponibles. Aunque los documentos mencionan algunos aspectos relacionados con viajes, como las normas de viaje y los límites para gastos[1], estos no contienen información relevante sobre el per diem nacional estándar. Para obtener datos precisos sobre este tema, le sugiero consultar directamente: - Las normativas oficiales españolas sobre viajes - La página web oficial del Ministerio de Fomento - Los servicios de viajes de la Agencia Española de Turismo (AET) Si necesita información específica sobre un tipo particular de viaje, le recomiendo contactar con un agente de viajes o consultar directamente con el departamento de turismo del gobierno español.",
+    "raw": "Spanish\n<|language_end|>\n\n<|query_analysis_start|>\nThe query asks about the standard national travel allowance. This is a straightforward information request that could come from someone planning to travel or researching travel costs in Spain. The user seems to be looking for basic factual information, suggesting they might be at an early stage of research rather than a specialist. While the question is clear, it's quite broad as \"standard\" can mean different things depending on context (e.g., what kind of travel is being considered).\n<|query_analysis_end|>\n\n<|query_report_start|>\nAnswerable\n<|query_report_end|>\n\n<|source_analysis_start|>\nThe provided sources are largely irrelevant to the query about Spanish travel allowances. <|source_id|>1 discusses travel policy in Spanish but focuses on air travel regulations and fees. <|source_id|>2 deals with telework policies, while <|source_id|>3 contains some information about travel expenses but in a different context (airport parking). <|source_id|>4 is completely unrelated as it's about calendar events for 2026. None of these sources contain specific information about the standard national travel allowance in Spain.\n<|source_analysis_end|>\n\n<|source_report_start|>\nInfeasible\n<|source_report_end|>\n\n<|draft_start|>\nGiven the complete mismatch between the query and the provided sources, I cannot draft a meaningful answer. While I could theoretically extract some general information about travel costs from <|source_id|>1, this would not provide accurate or relevant information for answering questions about Spanish travel allowances. As Pico, I would need to inform the user that while their question is clear, I cannot provide an answer based on these sources alone and suggest they consult official Spanish travel regulations instead.\n<|draft_end|>\n\n<|answer_start|>\nEstimado usuario,\n\nMe veo en la necesidad de informarle que no puedo proporcionarle información específica sobre el per diem nacional estándar para viajes en España con las fuentes disponibles. Aunque los documentos mencionan algunos aspectos relacionados con viajes, como las normas de viaje y los límites para gastos<ref name=\"<|source_id|>1\">Este documento describe las normas de la empresa para los gastos de viaje.</ref>, estos no contienen información relevante sobre el per diem nacional estándar.\n\nPara obtener datos precisos sobre este tema, le sugiero consultar directamente:\n- Las normativas oficiales españolas sobre viajes\n- La página web oficial del Ministerio de Fomento\n- Los servicios de viajes de la Agencia Española de Turismo (AET)\n\nSi necesita información específica sobre un tipo particular de viaje, le recomiendo contactar con un agente de viajes o consultar directamente con el departamento de turismo del gobierno español.\n<|answer_end|>",
+    "citations": [
+     {
+      "file": "politica_viajes_2026.md",
+      "quote": "Este documento describe las normas de la empresa para los gastos de viaje."
+     }
+    ],
+    "latency_ttft_s": 13.013714434113353,
+    "latency_full_s": 54.30824007606134
+   },
+   {
+    "id": "qaes_021",
+    "question": "¿Cuál es el menú de la cafetería esta semana?",
+    "type": "unanswerable",
+    "gold_answer": "el menú de la cafetería",
+    "not_found": true,
+    "not_found_reason": "no_answer_section",
+    "timed_out": false,
+    "answer_text": "",
+    "raw": "Spanish\n<|language_end|>\n\n<|query_analysis_start|>\nThe query asks about the menu of a restaurant on a specific day. It's a straightforward request for information about what dishes are served at a particular restaurant on a given date. The query is clear and unambiguous, though it lacks context as it doesn't specify which restaurant or which day. This appears to be a simple information retrieval request that could come from someone planning a visit or looking for restaurant recommendations.\n\nThe query is trivial as it only requires finding specific information about a particular restaurant's menu without requiring any complex analysis or interpretation.\n<|query_analysis_end|>\n\n<|query_report_start|>\nTrivial\n<|query_report_end|>\n\n<|answer_start|>\nSegún las fuentes, el menú de la cafetería esta semana incluye <ref name=\"1\">Dulce de leche, queso, mantequilla, huevos, carne, pollo, pescado, salchicha, quesadillas, pasteles, pan, helado, licores, café, té, vino, cerveza, refrescos, bebidas, postres, dulces, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas, ensaladas, sopas, ensaladas, salsas, guisos, enchiladas",
+    "citations": [],
+    "latency_ttft_s": 13.183003336656839,
+    "latency_full_s": 90.66313163889572
+   }
+  ]
+ },
+ "verdict": "pass"
+}

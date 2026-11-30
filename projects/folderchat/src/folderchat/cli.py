@@ -58,6 +58,8 @@ def _build_parser() -> argparse.ArgumentParser:
     reset.add_argument("--models", action="store_true",
                        help="also delete the downloaded model files")
 
+    sub.add_parser("languages", help="list the configured languages, their measured eval "
+                                     "verdicts and which are enabled (config/languages.yaml)")
     sub.add_parser("doctor", help="verify the installation: models, data dir, index")
     return p
 
@@ -126,6 +128,19 @@ def _doctor() -> int:
     suffix = "" if default_mode == "slm" else \
         " (the SLM lost the measured fight to the BM25 baseline; numbers in docs/evidence/)"
     print(f"  default answer mode: {default_mode}{suffix}")
+    try:
+        from folderchat.config import load_languages
+
+        langs = load_languages()
+        enabled = ", ".join(f"{c} ({e['name']})" for c, e in sorted(langs.languages.items())
+                            if e["enabled"])
+        refused = ", ".join(f"{c}" for c, e in sorted(langs.languages.items()) if not e["enabled"])
+        line = f"  languages enabled: {enabled}"
+        if refused:
+            line += f"; configured but UNSUPPORTED_LANGUAGE (keyword results only): {refused}"
+        print(line)
+    except Exception as e:  # noqa: BLE001 — doctor reports, never crashes
+        problems.append(f"languages config refused: {e}")
     if problems:
         for p_ in problems:
             print(f"  PROBLEM: {p_}")
@@ -148,13 +163,24 @@ def _sha(path: Any) -> str:
 
 def _ask(question: str, mode: str) -> int:
     from folderchat.baseline import passages_answer
-    from folderchat.config import data_dir, load_limits, load_manifest
+    from folderchat.config import data_dir, load_languages, load_limits, load_manifest
+    from folderchat.langs import language_gate
     from folderchat.retrieve import retrieve
 
     limits = load_limits()
     if len(question) > limits.max_question_chars:
         print(f"Question too long: {len(question)} > {limits.max_question_chars} characters.", file=sys.stderr)
         return 2
+    # A17: the language gate runs before any answer is attempted. An enabled
+    # language answers normally; anything else gets the clear
+    # UNSUPPORTED_LANGUAGE notice and keyword results — the pinned model is
+    # never silently attempted for a language it has not been measured in.
+    gate = language_gate(question, load_languages())
+    if not gate.supported:
+        print(gate.notice)
+        print("(unsupported language: the answer mode was forced to keyword results — "
+              "no generated answer was attempted)")
+        mode = "passages"
     manifest = load_manifest()
     effective = mode
     if mode == "auto":
@@ -191,6 +217,28 @@ def _ask(question: str, mode: str) -> int:
         print(f"  [{i}] {loc}")
         print(f"      {p['text'][:240]}")
     print("(passage mode: keyword search + best passages; no generated answer)")
+    return 0
+
+
+def _languages() -> int:
+    """`folderchat languages` (A17): every configured language, its measured eval
+    verdict and whether the app answers in it — the user-visible surface of
+    'adding a language to config/languages.yaml'."""
+    from folderchat.config import load_languages
+
+    langs = load_languages()
+    print(f"default language: {langs.default} ({langs.languages[langs.default]['name']}) — "
+          "questions with no detectable language are answered in it")
+    print("configured languages (eval verdicts are measured — see each language's evidence):")
+    for code in sorted(langs.languages):
+        entry = langs.languages[code]
+        ev = entry["eval"]
+        if entry["enabled"]:
+            state = "enabled — questions in it are answered"
+        else:
+            state = "UNSUPPORTED_LANGUAGE — keyword results only"
+        print(f"  {code}  {entry['name']}: eval {ev['verdict']} "
+              f"({ev['evidence']}), {state}")
     return 0
 
 
@@ -471,6 +519,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.cmd == "drive":
             return _drive(args)
+        if args.cmd == "languages":
+            return _languages()
         if args.cmd == "reset":
             return _reset(args)
     except ConfigError as e:

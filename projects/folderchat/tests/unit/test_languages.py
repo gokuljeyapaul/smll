@@ -9,12 +9,11 @@ per-test on the missing behaviour, not at collection."""
 from __future__ import annotations
 
 import json
-import os
 import pathlib
 
 import pytest
 
-PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[1]
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
 QA_EN = PROJECT_ROOT / "fixtures" / "qa.jsonl"
 QA_ES = PROJECT_ROOT / "fixtures" / "qa_es.jsonl"
 QA_JA = PROJECT_ROOT / "fixtures" / "qa_ja.jsonl"
@@ -61,8 +60,6 @@ def test_config_carries_the_language_schema() -> None:
 def test_enabled_language_has_passed_its_eval() -> None:
     """enabled=true is only allowed with a recorded passing eval — anything else
     is refused at startup (never silently attempted)."""
-    from folderchat.config import ConfigError
-
     langs = _load_languages()
     for code, entry in langs.languages.items():
         if entry["enabled"]:
@@ -121,7 +118,9 @@ languages:
     monkeypatch.setenv("FOLDERCHAT_LANGUAGES", str(y))
     with pytest.raises(ConfigError, match="stopwords"):
         _load_languages()
-    y2 = _write_languages_yaml(tmp_path / "second.yaml", """\
+    y2_dir = tmp_path / "second"
+    y2_dir.mkdir()
+    y2 = _write_languages_yaml(y2_dir, """\
 default: en
 languages:
   xx:
@@ -205,8 +204,8 @@ def test_gate_refuses_a_configured_but_failing_language() -> None:
                if not e["enabled"] and e["eval"]["verdict"] == "fail"]
     assert failing, "the config must carry at least one measured-failing language (A17's refusing branch)"
     code = failing[0]
-    question = next(l["question"] for l in _qa_lines(
-        {"es": QA_ES, "ja": QA_JA, "en": QA_EN}[code]) if l["type"] == "answerable")
+    question = next(line["question"] for line in _qa_lines(
+        {"es": QA_ES, "ja": QA_JA, "en": QA_EN}[code]) if line["type"] == "answerable")
     verdict = language_gate(question, langs)
     assert verdict.language == code
     assert not verdict.supported

@@ -123,14 +123,81 @@ class Languages:
     languages: dict[str, dict[str, Any]]
 
 
+_LANGUAGE_SCRIPTS = ("latin", "cjk")
+_LANGUAGE_VERDICTS = ("pass", "fail", "not_run")
+
+
+def _languages_yaml_path() -> pathlib.Path:
+    env = os.environ.get("FOLDERCHAT_LANGUAGES")
+    return pathlib.Path(env) if env else CONFIG_DIR / "languages.yaml"
+
+
 def load_languages() -> Languages:
-    path = CONFIG_DIR / "languages.yaml"
+    """Load config/languages.yaml (D5): every configured language is data — its
+    display name, its deterministic-detection data (script + function words) and
+    its eval record (fixture set, corpus, measured verdict, evidence path).
+
+    A language may claim enabled=true only with a recorded passing eval whose
+    evidence file exists — a configured value the pinned components have not
+    passed their eval for is REFUSED at startup (ConfigError), never silently
+    attempted (the honest-measurement rule). The default language must itself be
+    enabled. Raises ConfigError with every problem found."""
+    path = _languages_yaml_path()
+    if not path.is_file():
+        raise ConfigError(f"{path}: languages file not found")
     loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
-    if not isinstance(loaded, dict) or "default" not in loaded or "languages" not in loaded:
-        raise ConfigError(f"{path}: languages file must define 'default' and 'languages'")
-    if loaded["default"] not in loaded["languages"]:
-        raise ConfigError(f"{path}: default language {loaded['default']!r} is not defined")
-    return Languages(default=loaded["default"], languages=loaded["languages"])
+    if (not isinstance(loaded, dict) or "default" not in loaded
+            or not isinstance(loaded.get("languages"), dict) or not loaded["languages"]):
+        raise ConfigError(f"{path}: languages file must define 'default' and a non-empty 'languages' mapping")
+    problems: list[str] = []
+    for code, entry in loaded["languages"].items():
+        where = f"{path}: language {code!r}"
+        if not isinstance(entry, dict):
+            problems.append(f"{where}: entry must be a mapping")
+            continue
+        if not isinstance(entry.get("name"), str) or not entry.get("name"):
+            problems.append(f"{where}: missing display name")
+        if not isinstance(entry.get("enabled"), bool):
+            problems.append(f"{where}: 'enabled' must be true or false")
+        det = entry.get("detection")
+        if not isinstance(det, dict):
+            problems.append(f"{where}: missing detection data")
+        else:
+            if det.get("script") not in _LANGUAGE_SCRIPTS:
+                problems.append(f"{where}: detection.script must be one of {list(_LANGUAGE_SCRIPTS)}")
+            stops = det.get("stopwords")
+            if (not isinstance(stops, list) or not stops
+                    or not all(isinstance(s, str) and s for s in stops)):
+                problems.append(f"{where}: detection.stopwords must be a non-empty list of words")
+        ev = entry.get("eval")
+        if not isinstance(ev, dict):
+            problems.append(f"{where}: missing eval record (set, corpus, verdict, evidence)")
+        else:
+            if ev.get("verdict") not in _LANGUAGE_VERDICTS:
+                problems.append(f"{where}: eval.verdict must be one of {list(_LANGUAGE_VERDICTS)}")
+            for key in ("set", "corpus", "evidence"):
+                val = ev.get(key)
+                if not isinstance(val, str) or not val:
+                    problems.append(f"{where}: eval.{key} is missing")
+                elif not (PROJECT_ROOT / val).exists():
+                    problems.append(f"{where}: eval.{key} not found: {val}")
+            if entry.get("enabled") is True:
+                if ev.get("verdict") != "pass":
+                    problems.append(
+                        f"{where}: enabled but eval.verdict is {ev.get('verdict')!r} — a language "
+                        "that has not passed its per-language eval is never enabled (refused at "
+                        "startup, never silently attempted)")
+                elif not (PROJECT_ROOT / str(ev.get("evidence", ""))).is_file():
+                    problems.append(f"{where}: enabled but the eval evidence file not found")
+    default = loaded["default"]
+    if default not in loaded["languages"]:
+        problems.append(f"{path}: default language {default!r} is not defined")
+    elif not isinstance(loaded["languages"][default], dict) \
+            or loaded["languages"][default].get("enabled") is not True:
+        problems.append(f"{path}: the default language {default!r} must be enabled")
+    if problems:
+        raise ConfigError("; ".join(problems))
+    return Languages(default=str(default), languages=loaded["languages"])
 
 
 def load_manifest() -> dict[str, Any]:

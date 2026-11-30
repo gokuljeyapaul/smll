@@ -98,6 +98,22 @@ from folderchat.cli import main
 rc = main(["ask", "What is the travel reimbursement limit?"])
 print("OFFLINE_ASK exit", rc)
 PY
+
+  echo
+  echo "== S4: folderchat languages — the configured languages and their MEASURED eval verdicts =="
+  .venv/bin/folderchat languages
+  echo
+  echo "== S4: an enabled language is answered in that language (fixtures/corpus_es) =="
+  .venv/bin/folderchat add fixtures/corpus_es
+  .venv/bin/folderchat ask "¿Cuál es el límite de reembolso de gastos de viaje?"
+  echo
+  echo "== S4: a configured-but-failing language gets UNSUPPORTED_LANGUAGE + keyword results =="
+  echo "== (Japanese is configured and measured; its eval is in docs/evidence/S4/eval/ja.json) =="
+  .venv/bin/folderchat add fixtures/corpus_ja
+  .venv/bin/folderchat ask "出張費の返金上限はいくらですか？"
+  echo
+  echo "== S4: the same Japanese question with --mode slm — the pinned model is never attempted =="
+  .venv/bin/folderchat ask --mode slm "出張費の返金上限はいくらですか？"
 } 2>&1 | tee "$LOG"
 PIPE_RC=$?
 echo "demo: pipeline rc=$PIPE_RC (server stop via exit trap; log: $LOG)"

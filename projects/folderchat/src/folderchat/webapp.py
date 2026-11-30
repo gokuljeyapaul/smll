@@ -407,6 +407,41 @@ def _render_slm_result(question: str, hits: list[dict[str, Any]],
         extra_html=f'<p class="answer-final">{_esc(result.answer_text)}</p>'))
 
 
+def _stream_unsupported(data_dir: pathlib.Path, question: str, limits: Any,
+                        notice: str) -> Iterator[str]:
+    """A17: an unsupported language streams the clear UNSUPPORTED_LANGUAGE
+    notice, then keyword results (the passages still show — the app never goes
+    silent), and the share text carries the refusal. No generated answer is
+    attempted for a language the pinned model has not been measured in."""
+    yield _sse("notice", _esc(notice))
+    try:
+        hits = yield from _retrieve_pumped(data_dir, question, limits.retrieve_top_k)
+    except _StreamError as e:
+        yield _sse("notice", f"Searching failed ({_esc(e)}) — no passages could be shown.")
+        yield _sse("done", '<div class="not-found">The search failed — see the notice above.</div>')
+        return
+    if not hits:
+        yield _sse("done", _no_sources_block())
+        return
+    hits = _hits_enriched(data_dir, hits)
+    from folderchat.baseline import passages_answer
+
+    pa = passages_answer(question, hits)
+    for s in pa["key_sentences"]:
+        yield _sse("keysentence", f"<li>{_esc(s)}</li>")
+    numbered = [{**p, "n": i, "quote": p["text"]} for i, p in enumerate(hits[:3], 1)]
+    for p in numbered:
+        yield _sse("passage", _passage_card(p["n"], p))
+    answer_lines = [notice, "", "Key passages:"]
+    answer_lines += [f"- {s}" for s in pa["key_sentences"]]
+    answer_lines.append("(unsupported language: keyword results only — no generated answer)")
+    share = render_share_text(question, answer_lines, numbered)
+    yield _sse("done", _final_block(share, mode_note=(
+        "UNSUPPORTED_LANGUAGE: this question's language has not passed its per-language "
+        "answer eval on this build — keyword results only, no generated answer. The "
+        "measured numbers are in the language's eval evidence (config/languages.yaml).")))
+
+
 # --------------------------------------------------------------------------
 # sources + uploads fragments
 # --------------------------------------------------------------------------
@@ -648,6 +683,27 @@ def _viewer_page(row: Any, siblings: list[Any]) -> str:
 # --------------------------------------------------------------------------
 # the app
 # --------------------------------------------------------------------------
+def _languages_note() -> str:
+    """A17: one honest line on the ask page — which languages the build answers
+    in, and that everything else gets keyword results. Data-driven from
+    config/languages.yaml; empty (never a crash) when the config is broken."""
+    try:
+        from folderchat.config import load_languages
+
+        langs = load_languages()
+    except Exception:  # noqa: BLE001 — a broken config must not kill the page
+        return ""
+    enabled = ", ".join(f"{e['name']} ({c})" for c, e in sorted(langs.languages.items())
+                         if e["enabled"])
+    refused = ", ".join(str(e["name"]) for _c, e in sorted(langs.languages.items())
+                        if not e["enabled"])
+    note = f'<p class="mode-note">Languages answered on this build: {enabled}.'
+    if refused:
+        note += (f" Questions written in {refused} get keyword results only with an "
+                 "UNSUPPORTED_LANGUAGE notice (measured per language — see config/languages.yaml).")
+    return note + "</p>"
+
+
 def create_app(settings: WebSettings) -> FastAPI:
     app = FastAPI(title="folderchat", docs_url=None, redoc_url=None, openapi_url=None)
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -695,7 +751,8 @@ def create_app(settings: WebSettings) -> FastAPI:
             '<p class="mode-note">The measured default answer mode is &ldquo;find passages&rdquo; '
             "(docs/evidence/S0: the citation-native SLM did not beat the keyword baseline, so "
             "it ships as an explicit opt-in). The streamed SLM answer is citation-verified.</p>"
-            "</form>"
+            + _languages_note()
+            + "</form>"
             '<div id="answer-area" aria-live="polite"></div>'
             + _uploads_fragment(settings.data_dir))
 
@@ -902,7 +959,20 @@ def create_app(settings: WebSettings) -> FastAPI:
                 f"Question too long: {len(q)} > {limits.max_question_chars} characters.",
                 status_code=422)
         gen: Iterator[str]
-        if mode == "slm":
+        # A17: the language gate runs before any answer is attempted. An enabled
+        # language streams normally; anything else streams the clear
+        # UNSUPPORTED_LANGUAGE notice + keyword results (the SLM is never
+        # silently attempted for a language it has not been measured in).
+        try:
+            from folderchat.config import load_languages
+            from folderchat.langs import language_gate
+
+            gate = language_gate(q, load_languages())
+        except ConfigError as e:
+            return PlainTextResponse(f"configuration refused: {e}", status_code=500)
+        if not gate.supported:
+            gen = _stream_unsupported(settings.data_dir, q, limits, gate.notice)
+        elif mode == "slm":
             gen = _stream_slm(settings.data_dir, q, limits)
         else:
             gen = _stream_passages(settings.data_dir, q, limits)

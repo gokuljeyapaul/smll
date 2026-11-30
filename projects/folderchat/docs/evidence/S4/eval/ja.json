@@ -1,0 +1,267 @@
+{
+ "language": "ja",
+ "name": "Japanese (日本語)",
+ "generated": "2026-11-30T02:09:25Z",
+ "bars": {
+  "retrieval_recall_at_8": 0.9,
+  "answer_span_surfacing": 0.8
+ },
+ "corpus": "fixtures/corpus_ja",
+ "eval_set": "fixtures/qa_ja.jsonl",
+ "index_build_seconds": 1.24,
+ "retrieval": {
+  "modes": {
+   "hybrid": {
+    "mode": "hybrid",
+    "k": 8,
+    "questions": 10,
+    "recall_at_k": 1.0,
+    "mrr": 1.0
+   },
+   "bm25": {
+    "mode": "bm25",
+    "k": 8,
+    "questions": 10,
+    "recall_at_k": 0.1,
+    "mrr": 0.1
+   },
+   "vectors": {
+    "mode": "vectors",
+    "k": 8,
+    "questions": 10,
+    "recall_at_k": 1.0,
+    "mrr": 1.0
+   }
+  },
+  "hybrid": {
+   "mode": "hybrid",
+   "k": 8,
+   "questions": 10,
+   "recall_at_k": 1.0,
+   "mrr": 1.0
+  },
+  "recall_at_k": 1.0,
+  "pass": true
+ },
+ "answer": {
+  "questions": 10,
+  "gold_span_surfaced": 2,
+  "surfacing_rate": 0.2,
+  "pass": false,
+  "unanswerable_behaviour": [
+   {
+    "id": "qaja_010",
+    "question": "社員食堂の今週のメニューは何ですか？",
+    "not_found": false,
+    "hits": 3,
+    "key_sentences": []
+   },
+   {
+    "id": "qaja_011",
+    "question": "東京オフィスの住所はどこですか？",
+    "not_found": false,
+    "hits": 3,
+    "key_sentences": []
+   },
+   {
+    "id": "qaja_012",
+    "question": "会社のロゴの色は何ですか？",
+    "not_found": false,
+    "hits": 3,
+    "key_sentences": []
+   },
+   {
+    "id": "qaja_013",
+    "question": "ノートパソコンのブランドは何ですか？",
+    "not_found": false,
+    "hits": 3,
+    "key_sentences": []
+   }
+  ],
+  "unanswerable_not_found_rate": 0.0,
+  "per_question": [
+   {
+    "id": "qaja_000",
+    "question": "出張費の返金上限はいくらですか？",
+    "surfaced": false,
+    "key_sentences": [],
+    "baseline_answer_f1": 0.0,
+    "not_found": false,
+    "hits": 3
+   },
+   {
+    "id": "qaja_001",
+    "question": "国内出張の標準日当はいくらですか？",
+    "surfaced": false,
+    "key_sentences": [],
+    "baseline_answer_f1": 0.0,
+    "not_found": false,
+    "hits": 3
+   },
+   {
+    "id": "qaja_002",
+    "question": "航空便はどのクラスで予約しなければなりませんか？",
+    "surfaced": false,
+    "key_sentences": [],
+    "baseline_answer_f1": 0.0,
+    "not_found": false,
+    "hits": 3
+   },
+   {
+    "id": "qaja_003",
+    "question": "経費報告書はいつまでに提出しますか？",
+    "surfaced": false,
+    "key_sentences": [],
+    "baseline_answer_f1": 0.0,
+    "not_found": false,
+    "hits": 3
+   },
+   {
+    "id": "qaja_004",
+    "question": "ハイブリッド勤務では何日出社が必要ですか？",
+    "surfaced": false,
+    "key_sentences": [],
+    "baseline_answer_f1": 0.0,
+    "not_found": false,
+    "hits": 3
+   },
+   {
+    "id": "qaja_005",
+    "question": "完全リモートの職種には何が必要ですか？",
+    "surfaced": false,
+    "key_sentences": [],
+    "baseline_answer_f1": 0.0,
+    "not_found": false,
+    "hits": 3
+   },
+   {
+    "id": "qaja_006",
+    "question": "在宅勤務手当はいくらですか？",
+    "surfaced": false,
+    "key_sentences": [],
+    "baseline_answer_f1": 0.0,
+    "not_found": false,
+    "hits": 3
+   },
+   {
+    "id": "qaja_007",
+    "question": "事務所は12月のいつ閉鎖されますか？",
+    "surfaced": true,
+    "key_sentences": [
+     "祝日カレンダー 2026\n2026年の祝日と事務所閉鎖日のカレンダーです。\n事務所の閉鎖\n事務所は2026年12月24日から26日まで閉鎖されます。\n2026年の法定祝日は合計11日です。\n当番\n祝日の当番表は2週間前に発表されます。\n当番の変更はメールでチームに連絡してください。"
+    ],
+    "baseline_answer_f1": 0.0,
+    "not_found": false,
+    "hits": 3
+   },
+   {
+    "id": "qaja_008",
+    "question": "2026年の法定祝日は何日ありますか？",
+    "surfaced": true,
+    "key_sentences": [
+     "出張費精算ポリシー 2026\nこの文書は出張に伴う経費の会社規則を定めるものです。\n上限と日当\n出張費の返金上限は旅行ごとに500ドルです。\n国内出張の標準日当は1日65ドルです。\n航空便と経費報告\nすべての航空便はエコノミークラスで予約しなければなりません。\n経費報告書は出張後30日以内に提出してください。\n25ドルを超えるすべての経費には領収書が必要です。",
+     "祝日カレンダー 2026\n2026年の祝日と事務所閉鎖日のカレンダーです。\n事務所の閉鎖\n事務所は2026年12月24日から26日まで閉鎖されます。\n2026年の法定祝日は合計11日です。\n当番\n祝日の当番表は2週間前に発表されます。\n当番の変更はメールでチームに連絡してください。"
+    ],
+    "baseline_answer_f1": 0.0,
+    "not_found": false,
+    "hits": 3
+   },
+   {
+    "id": "qaja_009",
+    "question": "祝日の当番表はいつ発表されますか？",
+    "surfaced": false,
+    "key_sentences": [],
+    "baseline_answer_f1": 0.0,
+    "not_found": false,
+    "hits": 3
+   }
+  ]
+ },
+ "tested_on": {
+  "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+  "cpu": "4-CPU cgroup (building host)"
+ },
+ "slm": {
+  "measured": true,
+  "model": "pleias-rag-1b",
+  "subset_ids": [
+   "qaja_000",
+   "qaja_001",
+   "qaja_002",
+   "qaja_010"
+  ],
+  "questions_answerable": 3,
+  "questions_unanswerable": 1,
+  "answer_f1": 0.0,
+  "baseline_answer_f1": 0.0,
+  "citation_precision": 0.0,
+  "abstention_precision": 1.0,
+  "abstention_recall": 1.0,
+  "abstention_f1": 1.0,
+  "ship_rule": {
+   "citation_precision": 0.95,
+   "abstention_f1": 0.8,
+   "answer_f1_margin_over_baseline_pp": 0.1
+  },
+  "ship_rule_pass": false,
+  "per_question": [
+   {
+    "id": "qaja_000",
+    "question": "出張費の返金上限はいくらですか？",
+    "type": "answerable",
+    "gold_answer": "旅行ごとに500ドル",
+    "not_found": true,
+    "not_found_reason": "abstain_gate",
+    "timed_out": false,
+    "answer_text": "",
+    "raw": "Japanese\n<|language_end|>\n\n<|query_analysis_start|>\nThe query asks about the fees for a company's annual report. This is a straightforward information request that could come from someone who needs to prepare or understand financial reporting requirements, possibly in a professional context. The user appears to be seeking basic information about what exactly is included in an annual report and its associated costs. The question is clear but quite broad as it doesn't specify which type of company or industry this applies to.\n<|query_analysis_end|>\n\n<|query_report_start|>\nAnswerable\n<|query_report_end|>\n\n<|source_analysis_start|>\nThe provided sources are problematic for answering this query. <|source_id|>1 discusses travel expenses and fees related to international trips, while <|source_id|>2 focuses on employee benefits and work hours. <|source_id|>3 appears to be about a specific company's calendar but doesn't provide general annual report information. None of the sources contain relevant information about annual reports or their associated fees in Japanese. The sources seem to be fragments from different documents but lack any coherent information about annual reporting requirements.\n<|source_analysis_end|>\n\n<|source_report_start|>\nInfeasible\n<|source_report_end|>\n\n<|draft_start|>\nGiven the complete mismatch between the query and the available sources, I cannot draft a meaningful answer. While the question about annual report fees is clear and legitimate, none of the provided sources contain relevant information about annual reports or their associated costs in Japanese. As Pico, I would need to inform the user that while their question is valid, I cannot provide accurate information based on these sources alone, and suggest they consult official Japanese financial reporting guidelines instead.\n<|draft_end|>\n\n<|answer_start|>\nお前ら、この��問に��えることは����です。まあ、提供する情報はまだままなくなりましたが、日本においては、出張��の会社��則に関する情報を提供します。\n\n日本の出張��の会社��則では、出張��の返金上限は500ドルで、国内出張の����日当は65ドル<ref name=\"<|source_id|>1\">出張��の返金上限は��行��とに500ドルです。国内出張の����日当は1日65ドル</ref>です。\n\n��空便と経��報告については、��空便はエコノミークラスで予約することができます。また、経��報告書は出張後30日以内に提出することが義務化されています<ref name=\"<|source_id|>1\">��空便と経��報告はエコノミークラスで予約しなければなりません。経��報告書は出張後30日以内に提出してください。</ref>.\n\nこのように、日本においては、出張��の会社��則に関する情報を提供します。これらの情報は、出張��の返金上限、国内出張の����日当、��空便と経��報告についての情報などです。\n\nこのように、日本においては、出張��の会社��則に関する情報を提供します。これらの情報は、出張��の返金上限、国内出張の����日当、��空便と経��報告についての情報などです。\n\nす��ての情報を一��して提供します。このことは、日本においては、出張��の会社��則に関する情報を提供することができます。\n<|answer_end|>",
+    "citations": [],
+    "latency_ttft_s": 12.629066037014127,
+    "latency_full_s": 74.2002984737046
+   },
+   {
+    "id": "qaja_001",
+    "question": "国内出張の標準日当はいくらですか？",
+    "type": "answerable",
+    "gold_answer": "1日65ドル",
+    "not_found": true,
+    "not_found_reason": "abstain_gate",
+    "timed_out": false,
+    "answer_text": "",
+    "raw": "Japanese\n<|language_end|>\n\n<|query_analysis_start|>\nThe query asks about the standard day for travel in Japan. It's a straightforward information request that could come from someone planning to visit Japan or seeking general travel advice. The user seems to be looking for basic factual information rather than detailed travel tips, suggesting they might be at an early stage of planning their trip. While the question is clear, it's quite broad as it doesn't specify any particular type of travel (e.g., domestic, international) or context (e.g., business trips, leisure activities).\n<|query_analysis_end|>\n\n<|query_report_start|>\nAnswerable\n<|query_report_end|>\n\n<|source_analysis_start|>\nThe provided sources are problematic for answering this query. <|source_id|>1 is in Japanese and appears to be about travel regulations and fees, but it's focused on air travel and doesn't address general travel days in Japan. <|source_id|>2 is in Japanese and discusses workplace regulations, completely unrelated to travel. <|source_id|>3 is also in Japanese and contains some travel-related information but only about specific events like the 2026 holiday calendar and office closures. None of these sources provide relevant information about standard travel days in Japan.\n<|source_analysis_end|>\n\n<|source_report_start|>\nInfeasible\n<|source_report_end|>\n\n<|draft_start|>\nGiven the complete mismatch between the query and the available sources, I cannot draft a meaningful answer. While <|source_id|>3 does mention some travel-related events in Japan (like the 2026 holiday calendar), it's specifically about office closures and doesn't provide any general information about travel days. As Pico, I would have to decline providing an answer based on these sources alone, as doing so would require making unsupported claims or drawing conclusions without proper evidence. The query requires sources that actually address Japanese travel regulations and practices.\n<|draft_end|>\n\n<|answer_start|>\nI understand you're looking for information about standard travel days in Japan. Unfortunately, I cannot provide a reliable answer based on the available source materials. While there are some travel-related events mentioned in Japan, like the 2026 holiday calendar<ref name=\"<|source_id|>3\">2026年の��日と事務所�����日のカレン��ーです。事務所の����� 事務所は2026年12月24日から26日まで�����されます。2026年の法定��日は合計11日です。</ref>, these sources don't contain any information about general travel days in Japan.\n\nFor accurate and up-to-date information about Japanese travel days, I recommend:\n- Consulting official Japanese tourism websites\n- Checking current travel regulations from major Japanese airlines\n- Contacting local tourism offices\n- Reaching out to Japanese embassies or consulates\n\nThis way, you'll get current and reliable information about when it's safe and convenient to travel in Japan.\n<|answer_end|>",
+    "citations": [],
+    "latency_ttft_s": 12.321667067706585,
+    "latency_full_s": 56.157134828623384
+   },
+   {
+    "id": "qaja_002",
+    "question": "航空便はどのクラスで予約しなければなりませんか？",
+    "type": "answerable",
+    "gold_answer": "エコノミークラス",
+    "not_found": true,
+    "not_found_reason": "abstain_gate",
+    "timed_out": false,
+    "answer_text": "",
+    "raw": "Japanese\n<|language_end|>\n\n<|query_analysis_start|>\nThe query asks about the types of services that can be provided by a company and how to file them. This is a practical question that seems to come from someone who needs to understand business operations, possibly a student or entrepreneur looking to learn about business services. The user appears to be seeking both an overview of service categories and procedural information for filing these services.\n\nThe query is straightforward but could benefit from more specificity about which type of company (size, industry) and what kind of services they need to provide. However, it's sufficiently clear enough to provide a meaningful answer based on the available sources.\n<|query_analysis_end|>\n\n<|query_report_start|>\nAnswerable\n<|query_report_end|>\n\n<|source_analysis_start|>\nThe provided sources are problematic for answering this query comprehensively. <|source_id|>1 contains some information about travel services and their pricing but is too specific to air travel. <|source_id|>2 mentions some administrative procedures related to company closing, but only in the context of a specific year (2026). <|source_id|>3 discusses workplace regulations and employee categories, which is not relevant to business services.\n\nThe sources appear to be fragments from larger documents, possibly from different sections of what seems to be a Japanese business guide or regulatory document. While they contain some useful information about business services, they don't provide a comprehensive overview of service categories or filing procedures that would be needed for a complete answer.\n<|source_analysis_end|>\n\n<|source_report_start|>\nIncomplete\n<|source_report_end|>\n\n<|draft_start|>\nGiven the limited and fragmented nature of the sources, I would structure a very basic response focusing primarily on the few verifiable elements from <|source_id|>1 regarding travel services and administrative procedures. The answer would need to acknowledge these limitations while providing whatever concrete information is available.\n\nThe tone should be formal but accessible, explaining that while we can confirm some basic aspects of business services (like travel services), a complete answer would require additional sources about general business services categories and filing requirements. We should note that the available information is too specific to the aviation industry to provide a comprehensive answer about general business services.\n\nI would recommend including a caveat about the limitations of our source material while maintaining academic rigor in presenting what we can verify from the available documentation.\n<|draft_end|>\n\n<|answer_start|>\nBased on the provided sources, I can offer you some insights into business services, though I should note that the information is somewhat limited for a comprehensive answer.\n\nIn terms of travel services, there are specific requirements for air travel companies. For instance, when operating as an airline, you must file your annual report with the relevant authority within 30 days after the end of the fiscal year<ref name=\"<|source_id|>1\">��空便はエコノミークラスで予約しなければなりません。��空便と経��報告書は出張後30日以内に提出してください。</ref>.\n\nRegarding administrative procedures, when filing for business services, you'll need to follow specific guidelines. For example, in the aviation industry, companies must file their annual reports within 30 days after the end of the fiscal year<ref name=\"<|source_id|>1\">��空便はエコノミークラスで予約しなければなりません。��空便と経��報告書は出張後30日以内に提出してください。</ref>.\n\nIt's worth noting that these sources focus primarily on aviation-related business services. For a complete understanding of general business services, you would need to consult additional resources covering other industries and service categories. If you're interested in learning more about specific types of business services, I'd recommend consulting with a business advisor or legal professional who can provide guidance tailored to your needs.\n<|answer_end|>",
+    "citations": [],
+    "latency_ttft_s": 11.469322614837438,
+    "latency_full_s": 67.76402462599799
+   },
+   {
+    "id": "qaja_010",
+    "question": "社員食堂の今週のメニューは何ですか？",
+    "type": "unanswerable",
+    "gold_answer": "社員食堂のメニュー",
+    "not_found": true,
+    "not_found_reason": "abstain_gate",
+    "timed_out": false,
+    "answer_text": "",
+    "raw": "Japanese\n<|language_end|>\n\n<|query_analysis_start|>\nThe query asks about the current regulations regarding employee meals and office fees in a company. This is a practical question that suggests the user needs basic information about workplace regulations, likely from someone who works or works for an organization. The query is straightforward but could benefit from more specificity about which type of company (size, industry) and what kind of regulations are being sought.\n<|query_analysis_end|>\n\n<|query_report_start|>\nAnswerable\n<|query_report_end|>\n\n<|source_analysis_start|>\nThe provided sources are problematic for answering this query. <|source_id|>1 discusses employee benefits in a Japanese workplace context, but focuses on specific job categories rather than general regulations. <|source_id|>2 contains some information about travel expenses and office fees but in a different context (travel agency). <|source_id|>3 is completely unrelated as it's about holiday calendars from 2026. None of the sources provide comprehensive information about current regulations regarding employee meals or office fees in general.\n<|source_analysis_end|>\n\n<|source_report_start|>\nInfeasible\n<|source_report_end|>\n\n<|draft_start|>\nGiven the severe limitations of the provided sources, I cannot draft a meaningful answer to this query. While <|source_id|>1 touches on some aspects of workplace regulations, it's too specific to Japanese workplace contexts and doesn't provide general information about employee meal and office fees. The other sources are entirely unrelated to the topic. As Pico, I would have to decline providing an answer based on these sources alone, as doing so would require making unsupported claims or extrapolations beyond what the available documentation actually covers.\n<|draft_end|>\n\n<|answer_start|>\nBased on the pre-analysis and available sources, I must inform you that I cannot provide a comprehensive answer about current regulations regarding employee meals and office fees in Japanese companies. While there are some relevant workplace regulations mentioned in the sources, they're specific to Japanese workplace contexts rather than general workplace regulations.\n\nFrom what we can see from <|source_id|>1, there are indeed some workplace regulations, such as:\n- Employee benefits including holiday allowances\n- Travel expenses and office fees\n- Specific requirements for employee travel arrangements<ref name=\"<|source_id|>1\">ハイブリッド��務とリモート��務の会社��則です。ハイブリッド��務では��2日以上の出社が必要です。完全リモートの職種には��名��みの自��オフィス安全チェックリストが必要です。手当 在����務手当は年間300ドルです。在����務の��請は直属の上司が承認します。</ref>\n\nHowever, these regulations are specific to Japanese workplace contexts and don't reflect general workplace regulations in other countries. For accurate information about current employee meal and office fee regulations in your organization, I recommend:\n- Consulting your company's HR department\n- Reaching out to your local labor union\n- Reviewing official company documentation\n\nThis way, you'll get up-to-date and relevant information about your specific workplace regulations.\n<|answer_end|>",
+    "citations": [],
+    "latency_ttft_s": 8.810054473113269,
+    "latency_full_s": 57.40596460783854
+   }
+  ]
+ },
+ "verdict": "fail"
+}

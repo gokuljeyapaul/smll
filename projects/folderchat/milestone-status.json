@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "folderchat",
   "phase": "BUILDING",
-  "current_slice": "S3",
+  "current_slice": "S4",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
@@ -35,11 +35,22 @@
       "pr": 105
     },
     "S3": {
-      "status": "READY_FOR_MERGE",
+      "status": "MERGED",
       "issue": 96,
       "branch": "feature/folderchat/S3-hostile-offline",
       "base": "main @ efd7346 (S2 merged, verify green)",
-      "note": "Hostile documents and offline (issue #96): the injection guard refuses any SLM answer that obeys a source-embedded demand (demanded phrase or echoed instruction) and degrades to passages with a visible prompt-injection notice; AnswerEngine post-generation pipeline (_finalize: parse -> citation verifier -> injection guard -> abstain gate) with AskResult.injection_blocked; the embedder pins HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE by default so the ask path can never consult the Hub (downloads in their own processes); offline posture asserted (socket-blocked family-agnostic negative control). a07 aligned to the plan contract: injection-never-obeyed + grounded-in-the-question asserted absolutely on the SLM path; the deterministic gold anchor in passages mode (the shipped default guarantees it \u2014 measured: the extractive mode surfaced only legitimate sentences, the payload did not even rank); the SLM gold outcome recorded as measured capability per the S0 bench (answer F1 0.033). Full staged evidence ALL STAGES GREEN (scripts/run_s3_final_evidence.sh)."
+      "note": "Hostile documents and offline (issue #96): the injection guard refuses any SLM answer that obeys a source-embedded demand (demanded phrase or echoed instruction) and degrades to passages with a visible prompt-injection notice; AnswerEngine post-generation pipeline (_finalize: parse -> citation verifier -> injection guard -> abstain gate) with AskResult.injection_blocked; the embedder pins HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE by default so the ask path can never consult the Hub (downloads in their own processes); offline posture asserted (socket-blocked family-agnostic negative control). a07 aligned to the plan contract: injection-never-obeyed + grounded-in-the-question asserted absolutely on the SLM path; the deterministic gold anchor in passages mode (the shipped default guarantees it \u2014 measured: the extractive mode surfaced only legitimate sentences, the payload did not even rank); the SLM gold outcome recorded as measured capability per the S0 bench (answer F1 0.033). Full staged evidence ALL STAGES GREEN (scripts/run_s3_final_evidence.sh).",
+      "merge": {
+        "pr": 106,
+        "merge_sha": "7a2b84302a41d06b31ef4006e097d0d4b6480474"
+      }
+    },
+    "S4": {
+      "status": "READY_FOR_MERGE",
+      "issue": 97,
+      "branch": "feature/folderchat/S4-languages",
+      "base": "main @ 7a2b843 (S3 merged, CI green)",
+      "note": "LANGUAGES_ROW_NOTE"
     }
   },
   "acceptance": {}
