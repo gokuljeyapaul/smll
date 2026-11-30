@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="1" tests="4" time="26.430" timestamp="2026-11-30T01:54:41.783240+00:00" hostname="093d7639f793"><testcase classname="tests.e2e.test_language_ask" name="test_a17_enabled_language_answered_in_that_language" time="26.134"><skipped type="pytest.skip" message="es is not enabled by the measured eval on this build">/opt/data/workspace/smll/projects/folderchat/tests/e2e/test_language_ask.py:62: es is not enabled by the measured eval on this build</skipped></testcase><testcase classname="tests.e2e.test_language_ask" name="test_a17_unsupported_language_gets_notice_and_keyword_results" time="0.001"><failure message="AssertionError: the config must carry a measured-failing language (the refusing branch)&#10;assert []">multi_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-145/lang-cli0/data')
+
+    def test_a17_unsupported_language_gets_notice_and_keyword_results(multi_dir) -&gt; None:
+        """A17 second half: a question in a configured-but-failing language gets the
+        clear UNSUPPORTED_LANGUAGE notice AND keyword results (the passages still
+        show — the app never goes silent), and no generated answer is attempted."""
+        from folderchat.config import load_languages
+    
+        langs = load_languages()
+        failing = [c for c, e in langs.languages.items()
+                   if not e["enabled"] and e["eval"]["verdict"] == "fail"]
+&gt;       assert failing, "the config must carry a measured-failing language (the refusing branch)"
+E       AssertionError: the config must carry a measured-failing language (the refusing branch)
+E       assert []
+
+tests/e2e/test_language_ask.py:81: AssertionError</failure></testcase><testcase classname="tests.e2e.test_language_ask" name="test_a17_slm_mode_is_never_silently_attempted_for_unsupported" time="0.001"><failure message="AssertionError: the config must carry a measured-failing language&#10;assert []">multi_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-145/lang-cli0/data')
+
+    def test_a17_slm_mode_is_never_silently_attempted_for_unsupported(multi_dir) -&gt; None:
+        """An explicit --mode slm ask in an unsupported language is refused to the
+        notice + keyword results — the pinned model is never run for a language it
+        has not passed its eval in."""
+        from folderchat.config import load_languages
+    
+        langs = load_languages()
+        failing = [c for c, e in langs.languages.items()
+                   if not e["enabled"] and e["eval"]["verdict"] == "fail"]
+&gt;       assert failing, "the config must carry a measured-failing language"
+E       AssertionError: the config must carry a measured-failing language
+E       assert []
+
+tests/e2e/test_language_ask.py:102: AssertionError</failure></testcase><testcase classname="tests.e2e.test_language_ask" name="test_languages_subcommand_lists_the_configured_languages" time="0.227"><failure message="AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,drive,reset,doctor} ...&#10;  folderchat: error: argument cmd: invalid choice: 'languages' (choose from add, ask, serve, drive, reset, doctor)&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'languages....\nfolderchat: error: argument cmd: invalid choice: 'languages' (choose from add, ask, serve, drive, reset, doctor)\n&quot;).returncode">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-145/test_languages_subcommand_list0')
+
+    def test_languages_subcommand_lists_the_configured_languages(tmp_path) -&gt; None:
+        """`folderchat languages` shows every configured language with its measured
+        eval verdict and enabled state — the user-visible surface of 'adding a
+        language to config/languages.yaml'."""
+        from folderchat.config import load_languages
+    
+        r = cli_run(tmp_path / "data", ["languages"], timeout=120)
+&gt;       assert r.returncode == 0, r.stderr
+E       AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,drive,reset,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'languages' (choose from add, ask, serve, drive, reset, doctor)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'languages....\nfolderchat: error: argument cmd: invalid choice: 'languages' (choose from add, ask, serve, drive, reset, doctor)\n").returncode
+
+tests/e2e/test_language_ask.py:121: AssertionError</failure></testcase></testsuite></testsuites>

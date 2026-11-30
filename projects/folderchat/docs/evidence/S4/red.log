@@ -1,0 +1,88 @@
+# S4 RED evidence — real commands, real output, 2026-11-30T01:53:55Z
+
+## $ .venv/bin/python -m pytest tests -m fast --ignore-glob="**/test_languages.py" -q
+## (the S0..S3 regression must stay green while the S4 behaviour is still missing)
+..............................                                           [100%]
+=============================== warnings summary ===============================
+tests/unit/test_drive_contract.py::test_direct_sync_indexes_exports_and_lists
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+102 passed, 92 deselected, 1 warning in 41.66s
+regression-fast exit: 0 (expected 0: S0..S3 stay intact at S4 RED)
+
+## $ .venv/bin/python -m pytest tests/unit/test_languages.py -q
+code = 'en'
+
+    def _eval_json(code: str) -> dict:
+        langs = _load_languages()
+        return json.loads(pathlib.Path(
+>           PROJECT_ROOT, langs.languages[code]["eval"]["evidence"]).read_text(encoding="utf-8"))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: string indices must be integers, not 'str'
+
+tests/unit/test_languages.py:224: TypeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_languages.py::test_config_carries_the_language_schema
+FAILED tests/unit/test_languages.py::test_enabled_language_has_passed_its_eval
+FAILED tests/unit/test_languages.py::test_enabled_without_pass_is_refused_at_startup
+FAILED tests/unit/test_languages.py::test_enabled_with_missing_evidence_is_refused_at_startup
+FAILED tests/unit/test_languages.py::test_malformed_language_entry_is_refused_at_startup
+FAILED tests/unit/test_languages.py::test_default_language_must_be_enabled - ...
+FAILED tests/unit/test_languages.py::test_detection_identifies_every_fixture_question_language
+FAILED tests/unit/test_languages.py::test_detection_falls_back_to_the_default_language_when_inconclusive
+FAILED tests/unit/test_languages.py::test_gate_supports_enabled_languages_without_notice
+FAILED tests/unit/test_languages.py::test_gate_refuses_a_configured_but_failing_language
+FAILED tests/unit/test_languages.py::test_committed_evals_back_every_configured_language
+FAILED tests/unit/test_languages.py::test_slm_language_capability_is_measured_not_assumed
+FAILED tests/unit/test_languages.py::test_supported_languages_pass_their_evals_and_are_answered
+13 failed in 0.18s
+S4 languages-unit exit: 1 (expected non-zero: no language schema, no detection, no gate, no measured evals on this tree)
+
+## $ .venv/bin/python -m pytest tests/e2e/test_language_ask.py -k "not sse" -q
+## (real index + real CLI; the es flow is recorded whichever way it goes today)
+___________ test_languages_subcommand_lists_the_configured_languages ___________
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-145/test_languages_subcommand_list0')
+
+    def test_languages_subcommand_lists_the_configured_languages(tmp_path) -> None:
+        """`folderchat languages` shows every configured language with its measured
+        eval verdict and enabled state — the user-visible surface of 'adding a
+        language to config/languages.yaml'."""
+        from folderchat.config import load_languages
+    
+        r = cli_run(tmp_path / "data", ["languages"], timeout=120)
+>       assert r.returncode == 0, r.stderr
+E       AssertionError: usage: folderchat [-h] [--version] {add,ask,serve,drive,reset,doctor} ...
+E         folderchat: error: argument cmd: invalid choice: 'languages' (choose from add, ask, serve, drive, reset, doctor)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/folderchat/.venv/bin/python', '-m', 'folderchat', 'languages....\nfolderchat: error: argument cmd: invalid choice: 'languages' (choose from add, ask, serve, drive, reset, doctor)\n").returncode
+
+tests/e2e/test_language_ask.py:121: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/test_language_ask.py:62: es is not enabled by the measured eval on this build
+FAILED tests/e2e/test_language_ask.py::test_a17_unsupported_language_gets_notice_and_keyword_results
+FAILED tests/e2e/test_language_ask.py::test_a17_slm_mode_is_never_silently_attempted_for_unsupported
+FAILED tests/e2e/test_language_ask.py::test_languages_subcommand_lists_the_configured_languages
+3 failed, 1 skipped, 2 deselected in 26.45s
+S4 language-CLI exit: 1 (expected non-zero: no gate on ask, no languages subcommand)
+
+## $ .venv/bin/python -m pytest tests/e2e/test_language_ask.py -k "sse" -q
+    def test_a17_sse_unsupported_language_notice_and_passages(web_dir) -> None:
+        from folderchat.config import load_languages
+    
+        langs = load_languages()
+        failing = [c for c, e in langs.languages.items()
+                   if not e["enabled"] and e["eval"]["verdict"] == "fail"]
+>       assert failing, "the config must carry a measured-failing language"
+E       AssertionError: the config must carry a measured-failing language
+E       assert []
+
+tests/e2e/test_language_ask.py:157: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/test_language_ask.py:173: es is not enabled by the measured eval on this build
+FAILED tests/e2e/test_language_ask.py::test_a17_sse_unsupported_language_notice_and_passages
+1 failed, 1 skipped, 4 deselected in 22.98s
+S4 language-SSE exit: 1 (expected non-zero: the SSE stream carries no refusal notice today)

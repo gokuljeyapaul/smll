@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="13" skipped="0" tests="13" time="0.167" timestamp="2026-11-30T01:54:40.805519+00:00" hostname="093d7639f793"><testcase classname="tests.unit.test_languages" name="test_config_carries_the_language_schema" time="0.018"><failure message="KeyError: 'name'">def test_config_carries_the_language_schema() -&gt; None:
+        """config/languages.yaml is data (D5): every configured language carries its
+        display name, detection data (script + function words) and its eval record
+        (fixture set, corpus, measured verdict, evidence path)."""
+        langs = _load_languages()
+        assert langs.default == "en"
+        for code in ("en", "es", "ja"):
+            entry = langs.languages[code]
+&gt;           assert entry["name"], f"{code}: missing display name"
+                   ^^^^^^^^^^^^^
+E           KeyError: 'name'
+
+tests/unit/test_languages.py:50: KeyError</failure></testcase><testcase classname="tests.unit.test_languages" name="test_enabled_language_has_passed_its_eval" time="0.001"><failure message="TypeError: string indices must be integers, not 'str'">def test_enabled_language_has_passed_its_eval() -&gt; None:
+        """enabled=true is only allowed with a recorded passing eval — anything else
+        is refused at startup (never silently attempted)."""
+        from folderchat.config import ConfigError
+    
+        langs = _load_languages()
+        for code, entry in langs.languages.items():
+            if entry["enabled"]:
+&gt;               assert entry["eval"]["verdict"] == "pass", (
+                       ^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"{code}: enabled but eval verdict is {entry['eval']['verdict']!r}")
+E               TypeError: string indices must be integers, not 'str'
+
+tests/unit/test_languages.py:69: TypeError</failure></testcase><testcase classname="tests.unit.test_languages" name="test_enabled_without_pass_is_refused_at_startup" time="0.004"><failure message="Failed: DID NOT RAISE ConfigError">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-144/test_enabled_without_pass_is_r0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7be1b1f555b0&gt;
+
+    def test_enabled_without_pass_is_refused_at_startup(tmp_path, monkeypatch) -&gt; None:
+        """A language claiming enabled=true without a passing eval is refused at
+        startup with a clear ConfigError."""
+        from folderchat.config import ConfigError
+    
+        y = _write_languages_yaml(tmp_path, """\
+    default: en
+    languages:
+      xx:
+        name: Test
+        enabled: true
+        eval: {set: fixtures/qa.jsonl, corpus: fixtures/corpus, verdict: fail, evidence: docs/evidence/S4/eval/ja.json}
+        detection: {script: latin, stopwords: [the, of]}
+    """)
+        monkeypatch.setenv("FOLDERCHAT_LANGUAGES", str(y))
+&gt;       with pytest.raises(ConfigError, match="xx"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/test_languages.py:89: Failed</failure></testcase><testcase classname="tests.unit.test_languages" name="test_enabled_with_missing_evidence_is_refused_at_startup" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-144/test_enabled_with_missing_evid0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7be1b1f57490&gt;
+
+    def test_enabled_with_missing_evidence_is_refused_at_startup(tmp_path, monkeypatch) -&gt; None:
+        from folderchat.config import ConfigError
+    
+        y = _write_languages_yaml(tmp_path, """\
+    default: en
+    languages:
+      xx:
+        name: Test
+        enabled: true
+        eval: {set: fixtures/qa.jsonl, corpus: fixtures/corpus, verdict: pass, evidence: docs/evidence/S4/eval/nope.json}
+        detection: {script: latin, stopwords: [the, of]}
+    """)
+        monkeypatch.setenv("FOLDERCHAT_LANGUAGES", str(y))
+&gt;       with pytest.raises(ConfigError, match="evidence"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/test_languages.py:106: Failed</failure></testcase><testcase classname="tests.unit.test_languages" name="test_malformed_language_entry_is_refused_at_startup" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-144/test_malformed_language_entry_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7be1b22e4950&gt;
+
+    def test_malformed_language_entry_is_refused_at_startup(tmp_path, monkeypatch) -&gt; None:
+        from folderchat.config import ConfigError
+    
+        y = _write_languages_yaml(tmp_path, """\
+    default: en
+    languages:
+      xx:
+        name: Test
+        enabled: false
+        detection: {script: latin}
+    """)
+        monkeypatch.setenv("FOLDERCHAT_LANGUAGES", str(y))
+&gt;       with pytest.raises(ConfigError, match="stopwords"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/test_languages.py:122: Failed</failure></testcase><testcase classname="tests.unit.test_languages" name="test_default_language_must_be_enabled" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-144/test_default_language_must_be_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7be1b22967a0&gt;
+
+    def test_default_language_must_be_enabled(tmp_path, monkeypatch) -&gt; None:
+        from folderchat.config import ConfigError
+    
+        y = _write_languages_yaml(tmp_path, """\
+    default: xx
+    languages:
+      xx:
+        name: Test
+        enabled: false
+        eval: {set: fixtures/qa.jsonl, corpus: fixtures/corpus, verdict: fail, evidence: docs/evidence/S4/eval/ja.json}
+        detection: {script: latin, stopwords: [the, of]}
+    """)
+        monkeypatch.setenv("FOLDERCHAT_LANGUAGES", str(y))
+&gt;       with pytest.raises(ConfigError, match="default"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/test_languages.py:151: Failed</failure></testcase><testcase classname="tests.unit.test_languages" name="test_detection_identifies_every_fixture_question_language" time="0.000"><failure message="ModuleNotFoundError: No module named 'folderchat.langs'">def test_detection_identifies_every_fixture_question_language() -&gt; None:
+        """The deterministic detector (script + configured function words) identifies
+        the language of every question in the per-language eval sets: the confusion
+        matrix on this project's fixtures has no errors."""
+&gt;       from folderchat.langs import detect_language
+E       ModuleNotFoundError: No module named 'folderchat.langs'
+
+tests/unit/test_languages.py:161: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_languages" name="test_detection_falls_back_to_the_default_language_when_inconclusive" time="0.010"><failure message="ModuleNotFoundError: No module named 'folderchat.langs'">def test_detection_falls_back_to_the_default_language_when_inconclusive() -&gt; None:
+        """Too little signal to judge (very few function words / no letters) fails to
+        the configured default — never to a refusal of an English question."""
+&gt;       from folderchat.langs import detect_language
+E       ModuleNotFoundError: No module named 'folderchat.langs'
+
+tests/unit/test_languages.py:176: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_languages" name="test_gate_supports_enabled_languages_without_notice" time="0.000"><failure message="ModuleNotFoundError: No module named 'folderchat.langs'">def test_gate_supports_enabled_languages_without_notice() -&gt; None:
+&gt;       from folderchat.langs import language_gate
+E       ModuleNotFoundError: No module named 'folderchat.langs'
+
+tests/unit/test_languages.py:187: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_languages" name="test_gate_refuses_a_configured_but_failing_language" time="0.000"><failure message="ModuleNotFoundError: No module named 'folderchat.langs'">def test_gate_refuses_a_configured_but_failing_language() -&gt; None:
+        """A17: a configured-but-failing language gets a clear UNSUPPORTED_LANGUAGE
+        notice that names the language, points at the measured evidence, and says
+        keyword results are shown instead."""
+&gt;       from folderchat.langs import language_gate
+E       ModuleNotFoundError: No module named 'folderchat.langs'
+
+tests/unit/test_languages.py:201: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_languages" name="test_committed_evals_back_every_configured_language" time="0.001"><failure message="TypeError: string indices must be integers, not 'str'">def test_committed_evals_back_every_configured_language() -&gt; None:
+        """Every configured language has a committed per-language eval with the real
+        pinned components: retrieval (recall@8, the A03 bar), the shipped answer path
+        (gold-span surfacing in the extractive key sentences), and the SLM's own
+        measured language capability (the ship-rule bars) — recorded, never assumed."""
+        langs = _load_languages()
+        for code in langs.languages:
+&gt;           doc = _eval_json(code)
+                  ^^^^^^^^^^^^^^^^
+
+tests/unit/test_languages.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+code = 'en'
+
+    def _eval_json(code: str) -&gt; dict:
+        langs = _load_languages()
+        return json.loads(pathlib.Path(
+&gt;           PROJECT_ROOT, langs.languages[code]["eval"]["evidence"]).read_text(encoding="utf-8"))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: string indices must be integers, not 'str'
+
+tests/unit/test_languages.py:224: TypeError</failure></testcase><testcase classname="tests.unit.test_languages" name="test_slm_language_capability_is_measured_not_assumed" time="0.001"><failure message="TypeError: string indices must be integers, not 'str'">def test_slm_language_capability_is_measured_not_assumed() -&gt; None:
+        """The pinned model's per-language behaviour is measured on the language's own
+        fixtures (raw per-question captures committed) and the ship-rule verdict is
+        recorded honestly — the SLM's numbers are published whatever they are, and an
+        SLM that failed its eval in a language is never claimed to answer it."""
+        langs = _load_languages()
+        for code in langs.languages:
+&gt;           doc = _eval_json(code)
+                  ^^^^^^^^^^^^^^^^
+
+tests/unit/test_languages.py:254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+code = 'en'
+
+    def _eval_json(code: str) -&gt; dict:
+        langs = _load_languages()
+        return json.loads(pathlib.Path(
+&gt;           PROJECT_ROOT, langs.languages[code]["eval"]["evidence"]).read_text(encoding="utf-8"))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: string indices must be integers, not 'str'
+
+tests/unit/test_languages.py:224: TypeError</failure></testcase><testcase classname="tests.unit.test_languages" name="test_supported_languages_pass_their_evals_and_are_answered" time="0.001"><failure message="TypeError: string indices must be integers, not 'str'">def test_supported_languages_pass_their_evals_and_are_answered() -&gt; None:
+        """A17 first half: every enabled language's committed eval verdict is pass
+        (retrieval + the shipped answer path both above their bars)."""
+        langs = _load_languages()
+        enabled = [c for c, e in langs.languages.items() if e["enabled"]]
+        assert "en" in enabled
+        for code in enabled:
+&gt;           assert _eval_json(code)["verdict"] == "pass", f"{code}: enabled but eval failed"
+                   ^^^^^^^^^^^^^^^^
+
+tests/unit/test_languages.py:279: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+code = 'en'
+
+    def _eval_json(code: str) -&gt; dict:
+        langs = _load_languages()
+        return json.loads(pathlib.Path(
+&gt;           PROJECT_ROOT, langs.languages[code]["eval"]["evidence"]).read_text(encoding="utf-8"))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: string indices must be integers, not 'str'
+
+tests/unit/test_languages.py:224: TypeError</failure></testcase></testsuite></testsuites>

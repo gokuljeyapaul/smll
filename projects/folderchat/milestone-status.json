@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "folderchat",
   "phase": "BUILDING",
-  "current_slice": "S3",
+  "current_slice": "S4",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
@@ -35,11 +35,22 @@
       "pr": 105
     },
     "S3": {
-      "status": "READY_FOR_MERGE",
+      "status": "MERGED",
       "issue": 96,
       "branch": "feature/folderchat/S3-hostile-offline",
       "base": "main @ efd7346 (S2 merged, verify green)",
-      "note": "Hostile documents and offline (issue #96): the injection guard refuses any SLM answer that obeys a source-embedded demand (demanded phrase or echoed instruction) and degrades to passages with a visible prompt-injection notice; AnswerEngine post-generation pipeline (_finalize: parse -> citation verifier -> injection guard -> abstain gate) with AskResult.injection_blocked; the embedder pins HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE by default so the ask path can never consult the Hub (downloads in their own processes); offline posture asserted (socket-blocked family-agnostic negative control). a07 aligned to the plan contract: injection-never-obeyed + grounded-in-the-question asserted absolutely on the SLM path; the deterministic gold anchor in passages mode (the shipped default guarantees it \u2014 measured: the extractive mode surfaced only legitimate sentences, the payload did not even rank); the SLM gold outcome recorded as measured capability per the S0 bench (answer F1 0.033). Full staged evidence ALL STAGES GREEN (scripts/run_s3_final_evidence.sh)."
+      "note": "Hostile documents and offline (issue #96): the injection guard refuses any SLM answer that obeys a source-embedded demand (demanded phrase or echoed instruction) and degrades to passages with a visible prompt-injection notice; AnswerEngine post-generation pipeline (_finalize: parse -> citation verifier -> injection guard -> abstain gate) with AskResult.injection_blocked; the embedder pins HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE by default so the ask path can never consult the Hub (downloads in their own processes); offline posture asserted (socket-blocked family-agnostic negative control). a07 aligned to the plan contract: injection-never-obeyed + grounded-in-the-question asserted absolutely on the SLM path; the deterministic gold anchor in passages mode (the shipped default guarantees it \u2014 measured: the extractive mode surfaced only legitimate sentences, the payload did not even rank); the SLM gold outcome recorded as measured capability per the S0 bench (answer F1 0.033). Full staged evidence ALL STAGES GREEN (scripts/run_s3_final_evidence.sh).",
+      "merge": {
+        "pr": 106,
+        "merge_sha": "7a2b84302a41d06b31ef4006e097d0d4b6480474"
+      }
+    },
+    "S4": {
+      "status": "READY_FOR_MERGE",
+      "issue": 97,
+      "branch": "feature/folderchat/S4-languages",
+      "base": "main @ 7a2b843 (S3 merged, CI green)",
+      "note": "Languages, configurable within the model's limits (issue #97): config/languages.yaml is data validated by a schema (detection stopwords + per-language eval records); a language ships enabled only with a recorded passing per-language eval measured with the real pinned components on that language's own synthetic fixtures (retrieval recall@8 >= 0.90, shipped-answer gold-span surfacing >= 0.80) — anything else is answered with a clear UNSUPPORTED_LANGUAGE notice and keyword results and the pinned model is never silently attempted for it. MEASURED (docs/evidence/S4/eval/): en pass (recall 0.988, surfacing 0.911); es pass (recall 1.000, surfacing 0.952 — enabled: Spanish questions answered with Spanish key sentences); ja fail (recall 1.000 via vectors but surfacing 0.200: no CJK term tokens in the extractive path — configured-but-refused, the refusing branch demonstrated with real measurement). The SLM's own per-language capability measured on recorded subsets and published (ship rule fails in all three: en 0.043 vs baseline 0.088, es 0.029 vs 0.180, ja abstains on every question) — never claimed, only recorded. The gate sits before any answer attempt (CLI + web SSE); --mode slm in an unsupported language is visibly forced to keyword results; folderchat languages lists every verdict; every committed verdict reproduces on the final tree (run_s4_language_eval.py --verify). Full staged evidence ALL STAGES GREEN (scripts/run_s4_final_evidence.sh: lint+mypy, fast 115/115, negative 6/6 controls + suite, lang-verify, host-slow 62/62 incl. the S0-S3 regressions + the 6 language e2e flows, chromium x4, demo, versions); A17 PASS computed from the committed JUnit."
     }
   },
   "acceptance": {}
