@@ -34,6 +34,12 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
 
+[tool.ruff.lint.per-file-ignores]
+# These two carry curated per-ID prose (the conformance accounting): the long
+# strings are data, not code style failures.
+"scripts/gen_s5_summary.py" = ["E501"]
+"scripts/gen_s5_conformance.py" = ["E501"]
+
 [tool.mypy]
 python_version = "3.11"
 strict = true

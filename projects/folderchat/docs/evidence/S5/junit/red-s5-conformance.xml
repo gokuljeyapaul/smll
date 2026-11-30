@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="6" time="0.085" timestamp="2026-11-30T04:39:15.362747+00:00" hostname="093d7639f793"><testcase classname="tests.unit.test_conformance" name="test_a18_audit_clean_on_the_real_tree" time="0.001"><failure message="Failed: the A18 audit gate is not delivered: scripts/audit_deps.py is missing">def test_a18_audit_clean_on_the_real_tree():
+&gt;       proc = _run_audit()
+               ^^^^^^^^^^^^
+
+tests/unit/test_conformance.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ()
+
+    def _run_audit(*args: str) -&gt; subprocess.CompletedProcess:
+        if not AUDIT.is_file():
+&gt;           pytest.fail("the A18 audit gate is not delivered: scripts/audit_deps.py is missing")
+E           Failed: the A18 audit gate is not delivered: scripts/audit_deps.py is missing
+
+tests/unit/test_conformance.py:43: Failed</failure></testcase><testcase classname="tests.unit.test_conformance" name="test_a18_license_inventory_committed_and_complete" time="0.000"><failure message="Failed: docs/evidence/S5/license_inventory.json is not committed — the A18 license inventory is a deliverable">def test_a18_license_inventory_committed_and_complete():
+        if not INVENTORY.is_file():
+&gt;           pytest.fail("docs/evidence/S5/license_inventory.json is not committed — "
+                         "the A18 license inventory is a deliverable")
+E           Failed: docs/evidence/S5/license_inventory.json is not committed — the A18 license inventory is a deliverable
+
+tests/unit/test_conformance.py:59: Failed</failure></testcase><testcase classname="tests.unit.test_conformance" name="test_a18_seeded_violation_negative_control_trips" time="0.000"><failure message="Failed: the A18 audit gate is not delivered: scripts/audit_deps.py is missing">def test_a18_seeded_violation_negative_control_trips():
+        """The seeded control: exit 1 == every detector class tripped (expected);
+        exit 2 == a detector failed to trip (broken audit); exit 0 in seeded mode
+        would mean the audit is blind."""
+&gt;       proc = _run_audit("--seed-violation")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_conformance.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('--seed-violation',)
+
+    def _run_audit(*args: str) -&gt; subprocess.CompletedProcess:
+        if not AUDIT.is_file():
+&gt;           pytest.fail("the A18 audit gate is not delivered: scripts/audit_deps.py is missing")
+E           Failed: the A18 audit gate is not delivered: scripts/audit_deps.py is missing
+
+tests/unit/test_conformance.py:43: Failed</failure></testcase><testcase classname="tests.unit.test_conformance" name="test_s5_conformance_report_accounts_for_every_acceptance_id" time="0.000"><failure message="Failed: docs/evidence/S5/conformance_report.md is not committed — the S5 observable result (a conformance report for every ID) is not delivered">def test_s5_conformance_report_accounts_for_every_acceptance_id():
+        if not REPORT.is_file():
+&gt;           pytest.fail("docs/evidence/S5/conformance_report.md is not committed — the S5 "
+                         "observable result (a conformance report for every ID) is not delivered")
+E           Failed: docs/evidence/S5/conformance_report.md is not committed — the S5 observable result (a conformance report for every ID) is not delivered
+
+tests/unit/test_conformance.py:109: Failed</failure></testcase><testcase classname="tests.unit.test_conformance" name="test_s5_known_limits_record_the_honest_boundary" time="0.001"><failure message="AssertionError: KNOWN_LIMITS.md must record: ['language detection over configured languages only', 'CJK/Japanese segmentation limit carried from S4', 'terse-question detection limit', 'mixed-language index limit', 'what a green suite does not prove']&#10;assert not ['language detection over configured languages only', 'CJK/Japanese segmentation limit carried from S4', 'terse-question detection limit', 'mixed-language index limit', 'what a green suite does not prove']">def test_s5_known_limits_record_the_honest_boundary():
+        if not KNOWN_LIMITS.is_file():
+            pytest.fail("docs/KNOWN_LIMITS.md is not committed")
+        text = KNOWN_LIMITS.read_text(encoding="utf-8")
+        low = text.lower()
+        required = {
+            "A11 live row honestly NOT_RUN": "not_run" in low and "a11" in low,
+            "the shipped passages default (measured ship rule)": "find passages" in low,
+            "language detection over configured languages only":
+                "detection" in low and "configured" in low,
+            "CJK/Japanese segmentation limit carried from S4": "japanese" in low or "cjk" in low,
+            "terse-question detection limit": "terse" in low,
+            "mixed-language index limit": "mixed" in low,
+            "Testing-mode 7-day token expiry": "7 days" in low or "7-day" in low,
+            "Drive for desktop absent on Linux": "linux" in low,
+            "what a green suite does not prove": "does not prove" in low,
+        }
+        missing = [name for name, ok in required.items() if not ok]
+&gt;       assert not missing, f"KNOWN_LIMITS.md must record: {missing}"
+E       AssertionError: KNOWN_LIMITS.md must record: ['language detection over configured languages only', 'CJK/Japanese segmentation limit carried from S4', 'terse-question detection limit', 'mixed-language index limit', 'what a green suite does not prove']
+E       assert not ['language detection over configured languages only', 'CJK/Japanese segmentation limit carried from S4', 'terse-question detection limit', 'mixed-language index limit', 'what a green suite does not prove']
+
+tests/unit/test_conformance.py:153: AssertionError</failure></testcase><testcase classname="tests.unit.test_conformance" name="test_a19_demo_video_committed_under_budget_with_manifest" time="0.000"><failure message="Failed: docs/demo/folderchat-demo.mp4 is not committed — the A19/O04 demo video is a deliverable (≤ 15 MB, 720p)">def test_a19_demo_video_committed_under_budget_with_manifest():
+        if not DEMO_MP4.is_file():
+&gt;           pytest.fail("docs/demo/folderchat-demo.mp4 is not committed — the A19/O04 demo "
+                         "video is a deliverable (≤ 15 MB, 720p)")
+E           Failed: docs/demo/folderchat-demo.mp4 is not committed — the A19/O04 demo video is a deliverable (≤ 15 MB, 720p)
+
+tests/unit/test_conformance.py:158: Failed</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,44 @@
+# S5 RED evidence — real commands, real output, 2026-11-30T04:37:48Z
+
+## $ .venv/bin/python -m pytest tests -m fast --ignore-glob="**/test_conformance.py" -q
+## (the S0..S4 regression must stay green while the S5 accounting is still missing)
+tests/unit/test_drive_contract.py::test_direct_sync_indexes_exports_and_lists
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+115 passed, 92 deselected, 1 warning in 82.45s (0:01:22)
+regression-fast exit: 0 (expected 0: S0..S4 stay intact at S5 RED)
+
+## $ .venv/bin/python -m pytest tests/unit/test_conformance.py -q
+            "CJK/Japanese segmentation limit carried from S4": "japanese" in low or "cjk" in low,
+            "terse-question detection limit": "terse" in low,
+            "mixed-language index limit": "mixed" in low,
+            "Testing-mode 7-day token expiry": "7 days" in low or "7-day" in low,
+            "Drive for desktop absent on Linux": "linux" in low,
+            "what a green suite does not prove": "does not prove" in low,
+        }
+        missing = [name for name, ok in required.items() if not ok]
+>       assert not missing, f"KNOWN_LIMITS.md must record: {missing}"
+E       AssertionError: KNOWN_LIMITS.md must record: ['language detection over configured languages only', 'CJK/Japanese segmentation limit carried from S4', 'terse-question detection limit', 'mixed-language index limit', 'what a green suite does not prove']
+E       assert not ['language detection over configured languages only', 'CJK/Japanese segmentation limit carried from S4', 'terse-question detection limit', 'mixed-language index limit', 'what a green suite does not prove']
+
+tests/unit/test_conformance.py:153: AssertionError
+___________ test_a19_demo_video_committed_under_budget_with_manifest ___________
+
+    def test_a19_demo_video_committed_under_budget_with_manifest():
+        if not DEMO_MP4.is_file():
+>           pytest.fail("docs/demo/folderchat-demo.mp4 is not committed — the A19/O04 demo "
+                         "video is a deliverable (≤ 15 MB, 720p)")
+E           Failed: docs/demo/folderchat-demo.mp4 is not committed — the A19/O04 demo video is a deliverable (≤ 15 MB, 720p)
+
+tests/unit/test_conformance.py:158: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_conformance.py::test_a18_audit_clean_on_the_real_tree
+FAILED tests/unit/test_conformance.py::test_a18_license_inventory_committed_and_complete
+FAILED tests/unit/test_conformance.py::test_a18_seeded_violation_negative_control_trips
+FAILED tests/unit/test_conformance.py::test_s5_conformance_report_accounts_for_every_acceptance_id
+FAILED tests/unit/test_conformance.py::test_s5_known_limits_record_the_honest_boundary
+FAILED tests/unit/test_conformance.py::test_a19_demo_video_committed_under_budget_with_manifest
+6 failed in 0.08s
+S5 conformance-gate exit: 1 (expected non-zero: no report, no final KNOWN_LIMITS, no video, no inventory, no audit)

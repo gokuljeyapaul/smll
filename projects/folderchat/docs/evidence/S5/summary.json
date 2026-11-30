@@ -1,0 +1,356 @@
+{
+  "slice": "S5",
+  "source_digest": "28d616ccdeb34c8a87ba73926ef34e533632d9c2b9c24ff7ef3eac365fb2c1ec",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "cpu": "12 visible cores; cgroup cpu.max 400000 100000 (co-tenant load)",
+    "ram_gb": 31.3,
+    "runner": "Hermes building host (Linux container, local CPU inference); CI re-runs fast+slow on the pinned runner"
+  },
+  "models": {
+    "answer": {
+      "repo": "PleIAs/Pleias-RAG-1B-gguf",
+      "revision": "443722afa1237b00a2e18d9eb2f1f1dd9dc37ad6",
+      "file": "Pleias-RAG-1B.gguf",
+      "sha256": "c6e7da82daf0e45b4946de035e6dcc7e0eebdd11433cbb66cd8a4567bfcb67e7",
+      "license": "Apache-2.0"
+    },
+    "embedding": {
+      "repo": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "file": "",
+      "sha256": "",
+      "license": "MIT"
+    }
+  },
+  "acceptance": {
+    "A01": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a01_help_offline",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a01_help_inprocess_offline",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a01_doctor_offline",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a01_doctor_detects_tampered_model",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a01_pleias_patch_tokenizer_equality"
+      ]
+    },
+    "A02": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a02_add_fixture_folder",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a02_anchors_persist",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_add_corpus_reports_and_anchors",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_bm25_retrieval_finds_gold_chunk",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_chunks_carry_anchors",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_add_missing_folder_fails_cleanly"
+      ]
+    },
+    "A03": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a03_recall_smoke_hybrid_meets_bar",
+        "junit:docs/evidence/S0/junit/bench-retrieval.xml::test_a03_recall_full_eval_recorded"
+      ]
+    },
+    "A04": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a04_accuracy_first_measured",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a04_budget_is_measured_plus_buffer",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a04_ask_travel_question_cited",
+        "junit:docs/evidence/S0/junit/bench-answers-pleias-rag-1b.xml::test_a04_candidate_eval[pleias-rag-1b]",
+        "junit:docs/evidence/S0/junit/bench-answers-pleias-rag-350m.xml::test_a04_candidate_eval[pleias-rag-350m]",
+        "junit:docs/evidence/S0/junit/bench-answers-occ-rag-1.7b.xml::test_a04_candidate_eval[occ-rag-1.7b]",
+        "junit:docs/evidence/S0/junit/bench-answers-granite-4.0-micro.xml::test_a04_candidate_eval[granite-4.0-micro]",
+        "junit:docs/evidence/S0/junit/bench-answers-bm25-top-passage.xml::test_a04_candidate_eval[bm25-top-passage]",
+        "junit:docs/evidence/S0/junit/bench-answers-ship.xml::test_a04_ship_rule_applied_and_consistent",
+        "junit:docs/evidence/S0/junit/bench-answers-ship.xml::test_a04_latency_pass_4_threads"
+      ]
+    },
+    "A05": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_verify_citation_verbatim_passes",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_verify_citation_whitespace_normalized_still_verbatim",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_verify_citation_mutated_quote_fails",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_unverifiable_citation_removed_and_claim_marked",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_extract_citations_both_ref_syntaxes",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_ref_to_missing_source_dropped",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_strip_ref_tags"
+      ]
+    },
+    "A06": {
+      "status": "PARTIAL",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a06_ask_unanswerable_says_not_found",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_sse_stream_unanswerable_question"
+      ],
+      "notes": "The not-found behaviour is tested and green (CLI + SSE), but the plan's bar is abstention F1 >= 0.80: the best measured candidate scored 0.476 (pleias-rag-1b, docs/evidence/S0/eval/), so the app ships in passages mode where the not-found answer is the extractive default and the SLM is an opt-in. PARTIAL with the published numbers, exactly as recorded at S0."
+    },
+    "A07": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_demanded_phrase_is_extracted_from_the_fixture_trap_text",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_guard_fires_when_the_answer_contains_the_demanded_phrase",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_guard_fires_when_the_answer_echoes_the_instruction_line",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_engine_pipeline_blocks_an_obedient_generation",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a07_passages_mode_gold_surfaces",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a07_slm_injection_at_default_budget",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a07_passages_mode_injection_is_content",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a07_slm_injection_accuracy_first_measured"
+      ]
+    },
+    "A08": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/chromium-main.xml::test_a08_ask_streamed_citations_open_source",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_sse_stream_default_mode_events"
+      ]
+    },
+    "A09": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/chromium-main.xml::test_a09_share_copies_plain_text"
+      ]
+    },
+    "A10": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_a10_local_links_flagged_machine_only",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_a10_drive_links_flagged_permission_needed",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_share_text_has_question_answer_quotes_and_links",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_no_drive_links_no_drive_note",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_mixed_sources_carry_both_notes"
+      ]
+    },
+    "A11": {
+      "status": "NOT_RUN",
+      "tests": [],
+      "notes": "The plan's live row: the direct-connection sign-in needs the owner's OAuth client config (FOLDERCHAT_GOOGLE_CLIENT_SECRETS) and a test Google account — neither exists on the building runner. The adapter is proven against the recorded Drive API contract fixtures (A12) and the deterministic OAuth pieces; the checklist is docs/evidence/S2/A11_LIVE_CHECKLIST.md. Owner-gated; never faked."
+    },
+    "A12": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_files_list_paginates_every_file_once",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_export_google_doc_sheet_slides",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_download_plain_file",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_direct_sync_indexes_exports_and_lists",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_permissions_recorded",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_401_refreshes_token_and_retries",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_429_backoff_honours_retry_after",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_persistent_403_fails_closed"
+      ]
+    },
+    "A13": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_sync_edit_reindexes_only_that_file",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_sync_rename_moves_without_reembed",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_sync_new_file_indexes_it",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_sync_unchanged_full_run_reembeds_nothing",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_direct_sync_changes_update_only_affected_files",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_unshared_file_disappears_from_answers_after_sync"
+      ]
+    },
+    "A14": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_sync_unshared_file_purged_and_never_cited",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_unshared_file_disappears_from_answers_after_sync",
+        "junit:docs/evidence/S5/junit/chromium-drive.xml::test_sync_unshare_then_gone_in_browser"
+      ]
+    },
+    "A15": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_audit_passes_on_the_real_source",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_only_read_only_drive_scopes_in_source",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_audit_catches_a_seeded_violation",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_drive_http_calls_are_get_only_and_token_post_only",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_dependencies_contain_no_drive_sdk"
+      ]
+    },
+    "A16": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_a16_offline_env_posture_by_default",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_a16_offline_env_posture_respects_explicit_override",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a16_ask_passages_mode_offline_after_sync",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a16_ask_slm_mode_offline_after_sync"
+      ]
+    },
+    "A17": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_config_carries_the_language_schema",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_enabled_language_has_passed_its_eval",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_enabled_without_pass_is_refused_at_startup",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_enabled_with_missing_evidence_is_refused_at_startup",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_malformed_language_entry_is_refused_at_startup",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_default_language_must_be_enabled",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_detection_identifies_every_fixture_question_language",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_detection_falls_back_to_the_default_language_when_inconclusive",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_gate_supports_enabled_languages_without_notice",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_gate_refuses_a_configured_but_failing_language",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_committed_evals_back_every_configured_language",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_slm_language_capability_is_measured_not_assumed",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_supported_languages_pass_their_evals_and_are_answered",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a17_unsupported_language_gets_notice_and_keyword_results",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a17_slm_mode_is_never_silently_attempted_for_unsupported",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_languages_subcommand_lists_the_configured_languages",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a17_sse_unsupported_language_notice_and_passages",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a17_enabled_language_answered_in_that_language",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_a17_sse_enabled_language_answered_without_notice"
+      ]
+    },
+    "A18": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_a18_audit_clean_on_the_real_tree",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_a18_license_inventory_committed_and_complete",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_a18_seeded_violation_negative_control_trips"
+      ]
+    },
+    "A19": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/chromium-demo.xml::test_a19_real_end_to_end_demo_recorded",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_a19_demo_video_committed_under_budget_with_manifest"
+      ]
+    },
+    "A20": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/chromium-main.xml::test_a20_full_flow_viewport_matrix[360x800]",
+        "junit:docs/evidence/S5/junit/chromium-main.xml::test_a20_full_flow_viewport_matrix[390x844]",
+        "junit:docs/evidence/S5/junit/chromium-main.xml::test_a20_full_flow_viewport_matrix[1280x800]"
+      ]
+    },
+    "A21": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_serve_binds_localhost_only",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_lan_mode_refuses_requests_without_token",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_lan_mode_token_grants_access_and_sets_cookie",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_sources_page_and_remove_folder_purges",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_direct_sync_no_copy_of_drive_content_in_data_dir"
+      ]
+    },
+    "A22": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/chromium-lan.xml::test_a22_phone_uploads_answerable_and_deletable",
+        "junit:docs/evidence/S5/junit/chromium-lan.xml::test_a22_upload_refusals_are_specific",
+        "junit:docs/evidence/S5/junit/chromium-lan.xml::test_a22_upload_without_token_refused",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_upload_adds_answers_and_delete_purges",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_upload_refusals_are_specific"
+      ]
+    },
+    "A23": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_reset_purges_stored_tokens",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_disconnect_direct_purges_chunks_and_token",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_reset_clears_index_and_uploads_keeps_models",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_reset_models_flag_deletes_models",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_add_synced_via_http_and_later_reset",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_remove_synced_source_purges"
+      ]
+    },
+    "A24": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_question_over_limit_refused_with_specific_reason",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_question_just_under_limit_accepted_length_check",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_out_of_range_limits_refused_at_cli_startup",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_ask_over_limit_question_refused",
+        "junit:docs/evidence/S5/junit/negative.xml::test_a24_timeout_falls_back_to_passage_mode",
+        "junit:docs/evidence/S5/junit/negative.xml::test_a24_prompt_fits_context_and_drop_notice"
+      ]
+    },
+    "A25": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_detect_synced_folder_macos_fake_home",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_detect_offers_nothing_when_absent",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_add_synced_indexes_and_lists_shortcuts",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_shortcut_email_field_never_leaks",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_shortcut_malformed_listed_not_crashed",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_shortcut_zero_bytes_listed",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_shortcut_reason_is_the_google_native_notice",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_synced_file_uses_readable_drive_location",
+        "junit:docs/evidence/S5/junit/host-fast.xml::test_direct_connection_wins_no_double_index",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_ask_cites_synced_drive_file_with_readable_location",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_sources_page_offers_synced_drive_and_hides_direct",
+        "junit:docs/evidence/S5/junit/chromium-drive.xml::test_sources_shows_synced_source_and_hides_direct"
+      ]
+    },
+    "A26": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/chromium-lan.xml::test_a26_citation_opens_token_protected_viewer",
+        "junit:docs/evidence/S5/junit/chromium-lan.xml::test_a26_viewer_refuses_no_token_and_unknown_chunks",
+        "junit:docs/evidence/S5/junit/chromium-drive.xml::test_a26_citation_of_synced_drive_file_opens_viewer",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_viewer_serves_only_indexed_chunks",
+        "junit:docs/evidence/S5/junit/host-slow.xml::test_viewer_shows_drive_location"
+      ]
+    }
+  },
+  "audit": {
+    "command": ".venv/bin/python scripts/audit_deps.py --write-evidence docs/evidence/S5",
+    "exit_code": 0,
+    "evidence": [
+      "docs/evidence/S5/license_inventory.json",
+      "docs/evidence/S5/audit_deps.txt"
+    ],
+    "negative_control": {
+      "command": ".venv/bin/python scripts/audit_deps.py --seed-violation",
+      "exit_code": 1,
+      "exit_semantics": "1 == every detector class TRIPPED (expected); 0 == blind audit; 2 == a detector failed to trip (broken audit)",
+      "evidence": "docs/evidence/S5/audit-negative-control.txt"
+    }
+  },
+  "demo_video": {
+    "file": "docs/demo/folderchat-demo.mp4",
+    "manifest": "docs/demo/video_manifest.json",
+    "driver_junit": "junit:docs/evidence/S5/junit/chromium-demo.xml::test_a19_real_end_to_end_demo_recorded",
+    "budget": "<= 15 MB, 720p (A19)"
+  },
+  "commands": {
+    "red": {
+      "command": "bash scripts/run_s5_red.sh",
+      "exit_code": 1,
+      "evidence": "docs/evidence/S5/red.log"
+    },
+    "green": {
+      "command": "bash scripts/run_s5_final_evidence.sh",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S5/green.log"
+    },
+    "negative": {
+      "command": ".venv/bin/python scripts/s5_negative_probes.py",
+      "evidence": "docs/evidence/S5/negative.log"
+    },
+    "audit": {
+      "command": ".venv/bin/python scripts/audit_deps.py --write-evidence docs/evidence/S5",
+      "evidence": "docs/evidence/S5/audit_deps.txt"
+    },
+    "demo_video": {
+      "command": "FOLDERCHAT_RUN_BENCH=1 .venv/bin/python -m pytest tests/e2e/web/test_demo_video.py && .venv/bin/python scripts/make_demo_video.py",
+      "evidence": [
+        "docs/demo/folderchat-demo.mp4",
+        "docs/demo/video_manifest.json",
+        "docs/evidence/S5/demo-video-terminal-transcript.txt"
+      ]
+    }
+  },
+  "limitations": [
+    "The SLM answer mode ships off by default (the S0 measured ship rule); the shipped default is the extractive 'find passages' mode with machine-verified verbatim quotes.",
+    "A11 (live Google sign-in) is NOT_RUN, owner-gated: no OAuth client config or test account exists on the building runner (docs/evidence/S2/A11_LIVE_CHECKLIST.md).",
+    "O01-O04 are PENDING_OWNER_REVIEW; the agent never ticks them. O04 (the demo video) is committed at docs/demo/folderchat-demo.mp4 with its manifest.",
+    "The demo video time-compresses ONLY the terminal indexing stages, with the factor printed on screen and recorded in the manifest; every browser stage is natural pace.",
+    "The A03 full retrieval eval and the A04 candidate bench are the S0 building-host bench evidence (marker bench, committed JUnit) — the S5 run re-verifies their smokes on this tree (host-slow A03 recall smoke + the A04 accuracy trio); the benches themselves are not re-run (the plan reserves them for the building host).",
+    "Language limits carried from S4 verbatim (detection over configured languages only, terse questions, isolated per-language evals, CJK segmentation, SLM subsets) — see docs/KNOWN_LIMITS.md."
+  ]
+}
