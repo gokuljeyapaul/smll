@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="1" tests="2" time="22.950" timestamp="2026-11-30T01:55:09.033056+00:00" hostname="093d7639f793"><testcase classname="tests.e2e.test_language_ask" name="test_a17_sse_unsupported_language_notice_and_passages" time="22.683"><failure message="AssertionError: the config must carry a measured-failing language&#10;assert []">web_dir = &lt;tests.helpers.ServerHandle object at 0x798232e23380&gt;
+
+    def test_a17_sse_unsupported_language_notice_and_passages(web_dir) -&gt; None:
+        from folderchat.config import load_languages
+    
+        langs = load_languages()
+        failing = [c for c, e in langs.languages.items()
+                   if not e["enabled"] and e["eval"]["verdict"] == "fail"]
+&gt;       assert failing, "the config must carry a measured-failing language"
+E       AssertionError: the config must carry a measured-failing language
+E       assert []
+
+tests/e2e/test_language_ask.py:157: AssertionError</failure></testcase><testcase classname="tests.e2e.test_language_ask" name="test_a17_sse_enabled_language_answered_without_notice" time="0.217"><skipped type="pytest.skip" message="es is not enabled by the measured eval on this build">/opt/data/workspace/smll/projects/folderchat/tests/e2e/test_language_ask.py:173: es is not enabled by the measured eval on this build</skipped></testcase></testsuite></testsuites>
