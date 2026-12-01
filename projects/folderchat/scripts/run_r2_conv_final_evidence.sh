@@ -37,7 +37,7 @@ RUFF_TARGETS="src tests scripts/gen_fixtures.py scripts/gen_s4_language_fixtures
 
 if stage lint; then
   echo "== lint: ruff + mypy ==" | tee "$EV/green.log"
-  $PY -m ruff check $RUFF_TARGETS 2>&1 | tee -a "$EV/green.log"
+  $PY -m ruff check --no-cache $RUFF_TARGETS 2>&1 | tee -a "$EV/green.log"
   RUFF=${PIPESTATUS[0]}
   $PY -m mypy 2>&1 | tee -a "$EV/green.log"
   MYPY=${PIPESTATUS[0]}
