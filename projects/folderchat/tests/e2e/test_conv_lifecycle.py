@@ -69,7 +69,7 @@ def test_abandoned_session_expires_via_ttl_sweeper(tmp_path):
             time.sleep(0.5)
         assert not spool.exists(), \
             "the abandoned session's spool must be wiped after the TTL (A29)"
-        status, page = http_get(srv.url("/"), headers={"Cookie": f"fc_cid={cid}"})
+        status, page, _ = http_get(srv.url("/"), headers={"Cookie": f"fc_cid={cid}"})
         assert status == 200
         assert "What is the travel reimbursement limit?" not in page, \
             "the expired conversation must no longer render (memory wiped)"
@@ -88,7 +88,7 @@ def test_live_session_survives_within_ttl_control(tmp_path):
         spool = data_dir / "tmp" / "sessions" / f"{cid}.jsonl"
         time.sleep(3)  # several sweeper ticks pass
         assert spool.is_file(), "a live session inside its TTL must keep its spool"
-        status, page = http_get(srv.url("/"), headers={"Cookie": f"fc_cid={cid}"})
+        status, page, _ = http_get(srv.url("/"), headers={"Cookie": f"fc_cid={cid}"})
         assert "What is the travel reimbursement limit?" in page, \
             "a live session inside its TTL must still restore its thread"
     finally:

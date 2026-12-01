@@ -108,7 +108,7 @@ with tempfile.TemporaryDirectory() as raw:
     spool.write_text('{"role": "user", "text": "leftover"}\n', encoding="utf-8")
     env = dict(os.environ)
     env["FOLDERCHAT_DATA_DIR"] = str(data_dir)
-    proc = subprocess.run([sys.executable, "-m", "folderchat", "reset"],
+    proc = subprocess.run([sys.executable, "-m", "folderchat", "reset", "--yes"],
                           cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=300)
     control("cli-reset-residue: reset exit code", "0", str(proc.returncode))
     control("cli-reset-residue: residue spool purged", "False", str(spool.exists()))

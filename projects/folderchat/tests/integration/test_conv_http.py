@@ -123,7 +123,7 @@ def test_refresh_restores_the_thread_from_the_spool(web_server):
     status, body = _ask(web_server, FOLLOWUP, mode="passages", cid=cid)
     _run_turn(web_server, _connect(body))
     # a page refresh (cookie only) re-renders the whole thread
-    status, page = http_get(web_server.url("/"), headers={"Cookie": f"fc_cid={cid}"})
+    status, page, _ = http_get(web_server.url("/"), headers={"Cookie": f"fc_cid={cid}"})
     assert status == 200
     assert "How much is the domestic per diem?" in page, "turn 1 must be restored on refresh"
     assert FOLLOWUP in page, "the follow-up turn must be restored on refresh"
@@ -131,7 +131,7 @@ def test_refresh_restores_the_thread_from_the_spool(web_server):
     assert page.count("turn user") + page.count('class="msg user"') >= 2, \
         "both turns must render as thread messages"
     # without the cookie the thread is not restored (session privacy)
-    status, page = http_get(web_server.url("/"))
+    status, page, _ = http_get(web_server.url("/"))
     assert "How much is the domestic per diem?" not in page
 
 
@@ -151,7 +151,7 @@ def test_end_conversation_wipes_memory_and_spool(web_server):
     set_cookie = headers.get("Set-Cookie", "")
     assert "fc_cid=" in set_cookie, f"the conversation cookie must be cleared: {set_cookie!r}"
     # the thread is gone: refresh with the (now dead) cookie renders nothing
-    status, page = http_get(web_server.url("/"), headers={"Cookie": f"fc_cid={cid}"})
+    status, page, _ = http_get(web_server.url("/"), headers={"Cookie": f"fc_cid={cid}"})
     assert status == 200
     assert Q1 not in page, "no trace of the ended conversation may render (A29)"
     # asking with the dead cid fails open to a standalone ask, never crashes
@@ -172,7 +172,7 @@ def test_clear_all_data_wipes_conversation_sessions(web_server):
                                 headers={"X-Folderchat": "1"})
     assert status == 200, resp[:300]
     assert not _spool(web_server, cid).exists(), "reset must purge the session spool (A29)"
-    status, page = http_get(web_server.url("/"), headers={"Cookie": f"fc_cid={cid}"})
+    status, page, _ = http_get(web_server.url("/"), headers={"Cookie": f"fc_cid={cid}"})
     assert "How much is the domestic per diem?" not in page, \
         "reset must wipe the in-memory conversation too"
 
@@ -186,6 +186,6 @@ def test_cli_reset_leaves_no_session_spool_behind(tmp_path):
     spool_dir.mkdir(parents=True)
     residue = spool_dir / "abandoned-session.jsonl"
     residue.write_text('{"role": "user", "text": "leftover"}\n', encoding="utf-8")
-    r = cli_run(data_dir, ["reset"])
+    r = cli_run(data_dir, ["reset", "--yes"])
     assert r.returncode == 0, r.stderr
     assert not residue.exists(), "folderchat reset must leave no session spool behind (A29)"

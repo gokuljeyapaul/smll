@@ -127,7 +127,11 @@ def _turn_article(cid: str, q: str, resolution: Any, connect_url: str) -> str:
         f'<article class="turn" data-new-cid="{_esc(cid)}">'
         f'<div class="msg user"><p>{_esc(q)}</p>{interp}</div>'
         '<div class="msg assistant">'
-        '<div hx-ext="sse" sse-connect="' + _esc(connect_url) + '">'
+        # the sse-connect attribute is a URL built from urlencoded parts and
+        # structural & separators — the ONE attribute built without escapes
+        # (like _HXH): HTML-escaping it turns & into &amp; and the cid/nonce
+        # query params never reach the stream, so no turn would be remembered
+        '<div hx-ext="sse" sse-connect="' + connect_url + '">'
         '<p id="status" class="status" sse-swap="status">Asking&hellip;</p>'
         '<div id="answer-tokens" class="answer-tokens" sse-swap="token" '
         'hx-swap="beforeend"></div>'
