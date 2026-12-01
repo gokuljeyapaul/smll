@@ -39,6 +39,29 @@ _SPECIAL_TOKEN = re.compile(r"<\|[^<>|]*\|>")
 # the one attribute value that carries JSON: built without escapes
 _HXH = "hx-headers='" '{"X-Folderchat":"1"}' "'"
 
+# R2-ui (issue #111): the refusal pages (the --lan token gate and the
+# cross-site mutation refusal) render on a server that refuses EVERY
+# unauthenticated request — including their own stylesheet. This compact
+# inline style (allowed by the CSP; zero remote) keeps those error states
+# designed even under the closed gate, in both color schemes.
+_REFUSAL_STYLE = (
+    "<style>"
+    ":root{color-scheme:light dark}"
+    "body{font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;margin:0;"
+    "padding:16px;background:#f7f6f2;color:#1d232b}"
+    ".wrap{max-width:740px;margin:0 auto}"
+    ".not-found{background:#fdf5e6;border:1px solid #ecdcbe;border-radius:16px;"
+    "padding:20px 24px;margin:24px 0}"
+    "h2{font-size:1.125rem;margin:0 0 12px}"
+    "p{margin:0 0 12px;line-height:1.6}"
+    "code{font-family:ui-monospace,Menlo,monospace;background:#ece9e1;"
+    "padding:1px 6px;border-radius:6px}"
+    "@media (prefers-color-scheme:dark){"
+    "body{background:#14161b;color:#e9e7e2}"
+    ".not-found{background:#2a2115;border-color:#4a3b21}"
+    "code{background:#2c313b;color:#e9e7e2}}"
+    "</style>")
+
 
 def _esc(s: Any) -> str:
     return html.escape(str(s), quote=True)
@@ -54,7 +77,7 @@ class WebSettings:
 # --------------------------------------------------------------------------
 # HTML fragments (hand-rolled and escaped — no template engine, no inline JS)
 # --------------------------------------------------------------------------
-def _page(title: str, body: str) -> str:
+def _page(title: str, body: str, head_extra: str = "") -> str:
     return (
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
@@ -65,6 +88,7 @@ def _page(title: str, body: str) -> str:
         '<link rel="stylesheet" href="/static/app.css">'
         '<script src="/static/vendor/htmx.min.js" defer></script>'
         '<script src="/static/app.js" defer></script>'
+        f"{head_extra}"
         "</head><body>"
         # R2-ui (issue #111): the keyboard path — a skip link is the first
         # focusable element, and main is its target; the theme toggle is a
@@ -922,12 +946,14 @@ def create_app(settings: WebSettings) -> FastAPI:
                     "<div class=\"not-found\"><h2>Token required</h2>"
                     "<p>This folderchat server is in phone-access (--lan) mode: every request "
                     "needs the one-time token shown by <code>folderchat serve --lan</code> "
-                    "(scan the QR code on that machine).</p></div>")), status_code=403)
+                    "(scan the QR code on that machine).</p></div>"),
+                    head_extra=_REFUSAL_STYLE), status_code=403)
         if request.method in ("POST", "PUT", "PATCH", "DELETE"):
             if request.headers.get("X-Folderchat") != "1":
                 return HTMLResponse(_page("Refused", (
                     "<div class=\"not-found\">Cross-site request refused. Mutating requests "
-                    "must come from the folderchat UI itself.</div>")), status_code=403)
+                    "must come from the folderchat UI itself.</div>"),
+                    head_extra=_REFUSAL_STYLE), status_code=403)
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Content-Security-Policy"] = (

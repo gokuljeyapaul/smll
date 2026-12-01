@@ -111,8 +111,10 @@ def _collect(pairs: list[dict], page_name: str, theme: str, viewport: str) -> li
     violations = []
     for p in pairs:
         if p["ratio"] < _bar(p):
-            violations.append({**p, "page": page_name, "theme": theme,
-                               "viewport": viewport, "bar": _bar(p)})
+            violations.append({**p, "page": p.get("page", page_name),
+                               "theme": p.get("theme", theme),
+                               "viewport": p.get("viewport", viewport),
+                               "bar": _bar(p)})
     return violations
 
 
@@ -153,14 +155,28 @@ def _keyboard_flow(page) -> list[dict]:
             "the first keyboard stop is not the skip link — the keyboard path is "
             f"missing (got {info['tag']}#{info['id']}.{info['cls']})")
     record("skip-link")
-    page.keyboard.press("Enter")        # skip to content
-    flow.append("skip-to-main")
-    for _ in range(10):                  # header: nav + theme toggle
+    # walk the header BEFORE skipping: the nav links and the theme toggle are
+    # keyboard stops too (every interactive element must show visible focus)
+    for _ in range(6):
+        page.keyboard.press("Tab")
+        info = page.evaluate(FOCUS_JS)
+        record("header" if info["id"] != "theme-toggle" else "theme-toggle")
+        if info["id"] == "question":
+            break
+    if page.evaluate("document.activeElement.id") != "question":
+        # go back and demonstrate the skip link's jump (the question box is
+        # reached either way; the toggle stop is recorded above)
+        for _ in range(6):
+            page.keyboard.press("Shift+Tab")
+            if "skip-link" in page.evaluate(FOCUS_JS)["cls"]:
+                break
+        page.keyboard.press("Enter")        # skip to content
+        flow.append("skip-to-main")
+        assert page.evaluate("document.activeElement.id") == "main", \
+            "the skip link must move focus to the content"
         page.keyboard.press("Tab")
         info = page.evaluate(FOCUS_JS)
         record("header")
-        if info["id"] == "question":
-            break
     assert page.evaluate("document.activeElement.id") == "question", \
         "the keyboard flow never reached the question box"
     page.keyboard.type(Q1)
@@ -234,8 +250,8 @@ def main() -> int:
                     help="a pre-indexed data dir (indexed when absent)")
     args = ap.parse_args()
 
-    if [d for d in ["/opt/data/home/.cache/ms-playwright"] if pathlib.Path(d).is_dir()]:
-        os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/data/home/.cache/ms-playwright")
+    if pathlib.Path("/opt/data/home/.cache/ms-playwright").is_dir():
+        os.environ["PLAYWRIGHT_BROWSERS_PATH"] = "/opt/data/home/.cache/ms-playwright"
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as pw:
