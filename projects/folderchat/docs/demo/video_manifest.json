@@ -1,65 +1,65 @@
 {
   "file": "docs/demo/folderchat-demo-r2.mp4",
-  "sha256": "6cd418d34d3b561404642f132913a8da4c48d3c87a063b3849bc7f1e931f8b75",
-  "size_bytes": 824242,
+  "sha256": "9fe6f790e87c0d04ee2b8608250de19c2e3247a05d0d52e1c7d92c1086e4a9d0",
+  "size_bytes": 806649,
   "size_budget_bytes": 15728640,
   "budget_check": "PASS (\u2264 15 MB)",
-  "duration_s": 66.4,
+  "duration_s": 72.87,
   "resolution": "1280x720",
   "fps": 15,
   "codec": "H.264 Constrained Baseline, yuv420p, no audio",
   "encode": "CRF 30 one-pass (under budget directly)",
   "records": {
     "product": "folderchat \u2014 the round-2 conversational, polished UI (#110 chat thread + #111 the UI/UX design pass)",
-    "recorded_on_commit": "2c0d711a2f8ae518adfc846713d15ec0cd9d7a7d",
+    "recorded_on_commit": "deefda8efc35750b9a46a181b2bd7b7a497bbf3c",
     "branch": "feature/folderchat/R2-demo-rerecord"
   },
   "segments": [
     {
       "label": "terminal-add",
       "source": "terminal (real pty session, rendered)",
-      "real_duration_s": 96.14,
-      "shown_duration_s": 11.82,
-      "compression_factor": 8,
-      "caption": "$ folderchat add fixtures/corpus \u2014 \u00d78 time-compression"
+      "real_duration_s": 48.87,
+      "shown_duration_s": 17.31,
+      "compression_factor": 4,
+      "caption": "$ folderchat add fixtures/corpus \u2014 \u00d74 time-compression"
     },
     {
       "label": "terminal-drive",
       "source": "terminal (real pty session, rendered)",
-      "real_duration_s": 12.44,
-      "shown_duration_s": 7.45,
+      "real_duration_s": 10.6,
+      "shown_duration_s": 6.34,
       "compression_factor": 2,
       "caption": "$ folderchat drive add <Drive for desktop mirror> \u2014 \u00d72 time-compression"
     },
     {
       "label": "sources",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 2.16,
-      "shown_duration_s": 2.16,
+      "real_duration_s": 2.14,
+      "shown_duration_s": 2.14,
       "compression_factor": 1,
       "caption": "Sources: the local folder and the synced Google Drive folder, both indexed"
     },
     {
       "label": "ask-empty",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 1.86,
-      "shown_duration_s": 1.86,
+      "real_duration_s": 1.88,
+      "shown_duration_s": 1.88,
       "compression_factor": 1,
       "caption": "The polished ask page \u2014 designed empty state, follow-ups understood in context"
     },
     {
       "label": "ask-turn-1",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 14.98,
-      "shown_duration_s": 14.98,
+      "real_duration_s": 14.92,
+      "shown_duration_s": 14.92,
       "compression_factor": 1,
       "caption": "Ask in the thread \u2014 streamed passages with numbered citations"
     },
     {
       "label": "ask-turn-2",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 5.01,
-      "shown_duration_s": 5.01,
+      "real_duration_s": 6.49,
+      "shown_duration_s": 6.49,
       "compression_factor": 1,
       "caption": "A follow-up in context \u2014 'Interpreted as' shows the standalone question it answered"
     },
@@ -82,8 +82,8 @@
     {
       "label": "ask-drive",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 6.77,
-      "shown_duration_s": 6.77,
+      "real_duration_s": 7.36,
+      "shown_duration_s": 7.36,
       "compression_factor": 1,
       "caption": "Ask about a Drive file \u2014 cited with its readable Drive location"
     },
@@ -116,7 +116,7 @@
   "compression_disclosure": "only the terminal indexing stages are time-compressed; the factor is printed on screen per segment and recorded here; every browser stage runs at natural pace",
   "gif_comparison": {
     "file": ".cache/demo-video/r2/build/folderchat-demo-r2.gif (raw build dir, not committed)",
-    "size_bytes": 1045258,
+    "size_bytes": 1047007,
     "smaller": "mp4",
     "note": "the plan's committed artifact is the mp4 (docs/demo/folderchat-demo-r2.mp4); both sizes are recorded here for the comparison"
   },
@@ -128,5 +128,5 @@
     "recorded_by": "the S5 slice (PR #108; docs/evidence/S5/ \u2014 junit/chromium-demo.xml, demo-video-terminal-transcript.txt, video-build.log)",
     "retired_by": "issue #112 \u2014 the owner's keep-the-latest rule (one demo video in the repo, the latest; the postclip VC1 precedent)"
   },
-  "generated": "2026-12-01T08:52:08Z"
+  "generated": "2026-12-01T08:56:29Z"
 }

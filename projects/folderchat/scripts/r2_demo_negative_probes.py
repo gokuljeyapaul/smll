@@ -40,6 +40,8 @@ def run_gate(test: str) -> int:
 
 def seed_restore_gates(note: str, seed, test: str) -> None:
     """Seed a violation, expect the gate to trip (exit 1), restore, verify."""
+    import hashlib
+    before = hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
     backup = MANIFEST.read_bytes()
     ok = False
     obs = ""
@@ -52,12 +54,13 @@ def seed_restore_gates(note: str, seed, test: str) -> None:
         MANIFEST.write_bytes(backup)
         if SEED_MP4.exists():
             SEED_MP4.unlink()
-    diff = subprocess.run(["git", "diff", "--stat"], cwd=str(ROOT),
-                          capture_output=True, text=True).stdout.strip()
-    clean = diff == "" or "video_manifest.json" not in diff
-    results.append((note, ok and clean, f"{obs}; tree restored clean={clean}"))
+    # byte-identical to the PRE-SEED state (not vs HEAD: the evidence run may
+    # legitimately hold uncommitted regenerated artifacts)
+    after = hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
+    clean = (after == before) and not SEED_MP4.exists()
+    results.append((note, ok and clean, f"{obs}; tree restored byte-identical={clean}"))
     print(f"  {'TRIPPED' if ok else 'BLIND GATE'}: {note} ({obs}); "
-          f"tree restored byte-identical: {clean}")
+          f"tree restored byte-identical to the pre-seed state: {clean}")
 
 
 def main() -> int:

@@ -201,7 +201,6 @@ if stage versions; then
     echo '  "python": "' $($PY --version 2>&1 | awk '{print $2}')'",'
     echo '  "platform": "'"$($PY -c 'import platform; print(platform.platform())')"'",'
     echo '  "ffmpeg": "'"$(ffmpeg -version 2>/dev/null | head -1 | sed 's/ Copyright.*//')"'",'
-    echo '  "playwright": "'"$($PY -c 'import playwright; print(playwright.__version__)' 2>/dev/null || echo "?')"'",'
     echo '  "packages": {'
     $PY -m pip freeze --local 2>/dev/null | grep -v "^-e" | sort | awk -F== '{printf "    \"%s\": \"%s\",\n", $1, $2}' | sed '$ s/,$//'
     echo "  },"

@@ -92,7 +92,6 @@ def test_a35_demo_records_the_conversational_polished_ui():
     blob = json.dumps(doc, ensure_ascii=False).lower()
     assert doc.get("capture", {}).get("driver_junit") == DRIVER_REF, \
         f"the manifest must name the re-record driver's passing junit: {DRIVER_REF}"
-    segs = {s.get("label"): s for s in doc.get("segments", [])}
     caps = " ".join(str(s.get("caption", "")) for s in doc.get("segments", []))
     followup = any("interpreted as" in str(s.get("caption", "")).lower()
                    for s in doc.get("segments", []))
@@ -186,7 +185,7 @@ def test_standing_references_point_at_the_current_demo():
     assert re.search(r"\*\*Acceptance IDs:\*\*.*A35", block), \
         "the S8 slice must own A35 (the re-record + retirement acceptance)"
     assert re.search(r"(?m)^\| A35 \|", plan), "the acceptance table must have an A35 row"
-    o07 = re.search(r"(?m)^\| O07 \|.*\|" + re.escape(R2_MP4.name) + r".*\|", plan)
+    o07 = re.search(r"(?m)^\| O07 \|.*" + re.escape(R2_MP4.name) + r".*\|$", plan)
     assert o07, "the Conformance table must have an O07 row carrying the round-2 record"
     o04 = re.search(r"(?m)^\| O04 \|.+\|$", plan)
     assert o04 and ("retired" in o04.group(0).lower()
