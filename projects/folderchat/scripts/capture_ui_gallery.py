@@ -64,7 +64,7 @@ def main() -> int:
     args = ap.parse_args()
 
     if pathlib.Path("/opt/data/home/.cache/ms-playwright").is_dir():
-        os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/data/home/.cache/ms-playwright")
+        os.environ["PLAYWRIGHT_BROWSERS_PATH"] = "/opt/data/home/.cache/ms-playwright"
     from playwright.sync_api import sync_playwright
 
     data_dir = pathlib.Path(args.data_dir)

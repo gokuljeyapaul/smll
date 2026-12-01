@@ -1,0 +1,26 @@
+== negative controls (expected == observed; PASS == the gate bit exactly) ==
+probe 1: static-zero-remote — the UI static layer loads no remote resource; the detector trips a seeded CDN reference
+-- static-zero-remote: remote references in app.css: EXPECTED [] | OBSERVED [] | PASS
+-- static-zero-remote: remote references in app.js: EXPECTED [] | OBSERVED [] | PASS
+-- static-zero-remote: SEEDED CDN reference caught by the same detector: EXPECTED True | OBSERVED True | PASS
+probe 2: empty-state-server — fresh shows it, restored omits it
+-- empty-state-server: fresh conversation carries #thread-empty: EXPECTED True | OBSERVED True | PASS
+-- empty-state-server: restored thread omits #thread-empty: EXPECTED False | OBSERVED False | PASS
+-- empty-state-server: restored thread still renders the turn: EXPECTED True | OBSERVED True | PASS
+probe 3: theme-tokens — light and dark are genuinely different systems
+-- theme-tokens: both blocks exist: EXPECTED True | OBSERVED True | PASS
+-- theme-tokens: --bg differs: EXPECTED True | OBSERVED True | PASS
+-- theme-tokens: --ink differs: EXPECTED True | OBSERVED True | PASS
+probe 4: cli-question-limit — the prior-slice CLI control re-verified on this tree
+-- cli-question-limit: folderchat ask <1001 chars> exit code: EXPECTED 2 | OBSERVED 2 | PASS
+r2_ui_negative_probes: ALL CONTROLS PASS
+-- prior-slice CLI control (re-verified on this tree) --
+-- folderchat ask <1001 chars>  EXPECTED exit=2  OBSERVED exit=2
+Question too long: 1001 > 1000 characters.
+-- pytest negative suite (incl. the A24 prompt-fit/timeout controls and the A30 conversation-window controls, real model) --
+tests/negative/test_negative.py::test_a24_timeout_falls_back_to_passage_mode
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 1 warning in 96.18s (0:01:36)
