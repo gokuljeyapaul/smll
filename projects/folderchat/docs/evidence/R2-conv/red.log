@@ -1,0 +1,123 @@
+# R2-conv RED evidence — real commands, real output, 2026-12-01T00:41:20Z
+
+## $ .venv/bin/python -m pytest tests -m fast --ignore-glob="**/test_conversation.py" --ignore-glob="**/test_conv_eval_evidence.py" --ignore-glob="**/test_conv_window.py" -q
+## (the S0..S5 regression must stay green while conversation mode is still missing)
+tests/unit/test_drive_contract.py::test_direct_sync_indexes_exports_and_lists
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+121 passed, 105 deselected, 1 warning in 84.05s (0:01:24)
+regression-fast exit: 0 (expected 0: S0..S5 stay intact at R2-conv RED)
+
+## $ .venv/bin/python -m pytest tests/unit/test_conversation.py tests/unit/test_conv_eval_evidence.py -q
+tests/unit/test_conv_eval_evidence.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _doc() -> dict:
+        if not EVIDENCE.is_file():
+>           pytest.fail(f"the conversation eval evidence is not committed: {EVIDENCE} — "
+                        "follow-up resolution must be MEASURED and published (A27)")
+E           Failed: the conversation eval evidence is not committed: /opt/data/workspace/smll/projects/folderchat/tests/docs/evidence/R2-conv/eval/conv_eval.json — follow-up resolution must be MEASURED and published (A27)
+
+tests/unit/test_conv_eval_evidence.py:21: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_conversation.py::test_resolver_reproduces_the_committed_eval_contract_exactly
+FAILED tests/unit/test_conversation.py::test_resolver_marks_passthrough_for_standalone_and_context_free
+FAILED tests/unit/test_conversation.py::test_resolver_resolves_pronoun_ellipsis_and_relative_time
+FAILED tests/unit/test_conversation.py::test_resolver_uses_only_user_turns_never_assistant_or_document_text
+FAILED tests/unit/test_conversation.py::test_resolver_resolution_is_chained_via_stored_standalone_forms
+FAILED tests/unit/test_conversation.py::test_store_lifecycle_spools_then_end_wipes_every_trace
+FAILED tests/unit/test_conversation.py::test_store_recovers_the_thread_from_the_spool
+FAILED tests/unit/test_conversation.py::test_store_ttl_sweep_wipes_idle_sessions_and_seeded_residue
+FAILED tests/unit/test_conversation.py::test_store_wipe_all_clears_memory_and_spool
+FAILED tests/unit/test_conversation.py::test_store_evicts_oldest_session_beyond_the_cap
+FAILED tests/unit/test_conversation.py::test_store_append_is_idempotent_per_nonce
+FAILED tests/unit/test_conversation.py::test_store_caps_turn_text_and_bounded_window
+FAILED tests/unit/test_conversation.py::test_conv_limits_exist_in_range_and_out_of_range_refused
+FAILED tests/unit/test_conversation.py::test_conversation_config_slm_rewrite_ship_rule_gate
+FAILED tests/unit/test_conv_eval_evidence.py::test_committed_deterministic_resolution_reproduces_on_this_tree
+FAILED tests/unit/test_conv_eval_evidence.py::test_committed_eval_publishes_slm_numbers_whatever_they_are
+FAILED tests/unit/test_conv_eval_evidence.py::test_committed_ship_rule_agrees_with_its_own_numbers
+FAILED tests/unit/test_conv_eval_evidence.py::test_committed_eval_records_the_bounded_window_measurement
+18 failed in 0.19s
+conv-unit gate exit: 1 (expected non-zero: no resolver, no store, no conv limits, no eval evidence)
+
+## $ .venv/bin/python -m pytest tests/negative/test_conv_window.py -q
+        history = _history(30, 50)
+>       assembled = engine.assemble_prompt("What is the travel reimbursement limit?",
+                                           [{"chunk_id": 1, "file": "a.md", "page": 1,
+                                             "heading": "", "text": "x " * 50}],
+                                           history=history)
+E       TypeError: AnswerEngine.assemble_prompt() got an unexpected keyword argument 'history'
+
+tests/negative/test_conv_window.py:48: TypeError
+=========================== short test summary info ============================
+FAILED tests/negative/test_conv_window.py::test_a30_conversational_prompt_fits_the_measured_budget
+FAILED tests/negative/test_conv_window.py::test_a30_window_drops_oldest_turns_first_and_keeps_the_question
+2 failed in 0.07s
+conv-window gate exit: 1 (expected non-zero: assemble_prompt takes no history — the bounded window is missing)
+
+## $ .venv/bin/python -m pytest tests/integration/test_conv_http.py tests/e2e/test_conv_lifecycle.py -q
+    def _make_conversation(srv, question: str = "What is the travel reimbursement limit?") -> str:
+        import urllib.parse
+    
+        q = urllib.parse.quote(question)
+>       status, body = http_get(srv.url(f"/ask?q={q}&mode=passages"))
+        ^^^^^^^^^^^^
+E       ValueError: too many values to unpack (expected 2)
+
+tests/e2e/test_conv_lifecycle.py:27: ValueError
+=========================== short test summary info ============================
+FAILED tests/integration/test_conv_http.py::test_ask_starts_a_conversation_and_completes_a_turn
+FAILED tests/integration/test_conv_http.py::test_followup_resolves_before_retrieval_in_both_modes
+FAILED tests/integration/test_conv_http.py::test_refresh_restores_the_thread_from_the_spool
+FAILED tests/integration/test_conv_http.py::test_end_conversation_wipes_memory_and_spool
+FAILED tests/integration/test_conv_http.py::test_clear_all_data_wipes_conversation_sessions
+FAILED tests/integration/test_conv_http.py::test_cli_reset_leaves_no_session_spool_behind
+FAILED tests/e2e/test_conv_lifecycle.py::test_server_shutdown_wipes_every_session_spool
+FAILED tests/e2e/test_conv_lifecycle.py::test_abandoned_session_expires_via_ttl_sweeper
+FAILED tests/e2e/test_conv_lifecycle.py::test_live_session_survives_within_ttl_control
+9 failed in 65.03s (0:01:05)
+conv-http gate exit: 1 (expected non-zero: no thread UI, no cid, no /conv/end, no spool, no shutdown/TTL wipe)
+
+## $ .venv/bin/python -m pytest tests/e2e/web/test_conv_ui.py -q
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 180000ms exceeded.
+E           Call log:
+E             - waiting for locator("#answer-area > .turn:nth-child(1) .result-block") to be visible
+
+.venv/lib/python3.13/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/web/test_conv_ui.py:108: O05 screenshots are captured by the final evidence run (FOLDERCHAT_CONV_OWNER_DIR)
+FAILED tests/e2e/web/test_conv_ui.py::test_a28_thread_two_turns_resolve_cite_and_open_source
+FAILED tests/e2e/web/test_conv_ui.py::test_a28_refresh_restores_thread_and_end_wipes
+2 failed, 1 skipped in 442.26s (0:07:22)
+conv-ui gate exit: 1 (expected non-zero: the chat thread UI does not exist)
+
+## RED re-run (after fixing two test-helper unpack bugs: http_get returns 3 values; the first RED run's http/lifecycle failures were ValueError-unpacks, not the missing behaviour — the helpers are fixed and the gates re-run below so the failures are the real missing behaviour)
+## $ .venv/bin/python -m pytest tests/unit/test_conversation.py tests/unit/test_conv_eval_evidence.py tests/negative/test_conv_window.py -q
+FAILED tests/unit/test_conv_eval_evidence.py::test_committed_eval_records_the_bounded_window_measurement
+FAILED tests/negative/test_conv_window.py::test_a30_conversational_prompt_fits_the_measured_budget
+FAILED tests/negative/test_conv_window.py::test_a30_window_drops_oldest_turns_first_and_keeps_the_question
+20 failed in 0.21s
+unit+window re-run exit: 1 (expected non-zero)
+## $ .venv/bin/python -m pytest tests/integration/test_conv_http.py tests/e2e/test_conv_lifecycle.py -q
+E       assert 500 == 200
+
+tests/e2e/test_conv_lifecycle.py:28: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_conv_http.py::test_ask_starts_a_conversation_and_completes_a_turn
+FAILED tests/integration/test_conv_http.py::test_followup_resolves_before_retrieval_in_both_modes
+FAILED tests/integration/test_conv_http.py::test_refresh_restores_the_thread_from_the_spool
+FAILED tests/integration/test_conv_http.py::test_end_conversation_wipes_memory_and_spool
+FAILED tests/integration/test_conv_http.py::test_clear_all_data_wipes_conversation_sessions
+FAILED tests/integration/test_conv_http.py::test_cli_reset_leaves_no_session_spool_behind
+FAILED tests/e2e/test_conv_lifecycle.py::test_server_shutdown_wipes_every_session_spool
+FAILED tests/e2e/test_conv_lifecycle.py::test_abandoned_session_expires_via_ttl_sweeper
+FAILED tests/e2e/test_conv_lifecycle.py::test_live_session_survives_within_ttl_control
+9 failed in 66.26s (0:01:06)
