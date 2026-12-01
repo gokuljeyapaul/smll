@@ -1,0 +1,62 @@
+# R2-demo RED evidence — real commands, real output, 2026-12-01T08:43:55Z
+
+## $ .venv/bin/python -m pytest tests -m fast --ignore=tests/unit/test_demo_r2.py -q
+## (the S0..S7 regression must stay green on the pre-slice tree: the app is finished;
+##  the demo slice changes no product code — the gate below is the missing deliverable)
+tests/unit/test_drive_contract.py::test_direct_sync_indexes_exports_and_lists
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+152 passed, 110 deselected, 1 warning in 79.01s (0:01:19)
+regression-fast exit: 0 (expected 0: S0..S7 stay intact at R2-demo RED)
+
+## $ .venv/bin/python -m pytest tests/unit/test_demo_r2.py -q
+## (the A35 gate: the round-2 re-record + the S5-record retirement + every reference)
+    def test_retirement_one_demo_video_in_the_repo_latest_only():
+        """The owner's keep-the-latest rule (the postclip VC1 precedent): exactly
+        one committed demo video — the round-2 re-record; the S5 record retired."""
+>       assert not (DEMO_DIR / "folderchat-demo.mp4").is_file(), \
+            "docs/demo/folderchat-demo.mp4 (the S5 record) must be RETIRED (git rm) once " \
+            "the round-2 re-record is committed — the owner's keep-the-latest rule"
+E       AssertionError: docs/demo/folderchat-demo.mp4 (the S5 record) must be RETIRED (git rm) once the round-2 re-record is committed — the owner's keep-the-latest rule
+E       assert not True
+E        +  where True = is_file()
+E        +    where is_file = (PosixPath('/opt/data/workspace/smll/projects/folderchat/docs/demo') / 'folderchat-demo.mp4').is_file
+
+tests/unit/test_demo_r2.py:111: AssertionError
+______________ test_retirement_recorded_honestly_in_the_manifest _______________
+
+    def test_retirement_recorded_honestly_in_the_manifest():
+        doc = _manifest()
+        sup = doc.get("supersedes")
+>       assert isinstance(sup, dict), \
+            "the manifest must record the retirement it performed (the 'supersedes' entry)"
+E       AssertionError: the manifest must record the retirement it performed (the 'supersedes' entry)
+E       assert False
+E        +  where False = isinstance(None, dict)
+
+tests/unit/test_demo_r2.py:125: AssertionError
+______________ test_standing_references_point_at_the_current_demo ______________
+
+    def test_standing_references_point_at_the_current_demo():
+        """Every standing reference updated honestly: README + KNOWN_LIMITS carry
+        the current record (and not the retired path); the ledger carries the new
+        path; the plan carries the S8 slice, its A35 row and the O07 conformance
+        row (with O04 recording the retirement)."""
+        readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
+>       assert R2_MP4.name in readme, "README's demo section must reference the round-2 record"
+E       AssertionError: README's demo section must reference the round-2 record
+E       assert 'folderchat-demo-r2.mp4' in '# folderchat\n\nCited answers from your folders and Google Drive. **SLM showcase:** Grounded Q&A with verifiable cita...default and an SLM-assisted\nrewrite is enabled only if it wins the recorded ship rule (`config/conversation.yaml`).\n'
+E        +  where 'folderchat-demo-r2.mp4' = PosixPath('/opt/data/workspace/smll/projects/folderchat/docs/demo/folderchat-demo-r2.mp4').name
+
+tests/unit/test_demo_r2.py:142: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_demo_r2.py::test_a35_r2_demo_committed_under_budget_with_manifest
+FAILED tests/unit/test_demo_r2.py::test_a35_demo_records_the_conversational_polished_ui
+FAILED tests/unit/test_demo_r2.py::test_retirement_one_demo_video_in_the_repo_latest_only
+FAILED tests/unit/test_demo_r2.py::test_retirement_recorded_honestly_in_the_manifest
+FAILED tests/unit/test_demo_r2.py::test_standing_references_point_at_the_current_demo
+5 failed in 0.07s
+a35-gate exit: 1 (expected non-zero: no round-2 record committed; the S5 record not yet retired; references not yet updated)
+red exit: regression=0 gate=1
