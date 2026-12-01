@@ -4,7 +4,7 @@ Cited answers from your folders and Google Drive. **SLM showcase:** Grounded Q&A
 
 Ask questions of local folders and Google Drive (incl. shared files and shared drives, read-only) and get answers that quote and cite the exact passage or say "not found"; share answers as text with links to the source docs. A citation-native small model runs locally on CPU.
 
-**Status:** `BUILDING` — S0–S1 delivered, S2 (Google Drive) in flight (see [`docs/status.md`](docs/status.md)).
+**Status:** `BUILDING` — S0–S5 merged (the campaign delivered); round 2 adds conversation mode (issue #110, plan slice S6). See [`docs/status.md`](docs/status.md).
 
 | What | Where |
 |---|---|
@@ -55,3 +55,17 @@ sanitized contract fixtures. See `docs/KNOWN_LIMITS.md`.
 Models are pinned by revision + sha256 in `scripts/model_manifest.json`, downloaded into the
 gitignored `.cache/models/`, and never committed. The shipped default answer mode was chosen by
 measurement against a BM25 baseline — see `docs/evidence/S0/model_selection.md` for the numbers.
+
+## Conversation mode (round 2, issue #110)
+
+In the web UI (`folderchat serve`) asking is a **chat thread**: follow-ups like
+"and what about the 2024 one?" are understood in context — rewritten into a standalone question
+BEFORE retrieval (both answer modes), always shown as "Interpreted as" — and every turn keeps
+its citations. The per-chat memory is **transient by design**: it lives in the server process
+plus a short-lived spool for refresh/crash recovery only, and is wiped on conversation end, on
+server shutdown, and by a TTL sweeper for abandoned sessions — nothing survives permanently
+(negative-proven in `docs/evidence/R2-conv/`). Follow-up resolution accuracy and the SLM's
+own conversational capability are **measured** on the committed multi-turn eval set
+(`fixtures/conv_eval.jsonl`) and published in `docs/evidence/R2-conv/eval/conv_eval.json`,
+whatever the numbers are; the deterministic resolver ships by default and an SLM-assisted
+rewrite is enabled only if it wins the recorded ship rule (`config/conversation.yaml`).

@@ -1,0 +1,11 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6667.84it/s]
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = self._model.get_sentence_embedding_dimension()
+[conv-eval] deterministic resolution accuracy: 1.000 (15/15)
+[conv-eval] retrieval contrast (gold-file recall@8): raw follow-up 0.846 vs resolved 1.000; context-decisive items: ['cv09', 'cv11']
+[conv-eval] SLM-assisted rewrite accuracy: 0.067 (deterministic 1.000)
+[conv-eval] SLM conversational (real path, 12 items): gold surfaced 6, not_found 3 — published as measured
+[conv-eval] ship rule: deterministic resolver ships; the SLM rewrite numbers are published
+[conv-eval] bounded window: 6 turns x 500 chars = 1512 tokens worst-case (budget 3064)
+[conv-eval] evidence -> /opt/data/workspace/smll/projects/folderchat/docs/evidence/R2-conv/eval/conv_eval.json
+EVAL-EXIT=0

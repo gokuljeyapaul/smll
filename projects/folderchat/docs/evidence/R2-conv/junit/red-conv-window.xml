@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.076" timestamp="2026-12-01T00:42:50.390135+00:00" hostname="093d7639f793"><testcase classname="tests.negative.test_conv_window" name="test_a30_conversational_prompt_fits_the_measured_budget" time="0.034"><failure message="TypeError: AnswerEngine.assemble_prompt() got an unexpected keyword argument 'history'">load_engine = &lt;function load_engine.&lt;locals&gt;._load at 0x7af0a2299d00&gt;
+corpus_path = PosixPath('/opt/data/workspace/smll/projects/folderchat/fixtures/corpus')
+
+    def test_a30_conversational_prompt_fits_the_measured_budget(load_engine, corpus_path):
+        engine = load_engine()
+        from folderchat.config import load_limits
+    
+        limits = load_limits()
+        passages = [
+            {"chunk_id": 1, "file": "travel_policy_2026.md", "page": 1, "heading": "",
+             "text": "Reimbursement for travel expenses is capped at $500 per trip. " * 40},
+        ] * limits.prompt_source_count
+        history = _history(24, 4000)  # far more than the window allows
+&gt;       assembled = engine.assemble_prompt("What is the travel reimbursement limit?",
+                                            passages, history=history)
+E       TypeError: AnswerEngine.assemble_prompt() got an unexpected keyword argument 'history'
+
+tests/negative/test_conv_window.py:27: TypeError</failure></testcase><testcase classname="tests.negative.test_conv_window" name="test_a30_window_drops_oldest_turns_first_and_keeps_the_question" time="0.001"><failure message="TypeError: AnswerEngine.assemble_prompt() got an unexpected keyword argument 'history'">load_engine = &lt;function load_engine.&lt;locals&gt;._load at 0x7af0a2597a60&gt;
+
+    def test_a30_window_drops_oldest_turns_first_and_keeps_the_question(load_engine):
+        """A tiny context forces the window to shrink: the current question always
+        survives and turns are dropped oldest-first (never mid-turn)."""
+        engine = load_engine(reserved_answer_tokens=64, n_ctx=256)
+        history = _history(30, 50)
+&gt;       assembled = engine.assemble_prompt("What is the travel reimbursement limit?",
+                                           [{"chunk_id": 1, "file": "a.md", "page": 1,
+                                             "heading": "", "text": "x " * 50}],
+                                           history=history)
+E       TypeError: AnswerEngine.assemble_prompt() got an unexpected keyword argument 'history'
+
+tests/negative/test_conv_window.py:48: TypeError</failure></testcase></testsuite></testsuites>

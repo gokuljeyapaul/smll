@@ -17,3 +17,14 @@ prompt_source_count: 5
 answer_max_tokens: 1024
 answer_timeout_s: 300
 reserved_answer_tokens: 1024
+# R2 conversation mode (issue #110) — transient per-chat state. The window
+# bounds the SLM conversation context (last N turns, each capped); the TTL is
+# how long an abandoned conversation survives before the sweeper wipes it;
+# max_sessions bounds in-memory chats (the least-recently-active is wiped).
+# The worst-case window is measured with the model's own tokenizer and
+# recorded in docs/evidence/R2-conv/eval/conv_eval.json (it must fit the
+# prompt budget with the answer budget reserved — A30).
+conv_window_turns: 6
+conv_turn_max_chars: 500
+conv_ttl_s: 3600
+conv_max_sessions: 16

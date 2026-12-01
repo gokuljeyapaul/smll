@@ -133,11 +133,17 @@ def main() -> int:
 
         # the ACME shared file is answerable BEFORE the unshare
         page.goto(BASE + "/")
+        # R2 thread UI: turns append and a navigation restores the thread from
+        # the transient spool — wait for THIS ask's own turn and scope the
+        # read to it (#final ids repeat per turn)
+        before_count = page.locator("#answer-area > .turn").count()
         page.fill("#question", QUESTION_ACME)
         page.select_option("#mode", "passages")
         page.click("#ask-btn")
-        page.wait_for_selector("#final .share-text", timeout=240_000)
-        before = page.inner_text("#answer-area")
+        page.wait_for_selector(
+            f"#answer-area > .turn:nth-child({before_count + 1}) .result-block",
+            timeout=240_000)
+        before = page.locator("#answer-area > .turn").nth(before_count).inner_text()
         assert "acme_msa" in before, "precondition: the shared file is answerable"
         page.screenshot(path=str(OUT / "unshare-before-cited.png"), full_page=True)
 
@@ -155,11 +161,14 @@ def main() -> int:
         assert "acme_msa" not in after_sources
 
         page.goto(BASE + "/")
+        after_count = page.locator("#answer-area > .turn").count()
         page.fill("#question", QUESTION_ACME)
         page.select_option("#mode", "passages")
         page.click("#ask-btn")
-        page.wait_for_selector("#final .share-text", timeout=240_000)
-        after = page.inner_text("#answer-area")
+        page.wait_for_selector(
+            f"#answer-area > .turn:nth-child({after_count + 1}) .result-block",
+            timeout=240_000)
+        after = page.locator("#answer-area > .turn").nth(after_count).inner_text()
         assert "acme_msa" not in after, "the unshared file must never be cited again"
         page.screenshot(path=str(OUT / "unshare-after-never-cited.png"), full_page=True)
         print("[unshare] purged on sync, never cited again")

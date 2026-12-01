@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="1" tests="3" time="442.229" timestamp="2026-12-01T00:43:57.167716+00:00" hostname="093d7639f793"><testcase classname="tests.e2e.web.test_conv_ui" name="test_a28_thread_two_turns_resolve_cite_and_open_source" time="261.386"><failure message="playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 180000ms exceeded.&#10;Call log:&#10;  - waiting for locator(&quot;#answer-area &gt; .turn:nth-child(1) .result-block&quot;) to be visible">localhost_server_factory = &lt;function localhost_server_factory.&lt;locals&gt;.get at 0x7df1e4c82160&gt;
+pw_browser = &lt;Browser type=&lt;BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome&gt; version=159.0.8154.6&gt;
+
+    def test_a28_thread_two_turns_resolve_cite_and_open_source(localhost_server_factory, pw_browser):
+        srv = localhost_server_factory()
+        context, page = make_page(pw_browser, srv.base, (1280, 800), grant_clipboard=True)
+        try:
+&gt;           turn1 = _ask_turn(page, Q1)
+                    ^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_conv_ui.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/e2e/web/test_conv_ui.py:31: in _ask_turn
+    page.wait_for_selector(f"#answer-area &gt; .turn:nth-child({before + 1}) .result-block",
+.venv/lib/python3.13/site-packages/playwright/sync_api/_generated.py:21403: in wait_for_selector
+    self._sync(
+.venv/lib/python3.13/site-packages/playwright/_impl/page.py:464: in wait_for_selector
+    return await self._main_frame.wait_for_selector(
+.venv/lib/python3.13/site-packages/playwright/_impl/frame.py:418: in wait_for_selector
+    result = await self._channel.waitForSelector(
+.venv/lib/python3.13/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.13/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;playwright._impl.utils.zones.Zone object at 0x7df1e45fd4f0&gt;
+func = &lt;function ChannelOwner._wrap_api_call.&lt;locals&gt;.finish.&lt;locals&gt;.&lt;lambda&gt; at 0x7df1e449dda0&gt;
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -&gt; R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+&gt;           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 180000ms exceeded.
+E           Call log:
+E             - waiting for locator("#answer-area &gt; .turn:nth-child(1) .result-block") to be visible
+
+.venv/lib/python3.13/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError</failure></testcase><testcase classname="tests.e2e.web.test_conv_ui" name="test_a28_refresh_restores_thread_and_end_wipes" time="180.180"><failure message="playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 180000ms exceeded.&#10;Call log:&#10;  - waiting for locator(&quot;#answer-area &gt; .turn:nth-child(1) .result-block&quot;) to be visible">localhost_server_factory = &lt;function localhost_server_factory.&lt;locals&gt;.get at 0x7df1e4c82160&gt;
+pw_browser = &lt;Browser type=&lt;BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome&gt; version=159.0.8154.6&gt;
+
+    def test_a28_refresh_restores_thread_and_end_wipes(localhost_server_factory, pw_browser):
+        srv = localhost_server_factory()
+        context, page = make_page(pw_browser, srv.base, (390, 844))
+        try:
+&gt;           _ask_turn(page, Q1)
+
+tests/e2e/web/test_conv_ui.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/e2e/web/test_conv_ui.py:31: in _ask_turn
+    page.wait_for_selector(f"#answer-area &gt; .turn:nth-child({before + 1}) .result-block",
+.venv/lib/python3.13/site-packages/playwright/sync_api/_generated.py:21403: in wait_for_selector
+    self._sync(
+.venv/lib/python3.13/site-packages/playwright/_impl/page.py:464: in wait_for_selector
+    return await self._main_frame.wait_for_selector(
+.venv/lib/python3.13/site-packages/playwright/_impl/frame.py:418: in wait_for_selector
+    result = await self._channel.waitForSelector(
+.venv/lib/python3.13/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.13/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;playwright._impl.utils.zones.Zone object at 0x7df1e402d950&gt;
+func = &lt;function ChannelOwner._wrap_api_call.&lt;locals&gt;.finish.&lt;locals&gt;.&lt;lambda&gt; at 0x7df1e44cf1a0&gt;
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -&gt; R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+&gt;           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 180000ms exceeded.
+E           Call log:
+E             - waiting for locator("#answer-area &gt; .turn:nth-child(1) .result-block") to be visible
+
+.venv/lib/python3.13/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError</failure></testcase><testcase classname="tests.e2e.web.test_conv_ui" name="test_a28_owner_desktop_screenshots" time="0.311"><skipped type="pytest.skip" message="O05 screenshots are captured by the final evidence run (FOLDERCHAT_CONV_OWNER_DIR)">/opt/data/workspace/smll/projects/folderchat/tests/e2e/web/test_conv_ui.py:108: O05 screenshots are captured by the final evidence run (FOLDERCHAT_CONV_OWNER_DIR)</skipped></testcase></testsuite></testsuites>

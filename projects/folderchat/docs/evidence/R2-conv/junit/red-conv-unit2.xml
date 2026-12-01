@@ -1,0 +1,462 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="20" skipped="0" tests="20" time="0.202" timestamp="2026-12-01T00:51:34.966932+00:00" hostname="093d7639f793"><testcase classname="tests.unit.test_conversation" name="test_resolver_reproduces_the_committed_eval_contract_exactly" time="0.001"><failure message="Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'">def _resolver():
+        try:
+&gt;           from folderchat.conversation import resolve_followup
+E           ModuleNotFoundError: No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:33: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+    def test_resolver_reproduces_the_committed_eval_contract_exactly():
+        """Every fixture item's gold rewrite is the deterministic contract: the
+        committed eval set is the executable spec of the resolver."""
+&gt;       resolve = _resolver()
+                  ^^^^^^^^^^^
+
+tests/unit/test_conversation.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_conversation.py:35: in _resolver
+    _fail_missing(exc)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exc = ModuleNotFoundError("No module named 'folderchat.conversation'")
+
+    def _fail_missing(exc: Exception) -&gt; None:
+&gt;       pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+E       Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:28: Failed</failure></testcase><testcase classname="tests.unit.test_conversation" name="test_resolver_marks_passthrough_for_standalone_and_context_free" time="0.000"><failure message="Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'">def _resolver():
+        try:
+&gt;           from folderchat.conversation import resolve_followup
+E           ModuleNotFoundError: No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:33: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+    def test_resolver_marks_passthrough_for_standalone_and_context_free():
+&gt;       resolve = _resolver()
+                  ^^^^^^^^^^^
+
+tests/unit/test_conversation.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_conversation.py:35: in _resolver
+    _fail_missing(exc)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exc = ModuleNotFoundError("No module named 'folderchat.conversation'")
+
+    def _fail_missing(exc: Exception) -&gt; None:
+&gt;       pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+E       Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:28: Failed</failure></testcase><testcase classname="tests.unit.test_conversation" name="test_resolver_resolves_pronoun_ellipsis_and_relative_time" time="0.000"><failure message="Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'">def _resolver():
+        try:
+&gt;           from folderchat.conversation import resolve_followup
+E           ModuleNotFoundError: No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:33: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+    def test_resolver_resolves_pronoun_ellipsis_and_relative_time():
+&gt;       resolve = _resolver()
+                  ^^^^^^^^^^^
+
+tests/unit/test_conversation.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_conversation.py:35: in _resolver
+    _fail_missing(exc)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exc = ModuleNotFoundError("No module named 'folderchat.conversation'")
+
+    def _fail_missing(exc: Exception) -&gt; None:
+&gt;       pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+E       Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:28: Failed</failure></testcase><testcase classname="tests.unit.test_conversation" name="test_resolver_uses_only_user_turns_never_assistant_or_document_text" time="0.000"><failure message="Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'">def _resolver():
+        try:
+&gt;           from folderchat.conversation import resolve_followup
+E           ModuleNotFoundError: No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:33: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+    def test_resolver_uses_only_user_turns_never_assistant_or_document_text():
+        """The injection posture (A27/A07): the rewrite composes ONLY the user's
+        own turns; assistant answers quote untrusted document text and must never
+        leak into the resolved question."""
+&gt;       resolve = _resolver()
+                  ^^^^^^^^^^^
+
+tests/unit/test_conversation.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_conversation.py:35: in _resolver
+    _fail_missing(exc)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exc = ModuleNotFoundError("No module named 'folderchat.conversation'")
+
+    def _fail_missing(exc: Exception) -&gt; None:
+&gt;       pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+E       Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:28: Failed</failure></testcase><testcase classname="tests.unit.test_conversation" name="test_resolver_resolution_is_chained_via_stored_standalone_forms" time="0.000"><failure message="Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'">def _resolver():
+        try:
+&gt;           from folderchat.conversation import resolve_followup
+E           ModuleNotFoundError: No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:33: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+    def test_resolver_resolution_is_chained_via_stored_standalone_forms():
+        """A follow-up resolves against the LAST user turn's standalone form, so
+        multi-turn chains compose (cv10: the second question is the context)."""
+&gt;       resolve = _resolver()
+                  ^^^^^^^^^^^
+
+tests/unit/test_conversation.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_conversation.py:35: in _resolver
+    _fail_missing(exc)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exc = ModuleNotFoundError("No module named 'folderchat.conversation'")
+
+    def _fail_missing(exc: Exception) -&gt; None:
+&gt;       pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+E       Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:28: Failed</failure></testcase><testcase classname="tests.unit.test_conversation" name="test_store_lifecycle_spools_then_end_wipes_every_trace" time="0.003"><failure message="Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_lifecycle_spools_th0')
+kw = {}
+
+    def _store(data_dir, **kw) -&gt; object:
+        try:
+&gt;           from folderchat.conversation import ConversationStore
+E           ModuleNotFoundError: No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:49: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_lifecycle_spools_th0')
+
+    def test_store_lifecycle_spools_then_end_wipes_every_trace(tmp_path):
+&gt;       store = _store(tmp_path)
+                ^^^^^^^^^^^^^^^^
+
+tests/unit/test_conversation.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_conversation.py:51: in _store
+    _fail_missing(exc)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exc = ModuleNotFoundError("No module named 'folderchat.conversation'")
+
+    def _fail_missing(exc: Exception) -&gt; None:
+&gt;       pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+E       Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:28: Failed</failure></testcase><testcase classname="tests.unit.test_conversation" name="test_store_recovers_the_thread_from_the_spool" time="0.001"><failure message="Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_recovers_the_thread0')
+kw = {}
+
+    def _store(data_dir, **kw) -&gt; object:
+        try:
+&gt;           from folderchat.conversation import ConversationStore
+E           ModuleNotFoundError: No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:49: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_recovers_the_thread0')
+
+    def test_store_recovers_the_thread_from_the_spool(tmp_path):
+        """Refresh/crash recovery ONLY: a new store over the same data dir reloads
+        the thread from the jsonl spool."""
+&gt;       store = _store(tmp_path)
+                ^^^^^^^^^^^^^^^^
+
+tests/unit/test_conversation.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_conversation.py:51: in _store
+    _fail_missing(exc)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exc = ModuleNotFoundError("No module named 'folderchat.conversation'")
+
+    def _fail_missing(exc: Exception) -&gt; None:
+&gt;       pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+E       Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:28: Failed</failure></testcase><testcase classname="tests.unit.test_conversation" name="test_store_ttl_sweep_wipes_idle_sessions_and_seeded_residue" time="0.001"><failure message="Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_ttl_sweep_wipes_idl0')
+kw = {'ttl_s': 0.2}
+
+    def _store(data_dir, **kw) -&gt; object:
+        try:
+&gt;           from folderchat.conversation import ConversationStore
+E           ModuleNotFoundError: No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:49: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_ttl_sweep_wipes_idl0')
+
+    def test_store_ttl_sweep_wipes_idle_sessions_and_seeded_residue(tmp_path):
+&gt;       store = _store(tmp_path, ttl_s=0.2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_conversation.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_conversation.py:51: in _store
+    _fail_missing(exc)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exc = ModuleNotFoundError("No module named 'folderchat.conversation'")
+
+    def _fail_missing(exc: Exception) -&gt; None:
+&gt;       pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+E       Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:28: Failed</failure></testcase><testcase classname="tests.unit.test_conversation" name="test_store_wipe_all_clears_memory_and_spool" time="0.001"><failure message="Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_wipe_all_clears_mem0')
+kw = {}
+
+    def _store(data_dir, **kw) -&gt; object:
+        try:
+&gt;           from folderchat.conversation import ConversationStore
+E           ModuleNotFoundError: No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:49: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_wipe_all_clears_mem0')
+
+    def test_store_wipe_all_clears_memory_and_spool(tmp_path):
+        """Shutdown / reset semantics (A29): everything goes at once."""
+&gt;       store = _store(tmp_path)
+                ^^^^^^^^^^^^^^^^
+
+tests/unit/test_conversation.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_conversation.py:51: in _store
+    _fail_missing(exc)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exc = ModuleNotFoundError("No module named 'folderchat.conversation'")
+
+    def _fail_missing(exc: Exception) -&gt; None:
+&gt;       pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+E       Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:28: Failed</failure></testcase><testcase classname="tests.unit.test_conversation" name="test_store_evicts_oldest_session_beyond_the_cap" time="0.001"><failure message="Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_evicts_oldest_sessi0')
+kw = {'max_sessions': 2}
+
+    def _store(data_dir, **kw) -&gt; object:
+        try:
+&gt;           from folderchat.conversation import ConversationStore
+E           ModuleNotFoundError: No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:49: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_evicts_oldest_sessi0')
+
+    def test_store_evicts_oldest_session_beyond_the_cap(tmp_path):
+        """Bounded memory: the least-recently-active session is fully wiped
+        (memory + spool) when the cap is exceeded."""
+&gt;       store = _store(tmp_path, max_sessions=2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_conversation.py:220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_conversation.py:51: in _store
+    _fail_missing(exc)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exc = ModuleNotFoundError("No module named 'folderchat.conversation'")
+
+    def _fail_missing(exc: Exception) -&gt; None:
+&gt;       pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+E       Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:28: Failed</failure></testcase><testcase classname="tests.unit.test_conversation" name="test_store_append_is_idempotent_per_nonce" time="0.001"><failure message="Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_append_is_idempoten0')
+kw = {}
+
+    def _store(data_dir, **kw) -&gt; object:
+        try:
+&gt;           from folderchat.conversation import ConversationStore
+E           ModuleNotFoundError: No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:49: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_append_is_idempoten0')
+
+    def test_store_append_is_idempotent_per_nonce(tmp_path):
+        """A browser EventSource reconnect re-runs the stream and the done path
+        fires twice; the nonce makes the turn append idempotent — no doubled
+        turns in the thread or the spool (the S1 reconnect-storm lesson)."""
+&gt;       store = _store(tmp_path)
+                ^^^^^^^^^^^^^^^^
+
+tests/unit/test_conversation.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_conversation.py:51: in _store
+    _fail_missing(exc)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exc = ModuleNotFoundError("No module named 'folderchat.conversation'")
+
+    def _fail_missing(exc: Exception) -&gt; None:
+&gt;       pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+E       Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:28: Failed</failure></testcase><testcase classname="tests.unit.test_conversation" name="test_store_caps_turn_text_and_bounded_window" time="0.001"><failure message="Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_caps_turn_text_and_0')
+kw = {'window_turns': 4, 'turn_max_chars': 120}
+
+    def _store(data_dir, **kw) -&gt; object:
+        try:
+&gt;           from folderchat.conversation import ConversationStore
+E           ModuleNotFoundError: No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:49: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_store_caps_turn_text_and_0')
+
+    def test_store_caps_turn_text_and_bounded_window(tmp_path):
+        """A30: the SLM window is bounded — last N turns, each capped, and the
+        stored turn text is capped at the configured maximum."""
+&gt;       store = _store(tmp_path, window_turns=4, turn_max_chars=120)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_conversation.py:255: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_conversation.py:51: in _store
+    _fail_missing(exc)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exc = ModuleNotFoundError("No module named 'folderchat.conversation'")
+
+    def _fail_missing(exc: Exception) -&gt; None:
+&gt;       pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+E       Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'
+
+tests/unit/test_conversation.py:28: Failed</failure></testcase><testcase classname="tests.unit.test_conversation" name="test_conv_limits_exist_in_range_and_out_of_range_refused" time="0.014"><failure message="AttributeError: 'Limits' object has no attribute 'conv_window_turns'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_conv_limits_exist_in_rang0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x76c83a716060&gt;
+
+    def test_conv_limits_exist_in_range_and_out_of_range_refused(tmp_path, monkeypatch):
+        from folderchat.config import ConfigError, load_limits
+    
+        limits = load_limits()
+        for key in ("conv_window_turns", "conv_turn_max_chars", "conv_ttl_s", "conv_max_sessions"):
+&gt;           assert getattr(limits, key) &gt; 0, f"{key} must exist and be positive"
+                   ^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Limits' object has no attribute 'conv_window_turns'
+
+tests/unit/test_conversation.py:278: AttributeError</failure></testcase><testcase classname="tests.unit.test_conversation" name="test_conversation_config_slm_rewrite_ship_rule_gate" time="0.001"><failure message="ImportError: cannot import name 'load_conversation' from 'folderchat.config' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/config.py)">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-4/test_conversation_config_slm_r0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x76c83a330d60&gt;
+
+    def test_conversation_config_slm_rewrite_ship_rule_gate(tmp_path, monkeypatch):
+        """The deterministic resolver ships by default; an SLM-assisted rewrite is
+        enabled ONLY with a recorded passing eval — the honest-measurement gate
+        (a configured value the model has not passed its eval for is refused)."""
+&gt;       from folderchat.config import ConfigError, load_conversation
+E       ImportError: cannot import name 'load_conversation' from 'folderchat.config' (/opt/data/workspace/smll/projects/folderchat/src/folderchat/config.py)
+
+tests/unit/test_conversation.py:295: ImportError</failure></testcase><testcase classname="tests.unit.test_conv_eval_evidence" name="test_committed_deterministic_resolution_reproduces_on_this_tree" time="0.000"><failure message="Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'">def test_committed_deterministic_resolution_reproduces_on_this_tree():
+        try:
+&gt;           from folderchat.conversation import Turn, resolve_followup
+E           ModuleNotFoundError: No module named 'folderchat.conversation'
+
+tests/unit/test_conv_eval_evidence.py:34: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+    def test_committed_deterministic_resolution_reproduces_on_this_tree():
+        try:
+            from folderchat.conversation import Turn, resolve_followup
+        except ModuleNotFoundError as exc:
+&gt;           pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+E           Failed: the conversation behaviour is missing (R2/issue #110 not implemented): No module named 'folderchat.conversation'
+
+tests/unit/test_conv_eval_evidence.py:36: Failed</failure></testcase><testcase classname="tests.unit.test_conv_eval_evidence" name="test_committed_eval_publishes_slm_numbers_whatever_they_are" time="0.000"><failure message="Failed: the conversation eval evidence is not committed: /opt/data/workspace/smll/projects/folderchat/tests/docs/evidence/R2-conv/eval/conv_eval.json — follow-up resolution must be MEASURED and published (A27)">def test_committed_eval_publishes_slm_numbers_whatever_they_are():
+&gt;       doc = _doc()
+              ^^^^^^
+
+tests/unit/test_conv_eval_evidence.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _doc() -&gt; dict:
+        if not EVIDENCE.is_file():
+&gt;           pytest.fail(f"the conversation eval evidence is not committed: {EVIDENCE} — "
+                        "follow-up resolution must be MEASURED and published (A27)")
+E           Failed: the conversation eval evidence is not committed: /opt/data/workspace/smll/projects/folderchat/tests/docs/evidence/R2-conv/eval/conv_eval.json — follow-up resolution must be MEASURED and published (A27)
+
+tests/unit/test_conv_eval_evidence.py:21: Failed</failure></testcase><testcase classname="tests.unit.test_conv_eval_evidence" name="test_committed_ship_rule_agrees_with_its_own_numbers" time="0.000"><failure message="Failed: the conversation eval evidence is not committed: /opt/data/workspace/smll/projects/folderchat/tests/docs/evidence/R2-conv/eval/conv_eval.json — follow-up resolution must be MEASURED and published (A27)">def test_committed_ship_rule_agrees_with_its_own_numbers():
+&gt;       doc = _doc()
+              ^^^^^^
+
+tests/unit/test_conv_eval_evidence.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _doc() -&gt; dict:
+        if not EVIDENCE.is_file():
+&gt;           pytest.fail(f"the conversation eval evidence is not committed: {EVIDENCE} — "
+                        "follow-up resolution must be MEASURED and published (A27)")
+E           Failed: the conversation eval evidence is not committed: /opt/data/workspace/smll/projects/folderchat/tests/docs/evidence/R2-conv/eval/conv_eval.json — follow-up resolution must be MEASURED and published (A27)
+
+tests/unit/test_conv_eval_evidence.py:21: Failed</failure></testcase><testcase classname="tests.unit.test_conv_eval_evidence" name="test_committed_eval_records_the_bounded_window_measurement" time="0.000"><failure message="Failed: the conversation eval evidence is not committed: /opt/data/workspace/smll/projects/folderchat/tests/docs/evidence/R2-conv/eval/conv_eval.json — follow-up resolution must be MEASURED and published (A27)">def test_committed_eval_records_the_bounded_window_measurement():
+        from folderchat.config import load_limits
+    
+&gt;       doc = _doc()
+              ^^^^^^
+
+tests/unit/test_conv_eval_evidence.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _doc() -&gt; dict:
+        if not EVIDENCE.is_file():
+&gt;           pytest.fail(f"the conversation eval evidence is not committed: {EVIDENCE} — "
+                        "follow-up resolution must be MEASURED and published (A27)")
+E           Failed: the conversation eval evidence is not committed: /opt/data/workspace/smll/projects/folderchat/tests/docs/evidence/R2-conv/eval/conv_eval.json — follow-up resolution must be MEASURED and published (A27)
+
+tests/unit/test_conv_eval_evidence.py:21: Failed</failure></testcase><testcase classname="tests.negative.test_conv_window" name="test_a30_conversational_prompt_fits_the_measured_budget" time="0.011"><failure message="TypeError: AnswerEngine.assemble_prompt() got an unexpected keyword argument 'history'">load_engine = &lt;function load_engine.&lt;locals&gt;._load at 0x76c83a313a60&gt;
+corpus_path = PosixPath('/opt/data/workspace/smll/projects/folderchat/fixtures/corpus')
+
+    def test_a30_conversational_prompt_fits_the_measured_budget(load_engine, corpus_path):
+        engine = load_engine()
+        from folderchat.config import load_limits
+    
+        limits = load_limits()
+        passages = [
+            {"chunk_id": 1, "file": "travel_policy_2026.md", "page": 1, "heading": "",
+             "text": "Reimbursement for travel expenses is capped at $500 per trip. " * 40},
+        ] * limits.prompt_source_count
+        history = _history(24, 4000)  # far more than the window allows
+&gt;       assembled = engine.assemble_prompt("What is the travel reimbursement limit?",
+                                            passages, history=history)
+E       TypeError: AnswerEngine.assemble_prompt() got an unexpected keyword argument 'history'
+
+tests/negative/test_conv_window.py:27: TypeError</failure></testcase><testcase classname="tests.negative.test_conv_window" name="test_a30_window_drops_oldest_turns_first_and_keeps_the_question" time="0.001"><failure message="TypeError: AnswerEngine.assemble_prompt() got an unexpected keyword argument 'history'">load_engine = &lt;function load_engine.&lt;locals&gt;._load at 0x76c83a2de0c0&gt;
+
+    def test_a30_window_drops_oldest_turns_first_and_keeps_the_question(load_engine):
+        """A tiny context forces the window to shrink: the current question always
+        survives and turns are dropped oldest-first (never mid-turn)."""
+        engine = load_engine(reserved_answer_tokens=64, n_ctx=256)
+        history = _history(30, 120)
+&gt;       assembled = engine.assemble_prompt("What is the travel reimbursement limit?",
+                                           [{"chunk_id": 1, "file": "a.md", "page": 1,
+                                             "heading": "", "text": "x " * 50}],
+                                           history=history)
+E       TypeError: AnswerEngine.assemble_prompt() got an unexpected keyword argument 'history'
+
+tests/negative/test_conv_window.py:48: TypeError</failure></testcase></testsuite></testsuites>

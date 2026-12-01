@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="9" time="66.264" timestamp="2026-12-01T00:51:36.047814+00:00" hostname="093d7639f793"><testcase classname="tests.integration.test_conv_http" name="test_ask_starts_a_conversation_and_completes_a_turn" time="62.309"><failure message="AssertionError: the ask response must carry the conversation id:&#10;  &lt;div hx-ext=&quot;sse&quot; sse-connect=&quot;/ask/stream?q=What%20is%20the%20travel%20reimbursement%20limit%3F&amp;amp;mode=passages&quot;&gt;&lt;p id=&quot;status&quot; class=&quot;status&quot; sse-swap=&quot;status&quot;&gt;Asking&amp;hellip;&lt;/p&gt;&lt;div id=&quot;answer-tokens&quot; class=&quot;answer-tokens&quot; sse-swap=&quot;token&quot; hx-swap=&quot;beforeend&quot;&gt;&lt;/div&gt;&lt;ul id=&quot;key-sentences&quot; class=&quot;key-sentences&quot; sse-swap=&quot;keysentence&quot; hx-swap=&quot;beforeend&quot;&gt;&lt;/ul&gt;&lt;div id=&quot;passages&quot; sse-swap=&quot;passage&#10;[+1 more line; full report in element text]">web_server = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x70a6a65b3230&gt;
+
+    def test_ask_starts_a_conversation_and_completes_a_turn(web_server):
+        status, body = _ask(web_server, Q1)
+        assert status == 200, body[:400]
+&gt;       cid = _cid(body)
+              ^^^^^^^^^^
+
+tests/integration/test_conv_http.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = '&lt;div hx-ext="sse" sse-connect="/ask/stream?q=What%20is%20the%20travel%20reimbursement%20limit%3F&amp;amp;mode=passages"&gt;&lt;...ss="notice" sse-swap="notice" hx-swap="innerHTML"&gt;&lt;/p&gt;&lt;div id="final" sse-swap="done" hx-swap="innerHTML"&gt;&lt;/div&gt;&lt;/div&gt;'
+
+    def _cid(body: str) -&gt; str:
+        marker = 'data-new-cid="'
+&gt;       assert marker in body, f"the ask response must carry the conversation id:\n{body[:400]}"
+E       AssertionError: the ask response must carry the conversation id:
+E         &lt;div hx-ext="sse" sse-connect="/ask/stream?q=What%20is%20the%20travel%20reimbursement%20limit%3F&amp;amp;mode=passages"&gt;&lt;p id="status" class="status" sse-swap="status"&gt;Asking&amp;hellip;&lt;/p&gt;&lt;div id="answer-tokens" class="answer-tokens" sse-swap="token" hx-swap="beforeend"&gt;&lt;/div&gt;&lt;ul id="key-sentences" class="key-sentences" sse-swap="keysentence" hx-swap="beforeend"&gt;&lt;/ul&gt;&lt;div id="passages" sse-swap="passage
+E       assert 'data-new-cid="' in '&lt;div hx-ext="sse" sse-connect="/ask/stream?q=What%20is%20the%20travel%20reimbursement%20limit%3F&amp;amp;mode=passages"&gt;&lt;...ss="notice" sse-swap="notice" hx-swap="innerHTML"&gt;&lt;/p&gt;&lt;div id="final" sse-swap="done" hx-swap="innerHTML"&gt;&lt;/div&gt;&lt;/div&gt;'
+
+tests/integration/test_conv_http.py:59: AssertionError</failure></testcase><testcase classname="tests.integration.test_conv_http" name="test_followup_resolves_before_retrieval_in_both_modes" time="0.004"><failure message="AssertionError: the ask response must carry the conversation id:&#10;  &lt;div hx-ext=&quot;sse&quot; sse-connect=&quot;/ask/stream?q=What%20is%20the%20travel%20reimbursement%20limit%3F&amp;amp;mode=passages&quot;&gt;&lt;p id=&quot;status&quot; class=&quot;status&quot; sse-swap=&quot;status&quot;&gt;Asking&amp;hellip;&lt;/p&gt;&lt;div id=&quot;answer-tokens&quot; class=&quot;answer-tokens&quot; sse-swap=&quot;token&quot; hx-swap=&quot;beforeend&quot;&gt;&lt;/div&gt;&lt;ul id=&quot;key-sentences&quot; class=&quot;key-sentences&quot; sse-swap=&quot;keysentence&quot; hx-swap=&quot;beforeend&quot;&gt;&lt;/ul&gt;&lt;div id=&quot;passages&quot; sse-swap=&quot;passage&#10;[+1 more line; full report in element text]">web_server = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x70a6a65b3230&gt;
+
+    def test_followup_resolves_before_retrieval_in_both_modes(web_server):
+        """A27: the follow-up is rewritten into a standalone question BEFORE
+        retrieval — for the passages default AND the SLM opt-in (the stream URL
+        carries the resolved question in both modes), and the resolved retrieval
+        cites the 2024 archived policy."""
+        # turn 1 establishes the context
+        status, body = _ask(web_server, Q1)
+&gt;       cid = _cid(body)
+              ^^^^^^^^^^
+
+tests/integration/test_conv_http.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = '&lt;div hx-ext="sse" sse-connect="/ask/stream?q=What%20is%20the%20travel%20reimbursement%20limit%3F&amp;amp;mode=passages"&gt;&lt;...ss="notice" sse-swap="notice" hx-swap="innerHTML"&gt;&lt;/p&gt;&lt;div id="final" sse-swap="done" hx-swap="innerHTML"&gt;&lt;/div&gt;&lt;/div&gt;'
+
+    def _cid(body: str) -&gt; str:
+        marker = 'data-new-cid="'
+&gt;       assert marker in body, f"the ask response must carry the conversation id:\n{body[:400]}"
+E       AssertionError: the ask response must carry the conversation id:
+E         &lt;div hx-ext="sse" sse-connect="/ask/stream?q=What%20is%20the%20travel%20reimbursement%20limit%3F&amp;amp;mode=passages"&gt;&lt;p id="status" class="status" sse-swap="status"&gt;Asking&amp;hellip;&lt;/p&gt;&lt;div id="answer-tokens" class="answer-tokens" sse-swap="token" hx-swap="beforeend"&gt;&lt;/div&gt;&lt;ul id="key-sentences" class="key-sentences" sse-swap="keysentence" hx-swap="beforeend"&gt;&lt;/ul&gt;&lt;div id="passages" sse-swap="passage
+E       assert 'data-new-cid="' in '&lt;div hx-ext="sse" sse-connect="/ask/stream?q=What%20is%20the%20travel%20reimbursement%20limit%3F&amp;amp;mode=passages"&gt;&lt;...ss="notice" sse-swap="notice" hx-swap="innerHTML"&gt;&lt;/p&gt;&lt;div id="final" sse-swap="done" hx-swap="innerHTML"&gt;&lt;/div&gt;&lt;/div&gt;'
+
+tests/integration/test_conv_http.py:59: AssertionError</failure></testcase><testcase classname="tests.integration.test_conv_http" name="test_refresh_restores_the_thread_from_the_spool" time="0.003"><failure message="AssertionError: the ask response must carry the conversation id:&#10;  &lt;div hx-ext=&quot;sse&quot; sse-connect=&quot;/ask/stream?q=How%20much%20is%20the%20domestic%20per%20diem%3F&amp;amp;mode=passages&quot;&gt;&lt;p id=&quot;status&quot; class=&quot;status&quot; sse-swap=&quot;status&quot;&gt;Asking&amp;hellip;&lt;/p&gt;&lt;div id=&quot;answer-tokens&quot; class=&quot;answer-tokens&quot; sse-swap=&quot;token&quot; hx-swap=&quot;beforeend&quot;&gt;&lt;/div&gt;&lt;ul id=&quot;key-sentences&quot; class=&quot;key-sentences&quot; sse-swap=&quot;keysentence&quot; hx-swap=&quot;beforeend&quot;&gt;&lt;/ul&gt;&lt;div id=&quot;passages&quot; sse-swap=&quot;passage&quot; h&#10;[+1 more line; full report in element text]">web_server = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x70a6a65b3230&gt;
+
+    def test_refresh_restores_the_thread_from_the_spool(web_server):
+        status, body = _ask(web_server, "How much is the domestic per diem?")
+&gt;       cid = _cid(body)
+              ^^^^^^^^^^
+
+tests/integration/test_conv_http.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = '&lt;div hx-ext="sse" sse-connect="/ask/stream?q=How%20much%20is%20the%20domestic%20per%20diem%3F&amp;amp;mode=passages"&gt;&lt;p i...ss="notice" sse-swap="notice" hx-swap="innerHTML"&gt;&lt;/p&gt;&lt;div id="final" sse-swap="done" hx-swap="innerHTML"&gt;&lt;/div&gt;&lt;/div&gt;'
+
+    def _cid(body: str) -&gt; str:
+        marker = 'data-new-cid="'
+&gt;       assert marker in body, f"the ask response must carry the conversation id:\n{body[:400]}"
+E       AssertionError: the ask response must carry the conversation id:
+E         &lt;div hx-ext="sse" sse-connect="/ask/stream?q=How%20much%20is%20the%20domestic%20per%20diem%3F&amp;amp;mode=passages"&gt;&lt;p id="status" class="status" sse-swap="status"&gt;Asking&amp;hellip;&lt;/p&gt;&lt;div id="answer-tokens" class="answer-tokens" sse-swap="token" hx-swap="beforeend"&gt;&lt;/div&gt;&lt;ul id="key-sentences" class="key-sentences" sse-swap="keysentence" hx-swap="beforeend"&gt;&lt;/ul&gt;&lt;div id="passages" sse-swap="passage" h
+E       assert 'data-new-cid="' in '&lt;div hx-ext="sse" sse-connect="/ask/stream?q=How%20much%20is%20the%20domestic%20per%20diem%3F&amp;amp;mode=passages"&gt;&lt;p i...ss="notice" sse-swap="notice" hx-swap="innerHTML"&gt;&lt;/p&gt;&lt;div id="final" sse-swap="done" hx-swap="innerHTML"&gt;&lt;/div&gt;&lt;/div&gt;'
+
+tests/integration/test_conv_http.py:59: AssertionError</failure></testcase><testcase classname="tests.integration.test_conv_http" name="test_end_conversation_wipes_memory_and_spool" time="0.002"><failure message="AssertionError: the ask response must carry the conversation id:&#10;  &lt;div hx-ext=&quot;sse&quot; sse-connect=&quot;/ask/stream?q=What%20is%20the%20travel%20reimbursement%20limit%3F&amp;amp;mode=passages&quot;&gt;&lt;p id=&quot;status&quot; class=&quot;status&quot; sse-swap=&quot;status&quot;&gt;Asking&amp;hellip;&lt;/p&gt;&lt;div id=&quot;answer-tokens&quot; class=&quot;answer-tokens&quot; sse-swap=&quot;token&quot; hx-swap=&quot;beforeend&quot;&gt;&lt;/div&gt;&lt;ul id=&quot;key-sentences&quot; class=&quot;key-sentences&quot; sse-swap=&quot;keysentence&quot; hx-swap=&quot;beforeend&quot;&gt;&lt;/ul&gt;&lt;div id=&quot;passages&quot; sse-swap=&quot;passage&#10;[+1 more line; full report in element text]">web_server = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x70a6a65b3230&gt;
+
+    def test_end_conversation_wipes_memory_and_spool(web_server):
+        status, body = _ask(web_server, Q1)
+&gt;       cid = _cid(body)
+              ^^^^^^^^^^
+
+tests/integration/test_conv_http.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = '&lt;div hx-ext="sse" sse-connect="/ask/stream?q=What%20is%20the%20travel%20reimbursement%20limit%3F&amp;amp;mode=passages"&gt;&lt;...ss="notice" sse-swap="notice" hx-swap="innerHTML"&gt;&lt;/p&gt;&lt;div id="final" sse-swap="done" hx-swap="innerHTML"&gt;&lt;/div&gt;&lt;/div&gt;'
+
+    def _cid(body: str) -&gt; str:
+        marker = 'data-new-cid="'
+&gt;       assert marker in body, f"the ask response must carry the conversation id:\n{body[:400]}"
+E       AssertionError: the ask response must carry the conversation id:
+E         &lt;div hx-ext="sse" sse-connect="/ask/stream?q=What%20is%20the%20travel%20reimbursement%20limit%3F&amp;amp;mode=passages"&gt;&lt;p id="status" class="status" sse-swap="status"&gt;Asking&amp;hellip;&lt;/p&gt;&lt;div id="answer-tokens" class="answer-tokens" sse-swap="token" hx-swap="beforeend"&gt;&lt;/div&gt;&lt;ul id="key-sentences" class="key-sentences" sse-swap="keysentence" hx-swap="beforeend"&gt;&lt;/ul&gt;&lt;div id="passages" sse-swap="passage
+E       assert 'data-new-cid="' in '&lt;div hx-ext="sse" sse-connect="/ask/stream?q=What%20is%20the%20travel%20reimbursement%20limit%3F&amp;amp;mode=passages"&gt;&lt;...ss="notice" sse-swap="notice" hx-swap="innerHTML"&gt;&lt;/p&gt;&lt;div id="final" sse-swap="done" hx-swap="innerHTML"&gt;&lt;/div&gt;&lt;/div&gt;'
+
+tests/integration/test_conv_http.py:59: AssertionError</failure></testcase><testcase classname="tests.integration.test_conv_http" name="test_clear_all_data_wipes_conversation_sessions" time="0.002"><failure message="AssertionError: the ask response must carry the conversation id:&#10;  &lt;div hx-ext=&quot;sse&quot; sse-connect=&quot;/ask/stream?q=How%20much%20is%20the%20domestic%20per%20diem%3F&amp;amp;mode=passages&quot;&gt;&lt;p id=&quot;status&quot; class=&quot;status&quot; sse-swap=&quot;status&quot;&gt;Asking&amp;hellip;&lt;/p&gt;&lt;div id=&quot;answer-tokens&quot; class=&quot;answer-tokens&quot; sse-swap=&quot;token&quot; hx-swap=&quot;beforeend&quot;&gt;&lt;/div&gt;&lt;ul id=&quot;key-sentences&quot; class=&quot;key-sentences&quot; sse-swap=&quot;keysentence&quot; hx-swap=&quot;beforeend&quot;&gt;&lt;/ul&gt;&lt;div id=&quot;passages&quot; sse-swap=&quot;passage&quot; h&#10;[+1 more line; full report in element text]">web_server = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x70a6a65b3230&gt;
+
+    def test_clear_all_data_wipes_conversation_sessions(web_server):
+        """A29/A23: 'Clear all data' wipes the conversation memory too — the
+        in-process sessions AND the spool (reset removes the whole tmp/ tree)."""
+        status, body = _ask(web_server, "How much is the domestic per diem?")
+&gt;       cid = _cid(body)
+              ^^^^^^^^^^
+
+tests/integration/test_conv_http.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = '&lt;div hx-ext="sse" sse-connect="/ask/stream?q=How%20much%20is%20the%20domestic%20per%20diem%3F&amp;amp;mode=passages"&gt;&lt;p i...ss="notice" sse-swap="notice" hx-swap="innerHTML"&gt;&lt;/p&gt;&lt;div id="final" sse-swap="done" hx-swap="innerHTML"&gt;&lt;/div&gt;&lt;/div&gt;'
+
+    def _cid(body: str) -&gt; str:
+        marker = 'data-new-cid="'
+&gt;       assert marker in body, f"the ask response must carry the conversation id:\n{body[:400]}"
+E       AssertionError: the ask response must carry the conversation id:
+E         &lt;div hx-ext="sse" sse-connect="/ask/stream?q=How%20much%20is%20the%20domestic%20per%20diem%3F&amp;amp;mode=passages"&gt;&lt;p id="status" class="status" sse-swap="status"&gt;Asking&amp;hellip;&lt;/p&gt;&lt;div id="answer-tokens" class="answer-tokens" sse-swap="token" hx-swap="beforeend"&gt;&lt;/div&gt;&lt;ul id="key-sentences" class="key-sentences" sse-swap="keysentence" hx-swap="beforeend"&gt;&lt;/ul&gt;&lt;div id="passages" sse-swap="passage" h
+E       assert 'data-new-cid="' in '&lt;div hx-ext="sse" sse-connect="/ask/stream?q=How%20much%20is%20the%20domestic%20per%20diem%3F&amp;amp;mode=passages"&gt;&lt;p i...ss="notice" sse-swap="notice" hx-swap="innerHTML"&gt;&lt;/p&gt;&lt;div id="final" sse-swap="done" hx-swap="innerHTML"&gt;&lt;/div&gt;&lt;/div&gt;'
+
+tests/integration/test_conv_http.py:59: AssertionError</failure></testcase><testcase classname="tests.integration.test_conv_http" name="test_cli_reset_leaves_no_session_spool_behind" time="0.494"><failure message="AssertionError: folderchat reset must leave no session spool behind (A29)&#10;assert not True&#10; +  where True = exists()&#10; +    where exists = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-5/test_cli_reset_leaves_no_sessi0/data/tmp/sessions/abandoned-session.jsonl').exists">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-5/test_cli_reset_leaves_no_sessi0')
+
+    def test_cli_reset_leaves_no_session_spool_behind(tmp_path):
+        """A29/A23 at the CLI level: `folderchat reset` purges conversation
+        spool files (a seeded residue included) — nothing survives."""
+        data_dir = tmp_path / "data"
+        data_dir.mkdir(parents=True)
+        spool_dir = data_dir / "tmp" / "sessions"
+        spool_dir.mkdir(parents=True)
+        residue = spool_dir / "abandoned-session.jsonl"
+        residue.write_text('{"role": "user", "text": "leftover"}\n', encoding="utf-8")
+        r = cli_run(data_dir, ["reset"])
+        assert r.returncode == 0, r.stderr
+&gt;       assert not residue.exists(), "folderchat reset must leave no session spool behind (A29)"
+E       AssertionError: folderchat reset must leave no session spool behind (A29)
+E       assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-5/test_cli_reset_leaves_no_sessi0/data/tmp/sessions/abandoned-session.jsonl').exists
+
+tests/integration/test_conv_http.py:191: AssertionError</failure></testcase><testcase classname="tests.e2e.test_conv_lifecycle" name="test_server_shutdown_wipes_every_session_spool" time="1.154"><failure message="IndexError: list index out of range">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-5/test_server_shutdown_wipes_eve0')
+
+    def test_server_shutdown_wipes_every_session_spool(tmp_path):
+        """A29 shutdown: a graceful SIGTERM (uvicorn's shutdown path, which runs
+        the registered atexit wipe) must leave NO session spool behind."""
+        data_dir = tmp_path / "data"
+        data_dir.mkdir()
+        srv = start_server(data_dir)
+        try:
+&gt;           cid = _make_conversation(srv)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_conv_lifecycle.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = &lt;tests.helpers.ServerHandle object at 0x70a6a66b0f50&gt;
+question = 'What is the travel reimbursement limit?'
+
+    def _make_conversation(srv, question: str = "What is the travel reimbursement limit?") -&gt; str:
+        import urllib.parse
+    
+        q = urllib.parse.quote(question)
+        status, body, _ = http_get(srv.url(f"/ask?q={q}&amp;mode=passages"))
+        assert status == 200, body[:300]
+&gt;       cid = body.split('data-new-cid="')[1].split('"')[0]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/e2e/test_conv_lifecycle.py:29: IndexError</failure></testcase><testcase classname="tests.e2e.test_conv_lifecycle" name="test_abandoned_session_expires_via_ttl_sweeper" time="1.107"><failure message="AssertionError: &lt;div class=&quot;flash error&quot;&gt;configuration refused: unknown limit: &amp;#x27;conv_ttl_s&amp;#x27;&lt;/div&gt;&#10;assert 500 == 200">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-5/test_abandoned_session_expires0')
+
+    def test_abandoned_session_expires_via_ttl_sweeper(tmp_path):
+        """A29 TTL: a session left idle past its TTL is wiped by the sweeper
+        thread — memory gone, spool file gone, thread no longer restorable."""
+        data_dir = tmp_path / "data"
+        data_dir.mkdir()
+        srv = start_server(data_dir, limits_file=_limits_file(tmp_path, conv_ttl_s=5))
+        try:
+&gt;           cid = _make_conversation(srv)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_conv_lifecycle.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = &lt;tests.helpers.ServerHandle object at 0x70a6a66b1090&gt;
+question = 'What is the travel reimbursement limit?'
+
+    def _make_conversation(srv, question: str = "What is the travel reimbursement limit?") -&gt; str:
+        import urllib.parse
+    
+        q = urllib.parse.quote(question)
+        status, body, _ = http_get(srv.url(f"/ask?q={q}&amp;mode=passages"))
+&gt;       assert status == 200, body[:300]
+E       AssertionError: &lt;div class="flash error"&gt;configuration refused: unknown limit: &amp;#x27;conv_ttl_s&amp;#x27;&lt;/div&gt;
+E       assert 500 == 200
+
+tests/e2e/test_conv_lifecycle.py:28: AssertionError</failure></testcase><testcase classname="tests.e2e.test_conv_lifecycle" name="test_live_session_survives_within_ttl_control" time="1.098"><failure message="AssertionError: &lt;div class=&quot;flash error&quot;&gt;configuration refused: unknown limit: &amp;#x27;conv_ttl_s&amp;#x27;&lt;/div&gt;&#10;assert 500 == 200">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-5/test_live_session_survives_wit0')
+
+    def test_live_session_survives_within_ttl_control(tmp_path):
+        """The control side of the TTL negative: an ACTIVE session inside its TTL
+        keeps its spool (the sweeper must not wipe live conversations)."""
+        data_dir = tmp_path / "data"
+        data_dir.mkdir()
+        srv = start_server(data_dir, limits_file=_limits_file(tmp_path, conv_ttl_s=3600))
+        try:
+&gt;           cid = _make_conversation(srv)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_conv_lifecycle.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = &lt;tests.helpers.ServerHandle object at 0x70a6a66743e0&gt;
+question = 'What is the travel reimbursement limit?'
+
+    def _make_conversation(srv, question: str = "What is the travel reimbursement limit?") -&gt; str:
+        import urllib.parse
+    
+        q = urllib.parse.quote(question)
+        status, body, _ = http_get(srv.url(f"/ask?q={q}&amp;mode=passages"))
+&gt;       assert status == 200, body[:300]
+E       AssertionError: &lt;div class="flash error"&gt;configuration refused: unknown limit: &amp;#x27;conv_ttl_s&amp;#x27;&lt;/div&gt;
+E       assert 500 == 200
+
+tests/e2e/test_conv_lifecycle.py:28: AssertionError</failure></testcase></testsuite></testsuites>

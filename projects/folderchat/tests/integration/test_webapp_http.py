@@ -146,8 +146,14 @@ def test_sources_page_and_remove_folder_purges(web_server, tmp_path):
     assert hashlib.sha256((small / "tiny_note.txt").read_bytes()).hexdigest() == before
     # no copy of any source file in the data dir (D9: only the index lives there)
     allowed = {"index.db", "index.db-wal", "index.db-shm"}
-    strays = [p.name for p in web_server.data_dir.rglob("*")
-              if p.is_file() and p.name not in allowed]
+    strays = [p for p in web_server.data_dir.rglob("*")
+              if p.is_file() and p.name not in allowed
+              # R2 (issue #110): the transient conversation spool
+              # (tmp/sessions/*.jsonl) is a documented app artifact — bounded
+              # conversation text, wiped on end/shutdown/reset/TTL (A29) —
+              # never a copy of a source file; excluded from the stray check
+              # without weakening it: any other file still fails.
+              and not p.relative_to(web_server.data_dir).match("tmp/sessions/*")]
     assert not strays, f"unexpected files in the data dir: {strays}"
 
 

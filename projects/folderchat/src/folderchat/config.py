@@ -54,6 +54,13 @@ LIMIT_RANGES: dict[str, tuple[int | float, int | float]] = {
     # range so a slow-but-capable host is never forced to cut generation off.
     "answer_timeout_s": (5, 3600),
     "reserved_answer_tokens": (128, 2_048),
+    # R2 conversation mode (issue #110): transient per-chat state. Safe ranges:
+    # a window of 0 disables the SLM conversation window; a TTL under 5 s would
+    # kill live conversations; over 24 h would break the transient posture.
+    "conv_window_turns": (0, 20),
+    "conv_turn_max_chars": (100, 4_000),
+    "conv_ttl_s": (5, 86_400),
+    "conv_max_sessions": (1, 64),
 }
 
 
@@ -70,6 +77,10 @@ class Limits:
     answer_max_tokens: int
     answer_timeout_s: int
     reserved_answer_tokens: int
+    conv_window_turns: int
+    conv_turn_max_chars: int
+    conv_ttl_s: int
+    conv_max_sessions: int
 
     @property
     def max_file_bytes(self) -> int:
@@ -115,6 +126,67 @@ def load_limits(**overrides: Any) -> Limits:
     if problems:
         raise ConfigError("; ".join(problems))
     return Limits(**{k: raw[k] for k in LIMIT_RANGES})
+
+
+@dataclass(frozen=True)
+class ConversationConfig:
+    """R2 (issue #110): the follow-up rewrite mode is data, gated by measurement."""
+    rewrite_mode: str          # "deterministic" | "slm"
+    eval_set: str
+    slm_rewrite_verdict: str   # "pass" | "fail" | "not_run"
+    evidence: str
+
+
+def _conversation_yaml_path() -> pathlib.Path:
+    env = os.environ.get("FOLDERCHAT_CONVERSATION")
+    return pathlib.Path(env) if env else CONFIG_DIR / "conversation.yaml"
+
+
+def load_conversation() -> ConversationConfig:
+    """Load config/conversation.yaml (R2, issue #110): the follow-up rewrite
+    mode is DATA with the same honest-measurement gate as the languages —
+    'deterministic' ships by default (the measured resolver; its contract is
+    the eval set); 'slm' (the pinned model rewriting follow-ups) is enabled
+    ONLY with a recorded PASSING rewrite eval whose evidence file exists.
+    Anything else is refused at startup, never silently attempted."""
+    path = _conversation_yaml_path()
+    if not path.is_file():
+        raise ConfigError(f"{path}: conversation file not found")
+    loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(loaded, dict) or not isinstance(loaded.get("followup_rewrite"), dict):
+        raise ConfigError(f"{path}: expected a 'followup_rewrite' mapping")
+    fr: dict[str, Any] = loaded["followup_rewrite"]
+    problems: list[str] = []
+    mode = fr.get("mode")
+    if mode not in ("deterministic", "slm"):
+        problems.append(f"{path}: followup_rewrite.mode must be 'deterministic' or 'slm'")
+    ev_raw = fr.get("eval")
+    if not isinstance(ev_raw, dict):
+        problems.append(f"{path}: missing the eval record (set, slm_rewrite_verdict, evidence)")
+        ev_raw = {}
+    ev: dict[str, Any] = ev_raw
+    for key in ("set", "slm_rewrite_verdict", "evidence"):
+        if not isinstance(ev.get(key), str) or not ev.get(key):
+            problems.append(f"{path}: eval.{key} is missing")
+    if isinstance(ev.get("set"), str) and not (PROJECT_ROOT / str(ev["set"])).exists():
+        problems.append(f"{path}: eval.set not found: {ev.get('set')}")
+    verdict = ev.get("slm_rewrite_verdict")
+    if verdict not in ("pass", "fail", "not_run"):
+        problems.append(f"{path}: eval.slm_rewrite_verdict must be one of pass|fail|not_run")
+    if mode == "slm":
+        if verdict != "pass":
+            problems.append(
+                f"{path}: followup_rewrite.mode is 'slm' but eval.slm_rewrite_verdict is "
+                f"{verdict!r} — the SLM rewrite is enabled only with a recorded passing eval "
+                "(refused at startup, never silently attempted)")
+        elif not (PROJECT_ROOT / str(ev.get("evidence", ""))).is_file():
+            problems.append(f"{path}: mode 'slm' with a passing verdict but the evidence file "
+                            f"is missing: {ev.get('evidence')}")
+    if problems:
+        raise ConfigError("; ".join(problems))
+    return ConversationConfig(rewrite_mode=str(mode), eval_set=str(ev.get("set")),
+                             slm_rewrite_verdict=str(verdict),
+                             evidence=str(ev.get("evidence")))
 
 
 @dataclass(frozen=True)

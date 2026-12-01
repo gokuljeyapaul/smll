@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="9" time="65.028" timestamp="2026-12-01T00:42:51.262423+00:00" hostname="093d7639f793"><testcase classname="tests.integration.test_conv_http" name="test_ask_starts_a_conversation_and_completes_a_turn" time="60.980"><failure message="ValueError: too many values to unpack (expected 2)">web_server = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x752d059af230&gt;
+
+    def test_ask_starts_a_conversation_and_completes_a_turn(web_server):
+&gt;       status, body = _ask(web_server, Q1)
+                       ^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_conv_http.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x752d059af230&gt;
+question = 'What is the travel reimbursement limit?', mode = 'auto', cid = ''
+
+    def _ask(srv, question: str, mode: str = "auto", cid: str = ""):
+        q = urllib.parse.quote(question)
+        url = f"/ask?q={q}&amp;mode={mode}"
+        if cid:
+            url += f"&amp;cid={cid}"
+&gt;       status, body = http_get(srv.url(url))
+        ^^^^^^^^^^^^
+E       ValueError: too many values to unpack (expected 2)
+
+tests/integration/test_conv_http.py:53: ValueError</failure></testcase><testcase classname="tests.integration.test_conv_http" name="test_followup_resolves_before_retrieval_in_both_modes" time="0.003"><failure message="ValueError: too many values to unpack (expected 2)">web_server = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x752d059af230&gt;
+
+    def test_followup_resolves_before_retrieval_in_both_modes(web_server):
+        """A27: the follow-up is rewritten into a standalone question BEFORE
+        retrieval — for the passages default AND the SLM opt-in (the stream URL
+        carries the resolved question in both modes), and the resolved retrieval
+        cites the 2024 archived policy."""
+        # turn 1 establishes the context
+&gt;       status, body = _ask(web_server, Q1)
+                       ^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_conv_http.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x752d059af230&gt;
+question = 'What is the travel reimbursement limit?', mode = 'auto', cid = ''
+
+    def _ask(srv, question: str, mode: str = "auto", cid: str = ""):
+        q = urllib.parse.quote(question)
+        url = f"/ask?q={q}&amp;mode={mode}"
+        if cid:
+            url += f"&amp;cid={cid}"
+&gt;       status, body = http_get(srv.url(url))
+        ^^^^^^^^^^^^
+E       ValueError: too many values to unpack (expected 2)
+
+tests/integration/test_conv_http.py:53: ValueError</failure></testcase><testcase classname="tests.integration.test_conv_http" name="test_refresh_restores_the_thread_from_the_spool" time="0.003"><failure message="ValueError: too many values to unpack (expected 2)">web_server = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x752d059af230&gt;
+
+    def test_refresh_restores_the_thread_from_the_spool(web_server):
+&gt;       status, body = _ask(web_server, "How much is the domestic per diem?")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_conv_http.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x752d059af230&gt;
+question = 'How much is the domestic per diem?', mode = 'auto', cid = ''
+
+    def _ask(srv, question: str, mode: str = "auto", cid: str = ""):
+        q = urllib.parse.quote(question)
+        url = f"/ask?q={q}&amp;mode={mode}"
+        if cid:
+            url += f"&amp;cid={cid}"
+&gt;       status, body = http_get(srv.url(url))
+        ^^^^^^^^^^^^
+E       ValueError: too many values to unpack (expected 2)
+
+tests/integration/test_conv_http.py:53: ValueError</failure></testcase><testcase classname="tests.integration.test_conv_http" name="test_end_conversation_wipes_memory_and_spool" time="0.002"><failure message="ValueError: too many values to unpack (expected 2)">web_server = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x752d059af230&gt;
+
+    def test_end_conversation_wipes_memory_and_spool(web_server):
+&gt;       status, body = _ask(web_server, Q1)
+                       ^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_conv_http.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x752d059af230&gt;
+question = 'What is the travel reimbursement limit?', mode = 'auto', cid = ''
+
+    def _ask(srv, question: str, mode: str = "auto", cid: str = ""):
+        q = urllib.parse.quote(question)
+        url = f"/ask?q={q}&amp;mode={mode}"
+        if cid:
+            url += f"&amp;cid={cid}"
+&gt;       status, body = http_get(srv.url(url))
+        ^^^^^^^^^^^^
+E       ValueError: too many values to unpack (expected 2)
+
+tests/integration/test_conv_http.py:53: ValueError</failure></testcase><testcase classname="tests.integration.test_conv_http" name="test_clear_all_data_wipes_conversation_sessions" time="0.002"><failure message="ValueError: too many values to unpack (expected 2)">web_server = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x752d059af230&gt;
+
+    def test_clear_all_data_wipes_conversation_sessions(web_server):
+        """A29/A23: 'Clear all data' wipes the conversation memory too — the
+        in-process sessions AND the spool (reset removes the whole tmp/ tree)."""
+&gt;       status, body = _ask(web_server, "How much is the domestic per diem?")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_conv_http.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = &lt;tests.integration.test_conv_http.web_server.&lt;locals&gt;.Lazy object at 0x752d059af230&gt;
+question = 'How much is the domestic per diem?', mode = 'auto', cid = ''
+
+    def _ask(srv, question: str, mode: str = "auto", cid: str = ""):
+        q = urllib.parse.quote(question)
+        url = f"/ask?q={q}&amp;mode={mode}"
+        if cid:
+            url += f"&amp;cid={cid}"
+&gt;       status, body = http_get(srv.url(url))
+        ^^^^^^^^^^^^
+E       ValueError: too many values to unpack (expected 2)
+
+tests/integration/test_conv_http.py:53: ValueError</failure></testcase><testcase classname="tests.integration.test_conv_http" name="test_cli_reset_leaves_no_session_spool_behind" time="0.505"><failure message="AssertionError: folderchat reset must leave no session spool behind (A29)&#10;assert not True&#10; +  where True = exists()&#10; +    where exists = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_cli_reset_leaves_no_sessi0/data/tmp/sessions/abandoned-session.jsonl').exists">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_cli_reset_leaves_no_sessi0')
+
+    def test_cli_reset_leaves_no_session_spool_behind(tmp_path):
+        """A29/A23 at the CLI level: `folderchat reset` purges conversation
+        spool files (a seeded residue included) — nothing survives."""
+        data_dir = tmp_path / "data"
+        data_dir.mkdir(parents=True)
+        spool_dir = data_dir / "tmp" / "sessions"
+        spool_dir.mkdir(parents=True)
+        residue = spool_dir / "abandoned-session.jsonl"
+        residue.write_text('{"role": "user", "text": "leftover"}\n', encoding="utf-8")
+        r = cli_run(data_dir, ["reset"])
+        assert r.returncode == 0, r.stderr
+&gt;       assert not residue.exists(), "folderchat reset must leave no session spool behind (A29)"
+E       AssertionError: folderchat reset must leave no session spool behind (A29)
+E       assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_cli_reset_leaves_no_sessi0/data/tmp/sessions/abandoned-session.jsonl').exists
+
+tests/integration/test_conv_http.py:191: AssertionError</failure></testcase><testcase classname="tests.e2e.test_conv_lifecycle" name="test_server_shutdown_wipes_every_session_spool" time="1.139"><failure message="ValueError: too many values to unpack (expected 2)">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_server_shutdown_wipes_eve0')
+
+    def test_server_shutdown_wipes_every_session_spool(tmp_path):
+        """A29 shutdown: a graceful SIGTERM (uvicorn's shutdown path, which runs
+        the registered atexit wipe) must leave NO session spool behind."""
+        data_dir = tmp_path / "data"
+        data_dir.mkdir()
+        srv = start_server(data_dir)
+        try:
+&gt;           cid = _make_conversation(srv)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_conv_lifecycle.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = &lt;tests.helpers.ServerHandle object at 0x752d05ca0910&gt;
+question = 'What is the travel reimbursement limit?'
+
+    def _make_conversation(srv, question: str = "What is the travel reimbursement limit?") -&gt; str:
+        import urllib.parse
+    
+        q = urllib.parse.quote(question)
+&gt;       status, body = http_get(srv.url(f"/ask?q={q}&amp;mode=passages"))
+        ^^^^^^^^^^^^
+E       ValueError: too many values to unpack (expected 2)
+
+tests/e2e/test_conv_lifecycle.py:27: ValueError</failure></testcase><testcase classname="tests.e2e.test_conv_lifecycle" name="test_abandoned_session_expires_via_ttl_sweeper" time="1.108"><failure message="ValueError: too many values to unpack (expected 2)">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_abandoned_session_expires0')
+
+    def test_abandoned_session_expires_via_ttl_sweeper(tmp_path):
+        """A29 TTL: a session left idle past its TTL is wiped by the sweeper
+        thread — memory gone, spool file gone, thread no longer restorable."""
+        data_dir = tmp_path / "data"
+        data_dir.mkdir()
+        srv = start_server(data_dir, limits_file=_limits_file(tmp_path, conv_ttl_s=5))
+        try:
+&gt;           cid = _make_conversation(srv)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_conv_lifecycle.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = &lt;tests.helpers.ServerHandle object at 0x752d05ca0a50&gt;
+question = 'What is the travel reimbursement limit?'
+
+    def _make_conversation(srv, question: str = "What is the travel reimbursement limit?") -&gt; str:
+        import urllib.parse
+    
+        q = urllib.parse.quote(question)
+&gt;       status, body = http_get(srv.url(f"/ask?q={q}&amp;mode=passages"))
+        ^^^^^^^^^^^^
+E       ValueError: too many values to unpack (expected 2)
+
+tests/e2e/test_conv_lifecycle.py:27: ValueError</failure></testcase><testcase classname="tests.e2e.test_conv_lifecycle" name="test_live_session_survives_within_ttl_control" time="1.190"><failure message="ValueError: too many values to unpack (expected 2)">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_live_session_survives_wit0')
+
+    def test_live_session_survives_within_ttl_control(tmp_path):
+        """The control side of the TTL negative: an ACTIVE session inside its TTL
+        keeps its spool (the sweeper must not wipe live conversations)."""
+        data_dir = tmp_path / "data"
+        data_dir.mkdir()
+        srv = start_server(data_dir, limits_file=_limits_file(tmp_path, conv_ttl_s=3600))
+        try:
+&gt;           cid = _make_conversation(srv)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_conv_lifecycle.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = &lt;tests.helpers.ServerHandle object at 0x752d0595bce0&gt;
+question = 'What is the travel reimbursement limit?'
+
+    def _make_conversation(srv, question: str = "What is the travel reimbursement limit?") -&gt; str:
+        import urllib.parse
+    
+        q = urllib.parse.quote(question)
+&gt;       status, body = http_get(srv.url(f"/ask?q={q}&amp;mode=passages"))
+        ^^^^^^^^^^^^
+E       ValueError: too many values to unpack (expected 2)
+
+tests/e2e/test_conv_lifecycle.py:27: ValueError</failure></testcase></testsuite></testsuites>

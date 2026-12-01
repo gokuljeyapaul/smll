@@ -139,6 +139,40 @@ per-ID accounting lives in `docs/evidence/S5/conformance_report.md` and
   driver's in-run assertions are the committed evidence
   (`docs/demo/video_manifest.json`).
 
+## Conversation mode (R2, issue #110)
+
+- **The deterministic resolver ships by default; it is a heuristic, not semantics.**
+  Follow-ups are rewritten into standalone questions composed ONLY of the user's
+  own previous words (never assistant or document text, so a quoted passage
+  can never ride the rewrite into the prompt — the A07 posture holds). The
+  contract is executable: `fixtures/conv_eval.jsonl` (15 items), and the
+  resolver's exact-match accuracy plus the SLM-assisted rewrite's accuracy on
+  the same set are measured and published in
+  `docs/evidence/R2-conv/eval/conv_eval.json`, whatever the numbers are. An
+  SLM-assisted rewrite is enabled only when it wins the recorded ship rule
+  (`config/conversation.yaml`: exact accuracy ≥ deterministic + 0.10 AND ≥ 0.80);
+  a follow-up whose meaning needs real semantics resolves to a mechanical
+  reading that is always shown as "Interpreted as" — never silently.
+- **Per-chat memory is transient, and a hard kill delays (not prevents) the wipe.**
+  The jsonl spool under `<data dir>/tmp/sessions/` exists for refresh/crash
+  recovery only; it is wiped on conversation end, on server shutdown (the
+  atexit path runs on uvicorn's graceful SIGTERM exit), by `folderchat reset`
+  (the whole `tmp/` tree goes), and by a TTL sweeper for abandoned sessions —
+  which also removes crash residue past its TTL. A `SIGKILL` (not SIGTERM)
+  skips the atexit wipe; those files then survive only until their TTL.
+  `folderchat reset` from a second process removes a running server's spool
+  files but cannot reach its in-memory sessions; they vanish at their next
+  end/TTL (the files are gone immediately).
+- **The SLM conversation window quotes prior answers.** The bounded window
+  (last N turns, each capped, measured with the model's own tokenizer against
+  the prompt budget — A30) includes prior assistant turns, which quote
+  document text. The A07 injection guard still applies to every generated
+  answer; a hostile conversation can waste the SLM opt-in turn (it degrades to
+  passages with a visible notice).
+- **The single-flight rule still holds server-wide.** The local model answers
+  one ask at a time; a second concurrent SLM ask (any session) fails closed to
+  passages with a visible reason.
+
 ## What a passing suite does not prove
 
 Accuracy on documents you did not test, behaviour on hardware you did not use

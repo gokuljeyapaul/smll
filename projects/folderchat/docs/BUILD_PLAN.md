@@ -46,6 +46,7 @@ Executed autonomously by a building agent on Linux (runner-neutral, `docs/runner
 | UC12 | Languages | Questions in a configured, eval-passed language are answered in that language; others get a clear notice. |
 | UC13 | Upload from a phone | On a phone connected via `serve --lan`, pick or share supported files (UC09 formats; photos of text are out of scope, as there is no OCR) and they are added to "Phone uploads" and become answerable. |
 | UC14 | Clear data | Remove one source, delete one upload, or clear everything the app has stored, with a clear confirmation of what goes. |
+| UC15 | Conversation mode | A follow-up ("and what about the 2024 one?") is understood in thread context: it is rewritten into a standalone question BEFORE retrieval (both answer modes); per-chat memory is transient — in the server process plus a short-lived spool for refresh/crash recovery only, wiped on conversation end, server shutdown and TTL for abandoned sessions; the conversation renders as a chat thread where every turn keeps its citations. |
 
 ## Architecture
 
@@ -119,6 +120,10 @@ Selection (S0): citation precision (cited quote is a verbatim substring of the c
 | A24 | P0 | host | UC01, UC04 | Limits: each D12 limit has a boundary test (just under passes, just over is refused with the specific reason); out-of-range `limits.yaml` values are refused at startup; for every question the assembled prompt fits the pinned model's context with the answer budget reserved (asserted with the model's own tokenizer); when passages are dropped to fit, the answer says so; a timed-out answer falls back to passage mode. | pytest real model |
 | A25 | P0 | host | UC02, UC03, UC10 | Synced Drive folder (D3 a) on `fixtures/drive_synced/`: auto-detection finds the default macOS/Windows locations under a fake home and offers nothing when absent; regular files under My Drive and Shared drives are indexed and answerable with the source "Google Drive (synced folder)"; Google-native shortcuts are listed with the specific reason and never indexed; a shortcut's id becomes a Drive link, its email field is never stored or shown, and a malformed shortcut is listed, not crashed on; share text uses the readable Drive location for synced files; a file that vanishes from the folder (unshared or deleted upstream) is purged on the next sync and never cited again; with a direct connection also configured, no file is indexed twice; with no OAuth client config the direct option is hidden and the synced folder is offered. | pytest |
 | A26 | P0 | web | UC07, UC13 | At 390×844 in `--lan` mode, clicking a citation of a local file (and, once S2 lands, of a synced Drive file) opens it through the server's viewer at the cited page; the viewer refuses requests without the QR token and serves only files that are in the index. | Playwright (390×844) |
+| A27 | P0 | host | UC15 | Follow-up resolution: an ambiguous follow-up (pronoun, ellipsis, relative time) is rewritten into a standalone question from the thread context BEFORE retrieval, in both answer modes (the passages default and the SLM opt-in); the rewrite composes only the user's own turns — never assistant or document text, so the injection posture holds; resolution accuracy is measured on a committed multi-turn eval set (follow-ups answerable only via context) and the numbers committed; an SLM-assisted rewrite is measured on the same set against the deterministic resolver and enabled only when it wins by the recorded ship rule, else the deterministic path ships. | pytest + eval run |
+| A28 | P0 | web | UC15, UC04 | Chat-style thread UI: the conversation renders as a message thread over the existing ask flow (SSE streaming and the citation machinery stay); each turn shows its answer with numbered citations that open the viewer; the interpreted standalone question is visible on resolved follow-ups; a page refresh restores the thread (recovery from the transient spool); ending the conversation clears it. | Playwright |
+| A29 | P0 | host | UC15 | The wipe is negative-proven (extending the A23 purge semantics): after conversation end, `folderchat reset`/Clear-all-data, server shutdown and TTL expiry of an abandoned session, the per-chat memory is gone — in-memory state absent and the spool file absent; a seeded-residue control trips; nothing survives the conversation by design and the zero-permanent-storage posture is unchanged. | pytest |
+| A30 | P0 | host | UC15 | Bounded conversation window: the SLM prompt carries at most the last N turns, assembled within the measured token budget — asserted with the model's own tokenizer with the answer budget reserved, never truncated mid-passage, turns dropped oldest-first when over budget; N and the measured window are recorded; the SLM's conversational answering is measured on the multi-turn eval set and published whatever the numbers are. | pytest real model + eval run |
 
 ## Conformance
 
@@ -128,6 +133,7 @@ Selection (S0): citation precision (cited quote is a verbatim substring of the c
 | O02 | S1 | UC06, UC07 | `docs/evidence/S1/owner/` UI screenshots at phone (390×844) and desktop size + a shared-text sample | It works well on a phone, the shared answer reads well, and the links make sense |
 | O03 | S2 | UC02, UC10 | `docs/evidence/S2/owner/` synced-folder source, Google-native "connect directly" notice, sync status, unshare-then-gone screenshots (plus Drive sign-in screenshots if A11 ran), and a one-page "try it on your own Drive for desktop folder" checklist | Adding the synced Drive folder is clear, works on the owner's real Drive for desktop folder, and respects sharing |
 | O04 | S5 | UC04, UC06 | `docs/demo/folderchat-demo.mp4` | The demo shows the real product working |
+| O05 | S6 | UC15, UC04 | `docs/evidence/R2-conv/owner/` thread-UI screenshots at phone (390×844) and desktop size, incl. a resolved follow-up turn and the wiped/end state | The conversation reads and works like a chat: follow-ups understood in context, every turn cites its sources, ending wipes the thread |
 
 ## Slices
 
@@ -172,6 +178,15 @@ Observable result: adding a language to `config/languages.yaml` either passes it
 **Acceptance IDs:** A18, A19
 
 Observable result: conformance report for every ID, license inventory, `docs/KNOWN_LIMITS.md`, and the demo video in the repo.
+
+### S6 — Conversation mode: multi-turn with transient per-chat memory + chat-style thread UI (round 2, issue #110)
+
+**Acceptance IDs:** A27, A28, A29, A30
+
+Observable result: in the browser the user asks, then asks a follow-up such as "and what about the 2024 one?" — the follow-up is understood in thread context (rewritten into a standalone question BEFORE retrieval, both answer modes), the conversation renders as a chat thread where every turn cites its sources, a page refresh restores the thread, and ending the conversation wipes every trace of it — the same holds on server shutdown and for abandoned sessions after TTL.
+
+- Scope (owner-requested, Telegram 2026-11-30): per-chat transient state lives in the server process plus a short-lived jsonl spool for refresh/crash recovery ONLY (deleted on conversation end, on shutdown, and via a TTL sweeper for abandoned sessions — never a permanent store); deterministic follow-up resolution (pronoun, ellipsis, relative time) against the last user turns, with an SLM-assisted rewrite measured on the same eval set and enabled only by its recorded ship rule; the bounded SLM conversation window measured with the model's own tokenizer (the S0 answer-budget machinery); the wipe negative-proven incl. a seeded-residue control; the conversation eval (follow-ups answerable only via context) committed whatever the numbers are.
+- Local-only posture unchanged (no network additions); the single-flight SLM engine serializes per-session turns; the zero-permanent-storage posture (D9) stays intact.
 
 ## Toolchain and preflight
 

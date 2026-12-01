@@ -88,3 +88,25 @@ footer.site { margin-top: 28px; color: var(--muted); font-size: .8rem; }
 details.drive-files { margin: 6px 0; font-size: .85rem; }
 details.drive-files ul { margin: 6px 0 6px 18px; }
 .reset-form { margin-top: 14px; }
+
+/* R2 — conversation mode (issue #110): the chat-style thread. The look
+   matches the behaviour: each turn is a message pair in the thread; the
+   user's words on one side, the answer with its citations on the other;
+   the interpreted standalone reading shows under a resolved follow-up. */
+.thread { display: flex; flex-direction: column; gap: 14px; margin: 14px 0; }
+.turn { border: 1px solid var(--line); border-radius: 14px; background: var(--card);
+  padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.turn .msg { border-radius: 12px; padding: 10px 12px; max-width: 92%; }
+.turn .msg.user { align-self: flex-end; background: #eef4fb; border: 1px solid #d5e2f2; }
+.turn .msg.assistant { align-self: flex-start; background: #fbfbf8; border: 1px solid var(--line);
+  width: 100%; max-width: 100%; }
+.turn .msg.assistant.muted { color: var(--muted); font-size: .88rem; }
+.turn .interpreted { color: var(--muted); font-size: .84rem; margin: 6px 0 0; }
+.interpreted .mode-note { font-size: .8rem; }
+#end-form { margin: 10px 0 0; }
+#end-btn { min-height: 44px; }
+.conv-note { margin-top: 6px; }
+@media (max-width: 500px) {
+  .turn .msg { max-width: 100%; }
+  .turn { padding: 10px; }
+}
