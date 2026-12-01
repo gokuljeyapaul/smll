@@ -24,8 +24,11 @@
     if (cited && cited.scrollIntoView) { cited.scrollIntoView({ block: 'center' }); }
     // R2 conversation mode: sync the hidden conversation-id inputs from the
     // swapped content's data-new-cid (the ask turn carries it; /conv/end's
-    // response carries an empty one to clear).
-    var nc = document.querySelector('[data-new-cid]');
+    // response carries an empty one to clear). The LAST match wins: the
+    // conv-root itself also carries the attribute (empty) and precedes every
+    // turn in the DOM, so a first-match lookup would always clear the id.
+    var matches = document.querySelectorAll('[data-new-cid]');
+    var nc = matches.length ? matches[matches.length - 1] : null;
     if (nc) {
       var val = nc.getAttribute('data-new-cid') || '';
       ['conv-cid', 'end-cid'].forEach(function (id) {
