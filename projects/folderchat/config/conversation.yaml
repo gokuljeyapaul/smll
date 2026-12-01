@@ -1,0 +1,16 @@
+# Conversation mode (R2, issue #110): the follow-up rewrite mode is DATA.
+# 'deterministic' ships by default — the measured resolver. Its contract is
+# fixtures/conv_eval.jsonl (15 items: pronoun, ellipsis, relative time, topic,
+# passthrough and injection-posture controls) and its accuracy + the SLM's
+# rewrite accuracy on the same set are measured and published in
+# docs/evidence/R2-conv/eval/conv_eval.json (whatever the numbers are).
+# 'slm' — the pinned model rewriting follow-ups — is enabled ONLY with a
+# recorded passing rewrite eval (slm_rewrite_verdict: pass + the evidence
+# file present); anything else is refused at startup, never silently
+# attempted. The verdict below is the MEASURED outcome on this tree.
+followup_rewrite:
+  mode: deterministic
+  eval:
+    set: fixtures/conv_eval.jsonl
+    slm_rewrite_verdict: not_run
+    evidence: docs/evidence/R2-conv/eval/conv_eval.json

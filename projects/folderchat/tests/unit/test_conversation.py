@@ -14,7 +14,7 @@ import time
 
 import pytest
 
-PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[1]
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
 EVAL_FIXTURE = PROJECT_ROOT / "fixtures" / "conv_eval.jsonl"
 
 
@@ -187,11 +187,12 @@ def test_store_ttl_sweep_wipes_idle_sessions_and_seeded_residue(tmp_path):
     # seeded residue: an UNTRACKED spool file from a crashed session, forged old
     residue = tmp_path / "tmp" / "sessions" / "crashed-session.jsonl"
     residue.write_text('{"role": "user", "text": "leftover"}\n', encoding="utf-8")
-    fresh = tmp_path / "tmp" / "sessions" / "just-crashed.jsonl"
-    fresh.write_text('{"role": "user", "text": "recent"}\n', encoding="utf-8")
     old = time.time() - 3600.0
     os.utime(residue, (old, old))
     time.sleep(0.3)  # the tracked session goes idle past its TTL
+    # a crash seconds ago: written NOW, inside its recovery window
+    fresh = tmp_path / "tmp" / "sessions" / "just-crashed.jsonl"
+    fresh.write_text('{"role": "user", "text": "recent"}\n', encoding="utf-8")
     wiped = store.sweep()
     assert wiped >= 2, f"the sweep must wipe the idle session and the stale residue, wiped={wiped}"
     assert not spool.exists(), "an idle session's spool must be removed by the TTL sweeper"

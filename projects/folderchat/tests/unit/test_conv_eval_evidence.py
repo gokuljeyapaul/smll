@@ -11,7 +11,7 @@ import pathlib
 
 import pytest
 
-PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[1]
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
 EVIDENCE = PROJECT_ROOT / "docs" / "evidence" / "R2-conv" / "eval" / "conv_eval.json"
 EVAL_FIXTURE = PROJECT_ROOT / "fixtures" / "conv_eval.jsonl"
 

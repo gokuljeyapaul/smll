@@ -8,8 +8,12 @@
 (function () {
   'use strict';
 
-  function shareText() {
-    var el = document.getElementById('share-text');
+  function shareText(btn) {
+    // R2: scoped to the turn's own result block — with a thread of turns,
+    // #share-text ids repeat and a global lookup would copy the wrong turn.
+    var scope = btn && btn.closest ? btn.closest('.result-block') : null;
+    var el = scope ? scope.querySelector('.share-text') : null;
+    if (!el) { el = document.getElementById('share-text'); }
     return el ? el.textContent : '';
   }
 
@@ -18,6 +22,17 @@
     if (os && navigator.share) { os.hidden = false; }
     var cited = document.getElementById('cited');
     if (cited && cited.scrollIntoView) { cited.scrollIntoView({ block: 'center' }); }
+    // R2 conversation mode: sync the hidden conversation-id inputs from the
+    // swapped content's data-new-cid (the ask turn carries it; /conv/end's
+    // response carries an empty one to clear).
+    var nc = document.querySelector('[data-new-cid]');
+    if (nc) {
+      var val = nc.getAttribute('data-new-cid') || '';
+      ['conv-cid', 'end-cid'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && el.value !== val) { el.value = val; }
+      });
+    }
   }
 
   function connectSSE(elt) {
@@ -49,7 +64,7 @@
   document.addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('#share-btn') : null;
     if (btn && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(shareText()).then(function () {
+      navigator.clipboard.writeText(shareText(btn)).then(function () {
         btn.dataset.copied = '1';
         btn.textContent = 'Copied to clipboard';
       }, function () {
@@ -59,7 +74,7 @@
     }
     var os = ev.target.closest ? ev.target.closest('#os-share-btn') : null;
     if (os && navigator.share) {
-      navigator.share({ text: shareText() }).catch(function () { /* cancelled */ });
+      navigator.share({ text: shareText(os) }).catch(function () { /* cancelled */ });
     }
   });
 

@@ -18,6 +18,7 @@ import html
 import pathlib
 import queue
 import re
+import secrets
 import threading
 import urllib.parse
 from collections.abc import Callable, Generator, Iterator
@@ -30,6 +31,7 @@ from fastapi.staticfiles import StaticFiles
 
 from folderchat import db
 from folderchat.config import ConfigError, load_limits, load_manifest
+from folderchat.conversation import Conversation, ConversationStore, Turn, resolve_followup
 from folderchat.share import render_share_text
 
 STATIC_DIR = pathlib.Path(__file__).resolve().parent / "static"
@@ -107,6 +109,132 @@ def _final_block(share: str, *, mode_note: str, citations_html: str = "",
 def _sse(event: str, data: str) -> str:
     lines = data.split("\n")
     return f"event: {event}\n" + "".join(f"data: {line}\n" for line in lines) + "\n"
+
+
+# --------------------------------------------------------------------------
+# conversation mode (R2, issue #110): the chat-style thread over the ask flow
+# --------------------------------------------------------------------------
+def _turn_article(cid: str, q: str, resolution: Any, connect_url: str) -> str:
+    """One ask = one thread turn: the user's message bubble (with the resolved
+    standalone reading when the follow-up was rewritten), then the assistant
+    bubble with the same SSE machinery as ever (streaming + citations stay)."""
+    interp = ""
+    if resolution.resolved != resolution.original:
+        interp = ('<p class="interpreted">Interpreted as: '
+                  f'&ldquo;{_esc(resolution.resolved)}&rdquo; '
+                  '<span class="mode-note">(using the conversation so far)</span></p>')
+    return (
+        f'<article class="turn" data-new-cid="{_esc(cid)}">'
+        f'<div class="msg user"><p>{_esc(q)}</p>{interp}</div>'
+        '<div class="msg assistant">'
+        '<div hx-ext="sse" sse-connect="' + _esc(connect_url) + '">'
+        '<p id="status" class="status" sse-swap="status">Asking&hellip;</p>'
+        '<div id="answer-tokens" class="answer-tokens" sse-swap="token" '
+        'hx-swap="beforeend"></div>'
+        '<ul id="key-sentences" class="key-sentences" sse-swap="keysentence" '
+        'hx-swap="beforeend"></ul>'
+        '<div id="passages" sse-swap="passage" hx-swap="beforeend"></div>'
+        '<p id="notice" class="notice" sse-swap="notice" hx-swap="innerHTML"></p>'
+        '<div id="final" sse-swap="done" hx-swap="innerHTML"></div>'
+        "</div></div></article>")
+
+
+def _restored_thread(conv: Conversation) -> str:
+    """The thread re-rendered from the transient spool (refresh/crash recovery
+    only): complete user+assistant pairs as turns; a question whose answer
+    never completed says so honestly (nothing is silently dropped)."""
+    parts: list[str] = []
+    pending_user: Turn | None = None
+    for turn in conv.turns:
+        if turn.role == "user":
+            if pending_user is not None:
+                parts.append(_restored_turn_html(pending_user, None))
+            pending_user = turn
+        else:
+            parts.append(_restored_turn_html(pending_user, turn))
+            pending_user = None
+    if pending_user is not None:
+        parts.append(_restored_turn_html(pending_user, None))
+    return "".join(parts)
+
+
+def _restored_turn_html(user_turn: Turn | None, assistant_turn: Turn | None) -> str:
+    user_html = ""
+    if user_turn is not None:
+        interp = ""
+        if user_turn.resolved and user_turn.resolved != user_turn.text:
+            interp = ('<p class="interpreted">Interpreted as: '
+                      f'&ldquo;{_esc(user_turn.resolved)}&rdquo;</p>')
+        user_html = (f'<article class="turn restored"><div class="msg user">'
+                     f'<p>{_esc(user_turn.text)}</p>{interp}</div>')
+    if assistant_turn is None:
+        return (user_html + '<div class="msg assistant muted">'
+                '<p class="mode-note">(the answer was not completed — nothing was kept)</p>'
+                "</div></article>")
+    cites = "".join(
+        f'<li><a class="cite-link" href="/view/{c.get("chunk_id")}">[{c.get("n")}] '
+        f'{_esc(str(c.get("file", "")))}{_esc(_loc_anchor(c))}</a> — '
+        f'&ldquo;{_esc(str(c.get("quote", "")))}&rdquo;</li>'
+        for c in assistant_turn.citations)
+    citations_html = f'<ul class="citations-list">{cites}</ul>' if cites else ""
+    return (user_html + '<div class="msg assistant"><div class="result-block">'
+            f"{citations_html}"
+            f'<pre class="share-text">{_esc(assistant_turn.text)}</pre></div>'
+            "</div></article>")
+
+
+def _conv_root_html(flash: str = "", restored: str = "") -> str:
+    """The conversation area: the ask form (into the #answer-area thread), the
+    End-conversation action, the transience note, and the restored turns."""
+    return (
+        '<section id="conv-root" data-new-cid="">'
+        + (f'<div class="flash ok">{_esc(flash)}</div>' if flash else "")
+        + '<form id="ask-form" hx-get="/ask" hx-target="#answer-area" hx-swap="beforeend">'
+        + '<input type="hidden" name="cid" id="conv-cid" value="">'
+        + '<textarea id="question" name="q" maxlength="1000" required '
+        + 'aria-label="Your question" '
+        + 'placeholder="Ask your documents — follow-ups like '
+        + '&ldquo;and what about the 2024 one?&rdquo; are understood in context.">'
+        + "</textarea>"
+        + '<div class="row"><label for="mode">Mode</label>'
+        + '<select id="mode" name="mode">'
+        + '<option value="auto" selected>auto (measured default: passages)</option>'
+        + '<option value="passages">passages — keyword + best passages</option>'
+        + '<option value="slm">slm — the local model (slow, opt-in)</option>'
+        + "</select>"
+        + '<button id="ask-btn" class="btn primary" type="submit">Ask</button></div>'
+        + '<p class="mode-note">The measured default answer mode is &ldquo;find passages&rdquo; '
+        + "(docs/evidence/S0: the citation-native SLM did not beat the keyword baseline, so "
+        + "it ships as an explicit opt-in). The streamed SLM answer is citation-verified.</p>"
+        + _languages_note()
+        + "</form>"
+        + '<form id="end-form" hx-post="/conv/end" ' + _HXH
+        + ' hx-target="#conv-root" hx-swap="outerHTML" '
+        + 'hx-confirm="End the conversation? Everything it remembers on this '
+        + 'machine is wiped.">'
+        + '<input type="hidden" name="cid" id="end-cid" value="">'
+        + '<button id="end-btn" class="btn ghost" type="submit">End conversation</button></form>'
+        + '<p class="mode-note conv-note">This conversation is transient: it lives only on '
+        + "this machine until you end it (or it expires unused). Nothing is stored "
+        + "permanently — ending it wipes every trace.</p>"
+        + f'<div id="answer-area" class="thread" aria-live="polite">{restored}</div>'
+        + "</section>")
+
+
+def _remember_assistant(store: ConversationStore, cid: str, nonce: str, mode: str,
+                        share: str, cites: list[dict[str, Any]]) -> None:
+    """Append the assistant turn at the done event (idempotent per nonce: an
+    EventSource reconnect replay must not duplicate the turn)."""
+    if not cid or not nonce:
+        return
+    try:
+        store.append(cid, Turn(role="assistant", text=share, mode=mode, nonce=nonce,
+                               citations=[{"n": c.get("n"), "file": c.get("file"),
+                                           "page": c.get("page"), "heading": c.get("heading"),
+                                           "quote": c.get("quote"),
+                                           "chunk_id": c.get("chunk_id")} for c in cites]))
+    except OSError:  # memory is best-effort on top of a live answer; never kill the stream
+        pass
 
 
 class _StreamError(Exception):
@@ -247,7 +375,9 @@ def _no_sources_block() -> str:
             "Run <code>folderchat add &lt;folder&gt;</code> or upload files from a phone.</div>")
 
 
-def _stream_passages(data_dir: pathlib.Path, question: str, limits: Any) -> Iterator[str]:
+def _stream_passages(data_dir: pathlib.Path, question: str, limits: Any,
+                     remember: Callable[[str, list[dict[str, Any]]], None] | None = None
+                     ) -> Iterator[str]:
     from folderchat.baseline import passages_answer
 
     yield _sse("status", "Searching your documents&hellip;")
@@ -271,12 +401,16 @@ def _stream_passages(data_dir: pathlib.Path, question: str, limits: Any) -> Iter
     answer_lines += [f"- {s}" for s in pa["key_sentences"]]
     answer_lines.append("(passage mode: keyword search + best matching passages; no generated answer)")
     share = render_share_text(question, answer_lines, numbered)
+    if remember is not None:
+        remember(share, numbered)
     yield _sse("done", _final_block(share, mode_note=(
         "Passage mode (the measured default): keyword search + the best passages — "
         "no generated answer. The local model is an opt-in in the mode selector.")))
 
 
-def _stream_passages_tail(question: str, hits: list[dict[str, Any]]) -> Iterator[str]:
+def _stream_passages_tail(question: str, hits: list[dict[str, Any]],
+                          remember: Callable[[str, list[dict[str, Any]]], None] | None = None
+                          ) -> Iterator[str]:
     numbered = [{**p, "n": i, "quote": p["text"]} for i, p in enumerate(hits[:3], 1)]
     for p in numbered:
         yield _sse("passage", _passage_card(p["n"], p))
@@ -284,12 +418,17 @@ def _stream_passages_tail(question: str, hits: list[dict[str, Any]]) -> Iterator
     answer_lines += [f"- {p['text']}" for p in numbered]
     answer_lines.append("(passage mode: keyword search + best matching passages; no generated answer)")
     share = render_share_text(question, answer_lines, numbered)
+    if remember is not None:
+        remember(share, numbered)
     yield _sse("done", _final_block(share, mode_note=(
         "Passage mode (the measured default): keyword search + the best passages — "
         "no generated answer.")))
 
 
-def _stream_slm(data_dir: pathlib.Path, question: str, limits: Any) -> Iterator[str]:
+def _stream_slm(data_dir: pathlib.Path, question: str, limits: Any,
+                history: list[dict[str, Any]] | None = None,
+                remember: Callable[[str, list[dict[str, Any]]], None] | None = None
+                ) -> Iterator[str]:
     yield _sse("status", "Searching your documents&hellip;")
     try:
         hits = yield from _retrieve_pumped(data_dir, question, limits.retrieve_top_k)
@@ -304,7 +443,7 @@ def _stream_slm(data_dir: pathlib.Path, question: str, limits: Any) -> Iterator[
     included = hits[: limits.prompt_source_count]
     eng = _engine(limits)
     if eng is None:
-        yield from _stream_passages(data_dir, question, limits)
+        yield from _stream_passages(data_dir, question, limits, remember=remember)
         return
     yield _sse("status", "Consulting the local model — this can take a few minutes on CPU&hellip;")
     # Single-flight: llama-cpp is not thread-safe. Two concurrent generate()
@@ -316,7 +455,7 @@ def _stream_slm(data_dir: pathlib.Path, question: str, limits: Any) -> Iterator[
     if key in _ASK_ACTIVE:
         yield _sse("notice", "Another SLM answer is already generating in this server — "
                              "showing passages instead (the local model answers one ask at a time).")
-        yield from _stream_passages_tail(question, hits)
+        yield from _stream_passages_tail(question, hits, remember=remember)
         return
     events: queue.Queue[tuple[str, Any]] = queue.Queue()
     cancel = threading.Event()
@@ -329,7 +468,7 @@ def _stream_slm(data_dir: pathlib.Path, question: str, limits: Any) -> Iterator[
     def worker() -> None:
         _ASK_ACTIVE.add(key)
         try:
-            result = eng.ask(question, included, on_token=on_token)
+            result = eng.ask(question, included, on_token=on_token, history=history)
             events.put(("result", result))
         except Exception as e:  # noqa: BLE001 — fail closed to passages, visible reason
             events.put(("error", f"{type(e).__name__}: {e}"))
@@ -352,26 +491,28 @@ def _stream_slm(data_dir: pathlib.Path, question: str, limits: Any) -> Iterator[
                 continue
             if kind == "error":
                 yield _sse("notice", f"The answer failed ({_esc(payload)}) — showing passages instead.")
-                yield from _stream_passages_tail(question, hits)
+                yield from _stream_passages_tail(question, hits, remember=remember)
                 return
             result = payload
             break
     finally:
         cancel.set()  # the client is gone (GeneratorExit) — stop the generation
     try:
-        yield from _render_slm_result(question, hits, included, result)
+        yield from _render_slm_result(question, hits, included, result, remember=remember)
     except Exception as e:  # noqa: BLE001 — NEVER die mid-stream: a dropped response
         # makes the browser's EventSource reconnect and re-ask forever, and
         # every retry re-runs a full SLM generation (observed 2026-11-28).
         # Fail closed to passages with the visible reason instead.
         yield _sse("notice", f"Showing the answer failed ({_esc(f'{type(e).__name__}: {e}')}) "
                              "— showing passages instead.")
-        yield from _stream_passages_tail(question, hits)
+        yield from _stream_passages_tail(question, hits, remember=remember)
         return
 
 
 def _render_slm_result(question: str, hits: list[dict[str, Any]],
-                       included: list[dict[str, Any]], result: Any) -> Iterator[str]:
+                       included: list[dict[str, Any]], result: Any,
+                       remember: Callable[[str, list[dict[str, Any]]], None] | None = None
+                       ) -> Iterator[str]:
     """Yield the post-generation events (notices -> citations -> done)."""
     numbered = [{**p, "n": i, "quote": p["text"]} for i, p in enumerate(hits[:3], 1)]
     if result.not_found or not result.citations:
@@ -387,6 +528,8 @@ def _render_slm_result(question: str, hits: list[dict[str, Any]],
         if result.fallback_notice:
             answer_lines += ["", str(result.fallback_notice)]
         share = render_share_text(question, answer_lines, numbered)
+        if remember is not None:
+            remember(share, numbered)
         yield _sse("done", _final_block(share, mode_note=(
             "The model did not produce a verified answer — the closest passages are shown "
             "instead. No claim is displayed without a verified citation.")))
@@ -399,6 +542,8 @@ def _render_slm_result(question: str, hits: list[dict[str, Any]],
     citations_html = ('<ul class="citations-list">'
                       + "".join(_citation_li(c) for c in citations) + "</ul>")
     share = render_share_text(question, [result.answer_text], citations)
+    if remember is not None:
+        remember(share, citations)
     yield _sse("done", _final_block(
         share,
         mode_note="Answered by the local model; every citation was machine-verified "
@@ -408,7 +553,9 @@ def _render_slm_result(question: str, hits: list[dict[str, Any]],
 
 
 def _stream_unsupported(data_dir: pathlib.Path, question: str, limits: Any,
-                        notice: str) -> Iterator[str]:
+                        notice: str,
+                        remember: Callable[[str, list[dict[str, Any]]], None] | None = None
+                        ) -> Iterator[str]:
     """A17: an unsupported language streams the clear UNSUPPORTED_LANGUAGE
     notice, then keyword results (the passages still show — the app never goes
     silent), and the share text carries the refusal. No generated answer is
@@ -436,6 +583,8 @@ def _stream_unsupported(data_dir: pathlib.Path, question: str, limits: Any,
     answer_lines += [f"- {s}" for s in pa["key_sentences"]]
     answer_lines.append("(unsupported language: keyword results only — no generated answer)")
     share = render_share_text(question, answer_lines, numbered)
+    if remember is not None:
+        remember(share, numbered)
     yield _sse("done", _final_block(share, mode_note=(
         "UNSUPPORTED_LANGUAGE: this question's language has not passed its per-language "
         "answer eval on this build — keyword results only, no generated answer. The "
@@ -708,6 +857,22 @@ def create_app(settings: WebSettings) -> FastAPI:
     app = FastAPI(title="folderchat", docs_url=None, redoc_url=None, openapi_url=None)
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
+    # R2 conversation mode (issue #110): the transient per-chat store —
+    # in-memory in THIS server process + a jsonl spool for refresh/crash
+    # recovery only. The shutdown wipe is registered (atexit runs on uvicorn's
+    # graceful exit) and the TTL sweeper removes abandoned sessions (and
+    # stale crash residue past its TTL). `folderchat reset` purges the whole
+    # tmp/ tree (A23); the /reset endpoint below wipes the memory too.
+    conv_limits = load_limits()
+    conv_store = ConversationStore(
+        settings.data_dir,
+        ttl_s=float(conv_limits.conv_ttl_s),
+        max_sessions=int(conv_limits.conv_max_sessions),
+        window_turns=int(conv_limits.conv_window_turns),
+        turn_max_chars=int(conv_limits.conv_turn_max_chars))
+    conv_store.register_shutdown()
+    conv_store.start_sweeper()
+
     @app.middleware("http")
     async def _guard(request: Request, call_next: Callable[[Request], Any]) -> Any:
         if settings.lan:
@@ -734,31 +899,19 @@ def create_app(settings: WebSettings) -> FastAPI:
             response.set_cookie("fc_lan", settings.token, httponly=True, samesite="lax")
         return response
 
-    def _ask_page_body() -> str:
-        return (
-            '<form id="ask-form" hx-get="/ask" hx-target="#answer-area" hx-swap="innerHTML">'
-            '<textarea id="question" name="q" maxlength="1000" required '
-            'aria-label="Your question" '
-            'placeholder="Ask your documents — e.g. What is the travel reimbursement limit?">'
-            "</textarea>"
-            '<div class="row"><label for="mode">Mode</label>'
-            '<select id="mode" name="mode">'
-            '<option value="auto" selected>auto (measured default: passages)</option>'
-            '<option value="passages">passages — keyword + best passages</option>'
-            '<option value="slm">slm — the local model (slow, opt-in)</option>'
-            "</select>"
-            '<button id="ask-btn" class="btn primary" type="submit">Ask</button></div>'
-            '<p class="mode-note">The measured default answer mode is &ldquo;find passages&rdquo; '
-            "(docs/evidence/S0: the citation-native SLM did not beat the keyword baseline, so "
-            "it ships as an explicit opt-in). The streamed SLM answer is citation-verified.</p>"
-            + _languages_note()
-            + "</form>"
-            '<div id="answer-area" aria-live="polite"></div>'
-            + _uploads_fragment(settings.data_dir))
-
     @app.get("/", response_class=HTMLResponse)
-    def index() -> HTMLResponse:
-        return HTMLResponse(_page("Ask", _ask_page_body()))
+    def index(request: Request) -> HTMLResponse:
+        """The conversation page: the chat thread restored from the transient
+        spool when the browser carries a live session cookie (refresh/crash
+        recovery only — A28)."""
+        restored = ""
+        cid = request.cookies.get("fc_cid", "")
+        if cid:
+            conv = conv_store.get(cid)
+            if conv is not None:
+                restored = _restored_thread(conv)
+        return HTMLResponse(_page("Ask", _conv_root_html(restored=restored)
+                                  + _uploads_fragment(settings.data_dir)))
 
     @app.get("/healthz")
     def healthz() -> PlainTextResponse:
@@ -911,9 +1064,12 @@ def create_app(settings: WebSettings) -> FastAPI:
     @app.post("/reset", response_class=HTMLResponse)
     def reset() -> HTMLResponse:
         """A23/D13: clear everything the app has stored (index, uploads, temp
-        files, keyring tokens); model files are kept."""
+        files, keyring tokens); model files are kept. R2/A29: the conversation
+        memory goes too — the in-process sessions AND the spool (reset removes
+        the whole tmp/ tree)."""
         from folderchat import drive
 
+        conv_store.wipe_all()
         drive.reset_everything(models=False)
         flash = ("Cleared: the index, all phone uploads, temp files and every stored "
                  "Google Drive token were deleted. Model files were kept. The app now "
@@ -921,7 +1077,12 @@ def create_app(settings: WebSettings) -> FastAPI:
         return HTMLResponse(_sources_fragment_flash(settings.data_dir, flash, "ok"))
 
     @app.get("/ask", response_class=HTMLResponse)
-    def ask(q: str = "", mode: str = "auto") -> HTMLResponse:
+    def ask(q: str = "", mode: str = "auto", cid: str = "") -> HTMLResponse:
+        """One ask = one thread turn (R2, issue #110). The follow-up is
+        resolved against the conversation BEFORE retrieval (both answer modes:
+        the stream URL below always carries the resolved standalone question);
+        the user turn is remembered immediately, the assistant turn when its
+        stream completes (idempotent per nonce)."""
         try:
             limits = load_limits()
         except ConfigError as e:
@@ -935,21 +1096,27 @@ def create_app(settings: WebSettings) -> FastAPI:
             mode = "auto"
         if mode == "auto":
             mode = str(load_manifest().get("default_mode", "slm"))
-        connect = f"/ask/stream?q={urllib.parse.quote(q)}&mode={mode}"
-        return HTMLResponse(
-            '<div hx-ext="sse" sse-connect="' + _esc(connect) + '">'
-            '<p id="status" class="status" sse-swap="status">Asking&hellip;</p>'
-            '<div id="answer-tokens" class="answer-tokens" sse-swap="token" '
-            'hx-swap="beforeend"></div>'
-            '<ul id="key-sentences" class="key-sentences" sse-swap="keysentence" '
-            'hx-swap="beforeend"></ul>'
-            '<div id="passages" sse-swap="passage" hx-swap="beforeend"></div>'
-            '<p id="notice" class="notice" sse-swap="notice" hx-swap="innerHTML"></p>'
-            '<div id="final" sse-swap="done" hx-swap="innerHTML"></div>'
-            "</div>")
+        existing = conv_store.get(cid) if cid else None
+        new_session = existing is None
+        conv = existing if existing is not None else conv_store.start()
+        resolution = resolve_followup(q, conv.user_turns())
+        nonce = secrets.token_urlsafe(8)
+        conv_store.append(conv.session_id,
+                          Turn(role="user", text=q, resolved=resolution.resolved,
+                               mode=mode, nonce=nonce))
+        connect = (f"/ask/stream?q={urllib.parse.quote(resolution.resolved)}&mode={mode}"
+                   f"&cid={conv.session_id}&nonce={nonce}")
+        response = HTMLResponse(_turn_article(conv.session_id, q, resolution, connect))
+        if new_session:
+            response.headers.append(
+                "Set-Cookie",
+                f"fc_cid={conv.session_id}; Path=/; HttpOnly; SameSite=Lax; "
+                f"Max-Age={int(limits.conv_ttl_s) + 300}")
+        return response
 
     @app.get("/ask/stream")
-    def ask_stream(q: str, mode: str = "passages") -> Response:
+    def ask_stream(q: str, mode: str = "passages", cid: str = "",
+                   nonce: str = "") -> Response:
         try:
             limits = load_limits()
         except ConfigError as e:
@@ -970,14 +1137,40 @@ def create_app(settings: WebSettings) -> FastAPI:
             gate = language_gate(q, load_languages())
         except ConfigError as e:
             return PlainTextResponse(f"configuration refused: {e}", status_code=500)
+        # R2: the bounded conversation window (the current ask's own turn is
+        # excluded — the resolved question is already in the prompt's query
+        # section) and the assistant-turn recording (idempotent per nonce).
+        conv = conv_store.get(cid) if cid else None
+        history = conv_store.window(cid, exclude_nonce=nonce) if conv else None
+
+        def remember(share: str, cites: list[dict[str, Any]]) -> None:
+            _remember_assistant(conv_store, cid, nonce, mode, share, cites)
+
         if not gate.supported:
-            gen = _stream_unsupported(settings.data_dir, q, limits, gate.notice)
+            gen = _stream_unsupported(settings.data_dir, q, limits, gate.notice,
+                                      remember=remember)
         elif mode == "slm":
-            gen = _stream_slm(settings.data_dir, q, limits)
+            gen = _stream_slm(settings.data_dir, q, limits, history=history,
+                              remember=remember)
         else:
-            gen = _stream_passages(settings.data_dir, q, limits)
+            gen = _stream_passages(settings.data_dir, q, limits, remember=remember)
         return StreamingResponse(gen, media_type="text/event-stream",
                                  headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+    @app.post("/conv/end", response_class=HTMLResponse)
+    def conv_end(request: Request, cid: str = Form("")) -> HTMLResponse:
+        """End the conversation: the in-memory session AND its spool file are
+        wiped (A29) and the session cookie is cleared — nothing survives."""
+        sid = (cid or "").strip() or request.cookies.get("fc_cid", "")
+        ended = conv_store.end(sid) if sid else False
+        flash = ("Conversation ended — everything it remembered on this machine "
+                 "was wiped." if ended else
+                 "No live conversation to end (it may have already been ended or "
+                 "expired — nothing is kept).")
+        response = HTMLResponse(_conv_root_html(flash=flash))
+        response.headers.append("Set-Cookie",
+                               "fc_cid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0")
+        return response
 
     @app.get("/view/{chunk_id}", response_class=HTMLResponse)
     def view(chunk_id: int) -> HTMLResponse:

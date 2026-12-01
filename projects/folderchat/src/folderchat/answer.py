@@ -68,6 +68,11 @@ class AnswerEngine:
         self.max_tokens = int(max_tokens) if max_tokens is not None else int(limits.answer_max_tokens)
         self.reserved_answer_tokens = (int(reserved_answer_tokens) if reserved_answer_tokens is not None
                                        else int(limits.reserved_answer_tokens))
+        # R2 conversation mode (issue #110, A30): the bounded window knobs.
+        # The store bounds what it hands out; assemble_prompt re-checks the
+        # token budget with the model's own tokenizer.
+        self.conv_window_turns = int(limits.conv_window_turns)
+        self.conv_turn_max_chars = int(limits.conv_turn_max_chars)
         self._n_ctx_override = n_ctx
         self._llm: Any = None
 
@@ -96,12 +101,52 @@ class AnswerEngine:
         self._llm = None
 
     # ------------------------------------------------------------- assembling
-    def assemble_prompt(self, question: str, passages: list[dict[str, Any]]) -> dict[str, Any]:
+    def _history_window(self, history: list[dict[str, Any]],
+                       question_tokens: int) -> tuple[str, list[str], int]:
+        """The bounded conversation window (A30): the last N turns, each turn's
+        text capped, measured with the model's own tokenizer; when the block
+        cannot fit the prompt budget (question included), turns are dropped
+        OLDEST-first — the current question always survives. Returns the block
+        text, its lines, and the token cost (0 turns when history is empty or
+        the window is disabled)."""
+        if not history or self.conv_window_turns <= 0:
+            return "", [], 0
+        cap = max(1, self.conv_turn_max_chars)
+        entries: list[str] = []
+        for h in history[-self.conv_window_turns:]:
+            role = "User" if h.get("role") == "user" else "Assistant"
+            prefix = f"{role}: "
+            text = str(h.get("text", ""))[: cap - len(prefix)]
+            entries.append(prefix + text)
+        budget = self.context_length - self.reserved_answer_tokens - 8 - question_tokens
+        block = ""
+        tokens = 0
+        while entries:
+            candidate = ("Previous conversation (context only):\n"
+                         + "\n".join(entries) + "\nCurrent question follows.\n")
+            cost = self.token_count(candidate)
+            if cost <= budget:
+                block, tokens = candidate, cost
+                break
+            entries.pop(0)  # oldest-first drop, never mid-turn, never the question
+        return block, entries, tokens
+
+    def assemble_prompt(self, question: str, passages: list[dict[str, Any]],
+                        history: list[dict[str, Any]] | None = None) -> dict[str, Any]:
         """Greedy assembly within the context budget: whole passages only (never cut
         mid-passage), the answer budget always reserved; overflow passages are dropped
         and counted, and a notice is produced. Families differ only in the wrapper
-        tokens around the same numbered sources."""
-        prefix = f"<|query_start|>{question}<|query_end|>\n"
+        tokens around the same numbered sources.
+
+        history (R2 conversation mode, A30): the bounded conversation window —
+        the last N turns are rendered inside the query section, measured with
+        the model's own tokenizer, dropped oldest-first when over budget; the
+        passages then greedily fit what is left."""
+        question_core = f"<|query_start|>{question}<|query_end|>\n"
+        block, history_lines, history_tokens = self._history_window(
+            history or [], self.token_count(question_core))
+        prefix = (f"<|query_start|>{block}{question}<|query_end|>\n"
+                  if block else question_core)
         if self.prompt_family == "occ-rag":
             prefix = f"<|im_start|>user\n{prefix}"
         included: list[dict[str, Any]] = []
@@ -125,18 +170,25 @@ class AnswerEngine:
         if dropped:
             notice = (f"Only part of the evidence fit the context: {len(included)} of "
                       f"{len(passages)} passages shown ({dropped} dropped).")
-        return {"prompt": prompt, "included": included, "dropped": dropped, "notice": notice}
+        return {"prompt": prompt, "included": included, "dropped": dropped, "notice": notice,
+                "history_lines": history_lines, "history_turns_used": len(history_lines),
+                "history_tokens": history_tokens}
 
     # ------------------------------------------------------------- answering
     def ask(self, question: str, passages: list[dict[str, Any]], *, timeout_s: float | None = None,
-            mode: str = "slm", on_token: Callable[[str], None] | None = None) -> AskResult:
+            mode: str = "slm", on_token: Callable[[str], None] | None = None,
+            history: list[dict[str, Any]] | None = None) -> AskResult:
         """Answer a question from the retrieved passages (A04/A05/A06 core path).
 
         on_token: optional callback fired per detokenized generation piece — the
         web UI's SSE stream (S1) passes one to stream tokens to the browser as
-        they are produced; None keeps the S0 CLI behaviour untouched."""
+        they are produced; None keeps the S0 CLI behaviour untouched.
+
+        history: the bounded conversation window (R2, A30) — the last turns of
+        the thread, rendered inside the query section within the measured
+        token budget."""
         timeout = float(timeout_s) if timeout_s is not None else self.timeout_s
-        assembled = self.assemble_prompt(question, passages)
+        assembled = self.assemble_prompt(question, passages, history=history)
         included = assembled["included"]
         result = AskResult(notice=assembled["notice"], dropped_sources=assembled["dropped"])
         if not included:
