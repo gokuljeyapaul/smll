@@ -39,12 +39,18 @@ def drive_lan_env(tmp_path_factory, pw_browser):
 
 def _ask(page, base, question, timeout_ms=240_000):
     page.goto(base + "/")
+    # R2 thread UI: turns APPEND, and a fresh navigation restores the thread
+    # from the transient spool — so the S1 detached-wait (which assumed the
+    # old replace-swap) can never resolve. Scope the wait and the returned
+    # text to THIS ask's own turn; the assertions' intent is unchanged (the
+    # new answer's content).
+    before = page.locator("#answer-area > .turn").count()
     page.fill("#question", question)
     page.select_option("#mode", "passages")
     page.click("#ask-btn")
-    page.wait_for_selector("#final .share-text", state="detached", timeout=timeout_ms)
-    page.wait_for_selector("#final .share-text", timeout=timeout_ms)
-    return page.locator("#answer-area").inner_text()
+    page.wait_for_selector(f"#answer-area > .turn:nth-child({before + 1}) .result-block",
+                           timeout=timeout_ms)
+    return page.locator("#answer-area > .turn").nth(before).inner_text()
 
 
 def test_sources_shows_synced_source_and_hides_direct(drive_lan_env):
