@@ -158,10 +158,9 @@ def measure_slm_conversational(data_dir: pathlib.Path, det: dict, limits: object
     """The REAL conversational path per context-dependent item: resolve →
     retrieve with the resolved question → SLM answer over the bounded history
     window (the webapp's SLM flow, minus the UI)."""
-    from folderchat.conversation import Turn
-
     from folderchat.answer import AnswerEngine
     from folderchat.config import load_manifest, resolve_model_path
+    from folderchat.conversation import Turn
     from folderchat.retrieve import retrieve
 
     manifest = load_manifest()
