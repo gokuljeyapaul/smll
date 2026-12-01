@@ -125,8 +125,10 @@ def test_committed_eval_measures_passages_gold_surfacing():
         assert isinstance(per[item["id"]].get("surfaced"), bool)
     surfaced = int(ps.get("gold_span_surfaced", -1))
     rate = float(ps.get("surfacing_rate", -1))
-    assert surfaced >= 0 and abs(rate - surfaced / len(gold_items)) < 1e-9, \
-        "surfacing_rate must agree with its own counts"
+    # the evidence convention rounds rates to 4 decimals (as the S4 eval does);
+    # the committed rate must agree with its own counts at that precision
+    assert surfaced >= 0 and abs(rate - round(surfaced / len(gold_items), 4)) < 1e-9, \
+        "surfacing_rate must agree with its own counts (at the committed 4-decimal precision)"
     assert float(ps.get("bar", 0)) == 0.80, "the bar must mirror the S4 surfacing bar"
     assert bool(ps.get("pass")) is (rate >= 0.80), "pass must agree with its own numbers"
 
