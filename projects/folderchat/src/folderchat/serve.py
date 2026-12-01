@@ -35,6 +35,8 @@ def print_qr(url: str) -> None:
 
 
 def run_serve(host: str | None, port: int, lan: bool) -> None:
+    import signal
+
     from folderchat.config import data_dir
     from folderchat.webapp import WebSettings, create_app
 
@@ -42,6 +44,26 @@ def run_serve(host: str | None, port: int, lan: bool) -> None:
     settings = WebSettings(data_dir=data_dir(), lan=lan, token=token)
     app = create_app(settings)
     bind_host = host or ("0.0.0.0" if lan else "127.0.0.1")
+
+    # R2/issue #110 (A29): wipe the transient conversation memory on shutdown.
+    # uvicorn (0.55) handles SIGTERM/SIGINT by shutting down gracefully and
+    # then RE-RAISING the captured signal with the DEFAULT handler restored —
+    # the process dies by signal disposition and atexit never runs. Installing
+    # our handler BEFORE uvicorn.run means the re-raised signal lands here:
+    # the conversation store is wiped and the interpreter exits cleanly (the
+    # atexit wipe registered in create_app still covers the plain-exit paths).
+    def _wipe_conversations(signum: int, frame: object) -> None:  # noqa: ANN001, ARG001
+        try:
+            app.state.conv_store.wipe_all()
+        except (OSError, AttributeError):  # never let a wipe failure kill exit
+            pass
+
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        try:
+            signal.signal(sig, _wipe_conversations)
+        except (ValueError, OSError):  # pragma: no cover - non-main-thread embeds
+            pass
+
     if lan:
         url = f"http://{lan_ip()}:{port}/?token={token}"
         print(f"folderchat serving on http://{bind_host}:{port} (--lan: every request needs the token)")

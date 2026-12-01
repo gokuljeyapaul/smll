@@ -12,5 +12,10 @@ followup_rewrite:
   mode: deterministic
   eval:
     set: fixtures/conv_eval.jsonl
-    slm_rewrite_verdict: not_run
+    # MEASURED on this tree (docs/evidence/R2-conv/eval/conv_eval.json): the
+    # SLM-assisted rewrite hit 0.067 exact accuracy (1/15) against the
+    # deterministic resolver's 1.000 — far below the ship rule (>= det + 0.10
+    # AND >= 0.80), so the deterministic resolver ships and the numbers are
+    # published. Re-measure with scripts/run_r2_conv_eval.py before changing.
+    slm_rewrite_verdict: fail
     evidence: docs/evidence/R2-conv/eval/conv_eval.json

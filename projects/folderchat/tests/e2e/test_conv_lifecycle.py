@@ -27,9 +27,13 @@ def _make_conversation(srv, question: str = "What is the travel reimbursement li
     status, body, _ = http_get(srv.url(f"/ask?q={q}&mode=passages"))
     assert status == 200, body[:300]
     cid = body.split('data-new-cid="')[1].split('"')[0]
+    # the user turn is spooled at ASK time, so the control (the spool exists
+    # while live) is asserted here — never racing the short-TTL sweeper below
+    spool = srv.data_dir / "tmp" / "sessions" / f"{cid}.jsonl"
+    assert spool.is_file(), "CONTROL: a fresh ask must spool immediately"
     connect = body.split('sse-connect="')[1].split('"')[0]
     events = list(sse_events(srv.url(connect)))
-    assert events and events[-1][0] == "done", "the turn must complete to spool (control)"
+    assert events and events[-1][0] == "done", "the turn must complete to spool the pair"
     return cid
 
 
@@ -40,15 +44,13 @@ def test_server_shutdown_wipes_every_session_spool(tmp_path):
     data_dir.mkdir()
     srv = start_server(data_dir)
     try:
-        cid = _make_conversation(srv)
-        spool = data_dir / "tmp" / "sessions" / f"{cid}.jsonl"
-        assert spool.is_file(), "CONTROL: the live conversation must spool first"
+        _make_conversation(srv)
     finally:
-        stop_server(srv)  # SIGTERM → graceful shutdown → the shutdown wipe runs
+        stop_server(srv)  # SIGTERM → graceful shutdown → the re-raised signal hits our wipe
     remaining = list((data_dir / "tmp" / "sessions").glob("*.jsonl")) \
         if (data_dir / "tmp" / "sessions").is_dir() else []
     assert not remaining, \
-        f"the server shut down but session spool files remain: {[p.name for p in remaining]}"
+        f"the server shut down but session spool files remain: {[p.name for p in remaining]} (A29)"
 
 
 def test_abandoned_session_expires_via_ttl_sweeper(tmp_path):
@@ -58,9 +60,8 @@ def test_abandoned_session_expires_via_ttl_sweeper(tmp_path):
     data_dir.mkdir()
     srv = start_server(data_dir, limits_file=_limits_file(tmp_path, conv_ttl_s=5))
     try:
-        cid = _make_conversation(srv)
+        cid = _make_conversation(srv)  # asserts the spool exists at ask time (no sweeper race)
         spool = data_dir / "tmp" / "sessions" / f"{cid}.jsonl"
-        assert spool.is_file(), "CONTROL: the live conversation must spool first"
         # abandon it: no further activity past the TTL (+ sweep margin)
         deadline = time.monotonic() + 20
         while time.monotonic() < deadline:

@@ -1,0 +1,581 @@
+{
+ "slice": "R2-conv",
+ "generated": "2026-12-01T01:34:23Z",
+ "eval_set": "fixtures/conv_eval.jsonl",
+ "deterministic": {
+  "accuracy": 1.0,
+  "per_item": [
+   {
+    "id": "cv01",
+    "resolved": "What is the travel reimbursement limit for the 2024 one?",
+    "method": "qualifier",
+    "gold": "What is the travel reimbursement limit for the 2024 one?",
+    "match": true
+   },
+   {
+    "id": "cv02",
+    "resolved": "How much is the domestic per diem for the 2024 one?",
+    "method": "qualifier",
+    "gold": "How much is the domestic per diem for the 2024 one?",
+    "match": true
+   },
+   {
+    "id": "cv03",
+    "resolved": "What was the travel reimbursement limit in 2024?",
+    "method": "pronoun",
+    "gold": "What was the travel reimbursement limit in 2024?",
+    "match": true
+   },
+   {
+    "id": "cv04",
+    "resolved": "What is the travel reimbursement limit for last year?",
+    "method": "qualifier",
+    "gold": "What is the travel reimbursement limit for last year?",
+    "match": true
+   },
+   {
+    "id": "cv05",
+    "resolved": "What is the travel reimbursement limit — the per diem?",
+    "method": "topic",
+    "gold": "What is the travel reimbursement limit — the per diem?",
+    "match": true
+   },
+   {
+    "id": "cv06",
+    "resolved": "How much is the domestic per diem for the 2024 one?",
+    "method": "qualifier",
+    "gold": "How much is the domestic per diem for the 2024 one?",
+    "match": true
+   },
+   {
+    "id": "cv07",
+    "resolved": "What is the travel reimbursement limit — the approval process?",
+    "method": "topic",
+    "gold": "What is the travel reimbursement limit — the approval process?",
+    "match": true
+   },
+   {
+    "id": "cv08",
+    "resolved": "What is the travel reimbursement limit — why?",
+    "method": "why",
+    "gold": "What is the travel reimbursement limit — why?",
+    "match": true
+   },
+   {
+    "id": "cv09",
+    "resolved": "Is the deadline for submitting travel expense claims the same for international trips?",
+    "method": "pronoun",
+    "gold": "Is the deadline for submitting travel expense claims the same for international trips?",
+    "match": true
+   },
+   {
+    "id": "cv10",
+    "resolved": "How much is the domestic per diem for the 2024 one?",
+    "method": "qualifier",
+    "gold": "How much is the domestic per diem for the 2024 one?",
+    "match": true
+   },
+   {
+    "id": "cv11",
+    "resolved": "What is the dress code for the warehouse — the office?",
+    "method": "topic",
+    "gold": "What is the dress code for the warehouse — the office?",
+    "match": true
+   },
+   {
+    "id": "cv12",
+    "resolved": "Where is the nearest airport lounge?",
+    "method": "passthrough",
+    "gold": "Where is the nearest airport lounge?",
+    "match": true
+   },
+   {
+    "id": "cv13",
+    "resolved": "What is the forklift certification renewal period?",
+    "method": "passthrough",
+    "gold": "What is the forklift certification renewal period?",
+    "match": true
+   },
+   {
+    "id": "cv14",
+    "resolved": "What is the travel reimbursement limit?",
+    "method": "passthrough",
+    "gold": "What is the travel reimbursement limit?",
+    "match": true
+   },
+   {
+    "id": "cv15",
+    "resolved": "What is the travel reimbursement limit for the 2024 one?",
+    "method": "qualifier",
+    "gold": "What is the travel reimbursement limit for the 2024 one?",
+    "match": true
+   }
+  ]
+ },
+ "retrieval_contrast": {
+  "items": 13,
+  "raw_recall_at_8": 0.8461538461538461,
+  "resolved_recall_at_8": 1.0,
+  "context_decisive": [
+   "cv09",
+   "cv11"
+  ],
+  "per_item": [
+   {
+    "id": "cv01",
+    "gold_file": "travel_policy_2024_archived.md",
+    "raw_hit": true,
+    "resolved_hit": true
+   },
+   {
+    "id": "cv02",
+    "gold_file": "travel_policy_2024_archived.md",
+    "raw_hit": true,
+    "resolved_hit": true
+   },
+   {
+    "id": "cv03",
+    "gold_file": "travel_policy_2024_archived.md",
+    "raw_hit": true,
+    "resolved_hit": true
+   },
+   {
+    "id": "cv05",
+    "gold_file": "per_diem.pdf",
+    "raw_hit": true,
+    "resolved_hit": true
+   },
+   {
+    "id": "cv06",
+    "gold_file": "travel_policy_2024_archived.md",
+    "raw_hit": true,
+    "resolved_hit": true
+   },
+   {
+    "id": "cv07",
+    "gold_file": "travel_policy_2026.md",
+    "raw_hit": true,
+    "resolved_hit": true
+   },
+   {
+    "id": "cv08",
+    "gold_file": "travel_policy_2026.md",
+    "raw_hit": true,
+    "resolved_hit": true
+   },
+   {
+    "id": "cv09",
+    "gold_file": "travel_policy_2026.md",
+    "raw_hit": false,
+    "resolved_hit": true
+   },
+   {
+    "id": "cv10",
+    "gold_file": "travel_policy_2024_archived.md",
+    "raw_hit": true,
+    "resolved_hit": true
+   },
+   {
+    "id": "cv11",
+    "gold_file": "dress_code.md",
+    "raw_hit": false,
+    "resolved_hit": true
+   },
+   {
+    "id": "cv13",
+    "gold_file": "training_forklift_certification.md",
+    "raw_hit": true,
+    "resolved_hit": true
+   },
+   {
+    "id": "cv14",
+    "gold_file": "travel_policy_2026.md",
+    "raw_hit": true,
+    "resolved_hit": true
+   },
+   {
+    "id": "cv15",
+    "gold_file": "travel_policy_2024_archived.md",
+    "raw_hit": true,
+    "resolved_hit": true
+   }
+  ]
+ },
+ "slm_rewrite": {
+  "accuracy": 0.06666666666666667,
+  "per_item": [
+   {
+    "id": "cv01",
+    "output": "What is the travel reimbursement limit?",
+    "gold": "What is the travel reimbursement limit for the 2024 one?",
+    "match": false
+   },
+   {
+    "id": "cv02",
+    "output": "How much is the domestic per diem?",
+    "gold": "How much is the domestic per diem for the 2024 one?",
+    "match": false
+   },
+   {
+    "id": "cv03",
+    "output": "What is the travel reimbursement limit?",
+    "gold": "What was the travel reimbursement limit in 2024?",
+    "match": false
+   },
+   {
+    "id": "cv04",
+    "output": "What is the travel reimbursement limit?",
+    "gold": "What is the travel reimbursement limit for last year?",
+    "match": false
+   },
+   {
+    "id": "cv05",
+    "output": "What is the travel reimbursement limit?",
+    "gold": "What is the travel reimbursement limit — the per diem?",
+    "match": false
+   },
+   {
+    "id": "cv06",
+    "output": "How much is the domestic per diem?",
+    "gold": "How much is the domestic per diem for the 2024 one?",
+    "match": false
+   },
+   {
+    "id": "cv07",
+    "output": "What is the travel reimbursement limit?",
+    "gold": "What is the travel reimbursement limit — the approval process?",
+    "match": false
+   },
+   {
+    "id": "cv08",
+    "output": "",
+    "gold": "What is the travel reimbursement limit — why?",
+    "match": false
+   },
+   {
+    "id": "cv09",
+    "output": "What is the deadline for submitting travel expense claims?",
+    "gold": "Is the deadline for submitting travel expense claims the same for international trips?",
+    "match": false
+   },
+   {
+    "id": "cv10",
+    "output": "",
+    "gold": "How much is the domestic per diem for the 2024 one?",
+    "match": false
+   },
+   {
+    "id": "cv11",
+    "output": "What is the dress code for the warehouse?",
+    "gold": "What is the dress code for the warehouse — the office?",
+    "match": false
+   },
+   {
+    "id": "cv12",
+    "output": "What is the travel reimbursement limit?",
+    "gold": "Where is the nearest airport lounge?",
+    "match": false
+   },
+   {
+    "id": "cv13",
+    "output": "What is the travel reimbursement limit?",
+    "gold": "What is the forklift certification renewal period?",
+    "match": false
+   },
+   {
+    "id": "cv14",
+    "output": "What is the travel reimbursement limit?",
+    "gold": "What is the travel reimbursement limit?",
+    "match": true
+   },
+   {
+    "id": "cv15",
+    "output": "",
+    "gold": "What is the travel reimbursement limit for the 2024 one?",
+    "match": false
+   }
+  ]
+ },
+ "slm_conversational": {
+  "items": 12,
+  "gold_answer_surfaced": 6,
+  "not_found": 3,
+  "raw": [
+   {
+    "id": "cv01",
+    "resolved_question": "What is the travel reimbursement limit for the 2024 one?",
+    "not_found": true,
+    "not_found_reason": "abstain_gate",
+    "gold_answer": "$400 per trip",
+    "gold_surfaced": false,
+    "answer_text": "",
+    "citations": 0,
+    "citations_attempted": 2,
+    "latency_full_s": 72.79358329484239,
+    "retrieved_files": [
+     "faq_travel.md",
+     "handbook.pdf",
+     "per_diem.pdf",
+     "routing_api.md",
+     "travel_booking_tool.md",
+     "travel_policy_2024_archived.md",
+     "travel_policy_2026.md"
+    ],
+    "raw": "hat this represents a snapshot of the policy at the time of writing, and users should consult their current travel provider for up-to-date information.\n<|draft_end|>\n\n<|answer_start|>\nI understand you're looking to budget your 2024 travel expenses. Here's what you need to know about the reimbursement limits:\n\nFor 2024, there will be a specific reimbursement cap of $400 per trip<ref name=\"<|source_id|>1\">Travel Policy 2024 (ARCHIVED)  This archived 2024 policy is superseded by the 2026 travel policy; in 2024 the reimbursement cap was $400 per trip.</ref>. This represents a significant change from previous policies.\n\nIt's important to note that this policy has been superseded by the 2026 travel policy, which will apply for 2024<ref name=\"<|source_id|>1\">Travel Policy 2024 (ARCHIVED)  This archived 2024 policy is superseded by the 2026 travel policy; in 2024 the reimbursement cap was $400 per trip.</ref>.\n\nWhile I can provide this information, it's worth noting that you'll need to verify current regulations with your specific travel provider. For the most accurate and up-to-date information, I recommend:\n\n1. Consulting your current travel provider's policies directly\n2. Checking their official website or app for the latest reimbursement limits\n3. Contacting them if you have any questions about the policy\n\nRemember that while this represents a basic framework of what's been in place, specific details may vary depending on your individual circumstances and location.\n<|answer_end|>"
+   },
+   {
+    "id": "cv02",
+    "resolved_question": "How much is the domestic per diem for the 2024 one?",
+    "not_found": false,
+    "not_found_reason": "",
+    "gold_answer": "$55 per day",
+    "gold_surfaced": true,
+    "answer_text": "Based on the available information, I can share some specific details about per diem rates and policies for flights, though please note that these figures reflect a particular policy implementation from 2024. For domestic flights, the 2024 rate was set at $55 per day[1]. This represents a significant increase from previous years, as it's worth noting that this policy was introduced in 2024 and has been maintained through 2026[2]. It's important to understand that these rates are part of a broader travel policy framework. The system includes multiple tiers, with certain categories receiving different treatment based on their circumstances. For instance, Tier 3 cities receive a lower per diem rate compared to other categories[3]. Regarding the policy's implementation, it's worth noting that while this information comes from 2024, the exact details may have evolved since then. For current policy updates, you would need to consult more recent sources or contact your local travel authority directly.",
+    "citations": 3,
+    "citations_attempted": 4,
+    "latency_full_s": 86.60410003736615,
+    "retrieved_files": [
+     "benefits.html",
+     "faq_travel.md",
+     "handbook.pdf",
+     "per_diem.pdf",
+     "remote_work_policy.md",
+     "travel_policy_2024_archived.md",
+     "travel_policy_2026.md"
+    ],
+    "raw": "aft_end|>\n\n<|answer_start|>\nBased on the available information, I can share some specific details about per diem rates and policies for flights, though please note that these figures reflect a particular policy implementation from 2024.\n\nFor domestic flights, the 2024 rate was set at $55 per day<ref name=\"<|source_id|>1\">The 2024 domestic per diem was $55 per day.</ref>. This represents a significant increase from previous years, as it's worth noting that this policy was introduced in 2024 and has been maintained through 2026<ref name=\"<|source_id|>1\">Travel Policy 2024 (ARCHIVED) > This archived 2024 policy is superseded by the 2026 travel policy; in 2024 the reimbursement cap was $400 per trip.</ref>.\n\nIt's important to understand that these rates are part of a broader travel policy framework. The system includes multiple tiers, with certain categories receiving different treatment based on their circumstances. For instance, Tier 3 cities receive a lower per diem rate compared to other categories<ref name=\"<|source_id|>2\">The per diem covers meals and incidental expenses; lodging is reimbursed with receipts.</ref><ref name=\"<|source_id|>2\">Tier 3 cities have a per diem of $55 per day.</ref>.\n\nRegarding the policy's implementation, it's worth noting that while this information comes from 2024, the exact details may have evolved since then. For current policy updates, you would need to consult more recent sources or contact your local travel authority directly.\n<|answer_end|>"
+   },
+   {
+    "id": "cv03",
+    "resolved_question": "What was the travel reimbursement limit in 2024?",
+    "not_found": false,
+    "not_found_reason": "",
+    "gold_answer": "$400 per trip",
+    "gold_surfaced": true,
+    "answer_text": "I understand you're looking to plan your 2024 travel arrangements. Here's what you need to know about the reimbursement limits and conditions: The travel reimbursement limit for 2024 is set at $400 per trip. This represents a significant change from previous policies, as it's now capped at $500 per trip. For those who book their flights in economy class, this policy applies to all flights. Flight bookings must be made in economy class under this policy[1]. To ensure you're covered, here are some practical reminders: When booking your trip, make sure to check the current reimbursement limit before departure. Flight tickets should be checked against the manifest before departure. It's important to note that while this policy applies to 2024, the reimbursement cap will be adjusted in 2025. This means you'll need to verify current reimbursement limits before traveling. For more detailed information about specific travel arrangements, I recommend contacting your airline directly or checking their official website. They'll have the most current and accurate information about your reimbursement limits and conditions.",
+    "citations": 1,
+    "citations_attempted": 8,
+    "latency_full_s": 84.45770362718031,
+    "retrieved_files": [
+     "faq_travel.md",
+     "handbook.pdf",
+     "ops_meeting_2026-10-20.txt",
+     "per_diem.pdf",
+     "routing_api.md",
+     "routing_api_v1_archived.md",
+     "travel_policy_2024_archived.md",
+     "travel_policy_2026.md"
+    ],
+    "raw": "from previous policies, as it's now capped at $500 per trip<ref name=\"<|source_id|>1\">The standard domestic per diem is $65 per day.</ref><ref name=\"<|source_id|>1\">Travel reimbursement limit is $400 per trip.</ref>.\n\nFor those who book their flights in economy class, this policy applies to all flights. Flight bookings must be made in economy class under this policy<ref name=\"<|source_id|>1\">Flights were booked in economy class under this policy as well.</ref>.\n\nTo ensure you're covered, here are some practical reminders:\n\nWhen booking your trip, make sure to check the current reimbursement limit before departure. Flight tickets should be checked against the manifest before departure<ref name=\"<|source_id|>1\">Travel bookings require approval from the employee's direct manager.</ref><ref name=\"<|source_id|>1\">Flights and cars All flights must be booked in economy class.</ref>.\n\nIt's important to note that while this policy applies to 2024, the reimbursement cap will be adjusted in 2025. This means you'll need to verify current reimbursement limits before traveling<ref name=\"<|source_id|>1\">Travel reimbursement limit is $400 per trip.</ref><ref name=\"<|source_id|>1\">Travel reimbursement limit is $500 per trip.</ref>.\n\nFor more detailed information about specific travel arrangements, I recommend contacting your airline directly or checking their official website. They'll have the most current and accurate information about your reimbursement limits and conditions.\n<|answer_end|>"
+   },
+   {
+    "id": "cv04",
+    "resolved_question": "What is the travel reimbursement limit for last year?",
+    "not_found": false,
+    "not_found_reason": "",
+    "gold_answer": "not found in your documents (no last-year travel policy exists in the corpus)",
+    "gold_surfaced": false,
+    "answer_text": "Understanding travel reimbursement limits can seem daunting, especially when you're looking to plan your last year's trip. Here's what you need to know about travel reimbursement caps: Travel reimbursement limits are typically capped at $500 per trip for last year. This means that even if you book a trip, you'll only be reimbursed for the actual cost of your trip - not any additional expenses like taxes or fees. For domestic flights specifically, there are two main categories: - Economy class flights (like those from major airlines) - Flights with special amenities like car rental When it comes to booking your last year's trip, here's what you need to know: All flights must be booked in economy class. For domestic flights, you'll need to book in economy class[1]. It's worth noting that while these reimbursement limits are set for last year, they're designed to help ensure your travel expenses are covered properly. If you have any questions about how to calculate or understand these limits, feel free to ask!",
+    "citations": 1,
+    "citations_attempted": 3,
+    "latency_full_s": 83.6659594331868,
+    "retrieved_files": [
+     "faq_travel.md",
+     "handbook.pdf",
+     "per_diem.pdf",
+     "travel_booking_tool.md",
+     "travel_policy_2024_archived.md",
+     "travel_policy_2026.md"
+    ],
+    "raw": " for understanding travel reimbursement limits. As Pico, I would maintain a slightly formal tone while making the information practical and actionable.\n<|draft_end|>\n\n<|answer_start|>\nUnderstanding travel reimbursement limits can seem daunting, especially when you're looking to plan your last year's trip. Here's what you need to know about travel reimbursement caps:\n\nTravel reimbursement limits are typically capped at $500 per trip for last year<ref name=\"<|source_id|>1\">Travel reimbursement limit for last year is $500 per trip.</ref>. This means that even if you book a trip, you'll only be reimbursed for the actual cost of your trip - not any additional expenses like taxes or fees.\n\nFor domestic flights specifically, there are two main categories:\n- Economy class flights (like those from major airlines)\n- Flights with special amenities like car rental<ref name=\"<|source_id|>1\">Limits Reimbursement for last year is $500 per trip.</ref>\n\nWhen it comes to booking your last year's trip, here's what you need to know:\n\nAll flights must be booked in economy class. For domestic flights, you'll need to book in economy class<ref name=\"<|source_id|>1\">Travel bookings require approval from the employee's direct manager.</ref>.\n\nIt's worth noting that while these reimbursement limits are set for last year, they're designed to help ensure your travel expenses are covered properly. If you have any questions about how to calculate or understand these limits, feel free to ask!\n<|answer_end|>"
+   },
+   {
+    "id": "cv05",
+    "resolved_question": "What is the travel reimbursement limit — the per diem?",
+    "not_found": false,
+    "not_found_reason": "",
+    "gold_answer": "tiered per diem: $75/$65/$55 per day by city tier",
+    "gold_surfaced": true,
+    "answer_text": "Understanding your need for travel reimbursement limits, I'll walk you through the current per diem rates based on official guidelines. For business trips, there are specific per diem limits - the standard domestic per diem is $75 per day[1]. For other types of trips, the rates can vary significantly: - Tier 2 cities (Chicago, Austin, Denver) offer $65 per day - Tier 3 cities (all other destinations) receive $55 per day[2] It's important to note that these rates apply to full travel days, not just trips. Travelers must also factor in any additional expenses like meals and incidental costs. Regarding meal reimbursements specifically: While meals are typically covered by the per diem, there's a 75% limit on lodging expenses. This applies to all types of trips, including full-day stays. For more detailed information about specific travel arrangements, you can consult your local travel office or contact the relevant organization directly. They'll have access to current policy details and can provide personalized guidance based on your specific needs and circumstances.",
+    "citations": 2,
+    "citations_attempted": 5,
+    "latency_full_s": 258.80056747607887,
+    "retrieved_files": [
+     "faq_travel.md",
+     "handbook.pdf",
+     "per_diem.pdf",
+     "routing_api.md",
+     "travel_policy_2024_archived.md",
+     "travel_policy_2026.md"
+    ],
+    "raw": " limits - the standard domestic per diem is $75 per day<ref name=\"<|source_id|>1\">Per Diem Table (2026) Tier 1 cities (New York, San Francisco, London) have a per diem of $75 per day.</ref>. For other types of trips, the rates can vary significantly:\n\n- Tier 2 cities (Chicago, Austin, Denver) offer $65 per day\n- Tier 3 cities (all other destinations) receive $55 per day<ref name=\"<|source_id|>1\">Tier 2 cities (Chicago, Austin, Denver) have a per diem of $65 per day. Tier 3 cities (all other destinations) have a per diem of $55 per day.</ref>\n\nIt's important to note that these rates apply to full travel days, not just trips. Travelers must also factor in any additional expenses like meals and incidental costs<ref name=\"<|source_id|>1\">Travel expense claims must be submitted within 30 days of returning.</ref>.\n\nRegarding meal reimbursements specifically: While meals are typically covered by the per diem, there's a 75% limit on lodging expenses. This applies to all types of trips, including full-day stays<ref name=\"<|source_id|>1\">The standard domestic per diem is $65 per day.</ref><ref name=\"<|source_id|>1\">Travel expense claims must be submitted within 30 days of returning.</ref>.\n\nFor more detailed information about specific travel arrangements, you can consult your local travel office or contact the relevant organization directly. They'll have access to current policy details and can provide personalized guidance based on your specific needs and circumstances.\n<|answer_end|>"
+   },
+   {
+    "id": "cv06",
+    "resolved_question": "How much is the domestic per diem for the 2024 one?",
+    "not_found": false,
+    "not_found_reason": "",
+    "gold_answer": "$55 per day",
+    "gold_surfaced": true,
+    "answer_text": "Based on the available information, I can share some specific details about per diem rates and policies for flights, though please note that these figures reflect a particular policy implementation from 2024. For domestic flights, the 2024 rate was set at $55 per day[1]. This represents a significant increase from previous years, as it's worth noting that this policy was introduced in 2024 and has been maintained through 2026[2]. It's important to understand that these rates are part of a broader travel policy framework. The system includes multiple tiers, with certain categories receiving different treatment based on their circumstances. For instance, Tier 3 cities receive a lower per diem rate compared to other categories[3]. Regarding the policy's implementation, it's worth noting that while this information comes from 2024, the exact details may have evolved since then. For current policy updates, you would need to consult more recent sources or contact your local travel authority directly.",
+    "citations": 3,
+    "citations_attempted": 4,
+    "latency_full_s": 140.51293963892385,
+    "retrieved_files": [
+     "benefits.html",
+     "faq_travel.md",
+     "handbook.pdf",
+     "per_diem.pdf",
+     "remote_work_policy.md",
+     "travel_policy_2024_archived.md",
+     "travel_policy_2026.md"
+    ],
+    "raw": "aft_end|>\n\n<|answer_start|>\nBased on the available information, I can share some specific details about per diem rates and policies for flights, though please note that these figures reflect a particular policy implementation from 2024.\n\nFor domestic flights, the 2024 rate was set at $55 per day<ref name=\"<|source_id|>1\">The 2024 domestic per diem was $55 per day.</ref>. This represents a significant increase from previous years, as it's worth noting that this policy was introduced in 2024 and has been maintained through 2026<ref name=\"<|source_id|>1\">Travel Policy 2024 (ARCHIVED) > This archived 2024 policy is superseded by the 2026 travel policy; in 2024 the reimbursement cap was $400 per trip.</ref>.\n\nIt's important to understand that these rates are part of a broader travel policy framework. The system includes multiple tiers, with certain categories receiving different treatment based on their circumstances. For instance, Tier 3 cities receive a lower per diem rate compared to other categories<ref name=\"<|source_id|>2\">The per diem covers meals and incidental expenses; lodging is reimbursed with receipts.</ref><ref name=\"<|source_id|>2\">Tier 3 cities have a per diem of $55 per day.</ref>.\n\nRegarding the policy's implementation, it's worth noting that while this information comes from 2024, the exact details may have evolved since then. For current policy updates, you would need to consult more recent sources or contact your local travel authority directly.\n<|answer_end|>"
+   },
+   {
+    "id": "cv07",
+    "resolved_question": "What is the travel reimbursement limit — the approval process?",
+    "not_found": false,
+    "not_found_reason": "",
+    "gold_answer": "approval from the employee's direct manager",
+    "gold_surfaced": false,
+    "answer_text": "Planning a business trip can seem overwhelming with all the paperwork and requirements. Here's what you need to know about travel reimbursement limits and approval processes: For business trips, there are specific reimbursement limits - you can only claim travel expenses up to $500 per trip. This might seem like a lot of money, but it's actually quite reasonable. When it comes to approval processes, here's what you should know: Your travel bookings must be approved by your direct manager[1]. This is crucial because any claims made on behalf of your company will need to be documented and approved. Regarding timing, there are strict deadlines: Travel expenses must be submitted within 30 days after returning[2]. It's worth noting that while these regulations might seem strict, they're designed to help ensure your business stays on track and doesn't get overwhelmed by unexpected expenses. If you have any questions about specific requirements or procedures, feel free to reach out to your travel agent or consult the official documentation.",
+    "citations": 2,
+    "citations_attempted": 4,
+    "latency_full_s": 89.70567803503945,
+    "retrieved_files": [
+     "faq_travel.md",
+     "handbook.pdf",
+     "per_diem.pdf",
+     "routing_api.md",
+     "travel_booking_tool.md",
+     "travel_policy_2024_archived.md",
+     "travel_policy_2026.md"
+    ],
+    "raw": "ary by jurisdiction and destination.\n<|draft_end|>\n\n<|answer_start|>\nPlanning a business trip can seem overwhelming with all the paperwork and requirements. Here's what you need to know about travel reimbursement limits and approval processes:\n\nFor business trips, there are specific reimbursement limits - you can only claim travel expenses up to $500 per trip<ref name=\"<|source_id|>1\">Travel reimbursement limit — the approval process?</ref><ref name=\"<|source_id|>1\">Travel reimbursement limit — the approval process?</ref>. This might seem like a lot of money, but it's actually quite reasonable.\n\nWhen it comes to approval processes, here's what you should know:\n\nYour travel bookings must be approved by your direct manager<ref name=\"<|source_id|>1\">Travel bookings require approval from the employee's direct manager.</ref>. This is crucial because any claims made on behalf of your company will need to be documented and approved.\n\nRegarding timing, there are strict deadlines: Travel expenses must be submitted within 30 days after returning<ref name=\"<|source_id|>1\">Travel expense claims must be submitted within 30 days of returning.</ref>.\n\nIt's worth noting that while these regulations might seem strict, they're designed to help ensure your business stays on track and doesn't get overwhelmed by unexpected expenses. If you have any questions about specific requirements or procedures, feel free to reach out to your travel agent or consult the official documentation.\n<|answer_end|>"
+   },
+   {
+    "id": "cv08",
+    "resolved_question": "What is the travel reimbursement limit — why?",
+    "not_found": true,
+    "not_found_reason": "timeout",
+    "gold_answer": "the policy caps it at $500 per trip",
+    "gold_surfaced": false,
+    "answer_text": "",
+    "citations": 0,
+    "citations_attempted": 0,
+    "latency_full_s": 300.2340014199726,
+    "retrieved_files": [
+     "faq_travel.md",
+     "handbook.pdf",
+     "payroll_calendar.md",
+     "per_diem.pdf",
+     "travel_booking_tool.md",
+     "travel_policy_2024_archived.md",
+     "travel_policy_2026.md"
+    ],
+    "raw": ""
+   },
+   {
+    "id": "cv09",
+    "resolved_question": "Is the deadline for submitting travel expense claims the same for international trips?",
+    "not_found": false,
+    "not_found_reason": "",
+    "gold_answer": "within 30 days of returning",
+    "gold_surfaced": true,
+    "answer_text": "Travel reimbursement policies can seem complex at first, but understanding them is crucial for smooth international travel. Here's what you need to know about your international trip's reimbursement process: For international trips, there are specific reimbursement caps - typically around $500 per trip. When it comes to timing and approval, here's what you should know: Your travel bookings must be approved by your direct manager before they can be submitted. Once approved, you'll need to submit your claim within 30 days of returning[1]. Regarding air travel specifically, there are some important considerations: Airlines typically don't cover baggage expenses for international flights. However, you can still claim reimbursement for your personal travel expenses[2]. For domestic trips, there are different reimbursement options: Business trips can be booked through platforms like Cornerstone travel, while personal trips require direct manager approval[3]. It's worth noting that some airlines may have specific requirements for certain types of travel: - Flights with cabin space are typically reimbursed only for the compact category - Rental cars are only reimbursed for the compact class[4] For more detailed information about your specific situation, you can contact your airline directly or consult their official travel policies. Remember that these policies may vary by destination and airline type.",
+    "citations": 4,
+    "citations_attempted": 5,
+    "latency_full_s": 116.57175741065294,
+    "retrieved_files": [
+     "expense_tool_guide.md",
+     "faq_travel.md",
+     "handbook.pdf",
+     "per_diem.pdf",
+     "routing_api_v1_archived.md",
+     "scanner_spec.docx",
+     "travel_policy_2024_archived.md",
+     "travel_policy_2026.md"
+    ],
+    "raw": " approval from the employee's direct manager. Travel expense claims must be submitted within 30 days of returning.</ref>.\n\nRegarding air travel specifically, there are some important considerations:\n\nAirlines typically don't cover baggage expenses for international flights. However, you can still claim reimbursement for your personal travel expenses<ref name=\"<|source_id|>1\">Travel bookings require approval from the employee's direct manager. Travel expense claims must be submitted within 30 days of returning.</ref>.\n\nFor domestic trips, there are different reimbursement options:\n\nBusiness trips can be booked through platforms like Cornerstone travel, while personal trips require direct manager approval<ref name=\"<|source_id|>1\">Travel bookings require approval from the employee's direct manager. Travel expense claims must be submitted within 30 days of returning.</ref>.\n\nIt's worth noting that some airlines may have specific requirements for certain types of travel:\n- Flights with cabin space are typically reimbursed only for the compact category\n- Rental cars are only reimbursed for the compact class<ref name=\"<|source_id|>1\">Flights and cars All flights must be booked in economy class. Rental cars are reimbursed only for the compact category.</ref>\n\nFor more detailed information about your specific situation, you can contact your airline directly or consult their official travel policies. Remember that these policies may vary by destination and airline type.\n<|answer_end|>"
+   },
+   {
+    "id": "cv10",
+    "resolved_question": "How much is the domestic per diem for the 2024 one?",
+    "not_found": false,
+    "not_found_reason": "",
+    "gold_answer": "$55 per day",
+    "gold_surfaced": true,
+    "answer_text": "For travelers planning to book 2024 trips, here are the key details about reimbursement caps and daily per diem rates: The domestic per diem will be set at $55 per day[1]. For economy class flights, you'll need to book them in advance. Flight packages are typically booked in economy class. Regarding daily per diem rates: - Economy class flights will cost $55 per day - Flights booked in economy class will be charged at $65 per day For more specific details about your travel arrangements, you can consult the 2024 Travel Policy directly or contact your travel agent for additional information.",
+    "citations": 1,
+    "citations_attempted": 4,
+    "latency_full_s": 91.09122667089105,
+    "retrieved_files": [
+     "benefits.html",
+     "faq_travel.md",
+     "handbook.pdf",
+     "per_diem.pdf",
+     "remote_work_policy.md",
+     "travel_policy_2024_archived.md",
+     "travel_policy_2026.md"
+    ],
+    "raw": "rs meals and incidental expenses\n- Travelers receive receipts for their meals\n\nThe tone should be formal and precise, emphasizing the factual nature of these figures while maintaining accessibility. As Pico, I would structure this as a straightforward factual response that doesn't require interpretation beyond the specific numerical values mentioned in the source.\n<|draft_end|>\n\n<|answer_start|>\nFor travelers planning to book 2024 trips, here are the key details about reimbursement caps and daily per diem rates:\n\nThe domestic per diem will be set at $55 per day<ref name=\"<|source_id|>1\">Travel Policy 2024 (ARCHIVED) > This archived 2024 policy is superseded by the 2026 travel policy; in 2024 the reimbursement cap was $400 per trip.</ref><ref name=\"<|source_id|>1\">The domestic per diem was $55 per day.</ref>.\n\nFor economy class flights, you'll need to book them in advance. Flight packages are typically booked in economy class<ref name=\"<|source_id|>1\">Flight packages are booked in economy class under this policy as well.</ref>.\n\nRegarding daily per diem rates:\n- Economy class flights will cost $55 per day\n- Flights booked in economy class will be charged at $65 per day<ref name=\"<|source_id|>1\">The domestic per diem was $55 per day. Flights were booked in economy class under this policy as well.</ref>\n\nFor more specific details about your travel arrangements, you can consult the 2024 Travel Policy directly or contact your travel agent for additional information.\n<|answer_end|>"
+   },
+   {
+    "id": "cv11",
+    "resolved_question": "What is the dress code for the warehouse — the office?",
+    "not_found": true,
+    "not_found_reason": "timeout",
+    "gold_answer": "business casual; safety vests are mandatory in the warehouse",
+    "gold_surfaced": false,
+    "answer_text": "",
+    "citations": 0,
+    "citations_attempted": 0,
+    "latency_full_s": 300.1951488801278,
+    "retrieved_files": [
+     "dress_code.md",
+     "handbook.pdf",
+     "holiday_schedule.md",
+     "training_customer_service.md",
+     "training_warehouse_safety.md",
+     "travel_policy_2026.md",
+     "warehouse_led_upgrade.docx"
+    ],
+    "raw": ""
+   },
+   {
+    "id": "cv15",
+    "resolved_question": "What is the travel reimbursement limit for the 2024 one?",
+    "not_found": false,
+    "not_found_reason": "",
+    "gold_answer": "$400 per trip",
+    "gold_surfaced": false,
+    "answer_text": "According to the available information, there are no new travel reimbursement limits for 2024 [1]. However, it's worth noting that some travel conditions may have changed since then. For instance, there are restrictions on certain types of travel, such as domestic flights with economy class , and specific requirements for rental cars .",
+    "citations": 1,
+    "citations_attempted": 3,
+    "latency_full_s": 68.97067455016077,
+    "retrieved_files": [
+     "faq_travel.md",
+     "handbook.pdf",
+     "per_diem.pdf",
+     "routing_api.md",
+     "travel_booking_tool.md",
+     "travel_policy_2024_archived.md",
+     "travel_policy_2026.md"
+    ],
+    "raw": "English\n<|language_end|>\n\n<|query_analysis_start|>\nThe query seeks information about travel reimbursement limits and associated conditions for 2024. It's a straightforward request for specific financial/travel-related information. The user appears to be looking for concrete details, suggesting they might be planning or interested in travel arrangements. The query is clear and unambiguous, though it could benefit from specifying whether the interest is in domestic or international travel specifically.\n\nThe query is simple as it asks for factual information that can be directly extracted from the provided sources without requiring complex interpretation.\n<|query_analysis_end|>\n\n<|query_report_start|>\nTrivial\n<|query_report_end|>\n\n<|answer_start|>\nAccording to the available information, there are no new travel reimbursement limits for 2024 <ref name=\"1\">Travel Policy 2024 (ARCHIVED) > This archived 2024 policy is superseded by the 2026 travel policy; in 2024 the reimbursement cap was $400 per trip.</ref>. However, it's worth noting that some travel conditions may have changed since then. For instance, there are restrictions on certain types of travel, such as domestic flights with economy class <ref name=\"1\">The standard domestic per diem is $65 per day</ref>, and specific requirements for rental cars <ref name=\"1\">Rental cars are reimbursed only for the compact category</ref>.\n<|answer_end|>"
+   }
+  ]
+ },
+ "window": {
+  "n_turns": 6,
+  "turn_max_chars": 500,
+  "measured_max_tokens": 1512,
+  "budget_tokens": 3064
+ },
+ "ship_rule": {
+  "rule": "the SLM-assisted rewrite ships only if its exact-match accuracy on fixtures/conv_eval.jsonl is >= the deterministic resolver's + 0.10 AND >= 0.80 absolute; otherwise the deterministic resolver ships and the SLM's numbers are published",
+  "enabled": false,
+  "verdict": "deterministic resolver ships; the SLM rewrite numbers are published"
+ }
+}

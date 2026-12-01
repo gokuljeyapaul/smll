@@ -108,8 +108,14 @@ def test_followup_resolves_before_retrieval_in_both_modes(web_server):
     assert "travel_policy_2024_archived.md" in blob, \
         f"the resolved retrieval must surface the 2024 archived policy:\n{blob[:600]}"
     assert "$55" in blob or "$400" in blob, "the 2024 policy's gold values must surface"
-    # the SLM opt-in resolves through the SAME machinery (A27: both modes)
-    status, body = _ask(web_server, FOLLOWUP, mode="slm", cid=cid)
+    # the SLM opt-in resolves through the SAME machinery (A27: both modes) — on
+    # a fresh thread, so the follow-up resolves once against its turn-1 context
+    # (re-asking the identical follow-up on the same thread would chain the
+    # qualifier onto the previous resolved form, by the cv10 contract)
+    status, body = _ask(web_server, Q1)
+    cid_s = _cid(body)
+    _run_turn(web_server, _connect(body))
+    status, body = _ask(web_server, FOLLOWUP, mode="slm", cid=cid_s)
     assert status == 200
     assert "Interpreted as" in body and RESOLVED in body
     assert urllib.parse.quote("for the 2024 one") in _connect(body), \

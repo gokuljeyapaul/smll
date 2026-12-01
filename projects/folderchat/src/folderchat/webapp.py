@@ -876,6 +876,7 @@ def create_app(settings: WebSettings) -> FastAPI:
         turn_max_chars=int(conv_limits.conv_turn_max_chars))
     conv_store.register_shutdown()
     conv_store.start_sweeper()
+    app.state.conv_store = conv_store  # the serve layer's shutdown wipe (A29)
 
     @app.middleware("http")
     async def _guard(request: Request, call_next: Callable[[Request], Any]) -> Any:
