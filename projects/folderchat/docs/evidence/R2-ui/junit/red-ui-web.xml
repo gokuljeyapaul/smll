@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="1" tests="5" time="61.963" timestamp="2026-12-01T05:27:46.501153+00:00" hostname="093d7639f793"><testcase classname="tests.e2e.web.test_ui_design" name="test_theme_system_light_and_dark" time="61.311"><failure message="AssertionError: the app must honor prefers-color-scheme: dark (a coherent light+dark system)&#10;assert 'rgb(247, 246, 243)' != 'rgb(247, 246, 243)'">localhost_server_factory = &lt;function localhost_server_factory.&lt;locals&gt;.get at 0x7527b085e480&gt;
+pw_browser = &lt;Browser type=&lt;BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome&gt; version=159.0.8154.6&gt;
+
+    def test_theme_system_light_and_dark(localhost_server_factory, pw_browser):
+        """Both themes render as genuinely different systems; the OS preference is
+        honored without JS, and the toggle persists the user's explicit choice."""
+        srv = localhost_server_factory()
+        cl, pl = make_page(pw_browser, srv.base, DESKTOP, color_scheme="light")
+        cd, pd = make_page(pw_browser, srv.base, DESKTOP, color_scheme="dark")
+        try:
+            light_bg = pl.evaluate("getComputedStyle(document.body).backgroundColor")
+            dark_bg = pd.evaluate("getComputedStyle(document.body).backgroundColor")
+&gt;           assert light_bg != dark_bg, \
+                "the app must honor prefers-color-scheme: dark (a coherent light+dark system)"
+E               AssertionError: the app must honor prefers-color-scheme: dark (a coherent light+dark system)
+E               assert 'rgb(247, 246, 243)' != 'rgb(247, 246, 243)'
+
+tests/e2e/web/test_ui_design.py:81: AssertionError</failure></testcase><testcase classname="tests.e2e.web.test_ui_design" name="test_keyboard_only_ask_cite_and_back" time="0.093"><failure message="AssertionError: the first keyboard stop must be the skip link (got {'id': '', 'cls': '', 'tag': 'A', 'outline_width': '1px', 'visible': False})&#10;assert 'skip-link' in ''">localhost_server_factory = &lt;function localhost_server_factory.&lt;locals&gt;.get at 0x7527b085e480&gt;
+pw_browser = &lt;Browser type=&lt;BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome&gt; version=159.0.8154.6&gt;
+
+    def test_keyboard_only_ask_cite_and_back(localhost_server_factory, pw_browser):
+        """The main flow works end to end with the keyboard alone, with a designed
+        skip link first and visible focus at every stop."""
+        srv = localhost_server_factory()
+        context, page = make_page(pw_browser, srv.base, DESKTOP)
+        try:
+            # 1. the first Tab stop is the skip link, with visible focus
+            page.keyboard.press("Tab")
+            stop = page.evaluate(FOCUS_PROBE)
+&gt;           assert "skip-link" in stop["cls"], \
+                f"the first keyboard stop must be the skip link (got {stop!r})"
+E               AssertionError: the first keyboard stop must be the skip link (got {'id': '', 'cls': '', 'tag': 'A', 'outline_width': '1px', 'visible': False})
+E               assert 'skip-link' in ''
+
+tests/e2e/web/test_ui_design.py:116: AssertionError</failure></testcase><testcase classname="tests.e2e.web.test_ui_design" name="test_designed_empty_loading_and_end_states" time="0.111"><failure message="AssertionError: the fresh conversation must show a designed empty state&#10;assert (0 == 1)&#10; +  where 0 = count()&#10; +    where count = &lt;Locator frame=&lt;Frame name= url='http://127.0.0.1:39727/'&gt; selector='#thread-empty'&gt;.count">localhost_server_factory = &lt;function localhost_server_factory.&lt;locals&gt;.get at 0x7527b085e480&gt;
+pw_browser = &lt;Browser type=&lt;BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome&gt; version=159.0.8154.6&gt;
+
+    def test_designed_empty_loading_and_end_states(localhost_server_factory, pw_browser):
+        """The conversation's states are designed, not accidents: a guidance empty
+        state before the first ask, retired the moment a turn lands, back after
+        the conversation ends; the ask/loading state is designed; no overflow at
+        phone widths on every surface."""
+        srv = localhost_server_factory()
+        context, page = make_page(pw_browser, srv.base, PHONE)
+        try:
+            empty = page.locator("#thread-empty")
+&gt;           assert empty.count() == 1 and empty.is_visible(), \
+                "the fresh conversation must show a designed empty state"
+E               AssertionError: the fresh conversation must show a designed empty state
+E               assert (0 == 1)
+E                +  where 0 = count()
+E                +    where count = &lt;Locator frame=&lt;Frame name= url='http://127.0.0.1:39727/'&gt; selector='#thread-empty'&gt;.count
+
+tests/e2e/web/test_ui_design.py:180: AssertionError</failure></testcase><testcase classname="tests.e2e.web.test_ui_design" name="test_live_contrast_smoke_both_themes" time="0.085"><failure message="AssertionError: [light] #thread-empty contrast None &lt; 4.5 (WCAG AA)&#10;assert (None is not None)">localhost_server_factory = &lt;function localhost_server_factory.&lt;locals&gt;.get at 0x7527b085e480&gt;
+pw_browser = &lt;Browser type=&lt;BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome&gt; version=159.0.8154.6&gt;
+
+    def test_live_contrast_smoke_both_themes(localhost_server_factory, pw_browser):
+        """A live spot-check of the core text/surface pairs in BOTH themes; the
+        full every-surface receipts are scripts/run_r2_ui_a11y.py's job."""
+        srv = localhost_server_factory()
+        for scheme, bar in (("light", 4.5), ("dark", 4.5)):
+            context, page = make_page(pw_browser, srv.base, PHONE, color_scheme=scheme)
+            try:
+                pairs = [("body", "body"), (".mode-note", ".mode-note"),
+                         ("#thread-empty", "#thread-empty"),
+                         (".brand", ".brand"), ("footer.site", "footer.site")]
+                for sel, _ in pairs:
+                    ratio = _contrast(page, sel)
+&gt;                   assert ratio is not None and ratio &gt;= bar, \
+                        f"[{scheme}] {sel} contrast {ratio} &lt; {bar} (WCAG AA)"
+E                       AssertionError: [light] #thread-empty contrast None &lt; 4.5 (WCAG AA)
+E                       assert (None is not None)
+
+tests/e2e/web/test_ui_design.py:229: AssertionError</failure></testcase><testcase classname="tests.e2e.web.test_ui_design" name="test_after_owner_gallery" time="0.269"><skipped type="pytest.skip" message="O06 after-gallery captured by the final evidence run (FOLDERCHAT_UI_OWNER_DIR)">/opt/data/workspace/smll/projects/folderchat/tests/e2e/web/test_ui_design.py:242: O06 after-gallery captured by the final evidence run (FOLDERCHAT_UI_OWNER_DIR)</skipped></testcase></testsuite></testsuites>

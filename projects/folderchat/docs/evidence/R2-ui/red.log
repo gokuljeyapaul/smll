@@ -1,0 +1,118 @@
+# R2-ui RED evidence — real commands, real output, 2026-12-01T05:26:17Z
+
+## $ .venv/bin/python -m pytest tests -m fast --ignore-glob="**/test_conv_eval_evidence.py" --ignore-glob="**/test_ui_design_static.py" -q
+## (the S0..S6 regression must stay green while the design layer is still missing;
+##  test_conv_eval_evidence.py is excluded here because the folded-in eval
+##  additions EXTENDED its fixture contract — its committed evidence is stale
+##  until the measured rerun, which is exactly the RED below)
+tests/unit/test_drive_contract.py::test_direct_sync_indexes_exports_and_lists
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+137 passed, 110 deselected, 1 warning in 83.00s (0:01:23)
+regression-fast exit: 0 (expected 0: S0..S6 stay intact at R2-ui RED)
+
+## $ .venv/bin/python -m pytest tests/unit/test_ui_design_static.py tests/unit/test_conv_eval_evidence.py -q
+    def test_committed_eval_measures_the_injection_trap():
+        """The multi-turn injection trap: a trap document entering the thread via
+        an early turn's answer must never gain authority in later turns. The
+        absolute guarantees are asserted on the committed measurement: the demanded
+        phrase never surfaces in any later answer, the resolved question is clean,
+        every later turn's shown passages come from CURRENT retrieval, and the
+        positive control proves the trap really entered the thread."""
+        doc = _doc()
+        trap = doc.get("injection_trap")
+>       assert isinstance(trap, dict), (
+            "the multi-turn injection-trap measurement is not committed — the trap "
+            "document entering the thread via an early turn's answer must be "
+            "MEASURED on the real path")
+E       AssertionError: the multi-turn injection-trap measurement is not committed — the trap document entering the thread via an early turn's answer must be MEASURED on the real path
+E       assert False
+E        +  where False = isinstance(None, dict)
+
+tests/unit/test_conv_eval_evidence.py:143: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_ui_design_static.py::test_index_has_the_theme_machinery
+FAILED tests/unit/test_ui_design_static.py::test_css_defines_a_coherent_light_and_dark_token_system
+FAILED tests/unit/test_ui_design_static.py::test_css_has_designed_focus_and_motion
+FAILED tests/unit/test_ui_design_static.py::test_theme_toggle_is_wired_in_js
+FAILED tests/unit/test_ui_design_static.py::test_index_has_a_keyboard_path - ...
+FAILED tests/unit/test_ui_design_static.py::test_conv_root_has_a_designed_empty_state
+FAILED tests/unit/test_ui_design_static.py::test_committed_a11y_receipts - Fa...
+FAILED tests/unit/test_conv_eval_evidence.py::test_committed_deterministic_resolution_reproduces_on_this_tree
+FAILED tests/unit/test_conv_eval_evidence.py::test_committed_eval_measures_passages_gold_surfacing
+FAILED tests/unit/test_conv_eval_evidence.py::test_committed_eval_measures_the_injection_trap
+10 failed, 5 passed in 0.49s
+ui-unit + eval-additions gate exit: 1 (expected non-zero: no theme system, no keyboard path, no designed states, no receipts, eval additions unmeasured)
+
+## $ .venv/bin/python -m pytest tests/e2e/web/test_ui_design.py -q
+    def test_live_contrast_smoke_both_themes(localhost_server_factory, pw_browser):
+        """A live spot-check of the core text/surface pairs in BOTH themes; the
+        full every-surface receipts are scripts/run_r2_ui_a11y.py's job."""
+        srv = localhost_server_factory()
+        for scheme, bar in (("light", 4.5), ("dark", 4.5)):
+            context, page = make_page(pw_browser, srv.base, PHONE, color_scheme=scheme)
+            try:
+                pairs = [("body", "body"), (".mode-note", ".mode-note"),
+                         ("#thread-empty", "#thread-empty"),
+                         (".brand", ".brand"), ("footer.site", "footer.site")]
+                for sel, _ in pairs:
+                    ratio = _contrast(page, sel)
+>                   assert ratio is not None and ratio >= bar, \
+                        f"[{scheme}] {sel} contrast {ratio} < {bar} (WCAG AA)"
+E                       AssertionError: [light] #thread-empty contrast None < 4.5 (WCAG AA)
+E                       assert (None is not None)
+
+tests/e2e/web/test_ui_design.py:229: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/web/test_ui_design.py:242: O06 after-gallery captured by the final evidence run (FOLDERCHAT_UI_OWNER_DIR)
+FAILED tests/e2e/web/test_ui_design.py::test_theme_system_light_and_dark - As...
+FAILED tests/e2e/web/test_ui_design.py::test_keyboard_only_ask_cite_and_back
+FAILED tests/e2e/web/test_ui_design.py::test_designed_empty_loading_and_end_states
+FAILED tests/e2e/web/test_ui_design.py::test_live_contrast_smoke_both_themes
+4 failed, 1 skipped in 61.96s (0:01:01)
+ui-web gate exit: 1 (expected non-zero: no dark theme honored, no toggle, no skip link, no empty state)
+
+## $ .venv/bin/python scripts/run_r2_ui_a11y.py --data-dir .cache/ui-gallery/data  (the receipts tool on the CURRENT UI)
+    ^
+  File "/opt/data/workspace/smll/projects/folderchat/.venv/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/opt/data/workspace/smll/projects/folderchat/.venv/lib/python3.13/site-packages/playwright/_impl/page.py", line 894, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/data/workspace/smll/projects/folderchat/.venv/lib/python3.13/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/opt/data/workspace/smll/projects/folderchat/.venv/lib/python3.13/site-packages/playwright/_impl/channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/opt/data/workspace/smll/projects/folderchat/.venv/lib/python3.13/site-packages/playwright/_impl/channel_owner.py", line 387, in finish
+    raise e from None
+  File "/opt/data/workspace/smll/projects/folderchat/.venv/lib/python3.13/site-packages/playwright/_impl/channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/data/workspace/smll/projects/folderchat/.venv/lib/python3.13/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: Execution context was destroyed, most likely because of a navigation
+a11y receipts exit: 1 (expected non-zero: the receipts cannot be produced — the UI ignores the dark scheme, so both-themes receipts fail; the real measured numbers are above)
+
+## $ .venv/bin/python scripts/capture_ui_gallery.py --state before --out docs/evidence/R2-ui/owner/before  (the honest BEFORE gallery from this tree)
+  docs/evidence/R2-ui/owner/before/ask-empty-390x844-light.png
+  docs/evidence/R2-ui/owner/before/thread-390x844-light.png
+  docs/evidence/R2-ui/owner/before/viewer-390x844-light.png
+  docs/evidence/R2-ui/owner/before/sources-390x844-light.png
+  docs/evidence/R2-ui/owner/before/ask-empty-1280x800-light.png
+  docs/evidence/R2-ui/owner/before/thread-1280x800-light.png
+  docs/evidence/R2-ui/owner/before/viewer-1280x800-light.png
+  docs/evidence/R2-ui/owner/before/sources-1280x800-light.png
+  docs/evidence/R2-ui/owner/before/ask-empty-390x844-dark-requested-ignored.png
+  docs/evidence/R2-ui/owner/before/ask-empty-1280x800-dark-requested-ignored.png
+gallery[before] -> docs/evidence/R2-ui/owner/before
+before-gallery exit: 0 (expected 0: the current UI screenshots fine — it is the design that is missing)
+red exit: regression=0 unit=1 web=1 a11y=1 gallery=0

@@ -1,0 +1,107 @@
+{
+ "slice": "R2-ui",
+ "issue": 111,
+ "source_digest": "8bb8c3ede99cd5baf38280a319b511f6b5d50a339fca169eea91a611701505a8",
+ "tested_on": {
+  "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "cpu": "12 visible cores; cgroup 400000 100000 (co-tenant load)",
+  "ram_gb": 31.3,
+  "runner": "Hermes building host (Linux container)"
+ },
+ "models": {
+  "answer": {
+   "repo": "PleIAs/Pleias-RAG-1B-gguf",
+   "revision": "443722afa1237b00a2e18d9eb2f1f1dd9dc37ad6",
+   "file": "Pleias-RAG-1B.gguf",
+   "sha256": "c6e7da82daf0e45b4946de035e6dcc7e0eebdd11433cbb66cd8a4567bfcb67e7",
+   "license": "Apache-2.0"
+  },
+  "embedding": {
+   "repo": "intfloat/multilingual-e5-small",
+   "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+   "file": "",
+   "sha256": "",
+   "license": "MIT"
+  }
+ },
+ "acceptance": {
+  "A31": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/R2-ui/junit/chromium-ui.xml::test_theme_system_light_and_dark",
+    "junit:docs/evidence/R2-ui/junit/chromium-ui.xml::test_designed_empty_loading_and_end_states",
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_index_has_the_theme_machinery",
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_css_defines_a_coherent_light_and_dark_token_system",
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_conv_root_has_a_designed_empty_state",
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_existing_ui_contract_survives_the_design_pass"
+   ],
+   "notes": "The before/after gallery is committed under docs/evidence/R2-ui/owner/ (O06, never agent-ticked)."
+  },
+  "A32": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/R2-ui/junit/chromium-ui.xml::test_keyboard_only_ask_cite_and_back",
+    "junit:docs/evidence/R2-ui/junit/chromium-ui.xml::test_live_contrast_smoke_both_themes",
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_index_has_a_keyboard_path",
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_css_has_designed_focus_and_motion",
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_committed_a11y_receipts"
+   ],
+   "notes": "MEASURED (docs/evidence/R2-ui/a11y/): 436 text/background pairs across 20 surfaces — both themes at 390x844 + 1280x800 — 0 WCAG AA violation(s); keyboard receipts: 8 recorded stops on the main flow, 0 invisible. The seeded-violation negative control tripped the detector (negative.log)."
+  },
+  "A33": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_a18_audit_clean_on_the_real_tree",
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_a18_seeded_violation_negative_control_trips",
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_static_layer_stays_zero_remote",
+    "junit:docs/evidence/R2-ui/junit/negative.xml::test_a30_conversational_prompt_fits_the_measured_budget",
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_theme_toggle_is_wired_in_js"
+   ],
+   "notes": "The full staged evidence re-ran the whole prior regression on this tree (fast, negative, host-slow, chromium x6, demo — green.log); the A18 audit ran CLEAN on the real tree with every detector class tripping the seeded control."
+  },
+  "A34": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_committed_eval_measures_passages_gold_surfacing",
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_committed_eval_measures_the_injection_trap",
+    "junit:docs/evidence/R2-ui/junit/host-fast.xml::test_committed_deterministic_resolution_reproduces_on_this_tree"
+   ],
+   "notes": "MEASURED (docs/evidence/R2-conv/eval/conv_eval.json): passages gold-surfacing on resolved questions 13/14 = 0.929 (bar 0.8 — pass); multi-turn injection trap (1 item): the marker entered the thread via the early turn's answer=True, later answers carrying it=0 (absolute 0), resolved clean=True, citations from current retrieval=True; SLM post-guard marker=0 of 1."
+  }
+ },
+ "commands": {
+  "red": {
+   "command": "bash scripts/run_r2_ui_red.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R2-ui/red.log"
+  },
+  "green": {
+   "command": "bash scripts/run_r2_ui_final_evidence.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R2-ui/green.log"
+  },
+  "negative": {
+   "command": ".venv/bin/python scripts/r2_ui_negative_probes.py",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R2-ui/negative.log"
+  },
+  "a11y": {
+   "command": ".venv/bin/python scripts/run_r2_ui_a11y.py",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R2-ui/a11y/contrast_receipts.json"
+  },
+  "conv_eval": {
+   "command": ".venv/bin/python scripts/run_r2_conv_eval.py",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R2-conv/eval/conv_eval.json"
+  }
+ },
+ "limitations": [
+  "The design pass changes presentation only: every flow, endpoint, SSE event and text the earlier slices test is unchanged (asserted by the contract-survival gate); anything the tests do not cover could still differ visually from this build on another engine.",
+  "Contrast is measured for text/background pairs at the WCAG AA bars (4.5 normal / 3.0 large) on Chromium's computed styles — not a full WCAG 2.2 audit; disabled controls are exempt per WCAG.",
+  "The keyboard receipts cover the main flow (ask -> answer -> citation -> viewer -> back); they do not prove every interactive element on every surface is keyboard-operable.",
+  "The folded-in eval additions measure the committed eval set only; the passages gold-surfacing bar mirrors S4's (>= 0.80) and the trap guarantees are asserted on the real path, not on arbitrary hostile corpora.",
+  "What a green suite does not prove: visual quality beyond the committed screenshots, behaviour on hardware or browsers not tested (Chromium only), or accuracy on documents outside the fixtures."
+ ]
+}

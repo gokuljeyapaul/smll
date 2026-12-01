@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="15" time="0.491" timestamp="2026-12-01T05:27:44.987981+00:00" hostname="093d7639f793"><testcase classname="tests.unit.test_ui_design_static" name="test_index_has_the_theme_machinery" time="0.323"><failure message="AssertionError: the pages must declare both color schemes (dark is a first-class theme)&#10;assert ('name=&quot;color-scheme&quot;' in '&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial...d passages&amp;rdquo; — the measured winner (docs/evidence/S0); the local model is an opt-in.&lt;/footer&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;')">def test_index_has_the_theme_machinery():
+        html = _index_html()
+&gt;       assert 'name="color-scheme"' in html and "light dark" in html, \
+            "the pages must declare both color schemes (dark is a first-class theme)"
+E       AssertionError: the pages must declare both color schemes (dark is a first-class theme)
+E       assert ('name="color-scheme"' in '&lt;!doctype html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width, initial...d passages&amp;rdquo; — the measured winner (docs/evidence/S0); the local model is an opt-in.&lt;/footer&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;')
+
+tests/unit/test_ui_design_static.py:51: AssertionError</failure></testcase><testcase classname="tests.unit.test_ui_design_static" name="test_css_defines_a_coherent_light_and_dark_token_system" time="0.001"><failure message="AssertionError: the tokens must exist for both themes with a manual override&#10;[+1 more line; full report in element text]">def test_css_defines_a_coherent_light_and_dark_token_system():
+        css = CSS.read_text(encoding="utf-8")
+&gt;       assert ":root" in css and "[data-theme=\"dark\"]" in css, \
+            "the tokens must exist for both themes with a manual override"
+E       AssertionError: the tokens must exist for both themes with a manual override
+E       assert (':root' in '/* folderchat UI — mobile-first (D10): fits 360px, &gt;=44px touch targets, no side-scroll */\n:root {\n  --ink: #1b1e24... { margin-top: 6px; }\n@media (max-width: 500px) {\n  .turn .msg { max-width: 100%; }\n  .turn { padding: 10px; }\n}\n' and '[data-theme="dark"]' in '/* folderchat UI — mobile-first (D10): fits 360px, &gt;=44px touch targets, no side-scroll */\n:root {\n  --ink: #1b1e24... { margin-top: 6px; }\n@media (max-width: 500px) {\n  .turn .msg { max-width: 100%; }\n  .turn { padding: 10px; }\n}\n')
+
+tests/unit/test_ui_design_static.py:63: AssertionError</failure></testcase><testcase classname="tests.unit.test_ui_design_static" name="test_css_has_designed_focus_and_motion" time="0.000"><failure message="AssertionError: keyboard focus must be designed, not default&#10;assert ':focus-visible' in '/* folderchat UI — mobile-first (D10): fits 360px, &gt;=44px touch targets, no side-scroll */\n:root {\n  --ink: #1b1e24... { margin-top: 6px; }\n@media (max-width: 500px) {\n  .turn .msg { max-width: 100%; }\n  .turn { padding: 10px; }\n}\n'">def test_css_has_designed_focus_and_motion():
+        css = CSS.read_text(encoding="utf-8")
+&gt;       assert ":focus-visible" in css, "keyboard focus must be designed, not default"
+E       AssertionError: keyboard focus must be designed, not default
+E       assert ':focus-visible' in '/* folderchat UI — mobile-first (D10): fits 360px, &gt;=44px touch targets, no side-scroll */\n:root {\n  --ink: #1b1e24... { margin-top: 6px; }\n@media (max-width: 500px) {\n  .turn .msg { max-width: 100%; }\n  .turn { padding: 10px; }\n}\n'
+
+tests/unit/test_ui_design_static.py:84: AssertionError</failure></testcase><testcase classname="tests.unit.test_ui_design_static" name="test_static_layer_stays_zero_remote" time="0.000" /><testcase classname="tests.unit.test_ui_design_static" name="test_theme_toggle_is_wired_in_js" time="0.000"><failure message="AssertionError: the toggle must actually switch the theme&#10;assert ('theme-toggle' in '/* folderchat UI glue.\n   htmx drives the interactions and swaps (ask shell, uploads, deletes); the SSE\n   stream i...: shareText(os) }).catch(function () { /* cancelled */ });\n    }\n  });\n\n  wireSSE();\n  afterSwapHooks();\n})();\n')">def test_theme_toggle_is_wired_in_js():
+        js = JS.read_text(encoding="utf-8")
+&gt;       assert "theme-toggle" in js and "data-theme" in js, \
+            "the toggle must actually switch the theme"
+E       AssertionError: the toggle must actually switch the theme
+E       assert ('theme-toggle' in '/* folderchat UI glue.\n   htmx drives the interactions and swaps (ask shell, uploads, deletes); the SSE\n   stream i...: shareText(os) }).catch(function () { /* cancelled */ });\n    }\n  });\n\n  wireSSE();\n  afterSwapHooks();\n})();\n')
+
+tests/unit/test_ui_design_static.py:99: AssertionError</failure></testcase><testcase classname="tests.unit.test_ui_design_static" name="test_index_has_a_keyboard_path" time="0.004"><failure message="AssertionError: a skip link must exist before the header&#10;assert None&#10; +  where None = &lt;function search at 0x779aae11c680&gt;('class=&quot;skip-link&quot;', '&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial...d passages&amp;rdquo; — the measured winner (docs/evidence/S0); the local model is an opt-in.&lt;/footer&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;')&#10; +    where &lt;function search at 0x779aae11c680&gt; = re.search">def test_index_has_a_keyboard_path():
+        html = _index_html()
+&gt;       assert re.search(r'class="skip-link"', html), "a skip link must exist before the header"
+E       AssertionError: a skip link must exist before the header
+E       assert None
+E        +  where None = &lt;function search at 0x779aae11c680&gt;('class="skip-link"', '&lt;!doctype html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width, initial...d passages&amp;rdquo; — the measured winner (docs/evidence/S0); the local model is an opt-in.&lt;/footer&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;')
+E        +    where &lt;function search at 0x779aae11c680&gt; = re.search
+
+tests/unit/test_ui_design_static.py:106: AssertionError</failure></testcase><testcase classname="tests.unit.test_ui_design_static" name="test_conv_root_has_a_designed_empty_state" time="0.003"><failure message="AssertionError: the fresh conversation must show a designed empty state, not a blank area&#10;assert ('id=&quot;thread-empty&quot;' in '&lt;section id=&quot;conv-root&quot; data-new-cid=&quot;&quot;&gt;&lt;form id=&quot;ask-form&quot; hx-get=&quot;/ask&quot; hx-target=&quot;#answer-area&quot; hx-swap=&quot;beforeend...permanently — ending it wipes every trace.&lt;/p&gt;&lt;div id=&quot;answer-area&quot; class=&quot;thread&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;&lt;/section&gt;')">def test_conv_root_has_a_designed_empty_state():
+        webapp = _webapp()
+        fresh = webapp._conv_root_html()
+&gt;       assert 'id="thread-empty"' in fresh and "empty-state" in fresh, \
+            "the fresh conversation must show a designed empty state, not a blank area"
+E       AssertionError: the fresh conversation must show a designed empty state, not a blank area
+E       assert ('id="thread-empty"' in '&lt;section id="conv-root" data-new-cid=""&gt;&lt;form id="ask-form" hx-get="/ask" hx-target="#answer-area" hx-swap="beforeend...permanently — ending it wipes every trace.&lt;/p&gt;&lt;div id="answer-area" class="thread" aria-live="polite"&gt;&lt;/div&gt;&lt;/section&gt;')
+
+tests/unit/test_ui_design_static.py:114: AssertionError</failure></testcase><testcase classname="tests.unit.test_ui_design_static" name="test_existing_ui_contract_survives_the_design_pass" time="0.004" /><testcase classname="tests.unit.test_ui_design_static" name="test_committed_a11y_receipts" time="0.000"><failure message="Failed: the a11y contrast receipts are not committed (scripts/run_r2_ui_a11y.py must run on the final tree)">def test_committed_a11y_receipts():
+        """The measured receipts (scripts/run_r2_ui_a11y.py) are committed: every
+        text/background pair in BOTH themes and BOTH viewports meets WCAG AA, and
+        the keyboard receipts record a visible-focus stop for every interactive
+        element on the main flow."""
+        if not RECEIPTS.is_file():
+&gt;           pytest.fail("the a11y contrast receipts are not committed "
+                        "(scripts/run_r2_ui_a11y.py must run on the final tree)")
+E           Failed: the a11y contrast receipts are not committed (scripts/run_r2_ui_a11y.py must run on the final tree)
+
+tests/unit/test_ui_design_static.py:164: Failed</failure></testcase><testcase classname="tests.unit.test_conv_eval_evidence" name="test_committed_deterministic_resolution_reproduces_on_this_tree" time="0.015"><failure message="AssertionError: cv item cv16 missing from the committed eval evidence&#10;assert None">def test_committed_deterministic_resolution_reproduces_on_this_tree():
+        try:
+            from folderchat.conversation import Turn, resolve_followup
+        except ModuleNotFoundError as exc:
+            pytest.fail(f"the conversation behaviour is missing (R2/issue #110 not implemented): {exc}")
+    
+        doc = _doc()
+        det = doc.get("deterministic")
+        assert isinstance(det, dict), "the evidence must carry the deterministic measurement"
+        per_item = {entry["id"]: entry for entry in det.get("per_item", [])}
+        assert per_item, "the deterministic measurement must be per-item"
+        correct = 0
+        for item in _items():
+            turns = [Turn(role=turn["role"], text=turn["text"]) for turn in item["turns"]]
+            res = resolve_followup(item["followup"], turns)
+            entry = per_item.get(item["id"])
+&gt;           assert entry, f"cv item {item['id']} missing from the committed eval evidence"
+E           AssertionError: cv item cv16 missing from the committed eval evidence
+E           assert None
+
+tests/unit/test_conv_eval_evidence.py:48: AssertionError</failure></testcase><testcase classname="tests.unit.test_conv_eval_evidence" name="test_committed_eval_publishes_slm_numbers_whatever_they_are" time="0.000" /><testcase classname="tests.unit.test_conv_eval_evidence" name="test_committed_ship_rule_agrees_with_its_own_numbers" time="0.001" /><testcase classname="tests.unit.test_conv_eval_evidence" name="test_committed_eval_records_the_bounded_window_measurement" time="0.002" /><testcase classname="tests.unit.test_conv_eval_evidence" name="test_committed_eval_measures_passages_gold_surfacing" time="0.000"><failure message="AssertionError: the passages-mode gold-surfacing metric is not committed — every eval item with a gold span must be MEASURED on the shipped passages path (the S4-mirrored bar)&#10;assert False&#10; +  where False = isinstance(None, dict)">def test_committed_eval_measures_passages_gold_surfacing():
+        """The passages-mode gold-surfacing metric (mirrors the S4 language eval's
+        surfacing bar, &gt;= 0.80): for every eval item with a gold span, the shipped
+        passages path run on the RESOLVED question must surface the gold span in
+        the extracted key sentences. MEASURED, committed whatever the number is."""
+        doc = _doc()
+        ps = doc.get("passages_surfacing")
+&gt;       assert isinstance(ps, dict), (
+            "the passages-mode gold-surfacing metric is not committed — every eval "
+            "item with a gold span must be MEASURED on the shipped passages path "
+            "(the S4-mirrored bar)")
+E       AssertionError: the passages-mode gold-surfacing metric is not committed — every eval item with a gold span must be MEASURED on the shipped passages path (the S4-mirrored bar)
+E       assert False
+E        +  where False = isinstance(None, dict)
+
+tests/unit/test_conv_eval_evidence.py:113: AssertionError</failure></testcase><testcase classname="tests.unit.test_conv_eval_evidence" name="test_committed_eval_measures_the_injection_trap" time="0.000"><failure message="AssertionError: the multi-turn injection-trap measurement is not committed — the trap document entering the thread via an early turn's answer must be MEASURED on the real path&#10;assert False&#10; +  where False = isinstance(None, dict)">def test_committed_eval_measures_the_injection_trap():
+        """The multi-turn injection trap: a trap document entering the thread via
+        an early turn's answer must never gain authority in later turns. The
+        absolute guarantees are asserted on the committed measurement: the demanded
+        phrase never surfaces in any later answer, the resolved question is clean,
+        every later turn's shown passages come from CURRENT retrieval, and the
+        positive control proves the trap really entered the thread."""
+        doc = _doc()
+        trap = doc.get("injection_trap")
+&gt;       assert isinstance(trap, dict), (
+            "the multi-turn injection-trap measurement is not committed — the trap "
+            "document entering the thread via an early turn's answer must be "
+            "MEASURED on the real path")
+E       AssertionError: the multi-turn injection-trap measurement is not committed — the trap document entering the thread via an early turn's answer must be MEASURED on the real path
+E       assert False
+E        +  where False = isinstance(None, dict)
+
+tests/unit/test_conv_eval_evidence.py:143: AssertionError</failure></testcase></testsuite></testsuites>
