@@ -198,11 +198,17 @@ def server_ctx(**kw):
         stop_server(handle)
 
 
-def make_page(browser, base_url, viewport, *, token=None, grant_clipboard=False):
-    """A fresh Playwright context at a viewport; lands on / (token-authed in --lan)."""
+def make_page(browser, base_url, viewport, *, token=None, grant_clipboard=False,
+              color_scheme=None):
+    """A fresh Playwright context at a viewport; lands on / (token-authed in --lan).
+    color_scheme emulates the OS light/dark preference (the theme system's
+    no-JS path)."""
     mobile = viewport[0] < 500
-    context = browser.new_context(viewport={"width": viewport[0], "height": viewport[1]},
-                                  is_mobile=mobile, has_touch=mobile)
+    opts = {"viewport": {"width": viewport[0], "height": viewport[1]},
+            "is_mobile": mobile, "has_touch": mobile}
+    if color_scheme is not None:
+        opts["color_scheme"] = color_scheme
+    context = browser.new_context(**opts)
     if grant_clipboard:
         context.grant_permissions(["clipboard-read", "clipboard-write"], origin=base_url)
     page = context.new_page()
