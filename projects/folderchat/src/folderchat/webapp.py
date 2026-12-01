@@ -58,15 +58,35 @@ def _page(title: str, body: str) -> str:
     return (
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+        "<meta name=\"color-scheme\" content=\"light dark\">"
+        "<meta name=\"theme-color\" media=\"(prefers-color-scheme: light)\" content=\"#f7f6f2\">"
+        "<meta name=\"theme-color\" media=\"(prefers-color-scheme: dark)\" content=\"#14161b\">"
         f"<title>{_esc(title)} — folderchat</title>"
         '<link rel="stylesheet" href="/static/app.css">'
         '<script src="/static/vendor/htmx.min.js" defer></script>'
         '<script src="/static/app.js" defer></script>'
-        "</head><body><div class=\"wrap\">"
+        "</head><body>"
+        # R2-ui (issue #111): the keyboard path — a skip link is the first
+        # focusable element, and main is its target; the theme toggle is a
+        # real button with an accessible name (the icons are decorative).
+        '<a class="skip-link" href="#main">Skip to content</a>'
+        '<div class="wrap">'
         '<header class="site"><div class="brand">folderchat'
         "<small>ask your documents — answers quote the source</small></div>"
-        '<nav><a href="/">Ask</a><a href="/sources">Sources</a></nav></header>'
-        f"<main>{body}</main>"
+        '<div class="header-actions"><nav><a href="/">Ask</a>'
+        '<a href="/sources">Sources</a></nav>'
+        '<button id="theme-toggle" class="btn ghost" type="button" aria-pressed="false" '
+        'aria-label="Switch to dark theme">'
+        '<svg class="icon-sun" aria-hidden="true" focusable="false" viewBox="0 0 24 24" '
+        'width="16" height="16"><circle cx="12" cy="12" r="5" fill="currentColor"/>'
+        '<path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1'
+        'M19.1 4.9 17 7M7 17l-2.1 2.1" stroke="currentColor" stroke-width="1.6" '
+        'stroke-linecap="round" fill="none"/></svg>'
+        '<svg class="icon-moon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" '
+        'width="16" height="16"><path d="M20.4 14.6A8.2 8.2 0 0 1 9.4 3.6 8.2 8.2 0 1 0 '
+        '20.4 14.6z" fill="currentColor"/></svg>'
+        "</button></div></header>"
+        f'<main id="main" tabindex="-1">{body}</main>'
         "<footer class=\"site\">folderchat runs entirely on this machine. The default answer "
         "mode is &ldquo;find passages&rdquo; — the measured winner (docs/evidence/S0); the local "
         "model is an opt-in.</footer></div></body></html>")
@@ -189,10 +209,22 @@ def _restored_turn_html(user_turn: Turn | None, assistant_turn: Turn | None) -> 
 
 def _conv_root_html(flash: str = "", restored: str = "") -> str:
     """The conversation area: the ask form (into the #answer-area thread), the
-    End-conversation action, the transience note, and the restored turns."""
+    End-conversation action, the transience note, the designed empty state
+    (only while the thread is empty), and the restored turns."""
+    # R2-ui (issue #111): the designed empty state — a sibling of the thread
+    # (never a child: #answer-area's children ARE the turns), retired the
+    # moment the first turn lands (app.js) and omitted server-side whenever a
+    # thread restores with turns.
+    empty = "" if restored else (
+        '<div class="empty-state" id="thread-empty">'
+        '<div class="empty-glyph" aria-hidden="true"></div>'
+        "<h2>Ask anything about your documents</h2>"
+        "<p>Every answer quotes the exact passage it came from, with a link to "
+        "its source. Follow-ups like &ldquo;and what about the 2024 one?&rdquo; "
+        "are understood in the conversation&rsquo;s context.</p></div>")
     return (
         '<section id="conv-root" data-new-cid="">'
-        + (f'<div class="flash ok">{_esc(flash)}</div>' if flash else "")
+        + (f'<div class="flash ok" role="status">{_esc(flash)}</div>' if flash else "")
         + '<form id="ask-form" hx-get="/ask" hx-target="#answer-area" hx-swap="beforeend">'
         + '<input type="hidden" name="cid" id="conv-cid" value="">'
         + '<textarea id="question" name="q" maxlength="1000" required '
@@ -221,6 +253,7 @@ def _conv_root_html(flash: str = "", restored: str = "") -> str:
         + '<p class="mode-note conv-note">This conversation is transient: it lives only on '
         + "this machine until you end it (or it expires unused). Nothing is stored "
         + "permanently — ending it wipes every trace.</p>"
+        + f"{empty}"
         + f'<div id="answer-area" class="thread" aria-live="polite">{restored}</div>'
         + "</section>")
 
@@ -751,12 +784,12 @@ def _sources_fragment(data_dir: pathlib.Path) -> str:
 
 
 def _sources_fragment_flash(data_dir: pathlib.Path, flash: str, kind: str = "ok") -> str:
-    flash_html = f'<div class="flash {kind}">{_esc(flash)}</div>'
+    flash_html = f'<div class="flash {kind}" role="{"alert" if kind == "error" else "status"}">{_esc(flash)}</div>'
     return flash_html + _sources_fragment(data_dir)
 
 
 def _drive_card_flash(data_dir: pathlib.Path, flash: str, kind: str = "ok") -> str:
-    flash_html = f'<div class="flash {kind}">{_esc(flash)}</div>'
+    flash_html = f'<div class="flash {kind}" role="{"alert" if kind == "error" else "status"}">{_esc(flash)}</div>'
     return _page("Sources", flash_html + _drive_card(data_dir) + _sources_fragment(data_dir))
 
 
@@ -775,7 +808,8 @@ def _uploads_fragment(data_dir: pathlib.Path, flash: str = "", flash_kind: str =
                              + _delete_form(f"/uploads/{fid}/delete",
                                             "Delete this upload and its indexed chunks?",
                                             "Delete", "uploads-area") + "</li>")
-        flash_html = (f'<div class="flash {flash_kind} upload-flash">{_esc(flash)}</div>'
+        flash_html = (f'<div class="flash {flash_kind} upload-flash" '
+                      f'role="{"alert" if flash_kind == "error" else "status"}">{_esc(flash)}</div>'
                       if flash else "")
         return (
             '<section class="card" id="uploads-area"><h2>Phone uploads</h2>'
@@ -784,7 +818,8 @@ def _uploads_fragment(data_dir: pathlib.Path, flash: str = "", flash_kind: str =
             f'<form id="upload-form" hx-post="/upload" hx-encoding="multipart/form-data" '
             f'{_HXH} hx-target="#uploads-area" hx-swap="outerHTML">'
             '<input id="upload-input" type="file" name="file" '
-            'accept=".pdf,.docx,.md,.markdown,.txt,.html,.htm" required>'
+            'accept=".pdf,.docx,.md,.markdown,.txt,.html,.htm" required '
+            'aria-label="Choose a file to upload">'
             '<button id="upload-btn" class="btn primary" type="submit">Upload</button>'
             "</form><ul>" + "".join(items) + "</ul></section>")
     finally:
