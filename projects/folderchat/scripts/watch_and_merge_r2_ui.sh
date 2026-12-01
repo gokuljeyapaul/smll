@@ -62,7 +62,11 @@ done
 
 # ---- stage 4: the DONE comment + the O06 owner tick-list (assembled from the
 # committed evidence, never typed by hand)
-EV="projects/folderchat/docs/evidence/R2-ui"
+# R2-demo (issue #112): EV must be PROJECT-relative — the script cd's to the
+# project dir at the top, so the repo-relative prefix double-counted it (the
+# one-line fix for the #111 close-out carry-over; the posted comment had been
+# repaired by hand at the time).
+EV="docs/evidence/R2-ui"
 NUMBERS=$(python3 - "$EV" <<'PY'
 import json, pathlib, sys
 ev = pathlib.Path(sys.argv[1])

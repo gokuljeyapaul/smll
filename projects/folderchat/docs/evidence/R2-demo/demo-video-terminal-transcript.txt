@@ -1,0 +1,45 @@
+$ folderchat add fixtures/corpus
+
+
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+
+  dim = self._model.get_sentence_embedding_dimension()
+
+Indexed 48 files (143 chunks) from /opt/data/workspace/smll/projects/folderchat/fixtures/corpus.
+
+Skipped 4:
+
+  department_budgets_2026.csv — unsupported format: .csv
+
+  empty_note.txt — no extractable text
+
+  legacy_data.xyz — unsupported format: .xyz
+
+  secrets_encrypted.pdf — encrypted or password-protected PDF
+
+
+
+$ folderchat drive add <the synthetic Drive for desktop mirror>
+
+
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+
+  dim = self._model.get_sentence_embedding_dimension()
+
+Added Google Drive (synced folder): /opt/data/cache/scratch/pytest-of-hermes/pytest-49/test_a35_r2_real_end_to_end_de0/GoogleDrive-fixture@example.com
+
+Indexed 6 files (6 chunks).
+
+Listed, not indexed (4):
+
+  My Drive/budget.gsheet — Google-native file: connect Drive directly to index its text — https://drive.google.com/file/d/2w5sT0qZDvCcR5gFfPbZdPR3XmJiKLyMnOrQsTtVw/view
+
+  My Drive/empty.gdoc — empty Google-native shortcut file (zero bytes)
+
+  My Drive/notes.gdoc — Google-native file: connect Drive directly to index its text — https://drive.google.com/file/d/1v4rS9pYCuBbq4fEeOaYcOQ2WlIhjKxLmNpQrStUvW/view
+
+  My Drive/roadmap.gslides — malformed Google-native shortcut file (no document id)
+
+Next: folderchat ask — or folderchat drive sync after Drive syncs changes.
+
+

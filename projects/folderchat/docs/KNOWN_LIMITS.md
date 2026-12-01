@@ -43,11 +43,14 @@ per-ID accounting lives in `docs/evidence/S5/conformance_report.md` and
   proven only against the recorded, sanitized Drive API contract fixtures
   (`fixtures/drive_contracts`) and the deterministic OAuth pieces. Checklist:
   `docs/evidence/S2/A11_LIVE_CHECKLIST.md`. No credentials were ever committed.
-- **O03/O04 — owner confirmation items.** The synced-folder behaviour is
+- **O03/O07 — owner confirmation items.** The synced-folder behaviour is
   confirmed on a real Drive for desktop folder only by the owner (O03, the
   `docs/evidence/S2/owner/` artifacts); the demo video
-  (`docs/demo/folderchat-demo.mp4`) is confirmed as "the real product working"
-  by the owner (O04). The agent never ticks these.
+  (`docs/demo/folderchat-demo-r2.mp4`, O07 — the round-2 re-record on the
+  conversational, polished UI; the S5 record `docs/demo/folderchat-demo.mp4`
+  was retired by the owner's keep-the-latest rule, issue #112, and O04's
+  confirmation carries to O07) is confirmed as "the real product working"
+  by the owner. The agent never ticks these.
 - **Real phones.** The UI's phone-size behaviour is proven in headless
   Chromium at 360×800 / 390×844 (A20/A22/A26); no physical phone was attached
   to this runner.

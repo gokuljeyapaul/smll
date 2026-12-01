@@ -133,6 +133,30 @@ def test_retirement_recorded_honestly_in_the_manifest():
         "the retirement must cite the owner's keep-the-latest rule and issue #112"
 
 
+def test_committed_structural_verification_receipts():
+    """The structural-verification receipts (scripts/verify_r2_demo_video.py
+    output): every check passed, the not-human-watched caveat stated honestly,
+    and one boundary-frame PNG per title card + segment committed."""
+    log = (PROJECT_ROOT / "docs" / "evidence" / "R2-demo"
+           / "video-structural-verify.log")
+    if not log.is_file():
+        pytest.fail("docs/evidence/R2-demo/video-structural-verify.log is not committed — "
+                    "the structural verification of the round-2 demo is a deliverable")
+    text = log.read_text(encoding="utf-8")
+    m = re.search(r"verify_r2_demo_video: (\d+)/(\d+) checks passed", text)
+    assert m, "the log must carry the checks-passed summary line"
+    assert m.group(1) == m.group(2), \
+        f"every structural check must pass: {m.group(1)}/{m.group(2)}"
+    assert not re.search(r"(?m)^\s*FAIL:", text), "the log contains failing checks"
+    assert "NOT watched by a human" in text, \
+        "the log must state the not-human-watched caveat honestly"
+    frames_dir = PROJECT_ROOT / "docs" / "evidence" / "R2-demo" / "boundary-frames"
+    expected = 1 + len(_manifest().get("segments", []))  # title card + every segment
+    pngs = sorted(frames_dir.glob("boundary-*.png"))
+    assert len(pngs) == expected, \
+        f"one boundary frame per card+segment expected {expected}, found {len(pngs)}"
+
+
 def test_standing_references_point_at_the_current_demo():
     """Every standing reference updated honestly: README + KNOWN_LIMITS carry
     the current record (and not the retired path); the ledger carries the new
@@ -140,10 +164,18 @@ def test_standing_references_point_at_the_current_demo():
     row (with O04 recording the retirement)."""
     readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
     assert R2_MP4.name in readme, "README's demo section must reference the round-2 record"
-    assert RETIRED_MP4 not in readme, "README must not point at the retired S5 record"
+    for para in readme.split("\n\n"):
+        if ("folderchat-demo.mp4" in para and "folderchat-demo-r2" not in para) or \
+                (RETIRED_MP4 in para and R2_MP4.name not in para):
+            assert "retir" in para.lower(), \
+                f"README mentions the retired S5 record outside a retirement note: {para[:120]!r}"
     limits = (PROJECT_ROOT / "docs" / "KNOWN_LIMITS.md").read_text(encoding="utf-8")
     assert R2_MP4.name in limits, "KNOWN_LIMITS must reference the round-2 record"
-    assert RETIRED_MP4 not in limits, "KNOWN_LIMITS must not point at the retired S5 record"
+    for para in limits.split("\n\n"):
+        if ("folderchat-demo.mp4" in para and "folderchat-demo-r2" not in para) or \
+                (RETIRED_MP4 in para and R2_MP4.name not in para):
+            assert "retir" in para.lower(), \
+                f"KNOWN_LIMITS mentions the retired S5 record outside a retirement note: {para[:120]!r}"
     ledger = (PROJECT_ROOT / "docs" / "status.md").read_text(encoding="utf-8")
     assert R2_MP4.name in ledger, "the ledger must reference the round-2 record"
     plan = (PROJECT_ROOT / "docs" / "BUILD_PLAN.md").read_text(encoding="utf-8")
