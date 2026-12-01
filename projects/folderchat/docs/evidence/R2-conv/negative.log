@@ -1,0 +1,28 @@
+== negative controls (expected == observed; PASS == the gate bit exactly) ==
+probe 1: end-wipe — the spool file is ABSENT after conversation end
+-- end-wipe: spool exists before end (positive control): EXPECTED True | OBSERVED True | PASS
+-- end-wipe: spool absent after end: EXPECTED False | OBSERVED False | PASS
+-- end-wipe: memory absent after end: EXPECTED None | OBSERVED None | PASS
+probe 2: ttl-residue — stale crash residue is swept, fresh residue survives
+-- ttl-residue: stale residue wiped: EXPECTED False | OBSERVED False | PASS
+-- ttl-residue: fresh residue survives (recovery window): EXPECTED True | OBSERVED True | PASS
+-- ttl-residue: idle live session wiped: EXPECTED False | OBSERVED False | PASS
+probe 3: wipe-all — shutdown semantics leave no spool file
+-- wipe-all: three sessions wiped: EXPECTED 3 | OBSERVED 3 | PASS
+-- wipe-all: no spool file remains: EXPECTED 0 | OBSERVED 0 | PASS
+probe 4: cli-reset-residue — folderchat reset purges the session spool
+-- cli-reset-residue: reset exit code: EXPECTED 0 | OBSERVED 0 | PASS
+-- cli-reset-residue: residue spool purged: EXPECTED False | OBSERVED False | PASS
+probe 5: resolver-posture — the rewrite is user-words-only (injection stays out)
+-- resolver-posture: embedded instruction absent: EXPECTED False|False|False | OBSERVED False|False|False | PASS
+r2_negative_probes: ALL CONTROLS PASS
+-- prior-slice CLI control (re-verified on this tree) --
+-- folderchat ask <1001 chars>  EXPECTED exit=2  OBSERVED exit=2
+Question too long: 1001 > 1000 characters.
+-- pytest negative suite (incl. the A24 prompt-fit/timeout controls and the A30 conversation-window controls, real model) --
+tests/negative/test_negative.py::test_a24_timeout_falls_back_to_passage_mode
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 1 warning in 105.79s (0:01:45)
