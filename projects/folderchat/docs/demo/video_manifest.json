@@ -1,94 +1,132 @@
 {
-  "file": "docs/demo/folderchat-demo.mp4",
-  "sha256": "333a15c82f8cf47ff5b975a77ee4f80748414ec938375ad1e92b5d5adeaa7c3b",
-  "size_bytes": 677668,
+  "file": "docs/demo/folderchat-demo-r2.mp4",
+  "sha256": "9fe6f790e87c0d04ee2b8608250de19c2e3247a05d0d52e1c7d92c1086e4a9d0",
+  "size_bytes": 806649,
   "size_budget_bytes": 15728640,
   "budget_check": "PASS (\u2264 15 MB)",
-  "duration_s": 55.47,
+  "duration_s": 72.87,
   "resolution": "1280x720",
   "fps": 15,
   "codec": "H.264 Constrained Baseline, yuv420p, no audio",
   "encode": "CRF 30 one-pass (under budget directly)",
+  "records": {
+    "product": "folderchat \u2014 the round-2 conversational, polished UI (#110 chat thread + #111 the UI/UX design pass)",
+    "recorded_on_commit": "deefda8efc35750b9a46a181b2bd7b7a497bbf3c",
+    "branch": "feature/folderchat/R2-demo-rerecord"
+  },
   "segments": [
     {
       "label": "terminal-add",
       "source": "terminal (real pty session, rendered)",
-      "real_duration_s": 75.42,
-      "shown_duration_s": 12.28,
-      "compression_factor": 6,
-      "caption": "$ folderchat add fixtures/corpus \u2014 \u00d76 time-compression"
+      "real_duration_s": 48.87,
+      "shown_duration_s": 17.31,
+      "compression_factor": 4,
+      "caption": "$ folderchat add fixtures/corpus \u2014 \u00d74 time-compression"
     },
     {
       "label": "terminal-drive",
       "source": "terminal (real pty session, rendered)",
-      "real_duration_s": 11.43,
-      "shown_duration_s": 6.69,
+      "real_duration_s": 10.6,
+      "shown_duration_s": 6.34,
       "compression_factor": 2,
       "caption": "$ folderchat drive add <Drive for desktop mirror> \u2014 \u00d72 time-compression"
     },
     {
       "label": "sources",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 2.02,
-      "shown_duration_s": 2.02,
+      "real_duration_s": 2.14,
+      "shown_duration_s": 2.14,
       "compression_factor": 1,
       "caption": "Sources: the local folder and the synced Google Drive folder, both indexed"
     },
     {
-      "label": "ask-local",
+      "label": "ask-empty",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 12.31,
-      "shown_duration_s": 12.31,
+      "real_duration_s": 1.88,
+      "shown_duration_s": 1.88,
       "compression_factor": 1,
-      "caption": "Ask the local folder \u2014 streamed answer, numbered citations, verbatim quotes"
+      "caption": "The polished ask page \u2014 designed empty state, follow-ups understood in context"
+    },
+    {
+      "label": "ask-turn-1",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 14.92,
+      "shown_duration_s": 14.92,
+      "compression_factor": 1,
+      "caption": "Ask in the thread \u2014 streamed passages with numbered citations"
+    },
+    {
+      "label": "ask-turn-2",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 6.49,
+      "shown_duration_s": 6.49,
+      "compression_factor": 1,
+      "caption": "A follow-up in context \u2014 'Interpreted as' shows the standalone question it answered"
+    },
+    {
+      "label": "theme-dark",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 2.73,
+      "shown_duration_s": 2.73,
+      "compression_factor": 1,
+      "caption": "The same conversation in the deep dark theme \u2014 the choice persists"
     },
     {
       "label": "viewer-local",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 1.89,
-      "shown_duration_s": 1.89,
+      "real_duration_s": 1.99,
+      "shown_duration_s": 1.99,
       "compression_factor": 1,
       "caption": "Click the citation \u2014 the source opens at the cited page"
     },
     {
       "label": "ask-drive",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 5.02,
-      "shown_duration_s": 5.02,
+      "real_duration_s": 7.36,
+      "shown_duration_s": 7.36,
       "compression_factor": 1,
       "caption": "Ask about a Drive file \u2014 cited with its readable Drive location"
     },
     {
-      "label": "viewer-drive",
-      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 1.89,
-      "shown_duration_s": 1.89,
-      "compression_factor": 1,
-      "caption": "The Drive citation opens the source in the token-protected viewer"
-    },
-    {
       "label": "share",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 5.61,
-      "shown_duration_s": 5.61,
+      "real_duration_s": 2.65,
+      "shown_duration_s": 2.65,
       "compression_factor": 1,
       "caption": "Share answer \u2014 plain text with quoted citations + links, copied to the clipboard"
+    },
+    {
+      "label": "viewer-drive",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 1.2,
+      "shown_duration_s": 1.2,
+      "compression_factor": 1,
+      "caption": "The Drive citation opens the source in the token-protected viewer"
     }
   ],
   "capture": {
     "terminal": "real pty sessions of the CLI adds, rendered with their real chunk timing",
-    "browser": "Playwright Chromium 1280x720 recordVideo of the live web UI (localhost server)",
-    "driver_junit": "docs/evidence/S5/junit/chromium-demo.xml::test_a19_real_end_to_end_demo_recorded",
+    "browser": "Playwright Chromium 1280x720 recordVideo of the live chat-style thread UI (localhost server): sources, a two-turn conversation with the resolved follow-up, both themes, the citations' viewer, share",
+    "driver_junit": "docs/evidence/R2-demo/junit/chromium-demo.xml::test_a35_r2_real_end_to_end_demo_recorded",
     "driver_assertions": "in-run assertions at every stage (the video records a PASSING run)",
-    "raw_markers": ".cache/demo-video/s5/markers.json (gitignored raw capture)",
-    "terminal_transcript": "committed in docs/evidence/S5/demo-video-terminal-transcript.txt"
+    "raw_markers": ".cache/demo-video/r2/markers.json (gitignored raw capture)",
+    "terminal_transcript": "committed in docs/evidence/R2-demo/demo-video-terminal-transcript.txt",
+    "structural_verification": "docs/evidence/R2-demo/video-structural-verify.log (frame math, luminance, caption-band and null-decode checks; NOT human-watched \u2014 see the log's caveat)"
   },
   "compression_disclosure": "only the terminal indexing stages are time-compressed; the factor is printed on screen per segment and recorded here; every browser stage runs at natural pace",
   "gif_comparison": {
-    "file": ".cache/demo-video/s5/build/folderchat-demo.gif (raw build dir, not committed)",
-    "size_bytes": 927529,
+    "file": ".cache/demo-video/r2/build/folderchat-demo-r2.gif (raw build dir, not committed)",
+    "size_bytes": 1047007,
     "smaller": "mp4",
-    "note": "the plan's committed artifact is the mp4 (docs/demo/folderchat-demo.mp4); both sizes are recorded here for the comparison"
+    "note": "the plan's committed artifact is the mp4 (docs/demo/folderchat-demo-r2.mp4); both sizes are recorded here for the comparison"
   },
-  "generated": "2026-11-30T05:40:34Z"
+  "supersedes": {
+    "file": "docs/demo/folderchat-demo.mp4",
+    "sha256": "333a15c82f8cf47ff5b975a77ee4f80748414ec938375ad1e92b5d5adeaa7c3b",
+    "size_bytes": 677668,
+    "duration_s": 55.47,
+    "recorded_by": "the S5 slice (PR #108; docs/evidence/S5/ \u2014 junit/chromium-demo.xml, demo-video-terminal-transcript.txt, video-build.log)",
+    "retired_by": "issue #112 \u2014 the owner's keep-the-latest rule (one demo video in the repo, the latest; the postclip VC1 precedent)"
+  },
+  "generated": "2026-12-01T08:56:29Z"
 }
