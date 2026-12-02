@@ -1,0 +1,180 @@
+{
+  "project": "folderchat",
+  "status": "DRAFT_PENDING_OWNER_APPROVAL",
+  "promise": "Ask your files anything and get the exact quote back, or an honest \"not in your files\".",
+  "tone": {
+    "warmth": 4,
+    "cheek": 2,
+    "formality": 2
+  },
+  "voice": {
+    "person": "second",
+    "max_sentence_words": 18,
+    "max_button_words": 3,
+    "max_exclamations": 1,
+    "emoji": "none"
+  },
+  "words": {
+    "prefer": [
+      "your files",
+      "quote",
+      "source",
+      "not in your files",
+      "folder"
+    ],
+    "banned": [
+      "leverage",
+      "utilize",
+      "seamless",
+      "robust",
+      "please note",
+      "an error occurred",
+      "invalid",
+      "successfully",
+      "simply",
+      "just",
+      "oops",
+      "chunk",
+      "chunks",
+      "retrieval",
+      "embedding",
+      "SLM",
+      "LLM",
+      "model selection",
+      "measured",
+      "mode",
+      "baseline",
+      "opt-in",
+      "corpus"
+    ]
+  },
+  "leak_allow": [],
+  "palette": {
+    "light": {
+      "bg": "#f6f7f4",
+      "surface": "#ffffff",
+      "surface-2": "#ecefea",
+      "text": "#1a1f1e",
+      "muted": "#56605d",
+      "border": "#d6dcd8",
+      "accent": "#0f6466",
+      "accent-text": "#ffffff",
+      "accent-soft": "#e1f0ee",
+      "danger": "#b42318",
+      "danger-soft": "#fdecea",
+      "success": "#1f7a4d"
+    },
+    "dark": {
+      "bg": "#121615",
+      "surface": "#1a201f",
+      "surface-2": "#232b29",
+      "text": "#e9eeec",
+      "muted": "#a2aeaa",
+      "border": "#303a37",
+      "accent": "#6fd1c9",
+      "accent-text": "#0c1716",
+      "accent-soft": "#173431",
+      "danger": "#ff8a80",
+      "danger-soft": "#3a1d1d",
+      "success": "#6fd39b"
+    }
+  },
+  "type": {
+    "body": "system-sans",
+    "display": "serif-display",
+    "stacks": [
+      "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "ui-serif, \"New York\", Charter, \"Iowan Old Style\", Georgia, serif"
+    ],
+    "scale": [
+      12,
+      14,
+      16,
+      20,
+      24,
+      32,
+      40
+    ]
+  },
+  "radius": [
+    8,
+    14
+  ],
+  "space_unit": 4,
+  "density": "calm",
+  "motion": "subtle",
+  "limits": {
+    "primary_actions_per_screen": 1,
+    "screen_height_budget_px": {
+      "phone": 1800,
+      "desktop": 1200
+    },
+    "max_line_chars": 75
+  },
+  "screens": [
+    {
+      "id": "ask",
+      "path": "/",
+      "primary": "Ask",
+      "states": [
+        "empty",
+        "loading",
+        "result",
+        "full",
+        "not_found",
+        "error",
+        "offline"
+      ]
+    },
+    {
+      "id": "sources",
+      "path": "/sources",
+      "primary": "Add folder",
+      "states": [
+        "empty",
+        "list",
+        "error",
+        "confirm_destructive"
+      ]
+    },
+    {
+      "id": "viewer",
+      "path": "/view",
+      "primary": null,
+      "states": [
+        "page",
+        "not_found"
+      ]
+    },
+    {
+      "id": "upload",
+      "path": "/upload",
+      "primary": "Upload",
+      "states": [
+        "empty",
+        "uploading",
+        "success",
+        "error"
+      ]
+    },
+    {
+      "id": "settings",
+      "path": "/settings",
+      "primary": null,
+      "states": [
+        "default",
+        "confirm_destructive"
+      ]
+    }
+  ],
+  "copy_file": "src/folderchat/static/copy.json",
+  "required_copy": [
+    "empty",
+    "loading",
+    "error",
+    "offline",
+    "not_found",
+    "success",
+    "confirm_destructive"
+  ]
+}

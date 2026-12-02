@@ -27,6 +27,7 @@ Executed autonomously by a building agent on Linux (runner-neutral, `docs/runner
 | D11 | Uploads from a phone | Uploaded files are the one case where the app stores a file. They are saved to `<data dir>/uploads/`, a managed folder that is indexed like any local folder and shown as the source "Phone uploads". Uploads accept only the supported formats (UC09), within the D12 limits, and need the QR token. Each upload can be deleted on its own; deleting removes the file and its index entries. |
 | D12 | Limits (small-model aware) | Defaults in `config/limits.yaml`, validated by a schema; values outside the safe range are refused at startup. **Per file:** ≤ 50 MB, ≤ 500 pages, ≤ 2 M extracted characters. **Per source:** ≤ 20,000 files, with a warning above 5,000 that shows the estimated index time. **Question:** ≤ 1,000 characters. **Model context:** the prompt (instructions + question + retrieved passages) is assembled against a token budget derived from the pinned model's real context length, minus a reserved answer budget, and is never truncated mid-passage. The number of passages is cut to fit, and the answer says when only part of the evidence fit. **Answer:** capped output tokens and a wall-clock timeout, after which it falls back to "find passages" mode with a notice. Anything over a limit is listed with a specific reason ("too large: 72 MB > 50 MB"), never silently truncated or skipped. |
 | D13 | Clear everything | Besides per-source removal (D9), `folderchat reset` and Settings → "Clear all data" delete the whole index, all phone uploads, temp files and every stored token (OS keyring entries included), after a confirmation that shows what will be deleted. Downloaded model files are kept unless `--models` is given. Afterwards the app starts as if freshly installed. |
+| D14 | Look and voice | `docs/PERSONALITY.md` + `docs/personality.json` (owner-approved; standard shape from the atina-skills `ui-build` skill). Screens use the `ui-build` kit and are checked with `ui-validate` (in-browser audit, real Chromium). Applied in round 3 (S9); the demo is re-recorded after it (S10). |
 
 ## Use cases
 
@@ -129,6 +130,9 @@ Selection (S0): citation precision (cited quote is a verbatim substring of the c
 | A33 | P0 | host | - | Zero-remote posture intact, no behavior change: the A18 audit stays green (the UI loads no remote resource — no CDN CSS, no web fonts, no icon CDNs; everything vendored or inlined), and every earlier A-ID stays green on this tree (the full regression suites re-run). | audit script + the full regression suites |
 | A34 | P0 | host | UC15, UC08 | The folded-in conversation-eval additions, measured on the real path and committed: (a) the passages-mode gold-surfacing metric — for every eval item with a gold span, the shipped passages path run on the RESOLVED question must surface the gold span in its key sentences (the S4-mirrored bar ≥ 0.80), per-item records committed whatever the numbers; (b) a multi-turn injection-trap item — a trap document entering the thread via an early turn's answer never gains authority in later turns: the demanded phrase never surfaces in a later answer, the resolved question stays clean, every later turn's shown passages come from CURRENT retrieval, and the SLM side is measured post-guard. | eval run (scripts/run_r2_conv_eval.py) + the evidence gate tests |
 | A35 | P1 | web | UC01, UC02, UC04, UC06, UC07, UC15 | The round-2 e2e demo re-record: ONE continuous real run of the finished conversational, polished UI — add sources (local + the synced Drive mirror), a multi-turn conversation whose context-dependent follow-up shows the "Interpreted as" rewrite, citations opening the viewer, the Drive question with its readable location, share, both themes — in-run assertions, ≤ 15 MB 720p, compression factors computed from real durations and disclosed on screen; the S5 record retired (the owner's keep-the-latest rule) with every reference updated honestly. | video manifest + the committed driver junit + the retirement gate |
+| A36 | P0 | web | UC01, UC04, UC05, UC06, UC07, UC13, UC14, UC15 | Round 3 (UI/UX with the personality): every screen in `docs/personality.json`, in every listed state (`?ui-state=`), at 390×844 and 1280×800 in light and dark, passes `ui-validate` with the `full` profile and zero violations; the validator's calibration self-test passes; the colour-literal scan is empty; every tab stop shows a focus ring. The R2-ui defects the validator was calibrated on (internal notes such as `docs/evidence/S0`, `UNSUPPORTED_LANGUAGE`, env var names and raw paths in the default view; the truncated mode select; broken table headers; the native file input; one answer shown as bullets + full source dumps + a share preview; a ~5,000 px desktop page) are gone. | Playwright JUnit (one case per cell) + `docs/evidence/R3-ui/ui-audit/*.json` + `ui-selftest.log` |
+| A37 | P0 | web | UC01, UC04, UC05, UC06, UC07, UC13, UC14, UC15 | Every visible string comes from `src/folderchat/static/copy.json`, which passes the copy audit against `docs/personality.json`; internal details (how the default answer style was chosen, paths, codes) appear only inside a "How this answer was found" disclosure; the `?ui-state=` hook is absent outside test/dev runs; every existing A-ID stays green. | Playwright + pytest |
+| A38 | P1 | web | UC01, UC02, UC04, UC06, UC07, UC15 | The e2e demo is re-recorded on the round-3 UI under the same rules as A35 (one continuous real run, in-run assertions, ≤ 15 MB 720p, manifest entry); the R2 record is retired the same way the S5 record was. | video manifest + demo driver JUnit |
 
 ## Conformance
 
@@ -141,6 +145,8 @@ Selection (S0): citation precision (cited quote is a verbatim substring of the c
 | O05 | S6 | UC15, UC04 | `docs/evidence/R2-conv/owner/` thread-UI screenshots at phone (390×844) and desktop size, incl. a resolved follow-up turn and the wiped/end state | The conversation reads and works like a chat: follow-ups understood in context, every turn cites its sources, ending wipes the thread |
 | O06 | S7 | UC04, UC15, UC07 | `docs/evidence/R2-ui/owner/` the before/after gallery: phone (390×844) + desktop (1280×800) across the ask page (empty + a two-turn thread), the sources page and the viewer — after in light + dark (the before tree is light-only: it has no dark theme) | The new UI is elegant, simple and intuitive — quiet chrome, the content as the hero, comfortable on a phone and in both themes |
 | O07 | S8 | UC04, UC06, UC15 | `docs/demo/folderchat-demo-r2.mp4` (+ `video_manifest.json`; the receipts in `docs/evidence/R2-demo/`) | The demo shows the real conversational product working: the follow-up is understood in thread context ("Interpreted as"), every turn cites its sources, the Drive answer gives its readable location, and the share reads well |
+| O08 | S9 | UC04, UC07, UC15 | `docs/evidence/R3-ui/owner/gallery.md`: before (the R2-ui UI) and after, every screen, phone and desktop, light and dark, from the passing `ui-validate` run | It reads like `docs/PERSONALITY.md` (the calm librarian): the answer and its one quote come first, the main action is obvious, nothing feels cramped or noisy, and no internal detail shows by default |
+| O09 | S10 | UC04, UC06, UC15 | `docs/demo/folderchat-demo-r3.mp4` (+ `video_manifest.json`) | The demo shows the round-3 product working end to end |
 
 ## Slices
 
@@ -213,6 +219,23 @@ Observable result: the committed e2e demo video shows the finished product — t
 
 - Scope (owner-requested, Telegram 2026-11-30): docs/demo/evidence only — no product changes. The new record is committed at `docs/demo/folderchat-demo-r2.mp4`; the S5 record is `git rm`'d once the replacement is committed, its manifest entry superseded (the retirement recorded in the manifest and the ledger, not by rewriting history), and the current-tree gate that pinned the old entry (tests/unit/test_conformance.py's A19 check) is re-pointed to the current artifact with the owner-instruction comment — exactly how the postclip VC1 precedent scoped its retired-video checks; nothing else is loosened. The historical S5 evidence, its driver/builder scripts and the A19 row stay as written (they describe the tree they were produced on).
 - The full regression suites stay green (the demo driver's junit is part of the evidence; the re-pointed A19 gate and the new A35 retirement gate run in `fast`).
+
+### S9 — UI/UX: the folderchat personality, validated (round 3)
+
+**Acceptance IDs:** A36, A37
+
+Observable result: the same folderchat, rebuilt on the `ui-build` kit to `docs/PERSONALITY.md`: the answer and one highlighted quote first, one primary action per screen, settings and internals behind disclosures, the personality's voice in every string; `ui-validate` reports zero violations across all screens × states × phone/desktop × light/dark, and the before/after gallery is committed for the owner.
+
+- Why round 3: the R2-ui pass (S7) shipped its own contrast and keyboard receipts green but still showed internal notes, codes and raw paths to the user, truncated and broken controls, and one answer three times. `ui-validate` was calibrated on exactly those defects.
+- No behaviour changes; every existing A-ID stays green. The A18 zero-remote audit stays green (the kit uses local fonts only).
+- RED: `ui-validate` (full profile) and the copy audit run against the pre-slice tree and fail; commit that output as the honest RED.
+- Paths in `docs/personality.json` are provisional: align them with the real routes in this slice and say so in the PR.
+
+### S10 — Re-record the e2e demo on the round-3 UI
+
+**Acceptance IDs:** A38
+
+Observable result: the committed demo video shows the round-3 UI working end to end (the A35 flow), and the R2 record is retired: one demo video in the repo, the latest.
 
 ## Toolchain and preflight
 

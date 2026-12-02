@@ -25,6 +25,7 @@ This plan is executed autonomously by a building agent on Linux (Hermes on Ollam
 | D7 | Third-party text | Fetched article/post text stays in the user's local store. Git gets only synthetic fixtures, permissively licensed labelled datasets (license recorded), and derived numbers. No scraped text is committed. |
 | D8 | Merging | Agent merges its own PRs under the policy below. |
 | D9 | Guardrails | No broker SDKs, no order endpoints, paper-trade ledger only; disclaimer on every output (A19). |
+| D10 | Look and voice | `docs/PERSONALITY.md` + `docs/personality.json` (owner-approved; standard shape from the atina-skills `ui-build` skill). Screens use the `ui-build` kit and are checked with `ui-validate` (in-browser audit, real Chromium). Personality and polish land in the UI/UX slice, after the features and before conformance/demo. |
 
 ## Use cases
 
@@ -123,6 +124,8 @@ Selection (S0): macro-F1 on stance, event-type F1, relevance precision on the am
 | A21 | P0 | host | - | After fetch, read/feature/signal/explain run with network denied (socket guard) and succeed. | pytest offline |
 | A22 | P0 | host | - | License and terms inventory for every dependency, model and data source; seeded violation is caught. | audit script |
 | A23 | P1 | web | - | A real end-to-end demo run (fetch → read → signal → explain → share) is recorded as a ≤ 15 MB 720p video. | video manifest |
+| A24 | P0 | web | UC01, UC05, UC07 | Every screen in `docs/personality.json`, in every listed state (`?ui-state=`), at 390×844 and 1280×800 in light and dark, passes `ui-validate` with the `full` profile and zero violations (copy leaks, one primary action, kit-only colour/type/spacing, clipping, contrast, tap targets, height budget, repeats, structure); the validator's calibration self-test passes; the colour-literal scan is empty; every tab stop shows a focus ring. | Playwright JUnit (one case per cell) + `docs/evidence/<slice>/ui-audit/*.json` + `ui-selftest.log` |
+| A25 | P0 | web | UC01, UC05, UC07 | Every visible string comes from the single copy file, which passes the copy audit against `docs/personality.json` (required states, banned words, no internal detail, voice limits); internal details (model choice, paths, codes) appear only inside a "How this works" disclosure; the `?ui-state=` hook is absent from the production build. | Playwright + pytest |
 
 ## Conformance
 
@@ -134,11 +137,14 @@ Unit, integration and behaviour tests are the agent's own craft (acceptance IDs 
 | O02 | S1 | UC02, UC10 | `docs/evidence/S1/owner/` sample of fetched items (titles + links only) and a stale-source screenshot | Sources are sensible and failures are explained clearly |
 | O03 | S3 | UC06 | `docs/evidence/S3/backtest_report.md` with charts | The backtest is honest and understandable |
 | O04 | S4 | UC05, UC07, UC12 | `docs/evidence/S4/owner/` dashboard screenshots, a digest, a shared-text sample | A non-expert understands the signal, the reasons and the disclaimer |
-| O05 | S6 | UC01, UC05 | `docs/demo/tickerpulse-demo.mp4` | The demo shows the real product working end to end |
+| O05 | S7 | UC01, UC05 | `docs/demo/tickerpulse-demo.mp4` | The demo shows the real product working end to end |
+| O06 | S6 | UC01, UC05, UC07 | `docs/evidence/S6/owner/gallery.md`: before/after of every screen, phone and desktop, light and dark, from the passing `ui-validate` run | It reads like `docs/PERSONALITY.md`: the main action is obvious on every screen, nothing feels cramped or noisy, and the tone is right |
 
 ## Slices
 
 TDD: **RED** = failing behavioural test or eval bar before the feature; **GREEN** = feature + all tests + prior regression; evidence in `docs/evidence/S<n>/` (`red.log`, `green.log`, `e2e.log`, `negative.log`, `summary.json`, `junit/`, `versions.json`).
+
+Capability first, UI polish last (root `AGENTS.md`). Slices before S6 build screens from the `ui-build` kit plainly: tokens from `docs/personality.json`, `base.css`, the copy file, `ui-validate` profile `plain`. S6 applies `docs/PERSONALITY.md` in full; from S6 on, every screen (including ones added later) must pass profile `full`. The final slice's demo records the finished UI.
 
 ### S0 — Watchlist and the reader: pick the model by measurement
 
@@ -185,7 +191,13 @@ Observable result: the local dashboard shows each ticker's signal with cited rea
 
 Observable result: enabling `config/markets/sg.yaml` adds SGX tickers end to end; a deliberately unsupported-language pack is loaded as `UNSUPPORTED` with an explanation.
 
-### S6 — Conformance, licenses, demo
+### S6 — UI/UX: the tickerpulse personality, validated
+
+**Acceptance IDs:** A24, A25
+
+Observable result: every screen follows `docs/PERSONALITY.md` (voice, palette, type, the one primary action per screen); `ui-validate` reports zero violations across all screens × states × phone/desktop × light/dark, and the before/after gallery is committed for the owner.
+
+### S7 — Conformance, licenses, demo
 
 **Acceptance IDs:** A22, A23
 
