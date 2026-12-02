@@ -22,6 +22,7 @@ The complete, linted specification is `docs/BUILD_PLAN.md`; follow it. This proj
 ## Hard rules
 
 - **Honesty over green.** Statuses are `PASS | PARTIAL | NOT_RUN | BLOCKED`. `PASS` only when a committed, passing JUnit testcase backs it. Never invent logs, metrics, hashes, versions, screenshots or videos.
+- **UI follows the personality.** Screens are built from `docs/PERSONALITY.md` + `docs/personality.json` with the UI kit and checked with the in-browser audit (root `AGENTS.md`, "UI/UX and personality"); polish waits for the plan's UI/UX slice. Never edit the personality to pass a check.
 - **The SLM must earn its place.** Every model role in the plan is chosen **by measurement** in its slice against a named non-SLM baseline, on this project's fixtures, on CPU. If the SLM does not beat the baseline by the plan's margin, the baseline ships as the default and the finding is published with numbers (a valid, valuable completion).
 - **Real components.** Model tests run the real pinned weights through the real runtime. Unit tests may stub pure logic; stubs never count as evidence for model, fetch, sync or offline behaviour.
 - **Local-first, fail closed.** After setup and data fetch, processing runs offline. Invalid model output, failed guards, bad input, or an unreachable source degrade to the previous safe stage with a visible flag; nothing is silently dropped or invented.

@@ -1,0 +1,175 @@
+{
+  "project": "tickerpulse",
+  "status": "DRAFT_PENDING_OWNER_APPROVAL",
+  "promise": "What the news and the crowd say about your watchlist, read calmly, with receipts. Paper trading only.",
+  "tone": {
+    "warmth": 2,
+    "cheek": 3,
+    "formality": 3
+  },
+  "voice": {
+    "person": "second",
+    "max_sentence_words": 18,
+    "max_button_words": 3,
+    "max_exclamations": 0,
+    "emoji": "none"
+  },
+  "words": {
+    "prefer": [
+      "signal",
+      "why",
+      "hype",
+      "stale",
+      "paper trade"
+    ],
+    "banned": [
+      "leverage",
+      "utilize",
+      "seamless",
+      "robust",
+      "please note",
+      "an error occurred",
+      "invalid",
+      "successfully",
+      "simply",
+      "just",
+      "oops",
+      "guaranteed",
+      "to the moon",
+      "can't lose",
+      "sure thing",
+      "alpha",
+      "SLM",
+      "LLM",
+      "logit",
+      "logits",
+      "embedding"
+    ]
+  },
+  "leak_allow": [],
+  "palette": {
+    "light": {
+      "bg": "#f5f6f8",
+      "surface": "#ffffff",
+      "surface-2": "#eceef2",
+      "text": "#161a22",
+      "muted": "#545b69",
+      "border": "#d7dbe3",
+      "accent": "#1e40af",
+      "accent-text": "#ffffff",
+      "accent-soft": "#e4eafb",
+      "danger": "#b42318",
+      "danger-soft": "#fdecea",
+      "success": "#15703f"
+    },
+    "dark": {
+      "bg": "#10131a",
+      "surface": "#171b24",
+      "surface-2": "#20252f",
+      "text": "#e8ebf1",
+      "muted": "#a1a8b6",
+      "border": "#2e3441",
+      "accent": "#8fb0ff",
+      "accent-text": "#0d1426",
+      "accent-soft": "#1d2a4a",
+      "danger": "#ff8a80",
+      "danger-soft": "#3a1d1d",
+      "success": "#6fd39b"
+    }
+  },
+  "type": {
+    "body": "system-sans",
+    "display": "humanist",
+    "stacks": [
+      "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "\"Avenir Next\", Avenir, \"Segoe UI\", Candara, \"Trebuchet MS\", sans-serif",
+      "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"
+    ],
+    "scale": [
+      12,
+      14,
+      16,
+      20,
+      24,
+      32,
+      40
+    ]
+  },
+  "radius": [
+    4,
+    8
+  ],
+  "space_unit": 4,
+  "density": "compact",
+  "motion": "none",
+  "limits": {
+    "primary_actions_per_screen": 1,
+    "screen_height_budget_px": {
+      "phone": 2000,
+      "desktop": 1400
+    },
+    "max_line_chars": 75
+  },
+  "screens": [
+    {
+      "id": "dashboard",
+      "path": "/",
+      "primary": "Fetch now",
+      "states": [
+        "empty",
+        "signals",
+        "full",
+        "stale",
+        "offline"
+      ]
+    },
+    {
+      "id": "ticker",
+      "path": "/ticker",
+      "primary": "Share",
+      "states": [
+        "signal",
+        "hype_flagged",
+        "stale"
+      ]
+    },
+    {
+      "id": "watchlist",
+      "path": "/watchlist",
+      "primary": "Add ticker",
+      "states": [
+        "empty",
+        "list",
+        "error"
+      ]
+    },
+    {
+      "id": "backtest",
+      "path": "/backtest",
+      "primary": "Run backtest",
+      "states": [
+        "empty",
+        "report"
+      ]
+    },
+    {
+      "id": "digest",
+      "path": "/digest",
+      "primary": "Copy digest",
+      "states": [
+        "empty",
+        "digest"
+      ]
+    }
+  ],
+  "copy_file": "src/tickerpulse/web/copy.json",
+  "required_copy": [
+    "empty",
+    "loading",
+    "error",
+    "offline",
+    "not_found",
+    "success",
+    "confirm_destructive"
+  ]
+}

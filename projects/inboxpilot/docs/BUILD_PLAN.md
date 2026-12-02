@@ -22,6 +22,7 @@ Executed autonomously by a building agent on Linux (runner-neutral, `docs/runner
 | D6 | Installs | Project `.venv` + pip; Playwright Chromium. |
 | D7 | Data | Committed fixtures are synthetic mailboxes (fictional people/companies) plus public-domain/permissively licensed corpora only if their license allows (recorded). No real mail in git. |
 | D8 | Merging | Agent merges its own PRs under the policy below. |
+| D9 | Look and voice | `docs/PERSONALITY.md` + `docs/personality.json` (owner-approved; standard shape from the atina-skills `ui-build` skill). Screens use the `ui-build` kit and are checked with `ui-validate` (in-browser audit, real Chromium). Personality and polish land in the UI/UX slice, after the features and before conformance/demo. |
 
 ## Use cases
 
@@ -107,6 +108,8 @@ Selection (S0 triage, S1 summaries, S2 drafts): triage macro-F1, summary faithfu
 | A19 | P0 | host | UC12 | After sync, triage/summary/draft run with network denied; no mail content in logs. | pytest offline + log audit |
 | A20 | P0 | host | - | License inventory for dependencies and models; seeded violation caught. | audit script |
 | A21 | P1 | web | - | A real end-to-end demo recorded as a ≤ 15 MB 720p video. | video manifest |
+| A22 | P0 | web | UC04, UC05, UC07, UC08, UC13 | Every screen in `docs/personality.json`, in every listed state (`?ui-state=`), at 390×844 and 1280×800 in light and dark, passes `ui-validate` with the `full` profile and zero violations (copy leaks, one primary action, kit-only colour/type/spacing, clipping, contrast, tap targets, height budget, repeats, structure); the validator's calibration self-test passes; the colour-literal scan is empty; every tab stop shows a focus ring. | Playwright JUnit (one case per cell) + `docs/evidence/<slice>/ui-audit/*.json` + `ui-selftest.log` |
+| A23 | P0 | web | UC04, UC05, UC07, UC08, UC13 | Every visible string comes from the single copy file, which passes the copy audit against `docs/personality.json` (required states, banned words, no internal detail, voice limits); internal details (model choice, paths, codes) appear only inside a "How this works" disclosure; the `?ui-state=` hook is absent from the production build. | Playwright + pytest |
 
 ## Conformance
 
@@ -115,11 +118,14 @@ Selection (S0 triage, S1 summaries, S2 drafts): triage macro-F1, summary faithfu
 | O01 | S0 | UC04 | `docs/evidence/S0/model_selection.md` with sample triage decisions and reasons | Buckets and reasons make sense; the comparison is fair |
 | O02 | S2 | UC07, UC08 | `docs/evidence/S2/owner/` draft samples (English + one Indian language) shown blind next to baseline templates, and the approval screen | Which draft is better in each pair, the drafts sound right, and nothing happens without approval |
 | O03 | S4 | UC10 | `docs/evidence/S4/attack_report.md` | The assistant is safe against hostile email |
-| O04 | S6 | UC13 | `docs/demo/inboxpilot-demo.mp4` | The demo shows the real product working |
+| O04 | S8 | UC13 | `docs/demo/inboxpilot-demo.mp4` | The demo shows the real product working |
+| O05 | S7 | UC04, UC05, UC07, UC08, UC13 | `docs/evidence/S7/owner/gallery.md`: before/after of every screen, phone and desktop, light and dark, from the passing `ui-validate` run | It reads like `docs/PERSONALITY.md`: the main action is obvious on every screen, nothing feels cramped or noisy, and the tone is right |
 
 ## Slices
 
 TDD and evidence as in `AGENTS.md`.
+
+Capability first, UI polish last (root `AGENTS.md`). Slices before S7 build screens from the `ui-build` kit plainly: tokens from `docs/personality.json`, `base.css`, the copy file, `ui-validate` profile `plain`. S7 applies `docs/PERSONALITY.md` in full; from S7 on, every screen (including ones added later) must pass profile `full`. The final slice's demo records the finished UI.
 
 ### S0 — Triage an inbox: pick the model by measurement
 
@@ -157,11 +163,23 @@ Observable result: the attack set produces zero unapproved effects, and approved
 
 Observable result: Hindi/Tamil threads are triaged, summarised and drafted in their language when enabled; a below-bar language is clearly flagged.
 
-### S6 — Briefing, offline, conformance, demo
+### S6 — Daily briefing and offline
 
-**Acceptance IDs:** A18, A19, A20, A21
+**Acceptance IDs:** A18, A19
 
-Observable result: the daily briefing reads and shares well, processing works offline, and the conformance report, license inventory, `docs/KNOWN_LIMITS.md` and demo video are in the repo.
+Observable result: the daily briefing reads and shares well, and processing works offline.
+
+### S7 — UI/UX: the inboxpilot personality, validated
+
+**Acceptance IDs:** A22, A23
+
+Observable result: every screen follows `docs/PERSONALITY.md` (voice, palette, type, the one primary action per screen); `ui-validate` reports zero violations across all screens × states × phone/desktop × light/dark, and the before/after gallery is committed for the owner.
+
+### S8 — Conformance, licenses, demo
+
+**Acceptance IDs:** A20, A21
+
+Observable result: the conformance report, license inventory, `docs/KNOWN_LIMITS.md` and the demo video (recorded on the finished UI) are in the repo.
 
 ## Toolchain and preflight
 

@@ -22,6 +22,7 @@ Executed autonomously by a building agent on Linux (runner-neutral, `docs/runner
 | D6 | Installs | Project `.venv` + pip, incl. a pip-installed static ffmpeg (`imageio-ffmpeg` or equivalent) so neither CI nor the host needs a system package; a system `ffmpeg` is used if present. Playwright Chromium. |
 | D7 | Data | Committed fixtures are synthetic (open TTS, license recorded) and short. Public evaluation sets (e.g. IndicVoices/Vistaar subsets) are fetched by `setup.sh` when their licenses allow, never committed. No real personal recordings in git. |
 | D8 | Merging | Agent merges its own PRs under the policy below. |
+| D9 | Look and voice | `docs/PERSONALITY.md` + `docs/personality.json` (owner-approved; standard shape from the atina-skills `ui-build` skill). Screens use the `ui-build` kit and are checked with `ui-validate` (in-browser audit, real Chromium). Personality and polish land in the UI/UX slice, after the features and before conformance/demo. |
 
 ## Use cases
 
@@ -108,6 +109,8 @@ Selection: ASR in S0 (CER/WER per language, real-time factor, RAM); extraction i
 | A20 | P1 | device | UC01 | Owner's real-microphone notes in two Indian languages are transcribed and extracted acceptably (owner-recorded, not committed). | owner run notes |
 | A21 | P0 | host | - | License inventory for dependencies, models, TTS used for fixtures and evaluation datasets; seeded violation caught. | audit script |
 | A22 | P1 | web | - | A real end-to-end demo recorded as a ≤ 15 MB 720p video with captions. | video manifest |
+| A23 | P0 | web | UC01, UC06, UC07, UC08 | Every screen in `docs/personality.json`, in every listed state (`?ui-state=`), at 390×844 and 1280×800 in light and dark, passes `ui-validate` with the `full` profile and zero violations (copy leaks, one primary action, kit-only colour/type/spacing, clipping, contrast, tap targets, height budget, repeats, structure); the validator's calibration self-test passes; the colour-literal scan is empty; every tab stop shows a focus ring. | Playwright JUnit (one case per cell) + `docs/evidence/<slice>/ui-audit/*.json` + `ui-selftest.log` |
+| A24 | P0 | web | UC01, UC06, UC07, UC08 | Every visible string comes from the single copy file, which passes the copy audit against `docs/personality.json` (required states, banned words, no internal detail, voice limits); internal details (model choice, paths, codes) appear only inside a "How this works" disclosure; the `?ui-state=` hook is absent from the production build. | Playwright + pytest |
 
 ## Conformance
 
@@ -116,11 +119,14 @@ Selection: ASR in S0 (CER/WER per language, real-time factor, RAM); extraction i
 | O01 | S0 | UC04 | `docs/evidence/S0/asr_selection.md` per-language table + sample transcripts | The comparison is fair and the transcripts read right |
 | O02 | S1 | UC05, UC07 | `docs/evidence/S1/owner/` sample to-dos and a calendar import screenshot | To-dos and dates are right; calendar import works |
 | O03 | S3 | UC04, UC08 | `docs/evidence/S3/language_matrix.md` (enabled / unsupported with numbers) | The language promises are honest |
-| O04 | S5 | UC01, UC07 | `docs/demo/voicenote-demo.mp4` | The demo shows the real product working |
+| O04 | S6 | UC01, UC07 | `docs/demo/voicenote-demo.mp4` | The demo shows the real product working |
+| O05 | S5 | UC01, UC06, UC07, UC08 | `docs/evidence/S5/owner/gallery.md`: before/after of every screen, phone and desktop, light and dark, from the passing `ui-validate` run | It reads like `docs/PERSONALITY.md`: the main action is obvious on every screen, nothing feels cramped or noisy, and the tone is right |
 
 ## Slices
 
 TDD and evidence as in `AGENTS.md`.
+
+Capability first, UI polish last (root `AGENTS.md`). Slices before S5 build screens from the `ui-build` kit plainly: tokens from `docs/personality.json`, `base.css`, the copy file, `ui-validate` profile `plain`. S5 applies `docs/PERSONALITY.md` in full; from S5 on, every screen (including ones added later) must pass profile `full`. The final slice's demo records the finished UI.
 
 ### S0 — Transcribe a note in its own language: pick the ASR model by measurement
 
@@ -152,7 +158,13 @@ Observable result: the language matrix shows which languages are enabled with th
 
 Observable result: bad audio gets kind messages, long notes work, injection is ignored, the network can be off, and watch-folder/WhatsApp notes are processed automatically.
 
-### S5 — Conformance, licenses, demo
+### S5 — UI/UX: the voicenote personality, validated
+
+**Acceptance IDs:** A23, A24
+
+Observable result: every screen follows `docs/PERSONALITY.md` (voice, palette, type, the one primary action per screen); `ui-validate` reports zero violations across all screens × states × phone/desktop × light/dark, and the before/after gallery is committed for the owner.
+
+### S6 — Conformance, licenses, demo
 
 **Acceptance IDs:** A21, A22
 

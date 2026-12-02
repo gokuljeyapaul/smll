@@ -16,3 +16,5 @@
 | S4 | see plan | NOT_STARTED | - | - |
 | S5 | see plan | NOT_STARTED | - | - |
 | S6 | see plan | NOT_STARTED | - | - |
+| S7 | see plan | NOT_STARTED | - | - |
+| S8 | see plan | NOT_STARTED | - | - |

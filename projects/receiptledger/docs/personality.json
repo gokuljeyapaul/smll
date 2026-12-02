@@ -1,0 +1,175 @@
+{
+  "project": "receiptledger",
+  "status": "DRAFT_PENDING_OWNER_APPROVAL",
+  "promise": "Every receipt, from anywhere, in one ledger that adds up.",
+  "tone": {
+    "warmth": 3,
+    "cheek": 2,
+    "formality": 3
+  },
+  "voice": {
+    "person": "second",
+    "max_sentence_words": 18,
+    "max_button_words": 3,
+    "max_exclamations": 1,
+    "emoji": "none"
+  },
+  "words": {
+    "prefer": [
+      "receipt",
+      "ledger",
+      "check this",
+      "adds up",
+      "category"
+    ],
+    "banned": [
+      "leverage",
+      "utilize",
+      "seamless",
+      "robust",
+      "please note",
+      "an error occurred",
+      "invalid",
+      "successfully",
+      "simply",
+      "just",
+      "oops",
+      "OCR",
+      "extraction",
+      "confidence score",
+      "SLM",
+      "LLM",
+      "VLM",
+      "parse",
+      "parsed",
+      "schema"
+    ]
+  },
+  "leak_allow": [],
+  "palette": {
+    "light": {
+      "bg": "#f7f6f1",
+      "surface": "#ffffff",
+      "surface-2": "#efede4",
+      "text": "#1d1d19",
+      "muted": "#5a5a50",
+      "border": "#dcd9cc",
+      "accent": "#1d6b45",
+      "accent-text": "#ffffff",
+      "accent-soft": "#e2f1e8",
+      "danger": "#b42318",
+      "danger-soft": "#fdecea",
+      "success": "#1f7a4d"
+    },
+    "dark": {
+      "bg": "#141512",
+      "surface": "#1c1d19",
+      "surface-2": "#262721",
+      "text": "#ecebe4",
+      "muted": "#a8a79b",
+      "border": "#35362e",
+      "accent": "#7fd4a3",
+      "accent-text": "#0e1a13",
+      "accent-soft": "#1b3326",
+      "danger": "#ff8a80",
+      "danger-soft": "#3a1d1d",
+      "success": "#7fd4a3"
+    }
+  },
+  "type": {
+    "body": "system-sans",
+    "display": "system-sans",
+    "stacks": [
+      "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"
+    ],
+    "scale": [
+      12,
+      14,
+      16,
+      20,
+      24,
+      32,
+      40
+    ]
+  },
+  "radius": [
+    4,
+    8
+  ],
+  "space_unit": 4,
+  "density": "cozy",
+  "motion": "none",
+  "limits": {
+    "primary_actions_per_screen": 1,
+    "screen_height_budget_px": {
+      "phone": 1800,
+      "desktop": 1200
+    },
+    "max_line_chars": 75
+  },
+  "screens": [
+    {
+      "id": "ledger",
+      "path": "/",
+      "primary": "Add receipt",
+      "states": [
+        "empty",
+        "list",
+        "full",
+        "offline"
+      ]
+    },
+    {
+      "id": "review",
+      "path": "/review",
+      "primary": "Confirm",
+      "states": [
+        "empty",
+        "item",
+        "check_failed",
+        "duplicate"
+      ]
+    },
+    {
+      "id": "phone",
+      "path": "/phone",
+      "primary": "Take photo",
+      "states": [
+        "ready",
+        "uploading",
+        "success",
+        "error"
+      ]
+    },
+    {
+      "id": "export",
+      "path": "/export",
+      "primary": "Export",
+      "states": [
+        "default",
+        "success"
+      ]
+    },
+    {
+      "id": "sources",
+      "path": "/sources",
+      "primary": "Connect",
+      "states": [
+        "empty",
+        "list",
+        "error"
+      ]
+    }
+  ],
+  "copy_file": "src/receiptledger/web/copy.json",
+  "required_copy": [
+    "empty",
+    "loading",
+    "error",
+    "offline",
+    "not_found",
+    "success",
+    "confirm_destructive"
+  ]
+}

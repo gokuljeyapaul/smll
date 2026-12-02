@@ -1,0 +1,165 @@
+{
+  "project": "voicenote",
+  "status": "DRAFT_PENDING_OWNER_APPROVAL",
+  "promise": "Talk in whatever mix of languages you speak. Get a clean note and to-dos with real dates.",
+  "tone": {
+    "warmth": 5,
+    "cheek": 3,
+    "formality": 1
+  },
+  "voice": {
+    "person": "second",
+    "max_sentence_words": 16,
+    "max_button_words": 3,
+    "max_exclamations": 2,
+    "emoji": "sparing"
+  },
+  "words": {
+    "prefer": [
+      "note",
+      "to-do",
+      "record",
+      "Hinglish",
+      "Tamil",
+      "calendar"
+    ],
+    "banned": [
+      "leverage",
+      "utilize",
+      "seamless",
+      "robust",
+      "please note",
+      "an error occurred",
+      "invalid",
+      "successfully",
+      "simply",
+      "just",
+      "oops",
+      "ASR",
+      "WER",
+      "transcription model",
+      "diarization",
+      "SLM",
+      "LLM",
+      "inference",
+      "hi-en",
+      "ta-in"
+    ]
+  },
+  "leak_allow": [],
+  "palette": {
+    "light": {
+      "bg": "#fbf7f4",
+      "surface": "#ffffff",
+      "surface-2": "#f3ece6",
+      "text": "#241c19",
+      "muted": "#66574f",
+      "border": "#e6dad1",
+      "accent": "#c2410c",
+      "accent-text": "#ffffff",
+      "accent-soft": "#fdeadf",
+      "danger": "#9f1239",
+      "danger-soft": "#fde8ee",
+      "success": "#1f7a4d"
+    },
+    "dark": {
+      "bg": "#18130f",
+      "surface": "#211a16",
+      "surface-2": "#2c231e",
+      "text": "#f3ebe6",
+      "muted": "#b8a79c",
+      "border": "#3c302a",
+      "accent": "#ff9b6a",
+      "accent-text": "#2a1206",
+      "accent-soft": "#43251a",
+      "danger": "#ff8fab",
+      "danger-soft": "#3d1724",
+      "success": "#6fd39b"
+    }
+  },
+  "type": {
+    "body": "humanist",
+    "display": "rounded",
+    "stacks": [
+      "\"Avenir Next\", Avenir, \"Segoe UI\", Candara, \"Trebuchet MS\", sans-serif",
+      "ui-rounded, \"SF Pro Rounded\", \"Arial Rounded MT Bold\", system-ui, sans-serif"
+    ],
+    "scale": [
+      12,
+      14,
+      16,
+      20,
+      24,
+      32,
+      40
+    ]
+  },
+  "radius": [
+    12,
+    20
+  ],
+  "space_unit": 4,
+  "density": "cozy",
+  "motion": "lively",
+  "limits": {
+    "primary_actions_per_screen": 1,
+    "screen_height_budget_px": {
+      "phone": 1800,
+      "desktop": 1200
+    },
+    "max_line_chars": 75
+  },
+  "screens": [
+    {
+      "id": "record",
+      "path": "/",
+      "primary": "Record",
+      "states": [
+        "ready",
+        "recording",
+        "processing",
+        "error",
+        "unsupported_language"
+      ]
+    },
+    {
+      "id": "note",
+      "path": "/note",
+      "primary": "Add to calendar",
+      "states": [
+        "result",
+        "full",
+        "no_todos",
+        "error"
+      ]
+    },
+    {
+      "id": "notes",
+      "path": "/notes",
+      "primary": "New note",
+      "states": [
+        "empty",
+        "list"
+      ]
+    },
+    {
+      "id": "settings",
+      "path": "/settings",
+      "primary": null,
+      "states": [
+        "default",
+        "confirm_destructive"
+      ]
+    }
+  ],
+  "copy_file": "src/voicenote/web/copy.json",
+  "required_copy": [
+    "empty",
+    "loading",
+    "error",
+    "offline",
+    "not_found",
+    "success",
+    "confirm_destructive"
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "project": "inboxpilot",
+  "status": "DRAFT_PENDING_OWNER_APPROVAL",
+  "promise": "Your inbox, sorted and summarised, with replies drafted for you to approve. It never sends a thing.",
+  "tone": {
+    "warmth": 3,
+    "cheek": 2,
+    "formality": 3
+  },
+  "voice": {
+    "person": "second",
+    "max_sentence_words": 18,
+    "max_button_words": 3,
+    "max_exclamations": 1,
+    "emoji": "none"
+  },
+  "words": {
+    "prefer": [
+      "needs you",
+      "reply",
+      "draft",
+      "waiting on",
+      "approve"
+    ],
+    "banned": [
+      "leverage",
+      "utilize",
+      "seamless",
+      "robust",
+      "please note",
+      "an error occurred",
+      "invalid",
+      "successfully",
+      "simply",
+      "just",
+      "oops",
+      "triage",
+      "SLM",
+      "LLM",
+      "prompt",
+      "injection",
+      "historyId",
+      "UIDVALIDITY",
+      "sync token",
+      "classifier"
+    ]
+  },
+  "leak_allow": [],
+  "palette": {
+    "light": {
+      "bg": "#f6f6f9",
+      "surface": "#ffffff",
+      "surface-2": "#ececf3",
+      "text": "#1b1b24",
+      "muted": "#575768",
+      "border": "#d9d9e3",
+      "accent": "#4338ca",
+      "accent-text": "#ffffff",
+      "accent-soft": "#e8e7fb",
+      "danger": "#b42318",
+      "danger-soft": "#fdecea",
+      "success": "#1f7a4d"
+    },
+    "dark": {
+      "bg": "#131320",
+      "surface": "#1b1b2a",
+      "surface-2": "#242436",
+      "text": "#ececf4",
+      "muted": "#a5a5bb",
+      "border": "#33334a",
+      "accent": "#a5a1ff",
+      "accent-text": "#14132b",
+      "accent-soft": "#26244d",
+      "danger": "#ff8a80",
+      "danger-soft": "#3a1d1d",
+      "success": "#6fd39b"
+    }
+  },
+  "type": {
+    "body": "humanist",
+    "display": "humanist",
+    "stacks": [
+      "\"Avenir Next\", Avenir, \"Segoe UI\", Candara, \"Trebuchet MS\", sans-serif"
+    ],
+    "scale": [
+      12,
+      14,
+      16,
+      20,
+      24,
+      32,
+      40
+    ]
+  },
+  "radius": [
+    4,
+    8
+  ],
+  "space_unit": 4,
+  "density": "compact",
+  "motion": "subtle",
+  "limits": {
+    "primary_actions_per_screen": 1,
+    "screen_height_budget_px": {
+      "phone": 1800,
+      "desktop": 1200
+    },
+    "max_line_chars": 75
+  },
+  "screens": [
+    {
+      "id": "inbox",
+      "path": "/",
+      "primary": "Sync now",
+      "states": [
+        "empty",
+        "loading",
+        "list",
+        "full",
+        "offline",
+        "error"
+      ]
+    },
+    {
+      "id": "thread",
+      "path": "/thread",
+      "primary": "Save to Drafts",
+      "states": [
+        "summary",
+        "draft",
+        "full",
+        "flagged",
+        "error"
+      ]
+    },
+    {
+      "id": "briefing",
+      "path": "/briefing",
+      "primary": "Share briefing",
+      "states": [
+        "empty",
+        "briefing",
+        "full"
+      ]
+    },
+    {
+      "id": "connect",
+      "path": "/connect",
+      "primary": "Connect mailbox",
+      "states": [
+        "empty",
+        "connected",
+        "error"
+      ]
+    }
+  ],
+  "copy_file": "src/inboxpilot/web/copy.json",
+  "required_copy": [
+    "empty",
+    "loading",
+    "error",
+    "offline",
+    "not_found",
+    "success",
+    "confirm_destructive"
+  ]
+}

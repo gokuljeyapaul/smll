@@ -22,6 +22,7 @@ Executed autonomously by a building agent on Linux (runner-neutral, `docs/runner
 | D6 | Installs | Project `.venv` + pip; Playwright Chromium; OCR engine dependencies from pip only. |
 | D7 | Data | Committed fixtures are generated synthetic receipts (fictional merchants, rendered and photo-degraded) plus permissively licensed public receipt sets only if their license allows (recorded). No real receipts, emails or statements in git. |
 | D8 | Merging | Agent merges its own PRs under the policy below. |
+| D9 | Look and voice | `docs/PERSONALITY.md` + `docs/personality.json` (owner-approved; standard shape from the atina-skills `ui-build` skill). Screens use the `ui-build` kit and are checked with `ui-validate` (in-browser audit, real Chromium). Personality and polish land in the UI/UX slice, after the features and before conformance/demo. |
 
 ## Use cases
 
@@ -107,6 +108,8 @@ Selection (S0 for extraction, S1 for categories): per-field exact match (merchan
 | A19 | P1 | device | UC02 | Owner snaps three real receipts with a phone through the QR page; results reviewed (images not committed). | owner run notes |
 | A20 | P0 | host | - | License inventory for dependencies and models; seeded violation caught. | audit script |
 | A21 | P1 | web | - | A real end-to-end demo recorded as a ≤ 15 MB 720p video. | video manifest |
+| A22 | P0 | web | UC01, UC02, UC08, UC09 | Every screen in `docs/personality.json`, in every listed state (`?ui-state=`), at 390×844 and 1280×800 in light and dark, passes `ui-validate` with the `full` profile and zero violations (copy leaks, one primary action, kit-only colour/type/spacing, clipping, contrast, tap targets, height budget, repeats, structure); the validator's calibration self-test passes; the colour-literal scan is empty; every tab stop shows a focus ring. | Playwright JUnit (one case per cell) + `docs/evidence/<slice>/ui-audit/*.json` + `ui-selftest.log` |
+| A23 | P0 | web | UC01, UC02, UC08, UC09 | Every visible string comes from the single copy file, which passes the copy audit against `docs/personality.json` (required states, banned words, no internal detail, voice limits); internal details (model choice, paths, codes) appear only inside a "How this works" disclosure; the `?ui-state=` hook is absent from the production build. | Playwright + pytest |
 
 ## Conformance
 
@@ -115,11 +118,14 @@ Selection (S0 for extraction, S1 for categories): per-field exact match (merchan
 | O01 | S0 | UC01, UC06 | `docs/evidence/S0/model_selection.md` with side-by-side receipt images and extracted fields | Extraction is right on hard receipts; the comparison is fair |
 | O02 | S2 | UC02, UC08 | `docs/evidence/S2/owner/` review queue + QR upload screenshots | Fixing a receipt is quick and clear |
 | O03 | S3 | UC03, UC04, UC05 | `docs/evidence/S3/owner/` inbox showing email/Drive/statement items | Fetching from real places works and is understandable |
-| O04 | S6 | UC09 | `docs/demo/receiptledger-demo.mp4` | The demo shows the real product working |
+| O04 | S7 | UC09 | `docs/demo/receiptledger-demo.mp4` | The demo shows the real product working |
+| O05 | S6 | UC01, UC02, UC08, UC09 | `docs/evidence/S6/owner/gallery.md`: before/after of every screen, phone and desktop, light and dark, from the passing `ui-validate` run | It reads like `docs/PERSONALITY.md`: the main action is obvious on every screen, nothing feels cramped or noisy, and the tone is right |
 
 ## Slices
 
 TDD and evidence as in `AGENTS.md`.
+
+Capability first, UI polish last (root `AGENTS.md`). Slices before S6 build screens from the `ui-build` kit plainly: tokens from `docs/personality.json`, `base.css`, the copy file, `ui-validate` profile `plain`. S6 applies `docs/PERSONALITY.md` in full; from S6 on, every screen (including ones added later) must pass profile `full`. The final slice's demo records the finished UI.
 
 ### S0 — Read a receipt: pick the document model by measurement
 
@@ -157,7 +163,13 @@ Observable result: switching between the India and Singapore packs applies the r
 
 Observable result: with the network off, queued receipts still process; the owner's real-phone pass is recorded.
 
-### S6 — Conformance, licenses, demo
+### S6 — UI/UX: the receiptledger personality, validated
+
+**Acceptance IDs:** A22, A23
+
+Observable result: every screen follows `docs/PERSONALITY.md` (voice, palette, type, the one primary action per screen); `ui-validate` reports zero violations across all screens × states × phone/desktop × light/dark, and the before/after gallery is committed for the owner.
+
+### S7 — Conformance, licenses, demo
 
 **Acceptance IDs:** A20, A21
 
