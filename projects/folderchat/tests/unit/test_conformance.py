@@ -38,7 +38,11 @@ KNOWN_LIMITS = PROJECT_ROOT / "docs" / "KNOWN_LIMITS.md"
 # owner-instructed retirement). The A19 criterion (a committed demo video under
 # its ≤ 15 MB / 720p budget with its manifest) still applies — to the record
 # that replaced the one this test pinned at S5.
-DEMO_MP4 = PROJECT_ROOT / "docs" / "demo" / "folderchat-demo-r2.mp4"
+# R3-demo (issue #119): re-pointed again, from docs/demo/folderchat-demo-r2.mp4
+# (the round-2 record) to the round-3 record by the same keep-the-latest rule
+# and the same scoping — nothing loosened; the round-2 record's retirement is
+# recorded in the manifest's supersedes entry and the ledger.
+DEMO_MP4 = PROJECT_ROOT / "docs" / "demo" / "folderchat-demo-r3.mp4"
 DEMO_MANIFEST = PROJECT_ROOT / "docs" / "demo" / "video_manifest.json"
 INVENTORY = PROJECT_ROOT / "docs" / "evidence" / "S5" / "license_inventory.json"
 AUDIT = PROJECT_ROOT / "scripts" / "audit_deps.py"
@@ -171,9 +175,9 @@ def test_s5_known_limits_record_the_honest_boundary():
 
 def test_a19_demo_video_committed_under_budget_with_manifest():
     if not DEMO_MP4.is_file():
-        pytest.fail("docs/demo/folderchat-demo-r2.mp4 is not committed — the A19 demo "
+        pytest.fail("docs/demo/folderchat-demo-r3.mp4 is not committed — the A19 demo "
                      "video is a deliverable (≤ 15 MB, 720p; re-pointed from the retired "
-                     "S5 record by issue #112's keep-the-latest rule)")
+                     "round-2 record by issue #119's keep-the-latest rule)")
     if not DEMO_MANIFEST.is_file():
         pytest.fail("docs/demo/video_manifest.json is not committed — A19's verification "
                      "is the video manifest")
@@ -182,7 +186,7 @@ def test_a19_demo_video_committed_under_budget_with_manifest():
         f"the demo video must be ≤ 15 MB (D-plan A19); it is {size} bytes"
     sha = hashlib.sha256(DEMO_MP4.read_bytes()).hexdigest()
     doc = json.loads(DEMO_MANIFEST.read_text(encoding="utf-8"))
-    assert doc.get("file") == "docs/demo/folderchat-demo-r2.mp4", doc.get("file")
+    assert doc.get("file") == "docs/demo/folderchat-demo-r3.mp4", doc.get("file")
     assert doc.get("sha256") == sha, "the manifest's sha256 must match the committed video bytes"
     assert doc.get("size_bytes") == size, "the manifest's size must match the committed video"
     assert doc.get("duration_s", 0) >= 30, "the demo must be a real end-to-end run, not a stub"
