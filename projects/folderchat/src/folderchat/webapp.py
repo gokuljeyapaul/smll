@@ -1328,10 +1328,8 @@ def create_app(settings: WebSettings) -> FastAPI:
             conn.close()
         if failed:
             flash = t("sources.sync_failed")
-        elif notes:
-            flash = t("sources.sync_done")
         else:
-            flash = t("sources.sync_done")
+            flash = tf("sources.sync_done", details="; ".join(notes))
         return HTMLResponse(_sources_fragment_flash(settings.data_dir, flash,
                                                     "error" if failed else "ok"))
 
@@ -1397,7 +1395,7 @@ def create_app(settings: WebSettings) -> FastAPI:
                 f'<div class="flash error">{t("gate.broken_body")}</div>', status_code=500)
         if len(q) > limits.max_question_chars:
             return HTMLResponse(
-                f'<div class="flash error">{t("gate.broken_body")}</div>')
+                f'<div class="flash error">{t("ask.too_long")}</div>')
         if mode not in ("auto", "slm", "passages"):
             mode = "auto"
         if mode == "auto":
@@ -1429,7 +1427,7 @@ def create_app(settings: WebSettings) -> FastAPI:
             _log_internal("configuration refused", e)
             return PlainTextResponse(t("gate.broken_body"), status_code=500)
         if len(q) > limits.max_question_chars:
-            return PlainTextResponse(t("gate.broken_body"), status_code=422)
+            return PlainTextResponse(t("ask.too_long"), status_code=422)
         gen: Iterator[str]
         # A17: the language gate runs before any answer is attempted. An enabled
         # language streams normally; anything else streams the plain-sentence

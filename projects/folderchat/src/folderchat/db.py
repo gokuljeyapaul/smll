@@ -186,13 +186,19 @@ def delete_source(conn: sqlite3.Connection, source_path: str) -> None:
     if row is None:
         return
     sid = int(row[0])
-    conn.execute("DELETE FROM chunks_fts WHERE chunk_id IN "
-                 "(SELECT c.id FROM chunks c JOIN files f ON c.file_id=f.id WHERE f.source_id=?)", (sid,))
-    conn.execute("DELETE FROM chunks WHERE file_id IN (SELECT id FROM files WHERE source_id=?)", (sid,))
+    # vector rows FIRST: their purge subqueries read the chunks table, so the
+    # chunks must still exist when they run. Purging chunks first orphaned
+    # the vector rows; the next insert reuses freed chunk rowids and collides
+    # with the orphans (UNIQUE constraint) — a latent bug since S2, exposed
+    # by the add->remove->upload sequence (reproduced at c4aa341; fixed here,
+    # disclosed in the S9 PR).
     conn.execute("DELETE FROM chunks_vec WHERE chunk_id IN "
                  "(SELECT c.id FROM chunks c JOIN files f ON c.file_id=f.id WHERE f.source_id=?)", (sid,))
     conn.execute("DELETE FROM chunk_vecs WHERE chunk_id IN "
                  "(SELECT c.id FROM chunks c JOIN files f ON c.file_id=f.id WHERE f.source_id=?)", (sid,))
+    conn.execute("DELETE FROM chunks_fts WHERE chunk_id IN "
+                 "(SELECT c.id FROM chunks c JOIN files f ON c.file_id=f.id WHERE f.source_id=?)", (sid,))
+    conn.execute("DELETE FROM chunks WHERE file_id IN (SELECT id FROM files WHERE source_id=?)", (sid,))
     conn.execute("DELETE FROM files WHERE source_id=?", (sid,))
     conn.execute("DELETE FROM sources WHERE id=?", (sid,))
     conn.commit()

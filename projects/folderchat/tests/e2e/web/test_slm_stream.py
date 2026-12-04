@@ -109,6 +109,7 @@ def _ask_slm(page, srv, budget_ms):
     """Ask in slm mode; while waiting, sample the streaming token area so the
     JUnit records real streaming evidence. Returns (elapsed_s, token_lengths)."""
     page.fill("#question", QUESTION)
+    page.locator("#answer-settings summary").click()
     page.select_option("#mode", "slm")
     lengths: list[int] = []
     t0 = time.monotonic()

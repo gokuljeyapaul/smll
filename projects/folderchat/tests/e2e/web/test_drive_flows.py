@@ -46,6 +46,7 @@ def _ask(page, base, question, timeout_ms=240_000):
     # new answer's content).
     before = page.locator("#answer-area > .turn").count()
     page.fill("#question", question)
+    page.locator("#answer-settings summary").click()
     page.select_option("#mode", "auto")
     page.click("#ask-btn")
     page.wait_for_selector(f"#answer-area > .turn:nth-child({before + 1}) .result-block",

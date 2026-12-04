@@ -53,6 +53,7 @@ def _ask(page, question, timeout_ms=180_000):
     # own turn to complete and return that turn's text.
     before = page.locator("#answer-area > .turn").count()
     page.fill("#question", question)
+    page.locator("#answer-settings summary").click()
     page.select_option("#mode", "auto")
     page.click("#ask-btn")
     page.wait_for_selector(f"#answer-area > .turn:nth-child({before + 1}) .result-block",

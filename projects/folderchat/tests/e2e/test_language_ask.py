@@ -163,7 +163,7 @@ def test_a17_sse_unsupported_language_notice_and_passages(web_dir) -> None:
     kinds = [e for e, _ in events]
     assert "done" in kinds, f"the stream never finished: {kinds}"
     notices = [d for e, d in events if e == "notice"]
-    assert any("UNSUPPORTED_LANGUAGE" in n for n in notices), (
+    assert any("isn't supported yet" in n for n in notices), (
         f"the SSE notice for an unsupported language is missing: {events}")
     assert any(e == "passage" for e, _ in events), "keyword results (passages) must still stream"
 

@@ -61,7 +61,7 @@ def test_ask_over_limit_question_refused(web_server):
     q = "x" * 1001
     status, body = _ask_shell(web_server, question=q)
     assert status == 200
-    assert "Question too long: 1001 > 1000" in body, f"specific D12 refusal missing:\n{body[:300]}"
+    assert "too long" in body and "1,000" in body, f"specific D12 refusal missing:\n{body[:300]}"
     assert "sse-connect" not in body, "an over-limit question must not start a stream"
 
 
