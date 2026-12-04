@@ -289,7 +289,7 @@ def test_a35_r2_real_end_to_end_demo_recorded(tmp_path):
         page.wait_for_timeout(700)
         clip = page.evaluate("navigator.clipboard.readText()")
         assert clip == expected, "clipboard != rendered share text (A09)"
-        assert "Copied to clipboard" in share_btn.inner_text(), \
+        assert "Copied" in share_btn.inner_text(), \
             "the copy must be confirmed in the UI"
         pace(1300)
         mark("share-copied")

@@ -1,0 +1,82 @@
+/* folderchat ui-build kit — tokens.css (S9, issue #118, D14).
+   The token layer: every colour, font, radius and spacing value the UI uses.
+   Generated to match docs/personality.json exactly (the calm librarian's
+   palette: deep teal on quiet paper); ui-validate checks the agreement and
+   the colour-literal scan (components.css / app.css may define NO colour —
+   only reference tokens). Local fonts only (A18 zero-remote). */
+
+:root {
+  color-scheme: light;
+  /* palette — light (personality.json palette.light) */
+  --bg: #f6f7f4;
+  --surface: #ffffff;
+  --surface-2: #ecefea;
+  --text: #1a1f1e;
+  --muted: #56605d;
+  --border: #d6dcd8;
+  --accent: #0f6466;
+  --accent-text: #ffffff;
+  --accent-soft: #e1f0ee;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --success: #1f7a4d;
+  /* focus ring */
+  --focus: #0f6466;
+  /* type (personality.json type.scale / stacks) */
+  --fs-1: 12px;
+  --fs-2: 14px;
+  --fs-3: 16px;
+  --fs-4: 20px;
+  --fs-5: 24px;
+  --fs-6: 32px;
+  --fs-7: 40px;
+  --lh: 1.6;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: ui-serif, "New York", Charter, "Iowan Old Style", Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* shape + space (personality.json radius / space_unit) */
+  --r-1: 8px;
+  --r-2: 14px;
+  --sp: 4px;
+  --shadow: 0 1px 2px rgba(26, 31, 30, 0.05), 0 10px 28px -20px rgba(26, 31, 30, 0.25);
+}
+
+/* palette — dark (explicit choice: the header toggle / the settings buttons) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121615;
+  --surface: #1a201f;
+  --surface-2: #232b29;
+  --text: #e9eeec;
+  --muted: #a2aeaa;
+  --border: #303a37;
+  --accent: #6fd1c9;
+  --accent-text: #0c1716;
+  --accent-soft: #173431;
+  --danger: #ff8a80;
+  --danger-soft: #3a1d1d;
+  --success: #6fd39b;
+  --focus: #6fd1c9;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -18px rgba(0, 0, 0, 0.6);
+}
+
+/* palette — dark (OS scheme, no explicit choice yet) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121615;
+    --surface: #1a201f;
+    --surface-2: #232b29;
+    --text: #e9eeec;
+    --muted: #a2aeaa;
+    --border: #303a37;
+    --accent: #6fd1c9;
+    --accent-text: #0c1716;
+    --accent-soft: #173431;
+    --danger: #ff8a80;
+    --danger-soft: #3a1d1d;
+    --success: #6fd39b;
+    --focus: #6fd1c9;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -18px rgba(0, 0, 0, 0.6);
+  }
+}

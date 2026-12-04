@@ -242,13 +242,17 @@ PROBE = r"""
       push('native_input', 'the file input is not styled as a drop zone');
   });
   document.querySelectorAll('select').forEach(el => {
-    const longest = el.options.length
-      ? Math.max.apply(null, Array.from(el.options).map(o => (o.text || '').length)) : 0;
-    if (el.scrollWidth > el.clientWidth + 2)
-      push('select_truncated', 'select clipped: scrollWidth ' + el.scrollWidth + ' > clientWidth ' + el.clientWidth);
-    else if (longest > 8 && el.clientWidth < longest * 7)
-      push('select_truncated', 'select too narrow for its longest option: ' + el.clientWidth +
-        'px vs ~' + (longest * 7) + 'px for ' + longest + ' chars (the R2 truncated select)');
+    if (el.closest('details:not([open])') || el.closest('[hidden]')) return;
+    const longestOpt = el.options.length
+      ? Array.from(el.options).reduce((a, o) => (o.text || '').length > (a || '').length ? o.text : a, '')
+      : '';
+    const cs2 = getComputedStyle(el);
+    const meas = document.createElement('canvas').getContext('2d');
+    meas.font = cs2.fontSize + ' ' + cs2.fontFamily;
+    const need = meas.measureText(longestOpt).width + 40; // room for the arrow
+    if (longestOpt && el.clientWidth > 0 && need > el.clientWidth + 8)
+      push('select_truncated', 'select too narrow for its longest option: clientWidth ' +
+        el.clientWidth + 'px < measured need ' + Math.round(need) + 'px (the R2 truncated select)');
   });
   document.querySelectorAll('table').forEach(el => {
     if (!el.querySelector('thead th'))
@@ -467,7 +471,8 @@ def static_checks(pers: dict[str, Any]) -> list[dict[str, str]]:
         if not p.is_file():
             out.append({"check": "colour_literals", "detail": f"{rel} is missing"})
             continue
-        text = p.read_text(encoding="utf-8")
+        text = re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S)
+        text = re.sub(r"/\*[\s\S]*", "", text)
         for m in HEX_RE.finditer(text):
             out.append({"check": "colour_literals",
                         "detail": f"{rel} defines the hex literal {m.group(0)} (tokens only)"})

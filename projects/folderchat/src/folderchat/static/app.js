@@ -4,6 +4,10 @@
    2.0.x SSE extension is incompatible with its own core distribution
    (selectAndSwap is not exported by any 2.0.x minified core) — see
    docs/evidence/S1/summary.json limitations.
+
+   R3 (issue #118, the calm librarian): every user-visible string this script
+   can produce comes from static/copy.json — the server renders it onto the
+   elements as data-* attributes, so no prose lives in this file.
 */
 (function () {
   'use strict';
@@ -76,11 +80,14 @@
   document.addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('#share-btn') : null;
     if (btn && navigator.clipboard && navigator.clipboard.writeText) {
+      // the feedback copy comes from copy.json (rendered as data attributes)
+      var ok = btn.getAttribute('data-copy-ok');
+      var fail = btn.getAttribute('data-copy-fail');
       navigator.clipboard.writeText(shareText(btn)).then(function () {
         btn.dataset.copied = '1';
-        btn.textContent = 'Copied to clipboard';
+        if (ok) { btn.textContent = ok; }
       }, function () {
-        btn.textContent = 'Copy failed — select the text below manually';
+        if (fail) { btn.textContent = fail; }
       });
       return;
     }
@@ -96,7 +103,8 @@
   // R2-ui (issue #111): the light+dark theme system. The OS scheme drives the
   // tokens until the user chooses; the choice lands as data-theme on the root
   // (overriding the media query) and persists via localStorage. The button
-  // reflects the current state through aria-pressed and an accessible label.
+  // reflects the current state through aria-pressed and an accessible label —
+  // the label copy comes from copy.json (data-label-dark/light).
   (function () {
     var KEY = 'folderchat-theme';
     var root = document.documentElement;
@@ -109,29 +117,57 @@
       if (attr === 'light') { return false; }
       return schemeDark();
     }
+    function apply(choice) {
+      if (choice === 'light' || choice === 'dark') { root.setAttribute('data-theme', choice); }
+      else { root.removeAttribute('data-theme'); }
+    }
     try {
       var saved = localStorage.getItem(KEY);
-      if (saved === 'light' || saved === 'dark') { root.setAttribute('data-theme', saved); }
+      if (saved === 'light' || saved === 'dark') { apply(saved); }
+      else if (saved === 'system') { apply(null); }
     } catch (e) { /* storage refused — the OS scheme still drives the tokens */ }
     function syncButton() {
       var btn = document.getElementById('theme-toggle');
       if (!btn) { return; }
       var dark = isDark();
       btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      var label = btn.getAttribute(dark ? 'data-label-light' : 'data-label-dark');
+      if (label) { btn.setAttribute('aria-label', label); }
     }
     document.addEventListener('click', function (ev) {
       var btn = ev.target.closest ? ev.target.closest('#theme-toggle') : null;
-      if (!btn) { return; }
-      var next = isDark() ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem(KEY, next); } catch (e) { /* session-only choice */ }
-      syncButton();
+      if (btn) {
+        var next = isDark() ? 'light' : 'dark';
+        apply(next);
+        try { localStorage.setItem(KEY, next); } catch (e) { /* session-only choice */ }
+        syncButton();
+        return;
+      }
+      // the settings screen's explicit theme choices (PERSONALITY §8)
+      var choice = ev.target.closest ? ev.target.closest('[data-theme-choice]') : null;
+      if (choice) {
+        var val = choice.getAttribute('data-theme-choice');
+        try { localStorage.setItem(KEY, val); } catch (e) { /* session-only */ }
+        apply(val === 'system' ? null : val);
+        syncButton();
+      }
     });
     if (window.matchMedia) {
       var mq = window.matchMedia('(prefers-color-scheme: dark)');
       if (mq.addEventListener) { mq.addEventListener('change', syncButton); }
     }
     syncButton();
+  })();
+
+  // R3 (issue #118): the offline banner — the personality's offline state,
+  // shown the moment the device goes offline, hidden when it is back.
+  (function () {
+    function sync() {
+      var banner = document.getElementById('offline-banner');
+      if (banner) { banner.hidden = navigator.onLine; }
+    }
+    window.addEventListener('online', sync);
+    window.addEventListener('offline', sync);
+    sync();
   })();
 })();

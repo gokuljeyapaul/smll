@@ -61,13 +61,13 @@ These exact strings go into the copy file's `states`.
 
 ## 8. Screens
 
-Paths are provisional; the UI/UX slice aligns them with the real routes and updates both files.
+Paths are aligned with the real routes (done by the S9 UI/UX slice, issue #118): the viewer is `/view/{chunk_id}`; upload and settings got their own pages in round 3.
 
 | id | path | The one primary action | What shows first | Behind a disclosure | States (`?ui-state=`) |
 |---|---|---|---|---|---|
 | `ask` | `/` | **Ask** | the question box, then the answer with one highlighted quote | how the answer was found; answer settings | empty, loading, result, full, not_found, error, offline |
 | `sources` | `/sources` | **Add folder** | your folders by friendly name, with file counts | full paths; Drive connection details | empty, list, error, confirm_destructive |
-| `viewer` | `/view` | none (no single main action) | the cited page with the quote highlighted | file location and format details | page, not_found |
+| `viewer` | `/view/{chunk_id}` | none (no single main action) | the cited page with the quote highlighted | file location and format details | page, not_found |
 | `upload` | `/upload` | **Upload** | a drop zone for the phone | size limits and formats (one line) | empty, uploading, success, error |
 | `settings` | `/settings` | none (no single main action) | language and theme | Clear all data (danger, with confirm) | default, confirm_destructive |
 

@@ -139,7 +139,7 @@
     },
     {
       "id": "viewer",
-      "path": "/view",
+      "path": "/view/{chunk_id}",
       "primary": null,
       "states": [
         "page",
@@ -176,5 +176,6 @@
     "not_found",
     "success",
     "confirm_destructive"
-  ]
+  ],
+  "routes_note": "paths aligned with the real routes by the S9 UI/UX slice (issue #118): the viewer is /view/{chunk_id}; upload and settings got their own pages in round 3"
 }
