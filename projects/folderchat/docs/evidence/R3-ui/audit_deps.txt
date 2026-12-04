@@ -1,0 +1,32 @@
+audit_deps (S5 — A18) — real tree
+python 3.13.5; root /opt/data/workspace/smll/projects/folderchat
+D1+D2 dependency/license inventory: 109 installed packages (21 direct pins from requirements.txt)
+      43  MIT
+      26  BSD-3-Clause
+      22  Apache-2.0
+       2  BSD
+       2  MPL-2.0
+       1  (this project; no license declared in pyproject.toml)
+       1  Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib
+       1  Apache-2.0 AND CNRI-Python
+       1  Apache-2.0 OR BSD-2-Clause
+       1  Apache-2.0 OR BSD-3-Clause
+       1  BSD-2-Clause
+       1  BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+       1  ISC
+       1  LGPL-3.0-only
+       1  MIT AND PSF-2.0
+       1  MIT-0
+       1  MIT-CMU
+       1  MPL-2.0 AND MIT
+       1  PSF-2.0
+D3a telemetry deps: 0 hits (none)
+D3b network posture: remote origins referenced in src/: ['127.0.0.1', 'drive.google.com', 'localhost', 'oauth2.googleapis.com', 'www.googleapis.com']
+    allowlist: ['127.0.0.1', 'drive.google.com', 'localhost', 'oauth2.googleapis.com', 'www.googleapis.com']; static-layer + marker violations: 0
+D4 model pins: 2 roles checked structurally; 11 cached artifacts byte-verified (11 hash+size OK); problems: 0
+    role answer: PleIAs/Pleias-RAG-1B-gguf @ 443722afa1237b00a2e18d9eb2f1f1dd9dc37ad6 (Apache-2.0)
+    role embedding: intfloat/multilingual-e5-small @ 614241f622f53c4eeff9890bdc4f31cfecc418b3 (MIT)
+D5 vendored assets: ['htmx.min.js']; LICENSES.md present
+wrote docs/evidence/R3-ui/license_inventory.json
+
+audit_deps: CLEAN — D1 pins installed, D2 all licenses resolvable, D3 no telemetry and network posture exact, D4 pins well-formed and cached weights byte-verified, D5 vendored assets licensed.

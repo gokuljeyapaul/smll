@@ -252,7 +252,9 @@ def test_committed_ui_validate_receipts_zero_violations():
     listed = {st for group in states for st in group}
     assert set(doc["states"]) == listed, "every personality-listed state must be covered"
     cells = json.loads((AUDIT / "cells.json").read_text(encoding="utf-8"))["cells"]
-    assert doc["cells_total"] == len(cells) == len(listed) * 2 * 2
+    expected_cells = sum(len(s["states"]) for s in PERS["screens"]) * 2 * 2
+    assert doc["cells_total"] == len(cells) == expected_cells, \
+        f"cells must be {expected_cells} (19 states with multiplicity x 2 viewports x 2 themes)"
     for cell in cells:
         assert cell["violations"] == [], f"a cell has violations: {cell}"
 

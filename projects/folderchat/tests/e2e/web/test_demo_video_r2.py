@@ -303,6 +303,11 @@ def test_a35_r2_real_end_to_end_demo_recorded(tmp_path):
         drive_link.click()
         page.wait_for_selector("#cited")
         assert "/view/" in page.url, f"the Drive citation must open the viewer: {page.url}"
+        # R3 (S9): where the file lives sits behind the viewer's disclosure
+        # (PERSONALITY §8/§9) — open it, then the readable location is visible
+        page.locator("#cited ~ details.disclosure summary, "
+                     "details.disclosure:has(#cited) summary, "
+                     "main details.disclosure summary").last.click()
         assert DRIVE_LOCATION in page.inner_text("body"), \
             "the viewer must show the Drive source by its readable location"
         pace(1600)

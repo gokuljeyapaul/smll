@@ -1,0 +1,107 @@
+== lint: ruff + mypy ==
+F401 [*] `os` imported but unused
+  --> scripts/gen_r3_ui_summary.py:19:8
+   |
+18 | import json
+19 | import os
+   |        ^^
+20 | import pathlib
+21 | import platform
+   |
+help: Remove unused import: `os`
+   |
+18 | import json
+   - import os
+19 | import pathlib
+   |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+Success: no issues found in 25 source files
+ruff=1 mypy=0
+== ui-validate calibration self-test (A36: the validator CATCHES seeded violations — the R2-ui defect classes) ==
+host context: cpu.max=400000 100000 loadavg=8.99 8.45 6.12 date=2026-12-04T14:46:39Z
+selftest small-target             expected=touch_target       CAUGHT  (checks fired: button_verb, copy, touch_target)
+selftest overflow-page            expected=layout_overflow    CAUGHT  (checks fired: layout_overflow)
+selftest clean                    expected=(none)             CAUGHT  (checks fired: none)
+self-test: OK — every seeded violation caught, clean control clean
+ui-validate --self-test exit=0 (0 == every seeded violation caught, clean control clean)
+== ui-validate (A36 MEASURED): every screen x state x phone/desktop x light/dark, the full profile, zero violations + the O08 AFTER gallery from the passing run ==
+host context: cpu.max=400000 100000 loadavg=8.99 8.45 6.12 date=2026-12-04T14:46:41Z
+audit: 76 cells (5 screens x states x 2 viewports x 2 themes), 0 violation(s) (0 static-check findings)
+ui-validate exit=0 (0 == zero violations across all cells)
+== audit (A18/A33 posture on the round-3 kit): dependency/license/telemetry/model-pin — real tree CLEAN, then the seeded negative control ==
+host context: cpu.max=400000 100000 loadavg=7.28 8.13 6.14 date=2026-12-04T14:47:28Z
+audit_deps (S5 — A18) — real tree
+python 3.13.5; root /opt/data/workspace/smll/projects/folderchat
+D1+D2 dependency/license inventory: 109 installed packages (21 direct pins from requirements.txt)
+      43  MIT
+      26  BSD-3-Clause
+      22  Apache-2.0
+       2  BSD
+       2  MPL-2.0
+       1  (this project; no license declared in pyproject.toml)
+       1  Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib
+       1  Apache-2.0 AND CNRI-Python
+       1  Apache-2.0 OR BSD-2-Clause
+       1  Apache-2.0 OR BSD-3-Clause
+       1  BSD-2-Clause
+       1  BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+       1  ISC
+       1  LGPL-3.0-only
+       1  MIT AND PSF-2.0
+       1  MIT-0
+       1  MIT-CMU
+       1  MPL-2.0 AND MIT
+       1  PSF-2.0
+D3a telemetry deps: 0 hits (none)
+D3b network posture: remote origins referenced in src/: ['127.0.0.1', 'drive.google.com', 'localhost', 'oauth2.googleapis.com', 'www.googleapis.com']
+    allowlist: ['127.0.0.1', 'drive.google.com', 'localhost', 'oauth2.googleapis.com', 'www.googleapis.com']; static-layer + marker violations: 0
+D4 model pins: 2 roles checked structurally; 11 cached artifacts byte-verified (11 hash+size OK); problems: 0
+    role answer: PleIAs/Pleias-RAG-1B-gguf @ 443722afa1237b00a2e18d9eb2f1f1dd9dc37ad6 (Apache-2.0)
+    role embedding: intfloat/multilingual-e5-small @ 614241f622f53c4eeff9890bdc4f31cfecc418b3 (MIT)
+D5 vendored assets: ['htmx.min.js']; LICENSES.md present
+wrote docs/evidence/R3-ui/license_inventory.json
+
+audit_deps: CLEAN — D1 pins installed, D2 all licenses resolvable, D3 no telemetry and network posture exact, D4 pins well-formed and cached weights byte-verified, D5 vendored assets licensed.
+audit_deps (S5 — A18) — SEEDED-VIOLATION NEGATIVE CONTROL
+python 3.13.5; root /opt/data/workspace/smll/projects/folderchat
+
+VIOLATIONS FOUND (17):
+  - D1: pinned dependency pypdf==9.9.9-not-installed is NOT installed in the project venv
+  - D2: acme-widget==0.1.0: no resolvable license (UNKNOWN)
+  - D2: folderchat-analytics==1.2.3: no resolvable license (UNKNOWN)
+  - D3a: installed package folderchat-analytics==1.2.3 matches telemetry blocklist /(^|[-_])(telemetry|analytics)([-_]|$)/
+  - D3b: evil.py references remote origin telemetry.example.com outside the documented allowlist ['127.0.0.1', 'drive.google.com', 'localhost', 'oauth2.googleapis.com', 'www.googleapis.com']
+  - D3b: UI static asset static/app.js references remote origin cdn.example.net — the UI must load no remote resource
+  - D2: model role answer has no recorded license
+  - D4: role answer: revision 'not-a-commit-sha' is not a 40-hex commit SHA
+  - D4: role answer: no recorded license
+  - D4: role answer: sha256 'deadbeef' is not 64-hex
+  - D4: role answer: url 'https://evil.example.com/PleIAs/Pleias-RAG-1B-gguf/resolve/x/Pleias-RAG-1B.gguf' is not on the pinned host huggingface.co
+  - D4: cached Pleias-RAG-1B.gguf does NOT byte-hash to the pinned sha256 (role answer)
+  - D4: cached Pleias-RAG-1B.gguf size 53 != pinned 2393458272 (role answer)
+  - D4: cached Pleias-RAG-1B.gguf does NOT byte-hash to the pinned sha256 (candidate pleias-rag-1b)
+  - D4: cached Pleias-RAG-1B.gguf size 53 != pinned 2393458272 (candidate pleias-rag-1b)
+  - D5: vendored htmx.min.js missing from static/vendor/
+  - D5: static/vendor/LICENSES.md missing (vendored assets must record their licenses)
+
+seeded negative control: every detector class tripped (D1, D2, D3a, D3b, D4, D4-bytes).
+wrote docs/evidence/R3-ui/audit-negative-control.txt
+audit exit=0 (0 == CLEAN); seeded-control exit=1 (1 == every detector class TRIPPED)
+== pytest fast (no model inference; the S0..R2-demo regression + the round-3 personality gates) ==
+host context: cpu.max=400000 100000 loadavg=7.24 8.09 6.15 date=2026-12-04T14:47:38Z
+tests/unit/test_personality_static.py:251: TypeError
+=============================== warnings summary ===============================
+tests/unit/test_drive_contract.py::test_direct_sync_indexes_exports_and_lists
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_personality_static.py::test_committed_ui_validate_receipts_zero_violations
+1 failed, 170 passed, 111 deselected, 1 warning in 76.68s (0:01:16)
+fast exit=1
+negative exit=0 cli-control=2 suite=0
+== pytest host-slow (the S0..R2 regression trio + the conversation HTTP + lifecycle flows; real models) ==
+host context: cpu.max=400000 100000 loadavg=10.11 9.49 6.99 date=2026-12-04T14:50:06Z

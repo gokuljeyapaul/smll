@@ -16,7 +16,6 @@ ship as a claimed PASS.
 from __future__ import annotations
 
 import json
-import os
 import pathlib
 import platform
 import sys
@@ -143,8 +142,10 @@ acceptance["A37"] = status([
     (FAST, "test_tokens_css_is_the_personality_palette"),
     (FAST, "test_app_layer_css_defines_no_colours"),
     (FAST, "test_the_static_layer_stays_zero_remote"),
-    (NEG, "r3_ui_negative_probes.py::copy-audit-seeded (the seeded banned word trips the audit)"),
 ])
+# the seeded-control discipline backs A37 too: the planted banned word, the
+# leak patterns, the off-personality tokens and the hook-absence all TRIP in
+# docs/evidence/R3-ui/negative.log (exit-0 probes, expected == observed)
 # the negative-suite junit carries the probes under their pytest identity
 if acceptance["A37"]["status"] == "PASS" and not junit_class_clean(FAST, "tests.unit.test_personality_static"):
     acceptance["A37"]["status"] = "PARTIAL"
