@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.044" timestamp="2026-12-04T21:51:58.633329+00:00" hostname="093d7639f793"><testcase classname="tests.unit.test_demo_r3" name="test_a38_r3_demo_records_the_round3_personality_ui" time="0.001"><failure message="AssertionError: the manifest must record WHICH product the video shows: 'folderchat — the round-2 conversational, polished UI (#110 chat thread + #111 the UI/UX design pass)'&#10;assert ('round-3' in 'folderchat — the round-2 conversational, polished ui (#110 chat thread + #111 the ui/ux design pass)' or 'round 3' in 'folderchat — the round-2 conversational, polished ui (#110 chat thread + #111 the ui/ux design pass)')&#10;[+4 more lines; full report in element text]">def test_a38_r3_demo_records_the_round3_personality_ui():
+        """The re-record must show the round-3 product: the calm-librarian UI
+        (S9) — the personality's own copy asserted in-run (each listed string
+        verbatim in the committed static/copy.json), the closed disclosures, the
+        'Where this file lives' disclosure carrying the Drive location."""
+        doc = _manifest()
+        product = str(doc.get("records", {}).get("product", ""))
+&gt;       assert "round-3" in product.lower() or "round 3" in product.lower(), \
+            f"the manifest must record WHICH product the video shows: {product!r}"
+E       AssertionError: the manifest must record WHICH product the video shows: 'folderchat — the round-2 conversational, polished UI (#110 chat thread + #111 the UI/UX design pass)'
+E       assert ('round-3' in 'folderchat — the round-2 conversational, polished ui (#110 chat thread + #111 the ui/ux design pass)' or 'round 3' in 'folderchat — the round-2 conversational, polished ui (#110 chat thread + #111 the ui/ux design pass)')
+E        +  where 'folderchat — the round-2 conversational, polished ui (#110 chat thread + #111 the ui/ux design pass)' = &lt;built-in method lower of str object at 0x78f97e48a470&gt;()
+E        +    where &lt;built-in method lower of str object at 0x78f97e48a470&gt; = 'folderchat — the round-2 conversational, polished UI (#110 chat thread + #111 the UI/UX design pass)'.lower
+E        +  and   'folderchat — the round-2 conversational, polished ui (#110 chat thread + #111 the ui/ux design pass)' = &lt;built-in method lower of str object at 0x78f97e48a470&gt;()
+E        +    where &lt;built-in method lower of str object at 0x78f97e48a470&gt; = 'folderchat — the round-2 conversational, polished UI (#110 chat thread + #111 the UI/UX design pass)'.lower
+
+tests/unit/test_demo_r3.py:77: AssertionError</failure></testcase><testcase classname="tests.unit.test_demo_r3" name="test_a38_driver_junit_records_the_passing_run" time="0.000"><failure message="Failed: docs/evidence/R3-demo/junit/chromium-demo.xml is not committed — the driver's JUnit is the A38 record of the PASSING run">def test_a38_driver_junit_records_the_passing_run():
+        """The video records a PASSING run: the committed driver JUnit carries the
+        round-3 re-record testcase with every in-run assertion held (no
+        failure/error/skipped), and the raw terminal transcript of the same run is
+        committed beside it."""
+        if not DRIVER_JUNIT.is_file():
+&gt;           pytest.fail(f"docs/evidence/R3-demo/junit/chromium-demo.xml is not committed — "
+                         "the driver's JUnit is the A38 record of the PASSING run")
+E           Failed: docs/evidence/R3-demo/junit/chromium-demo.xml is not committed — the driver's JUnit is the A38 record of the PASSING run
+
+tests/unit/test_demo_r3.py:110: Failed</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,43 @@
+# R3-demo RED evidence — real commands, real output, 2026-12-04T21:50:47Z
+
+## $ .venv/bin/python -m pytest tests -m fast --ignore=tests/unit/test_demo_r3.py -q
+## (the S0..R3-ui regression must stay green on the pre-slice tree: the app is
+##  finished; the demo slice changes no product code — the gate below is the
+##  missing deliverable)
+tests/unit/test_drive_contract.py::test_direct_sync_indexes_exports_and_lists
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+171 passed, 111 deselected, 1 warning in 67.40s (0:01:07)
+regression-fast exit: 0 (expected 0: S0..R3-ui stay intact at R3-demo RED)
+
+## $ .venv/bin/python -m pytest tests/unit/test_demo_r3.py -q
+## (the A38 gate: the round-3 re-record + the R2-record retirement + the personality record)
+E       AssertionError: the manifest must record WHICH product the video shows: 'folderchat — the round-2 conversational, polished UI (#110 chat thread + #111 the UI/UX design pass)'
+E       assert ('round-3' in 'folderchat — the round-2 conversational, polished ui (#110 chat thread + #111 the ui/ux design pass)' or 'round 3' in 'folderchat — the round-2 conversational, polished ui (#110 chat thread + #111 the ui/ux design pass)')
+E        +  where 'folderchat — the round-2 conversational, polished ui (#110 chat thread + #111 the ui/ux design pass)' = <built-in method lower of str object at 0x78f97e48a470>()
+E        +    where <built-in method lower of str object at 0x78f97e48a470> = 'folderchat — the round-2 conversational, polished UI (#110 chat thread + #111 the UI/UX design pass)'.lower
+E        +  and   'folderchat — the round-2 conversational, polished ui (#110 chat thread + #111 the ui/ux design pass)' = <built-in method lower of str object at 0x78f97e48a470>()
+E        +    where <built-in method lower of str object at 0x78f97e48a470> = 'folderchat — the round-2 conversational, polished UI (#110 chat thread + #111 the UI/UX design pass)'.lower
+
+tests/unit/test_demo_r3.py:77: AssertionError
+________________ test_a38_driver_junit_records_the_passing_run _________________
+
+    def test_a38_driver_junit_records_the_passing_run():
+        """The video records a PASSING run: the committed driver JUnit carries the
+        round-3 re-record testcase with every in-run assertion held (no
+        failure/error/skipped), and the raw terminal transcript of the same run is
+        committed beside it."""
+        if not DRIVER_JUNIT.is_file():
+>           pytest.fail(f"docs/evidence/R3-demo/junit/chromium-demo.xml is not committed — "
+                         "the driver's JUnit is the A38 record of the PASSING run")
+E           Failed: docs/evidence/R3-demo/junit/chromium-demo.xml is not committed — the driver's JUnit is the A38 record of the PASSING run
+
+tests/unit/test_demo_r3.py:110: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_demo_r3.py::test_a38_r3_demo_records_the_round3_personality_ui
+FAILED tests/unit/test_demo_r3.py::test_a38_driver_junit_records_the_passing_run
+2 failed in 0.04s
+a38-gate exit: 1 (expected non-zero: no round-3 record committed; the R2 record not yet retired; references not yet updated)
+red exit: regression=0 gate=1

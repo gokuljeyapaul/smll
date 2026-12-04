@@ -27,17 +27,20 @@ Final docs (S5): the conformance accounting for every acceptance ID lives in
 `docs/evidence/S5/conformance_report.md` (+ `summary.json`, machine-checked);
 `docs/KNOWN_LIMITS.md` records the honest boundary.
 
-**Demo video (round 2, issue #112):** `docs/demo/folderchat-demo-r2.mp4`
+**Demo video (round 3, issue #119):** `docs/demo/folderchat-demo-r3.mp4`
 (with `video_manifest.json` — sha256, per-stage durations, disclosed compression
-factors, the mp4-vs-GIF size comparison, and the record of the S5 video it
-retired). ONE continuous real run of the finished app: the terminal adds (local
-folder + the synced Drive mirror), then the polished chat-style thread UI in
-Chromium — a first question, a context-dependent follow-up with its visible
-"Interpreted as" rewrite, a citation opening the viewer, the Drive question
-answered with its readable Drive location, share-to-clipboard, and the
-light+dark themes. The receipts (capture/compress logs, the driver junit,
-structural verification) are in `docs/evidence/R2-demo/`. The S5-era record
-(`docs/demo/folderchat-demo.mp4`) was retired per the owner's
+factors, the personality copy asserted in-run, the mp4-vs-GIF size comparison,
+and the record of the round-2 video it retired). ONE continuous real run of the
+round-3 app — the calm-librarian personality UI: the terminal adds (local
+folder + the synced Drive mirror), then the thread in Chromium — the sources
+page with its closed disclosures, a first question (the answer + one
+highlighted quote first), a context-dependent follow-up with its visible
+"Interpreted as" rewrite, a citation opening the viewer with its
+"Where this file lives" disclosure, the Drive question answered with its
+readable Drive location, copy-to-clipboard, and the light+dark themes. The
+receipts (capture/compress logs, the driver junit, structural verification)
+are in `docs/evidence/R3-demo/`. The round-2 record
+(`docs/demo/folderchat-demo-r2.mp4`) was retired per the owner's
 keep-the-latest rule — one demo video in the repo, the latest.
 
 Using the app:

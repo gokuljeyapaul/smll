@@ -1,0 +1,81 @@
+{
+ "slice": "R3-demo",
+ "issue": 119,
+ "source_digest": "3fa590dc9e0a45d2d9c2eaf1150253c67a5bd1a7d7229a5ef5386156e9d41aee",
+ "tested_on": {
+  "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "cpu": "12 visible cores; cgroup 400000 100000 (co-tenant load)",
+  "ram_gb": 31.3,
+  "runner": "Hermes building host (Linux container)"
+ },
+ "models": {
+  "answer": {
+   "repo": "PleIAs/Pleias-RAG-1B-gguf",
+   "revision": "443722afa1237b00a2e18d9eb2f1f1dd9dc37ad6",
+   "file": "Pleias-RAG-1B.gguf",
+   "sha256": "c6e7da82daf0e45b4946de035e6dcc7e0eebdd11433cbb66cd8a4567bfcb67e7",
+   "license": "Apache-2.0"
+  },
+  "embedding": {
+   "repo": "intfloat/multilingual-e5-small",
+   "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+   "file": "",
+   "sha256": "",
+   "license": "MIT"
+  }
+ },
+ "acceptance": {
+  "A38": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/R3-demo/junit/chromium-demo.xml::test_a38_r3_real_end_to_end_demo_recorded",
+    "junit:docs/evidence/R3-demo/junit/host-fast.xml::test_a38_r3_demo_records_the_round3_personality_ui",
+    "junit:docs/evidence/R3-demo/junit/host-fast.xml::test_a38_driver_junit_records_the_passing_run",
+    "junit:docs/evidence/R3-demo/junit/host-fast.xml::test_a35_r2_demo_committed_under_budget_with_manifest",
+    "junit:docs/evidence/R3-demo/junit/host-fast.xml::test_a35_demo_records_the_conversational_polished_ui",
+    "junit:docs/evidence/R3-demo/junit/host-fast.xml::test_retirement_one_demo_video_in_the_repo_latest_only",
+    "junit:docs/evidence/R3-demo/junit/host-fast.xml::test_retirement_recorded_honestly_in_the_manifest",
+    "junit:docs/evidence/R3-demo/junit/host-fast.xml::test_standing_references_point_at_the_current_demo",
+    "junit:docs/evidence/R3-demo/junit/host-fast.xml::test_committed_structural_verification_receipts",
+    "junit:docs/evidence/R3-demo/junit/host-fast.xml::test_a19_demo_video_committed_under_budget_with_manifest"
+   ],
+   "notes": "The round-3 re-record: docs/demo/folderchat-demo-r3.mp4 — 797470 bytes (budget 15728640), 67.2s at 1280x720, CRF 30 one-pass (under budget directly); sha256 02ba05c4315b24da… (full hash + per-stage durations in docs/demo/video_manifest.json). ONE continuous real run of the round-3 personality UI — the calm librarian (S9: the answer + one highlighted quote first, the closed disclosures, every visible string from static/copy.json) — with in-run assertions at every stage, including the personality's own copy (15 strings asserted in-run, each cross-checked against static/copy.json by the A38 gate; junit: chromium-demo.xml). Time-compression only on the inherently slow terminal indexing stages, factors computed from the real durations and disclosed on screen: {'terminal-add': 5, 'terminal-drive': 2}; every browser stage natural pace. mp4-vs-GIF measured: 797470 vs 1155139 bytes — the mp4 committed (the plan's artifact is the mp4). Structural verification (frame math, luminance, caption-band, null decode, manifest agreement) all checks green with the NOT-human-watched caveat stated (video-structural-verify.log + boundary-frames/). RETIREMENT: the round-2 record docs/demo/folderchat-demo-r2.mp4 (806649 bytes, sha256 9fe6f790e87c0d04…) git rm'd by the owner's keep-the-latest rule (issue #119; the supersedes record in the manifest + the O07→O09 ledger rows); the A19 gate and the A35 keep-the-latest suite re-pointed to the current artifact (nothing loosened — both re-verify green in host-fast.xml). The historical R2-demo evidence stays as written."
+  }
+ },
+ "commands": {
+  "red": {
+   "command": "bash scripts/run_r3_demo_red.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R3-demo/red.log"
+  },
+  "green": {
+   "command": "bash scripts/run_r3_demo_final_evidence.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R3-demo/green.log"
+  },
+  "negative": {
+   "command": ".venv/bin/python scripts/r3_demo_negative_probes.py",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R3-demo/negative.log"
+  },
+  "demo_video": {
+   "command": ".venv/bin/python scripts/make_demo_video_r3.py",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R3-demo/video-build.log"
+  },
+  "structural_verify": {
+   "command": ".venv/bin/python scripts/verify_r3_demo_video.py",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R3-demo/video-structural-verify.log"
+  }
+ },
+ "limitations": [
+  "The video was NOT watched by a human end to end: the committed verification is structural (null decode, geometry, frame math, luminance, caption-band presence, manifest agreement) plus the driver's in-run assertions and the committed boundary-frame PNGs — the owner's O09 confirmation is the authoritative visual review, never agent-ticked.",
+  "The record shows the calm-librarian personality as validated by ui-validate (S9, 0 violations across 76 cells); whether it reads like the personality on video is the owner's O09 call (O08's gallery confirmation carries the stills).",
+  "The demo records the fixture corpus and the synthetic Drive for desktop mirror (the documented-format fixture), not a real Drive folder — A25 proves the synced-folder behaviour on fixtures and O03 covers the real mirror as an owner-visual item.",
+  "The recording is a building-host bench stage (FOLDERCHAT_RUN_BENCH=1): CI re-runs the app suites and the committed fast gates but never re-records the demo.",
+  "The terminal indexing stages are time-compressed with the factor disclosed on screen and recorded in the manifest; every browser stage is natural pace as recorded — nothing was sped up, re-enacted, or composited from other runs.",
+  "What a green suite does not prove: visual quality beyond the committed boundary frames and the owner's own viewing, behaviour on hardware or browsers not tested (Chromium only), or accuracy on documents outside the fixtures."
+ ]
+}
