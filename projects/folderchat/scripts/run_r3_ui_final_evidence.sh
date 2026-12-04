@@ -41,7 +41,9 @@ if stage ui-selftest; then
   hostctx | tee -a "$EV/green.log"
   $PY scripts/ui_validate.py --self-test --out "$EV" 2>&1 | tee "$EV/ui-selftest.log" | tail -4 | tee -a "$EV/green.log"
   RC=${PIPESTATUS[0]}
-  [ "$RC" = 0 ] && mark ui-selftest
+  # the staging-name discipline (honest-evidence): the green receipts move into
+  # the final names only on exit 0 — a red/incomplete run must never own them
+  [ "$RC" = 0 ] && mv "$EV/junit/ui-selftest.staging.xml" "$EV/junit/ui-selftest.xml" && mark ui-selftest
   log "ui-validate --self-test exit=$RC (0 == every seeded violation caught, clean control clean)"
 fi
 
@@ -50,7 +52,7 @@ if stage ui-validate; then
   hostctx | tee -a "$EV/green.log"
   $PY scripts/ui_validate.py --out "$EV" --gallery "$EV/owner" 2>&1 | tee "$EV/ui-validate.log" | tail -5 | tee -a "$EV/green.log"
   RC=${PIPESTATUS[0]}
-  [ "$RC" = 0 ] && mark ui-validate
+  [ "$RC" = 0 ] && mv "$EV/junit/chromium-ui-validate.staging.xml" "$EV/junit/chromium-ui-validate.xml" && mark ui-validate
   log "ui-validate exit=$RC (0 == zero violations across all cells)"
   # the O08 BEFORE gallery: the R2-ui UI as shipped (its own passing gallery)
   mkdir -p "$EV/owner/before"

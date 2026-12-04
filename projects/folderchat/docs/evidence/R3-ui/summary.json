@@ -1,0 +1,118 @@
+{
+ "slice": "R3-ui",
+ "issue": 118,
+ "source_digest": "1ecce35b0110e54ead013c6f34b78174b01be736b50296a6454c71a165ed2470",
+ "tested_on": {
+  "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "cpu": "400000 100000",
+  "ram_gb": 31.3,
+  "runner": "Hermes building host (Linux container; real Chromium via Playwright)"
+ },
+ "models": {
+  "answer": {
+   "repo": "PleIAs/Pleias-RAG-1B-gguf",
+   "revision": "443722afa1237b00a2e18d9eb2f1f1dd9dc37ad6",
+   "file": "Pleias-RAG-1B.gguf",
+   "sha256": "c6e7da82daf0e45b4946de035e6dcc7e0eebdd11433cbb66cd8a4567bfcb67e7",
+   "license": "Apache-2.0"
+  },
+  "embedding": {
+   "repo": "intfloat/multilingual-e5-small",
+   "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+   "file": null,
+   "sha256": null,
+   "license": "MIT"
+  }
+ },
+ "acceptance": {
+  "A36": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/R3-ui/junit/chromium-ui-validate.xml::ui_validate[ask-empty-390x844-light]",
+    "junit:docs/evidence/R3-ui/junit/chromium-ui-validate.xml::ui_validate[ask-result-1280x800-dark]",
+    "junit:docs/evidence/R3-ui/junit/chromium-ui-validate.xml::ui_validate[sources-list-390x844-light]",
+    "junit:docs/evidence/R3-ui/junit/chromium-ui-validate.xml::ui_validate[viewer-page-1280x800-dark]",
+    "junit:docs/evidence/R3-ui/junit/chromium-ui-validate.xml::ui_validate[upload-success-390x844-light]",
+    "junit:docs/evidence/R3-ui/junit/chromium-ui-validate.xml::ui_validate[settings-confirm_destructive-1280x800-dark]",
+    "junit:docs/evidence/R3-ui/junit/ui-selftest.xml::selftest[bad-contrast]",
+    "junit:docs/evidence/R3-ui/junit/ui-selftest.xml::selftest[leak-paths]",
+    "junit:docs/evidence/R3-ui/junit/ui-selftest.xml::selftest[native-file-input]",
+    "junit:docs/evidence/R3-ui/junit/ui-selftest.xml::selftest[tall-page]",
+    "junit:docs/evidence/R3-ui/junit/ui-selftest.xml::selftest[visible-share-preview]",
+    "junit:docs/evidence/R3-ui/junit/ui-selftest.xml::selftest[clean]",
+    "junit:docs/evidence/R3-ui/junit/host-fast.xml::test_committed_ui_validate_receipts_zero_violations",
+    "junit:docs/evidence/R3-ui/junit/host-fast.xml::test_committed_calibration_selftest_all_caught",
+    "junit:docs/evidence/R3-ui/junit/host-fast.xml::test_owner_gallery_committed_from_the_passing_run"
+   ],
+   "notes": "MEASURED (ui-validate, real Chromium): 76 cells = 5 screens x 19 states x 2 viewports x 2 themes, 0 violation(s); the calibration self-test 17/17 seeded violations caught + the clean control clean; the colour-literal scan empty; focus rings measured at every tab stop of every cell. The R2-ui defects (internal notes, truncated select, broken table headers, raw file input, share preview, ~5000px page) are the seeded controls the validator now catches. The before/after gallery: docs/evidence/R3-ui/owner/."
+  },
+  "A37": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/R3-ui/junit/host-fast.xml::test_the_copy_file_carries_the_exact_state_microcopy",
+    "junit:docs/evidence/R3-ui/junit/host-fast.xml::test_the_copy_file_never_says_the_banned_words",
+    "junit:docs/evidence/R3-ui/junit/host-fast.xml::test_the_copy_file_obeys_the_voice_rules",
+    "junit:docs/evidence/R3-ui/junit/host-fast.xml::test_the_copy_file_buttons_are_short_and_verb_first",
+    "junit:docs/evidence/R3-ui/junit/host-fast.xml::test_the_web_app_renders_from_the_copy_file",
+    "junit:docs/evidence/R3-ui/junit/host-fast.xml::test_the_ui_state_hook_is_absent_outside_test_builds",
+    "junit:docs/evidence/R3-ui/junit/host-fast.xml::test_the_ui_state_hook_exists_in_test_builds",
+    "junit:docs/evidence/R3-ui/junit/host-fast.xml::test_tokens_css_is_the_personality_palette",
+    "junit:docs/evidence/R3-ui/junit/host-fast.xml::test_app_layer_css_defines_no_colours",
+    "junit:docs/evidence/R3-ui/junit/host-fast.xml::test_the_static_layer_stays_zero_remote",
+    "junit:docs/evidence/R3-ui/junit/chromium-main.xml::test_a08_ask_streamed_citations_open_source",
+    "junit:docs/evidence/R3-ui/junit/chromium-conv.xml::test_a28_thread_two_turns_resolve_cite_and_open_source",
+    "junit:docs/evidence/R3-ui/junit/chromium-ui.xml::test_designed_empty_loading_and_end_states",
+    "junit:docs/evidence/R3-ui/junit/chromium-lan.xml::test_a26_viewer_refuses_no_token_and_unknown_chunks"
+   ],
+   "notes": "Every visible string comes from static/copy.json (the copy audit vs personality.json runs in CI on every push; the seeded-control discipline: a planted banned word trips it in negative.log). Internal detail lives only inside the closed 'How this answer was found' disclosure (PERSONALITY \u00a79's one approved home). The ?ui-state= hook is absent outside test/dev runs (FOLDERCHAT_UI_STATES). All earlier A-IDs stay green: the full regression suites re-ran on this tree (fast, host-slow, the chromium e2e suites)."
+  }
+ },
+ "commands": {
+  "red": {
+   "command": "bash scripts/run_r3_ui_red.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R3-ui/red.log",
+   "note": "the script's own success = self-test PASSED (the validator can fail) + the audit FAILED with 1967 R2-ui violations (exit 1)"
+  },
+  "green": {
+   "command": "bash scripts/run_r3_ui_final_evidence.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R3-ui/green.log"
+  },
+  "ui_validate": {
+   "command": ".venv/bin/python scripts/ui_validate.py --out docs/evidence/R3-ui --gallery docs/evidence/R3-ui/owner",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R3-ui/ui-audit/summary.json"
+  },
+  "selftest": {
+   "command": ".venv/bin/python scripts/ui_validate.py --self-test --out docs/evidence/R3-ui",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R3-ui/ui-selftest.log"
+  },
+  "negative": {
+   "command": ".venv/bin/python scripts/r3_ui_negative_probes.py",
+   "exit_code": 0,
+   "evidence": "docs/evidence/R3-ui/negative.log"
+  }
+ },
+ "ui_validate": {
+  "cells": 76,
+  "violations": 0,
+  "viewports": [
+   "1280x800",
+   "390x844"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "selftest": "17/17 seeded violations caught + the clean control clean",
+  "receipts": "docs/evidence/R3-ui/ui-audit/"
+ },
+ "limitations": [
+  "ui-validate measures the canned ?ui-state= renderings (the real DOM shape, deterministic demo data); the live ask/upload/delete flows are covered by the re-run chromium e2e suites (A08/A09/A20/A22/A26/A28 all re-verified on this tree).",
+  "The R2-ui defects are eliminated as measured (zero violations; the calibration self-test catches each seeded class); whether the UI reads like the calm librarian is the owner's O08 call \u2014 the gallery is committed, never agent-ticked.",
+  "docs/personality.json's provisional paths were aligned with the real routes in this slice (/view/{chunk_id}; /upload and /settings got their own pages) \u2014 disclosed in the PR; the personality's words, budgets and colours are untouched."
+ ]
+}

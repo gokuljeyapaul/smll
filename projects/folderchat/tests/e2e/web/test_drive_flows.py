@@ -78,6 +78,9 @@ def test_a26_citation_of_synced_drive_file_opens_viewer(drive_lan_env):
     assert "expense_policy.md" in file_label, file_label
     link.click()
     page.wait_for_selector("#cited", timeout=30_000)
+    # R3 (S9): where the file lives sits behind the viewer's disclosure
+    # (PERSONALITY §8/§9) — open it, then assert the readable Drive location
+    page.locator("main details.disclosure summary").last.click()
     assert "Google Drive › My Drive › Policies › expense_policy.md" in page.inner_text("body")
 
 
@@ -95,7 +98,9 @@ def test_sync_unshare_then_gone_in_browser(drive_lan_env):
     assert "acme_msa" in before, "precondition: the shared file is answerable"
     (root / "My Drive" / "Shared with me" / "acme_msa.md").unlink()
     page.goto(f"{srv.base}/sources")
-    page.click("#sources-area button.sync-now")
+    # R3 (S9): the kit buttons dropped the bespoke .sync-now class — the
+    # accessible label is the stable anchor for the same action
+    page.click('#sources-area button:has-text("Sync now")')
     page.wait_for_selector("text=purged 1", timeout=120_000)
     after = _ask(page, srv.base, QUESTION_ACME)
     assert "acme_msa" not in after, "the unshared file must never be cited again after sync"

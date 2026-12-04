@@ -42,8 +42,11 @@ echo '## (the full profile on the CURRENT, pre-slice tree — expected NON-ZERO)
 AUDIT=${PIPESTATUS[0]}
 echo "audit exit: $AUDIT (expected non-zero: the R2-ui defects + the missing kit, hook and copy file)" \
   | tee -a "$EV/red.log"
+# the RED junit keeps red-prefixed names (the other slices' convention): a
+# RED run must never own the final-name receipts the summary computes PASS
+# from — run_r3_ui_final_evidence.sh moves the green staging files there
 for f in ui-selftest chromium-ui-validate; do
-  mv "$EV/junit/$f.staging.xml" "$EV/junit/$f.xml" 2>/dev/null || true
+  mv "$EV/junit/$f.staging.xml" "$EV/junit/red-$f.xml" 2>/dev/null || true
 done
 echo "red exit: selftest=$SELFTEST audit=$AUDIT" | tee -a "$EV/red.log"
 [ "$SELFTEST" = 0 ] && [ "$AUDIT" != 0 ]

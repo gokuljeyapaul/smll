@@ -84,8 +84,10 @@ blockquote.quote .cite-link { display: block; margin-top: calc(var(--sp) * 3); }
   text-decoration: none;
   border: 1px solid var(--border);
   border-radius: var(--r-1);
-  padding: calc(var(--sp) * 1) calc(var(--sp) * 3);
-  min-height: 32px;
+  /* the kit's own touch-target bar (A20/D10): same 44px as .btn — the
+     citation chips are primary controls on a phone, not micro-links */
+  padding: calc(var(--sp) * 2) calc(var(--sp) * 3);
+  min-height: 44px;
   line-height: 28px;
 }
 .cite-link:hover { background: var(--accent-soft); border-color: var(--accent); }

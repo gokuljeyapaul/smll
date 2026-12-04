@@ -1475,8 +1475,11 @@ def create_app(settings: WebSettings) -> FastAPI:
         sid = (cid or "").strip() or request.cookies.get("fc_cid", "")
         ended = conv_store.end(sid) if sid else False
         flash = t("ask.end_flash") if ended else t("ask.end_flash_none")
-        response = HTMLResponse(_page(t("ask.heading"), _conv_root_html(flash=flash),
-                                      current="ask"))
+        # a FRAGMENT, not a page: the end form is an htmx outerHTML swap of
+        # #conv-root — a full _page() here nests a second chrome (duplicate
+        # #theme-toggle, #main, skip link) into the live page (the R2-conv
+        # behaviour, regressed in the R3 rebuild and caught by the R2 suites)
+        response = HTMLResponse(_conv_root_html(flash=flash))
         response.headers.append("Set-Cookie",
                                "fc_cid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0")
         return response

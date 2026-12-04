@@ -20,7 +20,7 @@ No sign-in, no setup, nothing leaves your machine.
      reason "Google-native file: connect Drive directly to index its text"
      and never indexed empty. Their account email is never read.
 5. Or use the web UI: `folderchat serve`, open http://127.0.0.1:8321/sources,
-   and use "Add your Google Drive (synced folder)".
+   and use the quiet "Add folder" button on the Google Drive card.
 6. Ask something about your files:
    - `folderchat ask "your question"` or in the web UI.
    - Citations of synced Drive files show a readable location like

@@ -143,9 +143,17 @@ def test_a22_upload_without_token_refused(lan_server_factory, pw_browser):
 
 def test_a26_citation_opens_token_protected_viewer(lan_server_factory, pw_browser):
     srv = lan_server_factory(with_corpus=False)
-    # make sure something is indexed (uploads are this server's only source)
+    # make sure something is indexed (uploads are this server's only source).
+    # R3 (S9): the upload confirmation is the personality's "Added <name>."
+    # flash (the word "indexed" is internal — PERSONALITY §9); the indexing
+    # itself is proven by the chunk row, STRONGER than the old copy check.
     status, body, _ = _upload_via_api(srv, "fixtures/corpus/per_diem.pdf", "per_diem.pdf")
-    assert status == 200 and "indexed" in body.lower(), body[:200]
+    assert status == 200 and "added" in body.lower(), body[:200]
+    assert _db_rows(srv, "SELECT COUNT(*) FROM chunks c "
+                         "JOIN files f ON c.file_id=f.id "
+                         "JOIN sources s ON f.source_id=s.id "
+                         "WHERE s.kind='uploads'")[0][0] >= 1, \
+        "the uploaded PDF must actually be indexed (chunk rows)"
     context, page = make_page(pw_browser, srv.base, (390, 844), token=srv.token)
     _ask(page, QUESTION_PER_DIEM)
     page.locator(".cite-link").first.click()
@@ -170,5 +178,8 @@ def test_a26_viewer_refuses_no_token_and_unknown_chunks(lan_server_factory, pw_b
     context2, page2 = make_page(pw_browser, srv.base, (390, 844), token=srv.token)
     resp = page2.goto(srv.base + "/view/99999999")
     assert resp is not None and resp.status == 404, "a non-indexed chunk must 404"
-    assert "not in the index" in page2.content().lower()
+    # R3 (S9): the refusal page is the personality's not_found copy — the
+    # security contract is the 404 itself (only files still in the index are
+    # served); the sentence states it in the owner's designed words.
+    assert "viewer only shows files still in your folders" in page2.content().lower()
     context2.close()

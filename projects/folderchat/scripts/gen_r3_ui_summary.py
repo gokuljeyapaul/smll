@@ -30,6 +30,10 @@ FAST = "docs/evidence/R3-ui/junit/host-fast.xml"
 NEG = "docs/evidence/R3-ui/junit/negative.xml"
 CUIV = "docs/evidence/R3-ui/junit/chromium-ui-validate.xml"
 SELF = "docs/evidence/R3-ui/junit/ui-selftest.xml"
+CHROME_MAIN = "docs/evidence/R3-ui/junit/chromium-main.xml"
+CHROME_CONV = "docs/evidence/R3-ui/junit/chromium-conv.xml"
+CHROME_UI = "docs/evidence/R3-ui/junit/chromium-ui.xml"
+CHROME_LAN = "docs/evidence/R3-ui/junit/chromium-lan.xml"
 
 
 def _ram_gb() -> float:
@@ -97,7 +101,16 @@ acceptance: dict[str, dict] = {}
 # light + dark, ZERO ui-validate violations; the calibration self-test passes;
 # the R2-ui defects gone. The measured receipts back the claim.
 audit = json.loads((EV / "ui-audit" / "summary.json").read_text(encoding="utf-8"))
-cells = len(audit["cells"])
+# ui_validate writes the per-cell receipts to ui-audit/cells.json and the
+# counts to summary.json's cells_total (the format the committed receipts
+# gate pins) — cross-check the two so the summary can never cite a number
+# the receipts disagree with
+cells_doc = json.loads((EV / "ui-audit" / "cells.json").read_text(encoding="utf-8"))
+cells = len(cells_doc["cells"])
+if cells != audit["cells_total"]:
+    print(f"gen_r3_ui_summary: cells.json has {cells} cells but summary.json "
+          f"claims cells_total={audit['cells_total']} — receipts disagree")
+    sys.exit(1)
 violations = audit["violations_count"]
 notes_a36 = (f"MEASURED (ui-validate, real Chromium): {cells} cells = 5 screens x 19 states "
              f"x {len(audit['viewports'])} viewports x {len(audit['themes'])} themes, "
@@ -131,6 +144,10 @@ if not junit_class_clean(CUIV, "ui_validate") or violations:
 # A37 — every visible string from copy.json (the copy audit vs
 # personality.json); internals only inside the found-disclosure; the
 # ?ui-state= hook absent outside test builds; every earlier A-ID green.
+# The chromium e2e suites re-verify the earlier WEB acceptance IDs on this
+# tree (A08 ask->cite->viewer, A28 the thread, the R2-designed states,
+# A26's token-protected viewer refusals) — they carry the web-platform
+# receipts for "every existing A-ID stays green".
 acceptance["A37"] = status([
     (FAST, "test_the_copy_file_carries_the_exact_state_microcopy"),
     (FAST, "test_the_copy_file_never_says_the_banned_words"),
@@ -142,6 +159,10 @@ acceptance["A37"] = status([
     (FAST, "test_tokens_css_is_the_personality_palette"),
     (FAST, "test_app_layer_css_defines_no_colours"),
     (FAST, "test_the_static_layer_stays_zero_remote"),
+    (CHROME_MAIN, "test_a08_ask_streamed_citations_open_source"),
+    (CHROME_CONV, "test_a28_thread_two_turns_resolve_cite_and_open_source"),
+    (CHROME_UI, "test_designed_empty_loading_and_end_states"),
+    (CHROME_LAN, "test_a26_viewer_refuses_no_token_and_unknown_chunks"),
 ])
 # the seeded-control discipline backs A37 too: the planted banned word, the
 # leak patterns, the off-personality tokens and the hook-absence all TRIP in
