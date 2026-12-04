@@ -248,7 +248,7 @@ def test_committed_ui_validate_receipts_zero_violations():
     assert sorted(doc["screens"]) == ["ask", "settings", "sources", "upload", "viewer"]
     assert doc["viewports"] == ["1280x800", "390x844"], "phone + desktop viewports"
     assert doc["themes"] == ["dark", "light"], "light + dark themes"
-    states = {s["states"] for s in PERS["screens"]}
+    states = [s["states"] for s in PERS["screens"]]
     listed = {st for group in states for st in group}
     assert set(doc["states"]) == listed, "every personality-listed state must be covered"
     cells = json.loads((AUDIT / "cells.json").read_text(encoding="utf-8"))["cells"]
