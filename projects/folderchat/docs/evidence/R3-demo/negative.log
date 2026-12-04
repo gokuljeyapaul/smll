@@ -1,0 +1,22 @@
+== negative controls (expected == observed; PASS=*** the gate bit exactly) ==
+== R3-demo negative controls (expected == observed; PASS=*** the gate bits) ==
+  TRIPPED: tampered manifest sha256 -> the manifest-agreement gate must fail (exit=1); tree restored byte-identical to the pre-seed state: True
+  TRIPPED: a second .mp4 in docs/demo (the retired round-2 name) -> the keep-the-latest gate must fail (exit=1); tree restored byte-identical to the pre-seed state: True
+  TRIPPED: the supersedes retirement record dropped -> the honest-retirement gate must fail (exit=1); tree restored byte-identical to the pre-seed state: True
+  PASS: the untampered gate on the real tree (exit=0)
+manifest sha256 pinned: 02ba05c4315b24da… (verified above by the gate)
+  control: PASS — tampered manifest sha256 -> the manifest-agreement gate must fail (exit=1; tree restored byte-identical=True)
+  control: PASS — a second .mp4 in docs/demo (the retired round-2 name) -> the keep-the-latest gate must fail (exit=1; tree restored byte-identical=True)
+  control: PASS — the supersedes retirement record dropped -> the honest-retirement gate must fail (exit=1; tree restored byte-identical=True)
+  control: PASS — the untampered manifest-agreement gate PASSES on the real tree (exit=0)
+r3_demo_negative_probes: 4/4 controls OK
+-- prior-slice CLI control (re-verified on this tree) --
+-- folderchat ask <1001 chars>  EXPECTED exit=2  OBSERVED exit=2
+Question too long: 1001 > 1000 characters.
+-- pytest negative suite (incl. the A24 prompt-fit/timeout controls and the A30 conversation-window controls, real model) --
+tests/negative/test_negative.py::test_a24_timeout_falls_back_to_passage_mode
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 1 warning in 74.32s (0:01:14)
