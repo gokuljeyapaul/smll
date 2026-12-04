@@ -1,0 +1,354 @@
+{
+ "results": [
+  {
+   "page": "bad-contrast",
+   "expected": "contrast",
+   "caught": true,
+   "checks_fired": [
+    "contrast",
+    "copy"
+   ],
+   "violations": [
+    {
+     "check": "contrast",
+     "detail": "2.85:1 < 4.5 on \"Read this low-contrast text now.\""
+    },
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Read this low-contrast text now.\" <p>"
+    }
+   ]
+  },
+  {
+   "page": "banned-word",
+   "expected": "banned",
+   "caught": true,
+   "checks_fired": [
+    "banned",
+    "copy"
+   ],
+   "violations": [
+    {
+     "check": "banned",
+     "detail": "\"measured\" in \"Passage mode is the measured default on this build of the app.\""
+    },
+    {
+     "check": "banned",
+     "detail": "\"mode\" in \"Passage mode is the measured default on this build of the app.\""
+    },
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Passage mode is the measured default on this build of the app.\" <p>"
+    }
+   ]
+  },
+  {
+   "page": "leak-paths",
+   "expected": "leak",
+   "caught": true,
+   "checks_fired": [
+    "copy",
+    "leak"
+   ],
+   "violations": [
+    {
+     "check": "leak",
+     "detail": "internal evidence path visible: \"docs/evidence\""
+    },
+    {
+     "check": "leak",
+     "detail": "internal code visible: \"UNSUPPORTED_LANGUAGE\""
+    },
+    {
+     "check": "leak",
+     "detail": "environment variable name visible: \"FOLDERCHAT_DATA_DIR\""
+    },
+    {
+     "check": "leak",
+     "detail": "raw filesystem path visible: \"/home/user/secret.yaml\""
+    },
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Details in docs/evidence/S0 and /home/user/secret.yaml plus the UNSUPPORTED_LANG\" <p>"
+    }
+   ]
+  },
+  {
+   "page": "no-focus-ring",
+   "expected": "focus",
+   "caught": true,
+   "checks_fired": [
+    "button_verb",
+    "copy",
+    "focus"
+   ],
+   "violations": [
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Press me here\" <button>"
+    },
+    {
+     "check": "button_verb",
+     "detail": "not verb-first: \"Press me here\""
+    },
+    {
+     "check": "focus",
+     "detail": "no focus ring on BUTTON#. (outline none 3px)"
+    }
+   ]
+  },
+  {
+   "page": "tall-page",
+   "expected": "layout_height",
+   "caught": true,
+   "checks_fired": [
+    "layout_height"
+   ],
+   "violations": [
+    {
+     "check": "layout_height",
+     "detail": "page height 6142px > budget 1200px"
+    }
+   ]
+  },
+  {
+   "page": "native-file-input",
+   "expected": "native_input",
+   "caught": true,
+   "checks_fired": [
+    "copy",
+    "native_input",
+    "touch_target"
+   ],
+   "violations": [
+    {
+     "check": "copy",
+     "detail": "attribute aria-label not in the copy file: \"Choose a file to upload\""
+    },
+    {
+     "check": "native_input",
+     "detail": "a raw native file input outside a .dropzone"
+    },
+    {
+     "check": "native_input",
+     "detail": "the file input is not styled as a drop zone"
+    },
+    {
+     "check": "touch_target",
+     "detail": "input# height 21px < 44px"
+    }
+   ]
+  },
+  {
+   "page": "visible-share-preview",
+   "expected": "share_preview",
+   "caught": true,
+   "checks_fired": [
+    "copy",
+    "share_preview"
+   ],
+   "violations": [
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Q: what A: quoted passage dump\" <pre>"
+    },
+    {
+     "check": "share_preview",
+     "detail": "a visible share dump (the R2 defect: the preview is never shown)"
+    }
+   ]
+  },
+  {
+   "page": "non-copy-string",
+   "expected": "copy",
+   "caught": true,
+   "checks_fired": [
+    "copy"
+   ],
+   "violations": [
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Hello there friend of the quiet reading room today.\" <p>"
+    }
+   ]
+  },
+  {
+   "page": "emoji",
+   "expected": "emoji",
+   "caught": true,
+   "checks_fired": [
+    "copy",
+    "emoji"
+   ],
+   "violations": [
+    {
+     "check": "emoji",
+     "detail": "Travel is capped \ud83c\udf89 at five hundred dollars per trip booked."
+    },
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Travel is capped \ud83c\udf89 at five hundred dollars per trip booked.\" <p>"
+    }
+   ]
+  },
+  {
+   "page": "long-sentence",
+   "expected": "sentence",
+   "caught": true,
+   "checks_fired": [
+    "copy",
+    "sentence"
+   ],
+   "violations": [
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"This sentence is deliberately and extremely and very and quite and really and tr\" <p>"
+    },
+    {
+     "check": "sentence",
+     "detail": "35 words (>18): \"This sentence is deliberately and extremely and very and quite and rea\""
+    }
+   ]
+  },
+  {
+   "page": "two-primaries",
+   "expected": "primary",
+   "caught": true,
+   "checks_fired": [
+    "copy",
+    "primary"
+   ],
+   "violations": [
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Add folder\" <button>"
+    },
+    {
+     "check": "primary",
+     "detail": "2 primary actions (max 1)"
+    }
+   ]
+  },
+  {
+   "page": "noun-button",
+   "expected": "button_verb",
+   "caught": true,
+   "checks_fired": [
+    "button_verb",
+    "copy"
+   ],
+   "violations": [
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Settings page\" <button>"
+    },
+    {
+     "check": "button_verb",
+     "detail": "not verb-first: \"Settings page\""
+    }
+   ]
+  },
+  {
+   "page": "broken-table",
+   "expected": "table_head",
+   "caught": true,
+   "checks_fired": [
+    "copy",
+    "table_head"
+   ],
+   "violations": [
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Name\" <th>"
+    },
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"travel_policy\" <td>"
+    },
+    {
+     "check": "table_head",
+     "detail": "a table without a real thead (broken headers)"
+    }
+   ]
+  },
+  {
+   "page": "truncated-select",
+   "expected": "select_truncated",
+   "caught": true,
+   "checks_fired": [
+    "select_truncated",
+    "touch_target"
+   ],
+   "violations": [
+    {
+     "check": "select_truncated",
+     "detail": "select too narrow for its longest option: 38px vs ~308px for 44 chars (the R2 truncated select)"
+    },
+    {
+     "check": "touch_target",
+     "detail": "select# height 19px < 44px"
+    }
+   ]
+  },
+  {
+   "page": "missing-h1",
+   "expected": "h1",
+   "caught": true,
+   "checks_fired": [
+    "h1"
+   ],
+   "violations": [
+    {
+     "check": "h1",
+     "detail": "0 h1 elements (exactly 1 required)"
+    }
+   ]
+  },
+  {
+   "page": "small-target",
+   "expected": "touch_target",
+   "caught": true,
+   "checks_fired": [
+    "button_verb",
+    "copy",
+    "touch_target"
+   ],
+   "violations": [
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Go\" <button>"
+    },
+    {
+     "check": "button_verb",
+     "detail": "not verb-first: \"Go\""
+    },
+    {
+     "check": "touch_target",
+     "detail": "button# height 20px < 44px"
+    }
+   ]
+  },
+  {
+   "page": "overflow-page",
+   "expected": "layout_overflow",
+   "caught": true,
+   "checks_fired": [
+    "layout_overflow"
+   ],
+   "violations": [
+    {
+     "check": "layout_overflow",
+     "detail": "horizontal overflow: scrollWidth 3024 > viewport 1280"
+    }
+   ]
+  },
+  {
+   "page": "clean",
+   "expected": "(none)",
+   "caught": true,
+   "checks_fired": [],
+   "violations": []
+  }
+ ],
+ "ok": true
+}

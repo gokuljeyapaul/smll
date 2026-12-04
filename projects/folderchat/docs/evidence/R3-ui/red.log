@@ -1,0 +1,61 @@
+# R3-ui RED evidence — real commands, real output, 2026-12-04T14:28:52Z
+
+## $ .venv/bin/python scripts/ui_validate.py --self-test --out docs/evidence/R3-ui
+## (the calibration MUST pass first: the validator catches seeded violations)
+selftest bad-contrast             expected=contrast           CAUGHT  (checks fired: contrast, copy)
+selftest banned-word              expected=banned             CAUGHT  (checks fired: banned, copy)
+selftest leak-paths               expected=leak               CAUGHT  (checks fired: copy, leak)
+selftest no-focus-ring            expected=focus              CAUGHT  (checks fired: button_verb, copy, focus)
+selftest tall-page                expected=layout_height      CAUGHT  (checks fired: layout_height)
+selftest native-file-input        expected=native_input       CAUGHT  (checks fired: copy, native_input, touch_target)
+selftest visible-share-preview    expected=share_preview      CAUGHT  (checks fired: copy, share_preview)
+selftest non-copy-string          expected=copy               CAUGHT  (checks fired: copy)
+selftest emoji                    expected=emoji              CAUGHT  (checks fired: copy, emoji)
+selftest long-sentence            expected=sentence           CAUGHT  (checks fired: copy, sentence)
+selftest two-primaries            expected=primary            CAUGHT  (checks fired: copy, primary)
+selftest noun-button              expected=button_verb        CAUGHT  (checks fired: button_verb, copy)
+selftest broken-table             expected=table_head         CAUGHT  (checks fired: copy, table_head)
+selftest truncated-select         expected=select_truncated   CAUGHT  (checks fired: select_truncated, touch_target)
+selftest missing-h1               expected=h1                 CAUGHT  (checks fired: h1)
+selftest small-target             expected=touch_target       CAUGHT  (checks fired: button_verb, copy, touch_target)
+selftest overflow-page            expected=layout_overflow    CAUGHT  (checks fired: layout_overflow)
+selftest clean                    expected=(none)             CAUGHT  (checks fired: none)
+self-test: OK — every seeded violation caught, clean control clean
+self-test exit: 0 (expected 0: the validator CAN fail — every seeded violation caught)
+
+## $ .venv/bin/python scripts/ui_validate.py --out docs/evidence/R3-ui
+## (the full profile on the CURRENT, pre-slice tree — expected NON-ZERO)
+audit: 76 cells (5 screens x states x 2 viewports x 2 themes), 1967 violation(s) (1 static-check findings)
+  VIOLATION [state_hook] ask-empty-390x844-light: no data-ui-state on <body> — the ?ui-state= hook is absent
+  VIOLATION [theme_hook] ask-empty-390x844-light: data-theme=(none) != requested light
+  VIOLATION [leak] ask-empty-390x844-light: internal evidence path visible: "docs/evidence"
+  VIOLATION [leak] ask-empty-390x844-light: internal code visible: "UNSUPPORTED_LANGUAGE"
+  VIOLATION [leak] ask-empty-390x844-light: config file name visible: "config/languages.yaml"
+  VIOLATION [banned] ask-empty-390x844-light: "Mode" in "Mode"
+  VIOLATION [banned] ask-empty-390x844-light: "SLM" in "The measured default answer mode is “find passages” (docs/evidence/S0:"
+  VIOLATION [banned] ask-empty-390x844-light: "measured" in "The measured default answer mode is “find passages” (docs/evidence/S0:"
+  VIOLATION [banned] ask-empty-390x844-light: "mode" in "The measured default answer mode is “find passages” (docs/evidence/S0:"
+  VIOLATION [banned] ask-empty-390x844-light: "baseline" in "The measured default answer mode is “find passages” (docs/evidence/S0:"
+  VIOLATION [banned] ask-empty-390x844-light: "opt-in" in "The measured default answer mode is “find passages” (docs/evidence/S0:"
+  VIOLATION [banned] ask-empty-390x844-light: "measured" in "Languages answered on this build: English (en), Español (es). Question"
+  VIOLATION [banned] ask-empty-390x844-light: "measured" in "folderchat runs entirely on this machine. The default answer mode is “"
+  VIOLATION [banned] ask-empty-390x844-light: "mode" in "folderchat runs entirely on this machine. The default answer mode is “"
+  VIOLATION [banned] ask-empty-390x844-light: "opt-in" in "folderchat runs entirely on this machine. The default answer mode is “"
+  VIOLATION [copy] ask-empty-390x844-light: page <title> not in the copy file: "Ask"
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "Skip to content" <a>
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "ask your documents — answers quote the source" <small>
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "Ask" <a>
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "Sources" <a>
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "Mode" <label>
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "Ask" <button#ask-btn>
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "The measured default answer mode is “find passages” (docs/evidence/S0: the citat" <p>
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "Languages answered on this build: English (en), Español (es). Questions written " <p>
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "End conversation" <button#end-btn>
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "This conversation is transient: it lives only on this machine until you end it (" <p>
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "Ask anything about your documents" <h2>
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "Every answer quotes the exact passage it came from, with a link to its source. F" <p>
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "Phone uploads" <h2>
+  VIOLATION [copy] ask-empty-390x844-light: not in the copy file: "Supported: PDF, DOCX, Markdown, TXT, HTML — within the file-size limit." <p>
+  … and 1937 more (see /opt/data/workspace/smll/projects/folderchat/docs/evidence/R3-ui/ui-audit/summary.json)
+audit exit: 1 (expected non-zero: the R2-ui defects + the missing kit, hook and copy file)
+red exit: selftest=0 audit=1
