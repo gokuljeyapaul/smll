@@ -182,7 +182,9 @@ def test_designed_empty_loading_and_end_states(localhost_server_factory, pw_brow
         _no_overflow(page)
         page.goto(srv.base + "/sources")
         _no_overflow(page)
-        assert page.locator("table.sources").is_visible()
+        # R3 (S9): the sources are calm cards (the R2 table with its broken
+        # headers is gone — that defect is one of ui-validate's rules)
+        assert page.locator("#sources-area").is_visible()
         # back to the ask page: ask one question
         page.goto(srv.base + "/")
         page.wait_for_selector("#thread-empty")
@@ -221,7 +223,7 @@ def test_live_contrast_smoke_both_themes(localhost_server_factory, pw_browser):
     for scheme, bar in (("light", 4.5), ("dark", 4.5)):
         context, page = make_page(pw_browser, srv.base, PHONE, color_scheme=scheme)
         try:
-            pairs = [("body", "body"), (".mode-note", ".mode-note"),
+            pairs = [("body", "body"), (".note", ".note"),
                      ("#thread-empty", "#thread-empty"),
                      (".brand", ".brand"), ("footer.site", "footer.site")]
             for sel, _ in pairs:

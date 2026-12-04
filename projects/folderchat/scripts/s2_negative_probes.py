@@ -133,14 +133,15 @@ def main() -> int:
                                     headers={"X-Folderchat": "1"})
             control("POST /drive/connect without client config: status", "403", str(st))
             control("POST /drive/connect refusal names the config", "True",
-                    str("client config" in body.lower()))
+                    str("setup by the owner" in body.lower()))
             control("POST /drive/connect refusal points to the synced folder", "True",
                     str("synced" in body.lower()))
             st, body, _ = http_get(srv.url("/sources"))
             control("the direct-connection option is hidden in the UI", "False",
-                    str("Sign in to Google Drive directly" in body))
+                    str("Connect directly" in body))
             control("the synced-folder offer is present (A25)", "True",
-                    str("Add your Google Drive (synced folder)" in body))
+                    str("folderchat reads the folder your Drive for desktop app "
+                        "keeps on this machine" in body))
         finally:
             stop_server(srv)
 

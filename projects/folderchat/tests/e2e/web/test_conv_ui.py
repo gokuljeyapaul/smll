@@ -23,6 +23,13 @@ OWNER_DIR = os.environ.get("FOLDERCHAT_CONV_OWNER_DIR", "")
 
 
 def _ask_turn(page, question: str, mode: str = "auto", timeout_ms: int = 180_000) -> int:
+    # R3 (S9): the answer-style choice sits behind the Answer settings
+    # disclosure. The disclosure keeps its state across turns (nothing closes
+    # it), so open it ONLY when #mode is not visible — an unconditional
+    # summary click on turn 2 would CLOSE the still-open disclosure and hide
+    # #mode. Disclosed alignment: the flow changed, not the assertions.
+    if not page.locator("#mode").is_visible():
+        page.locator("#answer-settings summary").click()
     """Ask one turn; return the index (0-based) of the turn article just added."""
     before = page.locator("#answer-area > .turn").count()
     page.fill("#question", question)

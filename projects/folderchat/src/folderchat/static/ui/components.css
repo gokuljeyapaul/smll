@@ -1,0 +1,235 @@
+/* folderchat ui-build kit — components.css (S9, issue #118, D14).
+   The component layer: the calm librarian's furniture, token-driven only
+   (NO colour literals here — that is ui-validate's colour-literal scan).
+   Focus is designed on every interactive element; touch targets are >= 44px;
+   motion is subtle and respects prefers-reduced-motion. */
+
+/* ---- focus: every tab stop shows a ring --------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-1);
+}
+
+/* ---- buttons ------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--sp) * 2);
+  min-height: 44px;
+  padding: calc(var(--sp) * 3) calc(var(--sp) * 5);
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-1);
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover { background: var(--surface-2); }
+.btn.primary {
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.ghost { background: transparent; }
+.btn.ghost:hover { background: var(--surface-2); }
+.btn.danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+.btn.danger:hover { background: var(--danger-soft); }
+.btn.danger.solid { color: var(--accent-text); background: var(--danger); border-color: var(--danger); }
+
+/* ---- surfaces ------------------------------------------------------------ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-2);
+  padding: calc(var(--sp) * 5);
+  box-shadow: var(--shadow);
+}
+.surface-2 { background: var(--surface-2); border-radius: var(--r-1); }
+
+/* ---- typography ---------------------------------------------------------- */
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.25; }
+h1 { font-size: var(--fs-5); margin: 0 0 calc(var(--sp) * 4); }
+h2 { font-size: var(--fs-4); margin: 0 0 calc(var(--sp) * 3); }
+h3 { font-size: var(--fs-3); margin: 0 0 calc(var(--sp) * 2); }
+p { margin: 0 0 calc(var(--sp) * 3); }
+p:last-child { margin-bottom: 0; }
+.note, .muted { color: var(--muted); font-size: var(--fs-2); }
+.mono { font-family: var(--font-mono); font-size: var(--fs-2); }
+
+/* ---- the one highlighted quote ------------------------------------------ */
+blockquote.quote {
+  margin: 0 0 calc(var(--sp) * 4);
+  padding: calc(var(--sp) * 4) calc(var(--sp) * 5);
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-1);
+  font-family: var(--font-display);
+  font-size: var(--fs-4);
+  line-height: 1.5;
+  color: var(--text);
+}
+blockquote.quote .cite-link { display: block; margin-top: calc(var(--sp) * 3); }
+
+/* ---- citations ----------------------------------------------------------- */
+.cite-link {
+  display: inline-block;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: var(--fs-2);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: var(--r-1);
+  /* the kit's own touch-target bar (A20/D10): same 44px as .btn — the
+     citation chips are primary controls on a phone, not micro-links */
+  padding: calc(var(--sp) * 2) calc(var(--sp) * 3);
+  min-height: 44px;
+  line-height: 28px;
+}
+.cite-link:hover { background: var(--accent-soft); border-color: var(--accent); }
+.citations-list { list-style: none; margin: 0 0 calc(var(--sp) * 4); padding: 0; display: grid; gap: calc(var(--sp) * 2); }
+.citations-list li { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--sp) * 2); }
+
+/* ---- disclosures ---------------------------------------------------------- */
+details.disclosure { margin: 0 0 calc(var(--sp) * 3); }
+details.disclosure > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--sp) * 2);
+  font-weight: 600;
+  font-size: var(--fs-2);
+  color: var(--muted);
+  list-style: none;
+  border-radius: var(--r-1);
+  padding: 0 calc(var(--sp) * 2);
+}
+details.disclosure > summary::-webkit-details-marker { display: none; }
+details.disclosure > summary::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+  flex: none;
+}
+details.disclosure[open] > summary::before { transform: rotate(45deg); }
+details.disclosure > summary:hover { color: var(--text); background: var(--surface-2); }
+details.disclosure > .disclosure-body {
+  padding: calc(var(--sp) * 3) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-2);
+}
+details.disclosure > .disclosure-body p { margin-bottom: calc(var(--sp) * 2); }
+
+/* ---- the destructive confirm ---------------------------------------------- */
+.confirm {
+  margin-top: calc(var(--sp) * 2);
+  padding: calc(var(--sp) * 4);
+  border: 1px solid var(--danger);
+  border-radius: var(--r-1);
+  background: var(--danger-soft);
+}
+.confirm h3 { color: var(--danger); }
+.confirm .btn-row { margin-top: calc(var(--sp) * 2); }
+
+/* ---- forms ---------------------------------------------------------------- */
+label { font-size: var(--fs-2); font-weight: 600; color: var(--text); }
+input[type="text"], input[type="search"], textarea, select {
+  width: 100%;
+  font: inherit;
+  font-size: var(--fs-3);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-1);
+  padding: calc(var(--sp) * 3);
+  min-height: 44px;
+}
+textarea { min-height: 96px; resize: vertical; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+select { cursor: pointer; }
+
+/* the designed file picker: a drop zone, not the raw native input */
+.dropzone input[type="file"] {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: calc(var(--sp) * 5) calc(var(--sp) * 4);
+  min-height: 96px;
+  font: inherit;
+  font-size: var(--fs-2);
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 2px dashed var(--border);
+  border-radius: var(--r-2);
+  cursor: pointer;
+}
+.dropzone input[type="file"]::file-selector-button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-1);
+  min-height: 44px;
+  padding: calc(var(--sp) * 3) calc(var(--sp) * 5);
+  margin-right: calc(var(--sp) * 4);
+  cursor: pointer;
+}
+.dropzone input[type="file"]:hover { border-color: var(--accent); }
+
+/* ---- flashes / notices ------------------------------------------------------ */
+.flash {
+  padding: calc(var(--sp) * 3) calc(var(--sp) * 4);
+  border-radius: var(--r-1);
+  margin: 0 0 calc(var(--sp) * 4);
+  font-size: var(--fs-2);
+}
+.flash.ok { background: var(--accent-soft); color: var(--text); }
+.flash.error { background: var(--danger-soft); color: var(--danger); }
+.notice { color: var(--muted); font-size: var(--fs-2); margin: 0 0 calc(var(--sp) * 3); }
+
+/* ---- tables (if a screen needs one, it needs a real head) ----------------- */
+table.kit-table { width: 100%; border-collapse: collapse; font-size: var(--fs-2); }
+table.kit-table th, table.kit-table td {
+  text-align: left;
+  padding: calc(var(--sp) * 3);
+  border-bottom: 1px solid var(--border);
+}
+table.kit-table thead th { color: var(--muted); font-weight: 600; }
+
+/* ---- empty states ------------------------------------------------------------ */
+.empty-state {
+  padding: calc(var(--sp) * 8) calc(var(--sp) * 6);
+  text-align: center;
+  border: 2px dashed var(--border);
+  border-radius: var(--r-2);
+  margin: 0 0 calc(var(--sp) * 5);
+}
+.empty-state h2 { margin-bottom: calc(var(--sp) * 2); }
+.empty-state p { color: var(--muted); margin-bottom: calc(var(--sp) * 4); }
+
+/* ---- rows / chips --------------------------------------------------------- */
+.btn-row { display: flex; flex-wrap: wrap; gap: calc(var(--sp) * 3); align-items: center; margin: 0 0 calc(var(--sp) * 3); }
+.badge {
+  display: inline-block;
+  font-size: var(--fs-1);
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-2);
+  border-radius: var(--r-1);
+  padding: calc(var(--sp) * 1) calc(var(--sp) * 2);
+}
+
+/* ---- motion ---------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

@@ -61,7 +61,7 @@ def test_ask_over_limit_question_refused(web_server):
     q = "x" * 1001
     status, body = _ask_shell(web_server, question=q)
     assert status == 200
-    assert "Question too long: 1001 > 1000" in body, f"specific D12 refusal missing:\n{body[:300]}"
+    assert "too long" in body and "1,000" in body, f"specific D12 refusal missing:\n{body[:300]}"
     assert "sse-connect" not in body, "an over-limit question must not start a stream"
 
 
@@ -110,7 +110,7 @@ def test_viewer_serves_only_indexed_chunks(web_server):
     assert "travel_policy_2026.md" in body
     status, body, _ = http_get(web_server.url("/view/99999999"))
     assert status == 404, f"a chunk id that is not in the index must 404, got {status}"
-    assert "not in the index" in body.lower()
+    assert "this source is gone" in body.lower()
 
 
 def test_sources_page_and_remove_folder_purges(web_server, tmp_path):
@@ -165,7 +165,7 @@ def test_upload_adds_answers_and_delete_purges(web_server, tmp_path):
     status, resp, _ = http_post(web_server.url("/upload"), body, ctype,
                                 headers={"X-Folderchat": "1"})
     assert status == 200, f"upload returned {status}: {resp[:400]}"
-    assert "per_diem.pdf" in resp and "indexed" in resp.lower()
+    assert "per_diem.pdf" in resp and "added" in resp.lower()
     assert "Phone uploads" in resp
     conn = _db(web_server.data_dir)
     up = conn.execute("SELECT s.id FROM sources s WHERE s.kind='uploads'").fetchone()
@@ -202,7 +202,7 @@ def test_upload_refusals_are_specific(web_server):
     status, resp, _ = http_post(web_server.url("/upload"), body, ctype,
                                 headers={"X-Folderchat": "1"})
     assert status == 200, resp[:300]
-    assert "unsupported format: .xyz" in resp, f"specific refusal missing:\n{resp[:300]}"
+    assert "not .xyz" in resp, f"specific refusal missing:\n{resp[:300]}"
     # over the size limit: a genuinely oversized sparse file (51 MB > 50 MB, D12)
     big = web_server.data_dir.parent / "big51.txt"
     with open(big, "wb") as f:
@@ -211,7 +211,7 @@ def test_upload_refusals_are_specific(web_server):
     status, resp, _ = http_post(web_server.url("/upload"), body, ctype,
                                 headers={"X-Folderchat": "1"}, timeout=120)
     assert status == 200, resp[:300]
-    assert "too large" in resp and "50 MB" in resp, f"specific size refusal missing:\n{resp[:300]}"
+    assert "50 MB" in resp, f"specific size refusal missing:\n{resp[:300]}"
 
 
 def test_mutation_without_folderchat_header_refused(web_server):

@@ -34,6 +34,14 @@ MIRROR = pathlib.Path(os.environ.get("FOLDERCHAT_DEMO_MIRROR") or
 QUESTION_DRIVE = "What is the per-diem meal reimbursement limit?"
 QUESTION_ACME = "When does the ACME master services agreement renew?"
 
+
+def _open_answer_settings(page) -> None:
+    """R3 (S9): the answer-style choice sits behind the Answer settings
+    disclosure. It keeps its state across turns, so open it only when #mode
+    is not visible — an unconditional summary click would CLOSE it."""
+    if not page.locator("#mode").is_visible():
+        page.locator("#answer-settings summary").click()
+
 CHECKLIST = """# Try it on your own Drive for desktop folder (one page)
 
 This build of folderchat reads your Google Drive through Google's own
@@ -56,7 +64,7 @@ No sign-in, no setup, nothing leaves your machine.
      reason "Google-native file: connect Drive directly to index its text"
      and never indexed empty. Their account email is never read.
 5. Or use the web UI: `folderchat serve`, open http://127.0.0.1:8321/sources,
-   and use "Add your Google Drive (synced folder)".
+   and use the quiet "Add folder" button on the Google Drive card.
 6. Ask something about your files:
    - `folderchat ask "your question"` or in the web UI.
    - Citations of synced Drive files show a readable location like
@@ -99,8 +107,12 @@ def main() -> int:
         page.click("details.drive-files summary")
         page.wait_for_selector("text=not indexed", timeout=10_000)
         body = page.inner_text("#sources-area") + page.inner_text("#drive-area")
-        assert "Add your Google Drive (synced folder)" in body
-        assert "Sign in to Google Drive directly" not in body, \
+        # R3 (S9): the synced-folder offer is the personality's Drive card —
+        # its zero-setup sentence (the old "Add your Google Drive (synced
+        # folder)" button label is now the quiet "Add folder" kit button)
+        assert "folderchat reads the folder your Drive for desktop app " \
+            "keeps on this machine" in body
+        assert "Connect directly" not in body, \
             "the direct option must be hidden without the client config"
         assert "Google-native file: connect Drive directly" in body
         assert "contractor@example.com" not in body
@@ -112,9 +124,13 @@ def main() -> int:
         # 2. ask across local + Drive; citation -> viewer; share text
         page.goto(BASE + "/")
         page.fill("#question", QUESTION_DRIVE)
-        page.select_option("#mode", "passages")
+        # R3 (S9): the quiet "Quotes first" default (auto resolves to the
+        # measured passages default; the old explicit "passages" option is
+        # gone from the designed Answer settings)
+        _open_answer_settings(page)
+        page.select_option("#mode", "auto")
         page.click("#ask-btn")
-        page.wait_for_selector("#final .share-text", timeout=240_000)
+        page.wait_for_selector("#final .share-text", state="attached", timeout=240_000)
         share = page.inner_text("#share-text")
         assert "Google Drive › My Drive › Policies › expense_policy.md" in share, share[:300]
         # local corpus hits may carry machine-only file:// links (that is D4),
@@ -127,6 +143,9 @@ def main() -> int:
         page.screenshot(path=str(OUT / "ask-drive-citation.png"), full_page=True)
         page.locator(".passage .cite-link").first.click()
         page.wait_for_selector("#cited", timeout=30_000)
+        # R3 (S9): where the file lives sits behind the viewer's disclosure
+        # (PERSONALITY §8/§9) — open it for the readable Drive location
+        page.locator("main details.disclosure summary").last.click()
         assert "Google Drive › My Drive › Policies › expense_policy.md" in page.inner_text("body")
         page.screenshot(path=str(OUT / "viewer-synced-drive-file.png"), full_page=True)
         print("[ask] Drive file cited; viewer shows the readable Drive location")
@@ -138,7 +157,8 @@ def main() -> int:
         # read to it (#final ids repeat per turn)
         before_count = page.locator("#answer-area > .turn").count()
         page.fill("#question", QUESTION_ACME)
-        page.select_option("#mode", "passages")
+        _open_answer_settings(page)
+        page.select_option("#mode", "auto")
         page.click("#ask-btn")
         page.wait_for_selector(
             f"#answer-area > .turn:nth-child({before_count + 1}) .result-block",
@@ -151,9 +171,11 @@ def main() -> int:
         assert acme.is_file()
         acme.unlink()  # what Drive for desktop does in the mirror on an upstream unshare
         page.goto(BASE + "/sources")
-        page.wait_for_selector("button.sync-now", timeout=30_000)
+        # R3 (S9): the kit buttons dropped the bespoke .sync-now class — the
+        # accessible label is the stable anchor for the same action
+        page.wait_for_selector('button:has-text("Sync now")', timeout=30_000)
         page.screenshot(path=str(OUT / "sync-status.png"), full_page=True)
-        page.click("button.sync-now")
+        page.click('button:has-text("Sync now")')
         page.wait_for_selector("text=purged 1", timeout=180_000)
         page.wait_for_selector("text=Last synced", timeout=30_000)
         page.screenshot(path=str(OUT / "unshare-after-sync.png"), full_page=True)
@@ -163,7 +185,8 @@ def main() -> int:
         page.goto(BASE + "/")
         after_count = page.locator("#answer-area > .turn").count()
         page.fill("#question", QUESTION_ACME)
-        page.select_option("#mode", "passages")
+        _open_answer_settings(page)
+        page.select_option("#mode", "auto")
         page.click("#ask-btn")
         page.wait_for_selector(
             f"#answer-area > .turn:nth-child({after_count + 1}) .result-block",

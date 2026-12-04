@@ -18,10 +18,13 @@ VIEWPORTS = [(360, 800), (390, 844), (1280, 800)]
 
 
 def _ask(page, question=QUESTION, mode="auto", timeout_ms=180_000):
+    # R3 (S9): the answer-style choice sits behind the Answer settings
+    # disclosure — open it, choose, continue (the personality's quiet default)
+    page.locator("#answer-settings summary").click()
     page.fill("#question", question)
     page.select_option("#mode", mode)
     page.click("#ask-btn")
-    page.wait_for_selector("#final .share-text", timeout=timeout_ms)
+    page.wait_for_selector("#final .share-text", state="attached", timeout=timeout_ms)
     return page.text_content("#share-text")
 
 

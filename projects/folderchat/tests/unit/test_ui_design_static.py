@@ -19,8 +19,12 @@ import pytest
 
 PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
 STATIC = PROJECT_ROOT / "src" / "folderchat" / "static"
-CSS = STATIC / "app.css"
+KIT = STATIC / "ui"  # R3 (S9): the ui-build kit carries the tokens + components
+CSS = KIT / "tokens.css"
+COMPONENTS = KIT / "components.css"
+APP_CSS = STATIC / "app.css"  # the app layer (layout only, no colour literals)
 JS = STATIC / "app.js"
+COPY = STATIC / "copy.json"  # R3 (A37): every visible string's single source
 RECEIPTS = PROJECT_ROOT / "docs" / "evidence" / "R2-ui" / "a11y" / "contrast_receipts.json"
 KEYBOARD = PROJECT_ROOT / "docs" / "evidence" / "R2-ui" / "a11y" / "keyboard_receipts.json"
 
@@ -59,6 +63,8 @@ def test_index_has_the_theme_machinery():
 
 
 def test_css_defines_a_coherent_light_and_dark_token_system():
+    """R3 (S9): the tokens live in the ui-build kit (static/ui/tokens.css) and
+    are docs/personality.json's approved palette verbatim."""
     css = CSS.read_text(encoding="utf-8")
     assert ":root" in css and "[data-theme=\"dark\"]" in css, \
         "the tokens must exist for both themes with a manual override"
@@ -67,23 +73,33 @@ def test_css_defines_a_coherent_light_and_dark_token_system():
     light = re.search(r":root\s*\{(.*?)\}", css, re.S)
     dark = re.search(r':root\[data-theme="dark"\]\s*\{(.*?)\}', css, re.S)
     assert light and dark, "both token blocks must exist"
-    for var in ("--bg", "--surface", "--ink", "--line", "--accent"):
-        assert f"var({var})" in css, f"components must be token-driven ({var})"
+    for var in ("--bg", "--surface", "--text", "--border", "--accent"):
+        assert f"var({var})" in COMPONENTS.read_text(encoding="utf-8") \
+            or f"var({var})" in APP_CSS.read_text(encoding="utf-8"), \
+            f"components must be token-driven ({var})"
         assert var + ":" in light.group(1), f"the light theme must define {var}"
         assert var + ":" in dark.group(1), f"the dark theme must define {var}"
     def value(block: str, var: str) -> str:
         m = re.search(var + r":\s*([^;]+);", block)
         return m.group(1).strip() if m else ""
-    assert value(light.group(1), "--ink") != value(dark.group(1), "--ink"), \
+    assert value(light.group(1), "--text") != value(dark.group(1), "--text"), \
         "light and dark must be genuinely different systems"
     assert value(light.group(1), "--bg") != value(dark.group(1), "--bg")
+    # and the palette is the APPROVED personality's, not a new invention
+    pers = json.loads((PROJECT_ROOT / "docs" / "personality.json").read_text(encoding="utf-8"))
+    assert value(light.group(1), "--accent") == pers["palette"]["light"]["accent"].lower()
+    assert value(dark.group(1), "--accent") == pers["palette"]["dark"]["accent"].lower()
 
 
 def test_css_has_designed_focus_and_motion():
-    css = CSS.read_text(encoding="utf-8")
-    assert ":focus-visible" in css, "keyboard focus must be designed, not default"
-    assert "prefers-reduced-motion" in css, "reduced motion must be respected"
-    assert ".skip-link" in css, "the skip link must be styled (hidden until focused)"
+    """R3 (S9): the focus ring lives in the kit's component layer; the app
+    layer keeps the skip-link styling and the reduced-motion respect."""
+    assert ":focus-visible" in COMPONENTS.read_text(encoding="utf-8"), \
+        "keyboard focus must be designed, not default"
+    assert "prefers-reduced-motion" in COMPONENTS.read_text(encoding="utf-8"), \
+        "reduced motion must be respected"
+    assert ".skip-link" in APP_CSS.read_text(encoding="utf-8"), \
+        "the skip link must be styled (hidden until focused)"
 
 
 def test_static_layer_stays_zero_remote():
@@ -151,8 +167,12 @@ def test_existing_ui_contract_survives_the_design_pass():
     src = (PROJECT_ROOT / "src" / "folderchat" / "webapp.py").read_text(encoding="utf-8")
     for marker in ('id="upload-form"', 'id="upload-input"', 'id="upload-btn"',
                    'id="uploads-area"', 'id="drive-area"', 'id="sources-area"',
-                   'id="cited"', "Phone uploads", "not-found"):
+                   'id="cited"', "not-found"):
         assert marker in src, f"the web app must keep {marker}"
+    # R3 (A37): the human string lives in the copy file now, referenced by key
+    assert "sources.uploads_heading" in src, "the web app must keep the uploads section"
+    assert "Phone uploads" in COPY.read_text(encoding="utf-8"), \
+        "the copy file must carry the uploads heading"
 
 
 def test_committed_a11y_receipts():

@@ -34,14 +34,15 @@ def main() -> int:
         try:
             st, body, _ = http_get(srv.url("/view/99999999"))
             control("viewer for a non-indexed chunk (localhost)", "404", str(st))
-            assert "not in the index" in body.lower()
+            # R3 (S9): the refusal page is the personality's designed copy
+            assert "viewer only shows files still in your folders" in body.lower()
             st, body, _ = http_post(srv.url("/upload"), b"", "application/octet-stream")
             control("mutating POST without the app header", "403", str(st))
             body, ctype = multipart_body("file", "junk.xyz", b"nope")
             st, body, _ = http_post(srv.url("/upload"), body, ctype,
                                     headers={"X-Folderchat": "1"})
             control("upload of an unsupported type refused", "True",
-                    str("unsupported format: .xyz" in body))
+                    str("not .xyz" in body))
             big = pathlib.Path(tmp) / "big51.txt"
             with open(big, "wb") as f:
                 f.truncate(51 * 1024 * 1024)
@@ -49,7 +50,7 @@ def main() -> int:
             st, body, _ = http_post(srv.url("/upload"), body, ctype,
                                     headers={"X-Folderchat": "1"}, timeout=120)
             control("upload over the 50 MB limit refused with the specific numbers",
-                    "True", str("too large" in body and "50 MB" in body))
+                    "True", str("50 MB" in body))
         finally:
             stop_server(srv)
         # --lan server

@@ -53,6 +53,7 @@ def _ask(page, question, timeout_ms=180_000):
     # own turn to complete and return that turn's text.
     before = page.locator("#answer-area > .turn").count()
     page.fill("#question", question)
+    page.locator("#answer-settings summary").click()
     page.select_option("#mode", "auto")
     page.click("#ask-btn")
     page.wait_for_selector(f"#answer-area > .turn:nth-child({before + 1}) .result-block",
@@ -68,6 +69,9 @@ def _upload_via_api(srv, path, name):
 
 def test_a22_phone_uploads_answerable_and_deletable(lan_env):
     srv, page = lan_env
+    # R3 (S9): uploads live on their own screen (the ask page is the question
+    # box and the answer, nothing else)
+    page.goto(srv.url("/upload", token=True))
     # upload the fixture PDF and DOCX from the phone
     page.set_input_files("#upload-input", "fixtures/corpus/per_diem.pdf")
     page.click("#upload-btn")
@@ -80,10 +84,12 @@ def test_a22_phone_uploads_answerable_and_deletable(lan_env):
     assert len(_upload_row(srv, "per_diem.pdf")) == 1 and len(_upload_row(srv, "org_chart.docx")) == 1, \
         "both uploads must be recorded in the uploads source"
     # a question about the upload is answered with citations
+    page.goto(srv.url("/", token=True))
     blob = _ask(page, QUESTION_PER_DIEM)
     assert "per_diem.pdf" in blob, f"the uploaded PDF must be citable:\n{blob[:400]}"
     assert "[1]" in blob, "the answer must carry numbered citations"
     # deleting one upload removes the file and its chunks
+    page.goto(srv.url("/upload", token=True))
     page.locator("#uploads-area .upload-file:has-text('org_chart.docx') .upload-delete").click()
     page.wait_for_selector("#uploads-area .upload-file:has-text('org_chart.docx')", state="detached")
     fid = _upload_row(srv, "org_chart.docx")
@@ -94,6 +100,7 @@ def test_a22_phone_uploads_answerable_and_deletable(lan_env):
         "the deleted upload's chunks must be purged"
     assert not (srv.data_dir / "uploads" / "org_chart.docx").exists(), \
         "the deleted upload's file must be removed from disk (D11)"
+    page.goto(srv.url("/", token=True))
     blob = _ask(page, "Who is the VP of Operations?")
     assert "org_chart.docx" not in blob, \
         f"a deleted upload must stop being cited:\n{blob[:400]}"
@@ -101,22 +108,23 @@ def test_a22_phone_uploads_answerable_and_deletable(lan_env):
 
 def test_a22_upload_refusals_are_specific(lan_env, tmp_path):
     srv, page = lan_env
+    page.goto(srv.url("/upload", token=True))
     # unsupported type
     page.set_input_files("#upload-input", "fixtures/corpus/legacy_data.xyz")
     page.click("#upload-btn")
-    page.wait_for_selector("#uploads-area .upload-flash:has-text('unsupported format')",
+    page.wait_for_selector("#uploads-area .upload-flash:has-text('not .xyz')",
                            timeout=30_000)
     flash = page.inner_text("#uploads-area .upload-flash")
-    assert "unsupported format: .xyz" in flash, f"specific refusal missing:\n{flash}"
+    assert "not .xyz" in flash, f"specific refusal missing:\n{flash}"
     # over the D12 size limit: a genuinely oversized sparse file (51 MB > 50 MB)
     big = tmp_path / "big51.txt"
     with open(big, "wb") as f:
         f.truncate(51 * 1024 * 1024)
     page.set_input_files("#upload-input", str(big))
     page.click("#upload-btn")
-    page.wait_for_selector("#uploads-area .upload-flash:has-text('too large')", timeout=60_000)
+    page.wait_for_selector("#uploads-area .upload-flash:has-text('50 MB')", timeout=60_000)
     flash = page.inner_text("#uploads-area .upload-flash")
-    assert "too large" in flash and "50 MB" in flash, f"specific size refusal missing:\n{flash}"
+    assert "50 MB" in flash, f"specific size refusal missing:\n{flash}"
 
 
 def test_a22_upload_without_token_refused(lan_server_factory, pw_browser):
@@ -135,9 +143,17 @@ def test_a22_upload_without_token_refused(lan_server_factory, pw_browser):
 
 def test_a26_citation_opens_token_protected_viewer(lan_server_factory, pw_browser):
     srv = lan_server_factory(with_corpus=False)
-    # make sure something is indexed (uploads are this server's only source)
+    # make sure something is indexed (uploads are this server's only source).
+    # R3 (S9): the upload confirmation is the personality's "Added <name>."
+    # flash (the word "indexed" is internal — PERSONALITY §9); the indexing
+    # itself is proven by the chunk row, STRONGER than the old copy check.
     status, body, _ = _upload_via_api(srv, "fixtures/corpus/per_diem.pdf", "per_diem.pdf")
-    assert status == 200 and "indexed" in body.lower(), body[:200]
+    assert status == 200 and "added" in body.lower(), body[:200]
+    assert _db_rows(srv, "SELECT COUNT(*) FROM chunks c "
+                         "JOIN files f ON c.file_id=f.id "
+                         "JOIN sources s ON f.source_id=s.id "
+                         "WHERE s.kind='uploads'")[0][0] >= 1, \
+        "the uploaded PDF must actually be indexed (chunk rows)"
     context, page = make_page(pw_browser, srv.base, (390, 844), token=srv.token)
     _ask(page, QUESTION_PER_DIEM)
     page.locator(".cite-link").first.click()
@@ -162,5 +178,8 @@ def test_a26_viewer_refuses_no_token_and_unknown_chunks(lan_server_factory, pw_b
     context2, page2 = make_page(pw_browser, srv.base, (390, 844), token=srv.token)
     resp = page2.goto(srv.base + "/view/99999999")
     assert resp is not None and resp.status == 404, "a non-indexed chunk must 404"
-    assert "not in the index" in page2.content().lower()
+    # R3 (S9): the refusal page is the personality's not_found copy — the
+    # security contract is the 404 itself (only files still in the index are
+    # served); the sentence states it in the owner's designed words.
+    assert "viewer only shows files still in your folders" in page2.content().lower()
     context2.close()

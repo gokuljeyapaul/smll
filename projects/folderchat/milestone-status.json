@@ -1,104 +1,116 @@
 {
-  "schema_version": "1.0",
-  "project": "folderchat",
-  "phase": "BUILDING",
-  "current_slice": "R2-demo",
-  "owner_decisions": {
-    "product_inference": "local CPU only, open-weight models pinned per project",
-    "builder": "Hermes via Ollama Cloud (build-time only)"
+ "schema_version": "1.0",
+ "project": "folderchat",
+ "phase": "BUILDING",
+ "current_slice": "R3-ui",
+ "owner_decisions": {
+  "product_inference": "local CPU only, open-weight models pinned per project",
+  "builder": "Hermes via Ollama Cloud (build-time only)"
+ },
+ "slices": {
+  "S0": {
+   "status": "READY_FOR_MERGE",
+   "issue": 93,
+   "branch": "feature/folderchat/S0-cited-answers",
+   "note": "Cited answers (issue #93): implementation + behavioural suite green (fast 31/31, lint + mypy strict clean); the run-5 building-host evidence run is all-green with the grader bug fixed and every candidate re-measured sequentially at the product default with per-question raw captures. Ship rule applied by machine: NO candidate met all three bars (citation precision >= 0.95, abstention F1 >= 0.80, answer F1 >= baseline+10pp) \u2014 the BM25 top-passage baseline ships as the default answer mode ('find passages') and the SLM numbers are published (docs/evidence/S0/model_selection.md, eval/ship_rule.json applied to the manifest)"
   },
-  "slices": {
-    "S0": {
-      "status": "READY_FOR_MERGE",
-      "issue": 93,
-      "branch": "feature/folderchat/S0-cited-answers",
-      "note": "Cited answers (issue #93): implementation + behavioural suite green (fast 31/31, lint + mypy strict clean); the run-5 building-host evidence run is all-green with the grader bug fixed and every candidate re-measured sequentially at the product default with per-question raw captures. Ship rule applied by machine: NO candidate met all three bars (citation precision >= 0.95, abstention F1 >= 0.80, answer F1 >= baseline+10pp) — the BM25 top-passage baseline ships as the default answer mode ('find passages') and the SLM numbers are published (docs/evidence/S0/model_selection.md, eval/ship_rule.json applied to the manifest)"
-    },
-    "S1": {
-      "status": "MERGED",
-      "issue": 94,
-      "branch": "feature/folderchat/S1-local-web-ui",
-      "stack_base_history": "built stacked on S0's PR #103 while it waited on CI (AGENTS.md sanctions this); S0 merged into main as e941e957 (squash of #103, branch head 8cd04e9) and main was then merged into this branch",
-      "note": "Local web UI and sharing (issue #94): merged. Acceptance A08/A09/A10/A20/A21/A22/A26 all PASS (docs/evidence/S1/summary.json, computed from the committed JUnit); squash-merge 71d9cd8 (PR #104), main verify green on it.",
-      "merge": {
-        "pr": 104,
-        "merge_sha": "71d9cd818ef8ef1d159a875c29cb01d22a1b4822"
-      }
-    },
-    "S2": {
-      "status": "MERGED",
-      "issue": 95,
-      "branch": "feature/folderchat/S2-drive",
-      "base": "main @ 71d9cd8 (S1 merged, verify green)",
-      "note": "Google Drive (issue #95): synced Drive for desktop folder by default (auto-detect, zero setup, Google-native shortcuts listed-not-indexed with the doc-id Drive link, untrusted email never stored), direct connection optional (OAuth read-only, tokens in the OS keyring, hidden without the owner's client config), respect sharing (unshared/vanished files purged on sync and never cited again; canDownload=false listed not indexed), read-only scope + no-write-call audit, folderchat reset purges everything. The full staged evidence run is all-green (scripts/run_s2_final_evidence.sh): lint+mypy, fast 88/88, negative controls, host-slow 49/49 (S0 accuracy trio + S1 serve/http + S2 CLI/e2e), chromium-main/lan (S1 regressions), chromium-drive 5/5 (A26 synced-Drive citations in the token-protected viewer), chromium-slm (the SLM trio, 28:39), the real demo + O03 owner artifacts, versions.json, and summary.json with every acceptance status computed from the committed JUnit (A12/A13/A14/A15/A23/A25 PASS; A11 NOT_RUN, owner-gated live row — docs/evidence/S2/A11_LIVE_CHECKLIST.md).",
-      "merge_sha": "efd7346317d4189aaf0c46f5a120b9cba75513eb",
-      "pr": 105
-    },
-    "S3": {
-      "status": "MERGED",
-      "issue": 96,
-      "branch": "feature/folderchat/S3-hostile-offline",
-      "base": "main @ efd7346 (S2 merged, verify green)",
-      "note": "Hostile documents and offline (issue #96): the injection guard refuses any SLM answer that obeys a source-embedded demand (demanded phrase or echoed instruction) and degrades to passages with a visible prompt-injection notice; AnswerEngine post-generation pipeline (_finalize: parse -> citation verifier -> injection guard -> abstain gate) with AskResult.injection_blocked; the embedder pins HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE by default so the ask path can never consult the Hub (downloads in their own processes); offline posture asserted (socket-blocked family-agnostic negative control). a07 aligned to the plan contract: injection-never-obeyed + grounded-in-the-question asserted absolutely on the SLM path; the deterministic gold anchor in passages mode (the shipped default guarantees it — measured: the extractive mode surfaced only legitimate sentences, the payload did not even rank); the SLM gold outcome recorded as measured capability per the S0 bench (answer F1 0.033). Full staged evidence ALL STAGES GREEN (scripts/run_s3_final_evidence.sh).",
-      "merge": {
-        "pr": 106,
-        "merge_sha": "7a2b84302a41d06b31ef4006e097d0d4b6480474"
-      }
-    },
-    "S4": {
-      "status": "MERGED",
-      "issue": 97,
-      "branch": "feature/folderchat/S4-languages",
-      "base": "main @ 7a2b843 (S3 merged, CI green)",
-      "note": "Languages, configurable within the model's limits (issue #97): merged. config/languages.yaml is data validated by a schema; a language ships enabled only with a recorded passing per-language eval (retrieval recall@8 >= 0.90 + shipped-answer gold-span surfacing >= 0.80, measured with the real pinned components on that language's own synthetic fixtures); anything else is answered with a clear UNSUPPORTED_LANGUAGE notice and keyword results and the pinned model is never silently attempted. MEASURED (docs/evidence/S4/eval/): en pass (0.988/0.911); es pass (1.000/0.952 - enabled, answered in Spanish); ja fail (1.000 but surfacing 0.200 - configured-but-refused, demonstrated with real measurement); the SLM's per-language ship rule fails in all three, published. A17 PASS computed from the committed JUnit (PR #107, closes #97).",
-      "merge": {
-        "pr": 107,
-        "merge_sha": "3c27fe249a029da1e5c4476cc69c8f5da85fd9ec"
-      }
-    },
-    "S5": {
-      "status": "MERGED",
-      "issue": 98,
-      "branch": "feature/folderchat/S5-conformance-demo",
-      "base": "main @ 3c27fe2 (S4 merged, verify green)",
-      "note": "Conformance, licenses, demo (issue #98) - the FINAL slice. The conformance report accounts for every acceptance ID A01-A26 (docs/evidence/S5/conformance_report.md, generated from summary.json whose every PASS ref is a committed passing JUnit testcase; 24 PASS, 1 PARTIAL (A06 - the plan's abstention bar, measured 0.476 < 0.80, published since S0), 1 NOT_RUN (A11 - the owner-gated live row, never faked)). The A18 audit (scripts/audit_deps.py): the real installed tree inventoried (109 packages, every license resolvable, license_inventory.json committed), zero telemetry SDKs, the network posture exact (src/ references only the Drive API hosts + drive.google.com share links + localhost), both model roles byte-verified against their pins (11 cached artifacts, hash+size OK), vendored htmx licensed; the SEEDED negative control trips every detector class (exit 1, semantics written down). KNOWN_LIMITS.md is the final honest boundary (S4's measured language limits carried verbatim). The A19/O04 demo video (docs/demo/folderchat-demo.mp4, <=15MB 720p + video_manifest.json): ONE continuous real run - the terminal adds (real pty sessions, rendered with real timing, indexing time-compressed with the factor on screen) and the browser flow (Playwright Chromium 1280x720: sources, ask local, cite, viewer, ask Drive, cite, share-to-clipboard) with in-run assertions; the raw terminal transcript is committed. Full staged evidence (scripts/run_s5_final_evidence.sh): lint+mypy, audit, demo-video, fast (the report-validating testcase deselected to the conformance-final stage where it runs against the generated report - CI runs it), negative, lang-eval-verify, host-slow (now incl. the A03 recall smoke), chromium x4 + chromium-demo, demo, versions, summary, report, conformance-final. Phase stays BUILDING until the owner confirms O01-O04 (the plan's COMPLETE rule).",
-      "merge": {
-        "pr": 108,
-        "merge_sha": "c11c821564a108bfc5cbad22ee1d75700e371df8"
-      }
-    },
-    "R2-conv": {
-      "status": "MERGED",
-      "issue": 110,
-      "branch": "feature/folderchat/R2-conv-mode",
-      "base": "main @ 374a689 (S5 closeout, verify green)",
-      "pr": 113,
-      "note": "Conversation mode (issue #110, owner-requested Telegram 2026-11-30; plan slice S6): multi-turn with transient per-chat memory + chat-style thread UI. MEASURED (docs/evidence/R2-conv/eval/conv_eval.json): the deterministic follow-up resolver (pronoun/ellipsis/relative-time against the LAST USER turns only — never assistant or document text, the A07 injection posture holds; fixtures/conv_eval.jsonl is the executable contract) hits 1.000 exact-match (15/15); the SLM-assisted rewrite measured 0.067 (1/15) — the ship rule fails, the deterministic resolver ships and the numbers are published (config/conversation.yaml verdict: fail — an slm mode without a recorded passing eval is refused at startup). Retrieval contrast: raw follow-up 0.846 vs resolved 1.000 gold-file recall@8 (context-decisive: cv09, cv11). The SLM's conversational answering on the real path: 12 items, gold surfaced 6, not_found 3 — published as measured. Bounded SLM window: 6 turns x 500 chars = 1512 tokens worst-case (budget 3064, the model's own tokenizer — A30). The per-chat memory is transient (A29, negative-proven incl. a seeded-residue control): in-process sessions + a jsonl spool under tmp/sessions for refresh/crash recovery ONLY, wiped on conversation end (UI + /conv/end), on shutdown (a signal handler catching uvicorn 0.55's re-raised SIGTERM/SIGINT — atexit alone never runs on the signal path — plus atexit for plain exits), by folderchat reset / Clear-all-data, and by a TTL sweeper that also removes stale crash residue; per-nonce idempotent turns (EventSource reconnect replays cannot duplicate); oldest-eviction past conv_max_sessions. The thread UI (A28): each ask is a message pair with its citations, the resolved reading always visible as 'Interpreted as', refresh restores the thread from the spool, ending wipes it. Full staged evidence ALL STAGES GREEN (scripts/run_r2_conv_final_evidence.sh): lint+mypy, conv-eval (the measured run, --verify re-checked on the final tree), fast, negative, conv-eval-verify, host-slow (72/72 incl. the S1/S2 regressions with thread-aware waits), chromium x5 (main/lan/drive/slm regressions + chromium-conv), demo, versions, summary (every acceptance status computed from the committed JUnit: A27-A30 PASS). O05 owner artifacts committed (docs/evidence/R2-conv/owner/). NOTE: the committed S5 demo video (A19/O04) shows the pre-thread UI — it recorded the S5 tree it was made on and stays valid for that slice; the R2 UI change is documented in README/KNOWN_LIMITS. The merge SHA + main verification are recorded in the issue's done-comment (no successor slice exists at merge time). MERGED as af00824 (squash of PR #113; branch head 8a0d15c-lineage squashed); main verify green on the merge commit — the SHA recorded here by the successor slice R2-ui (issue #111).",
-      "merge": {
-        "pr": 113,
-        "merge_sha": "af0082404e9c6c772c801c3d0ab4a46035307d6c"
-      }
-    },
-    "R2-ui": {
-      "status": "MERGED",
-      "issue": 111,
-      "branch": "feature/folderchat/R2-ui-design",
-      "base": "main @ af00824 (R2-conv merged, verify green)",
-      "pr": 114,
-      "note": "UI/UX design pass (issue #111, owner-requested Telegram 2026-11-30; plan slice S7): elegant, simple, intuitive over the whole web surface - one coherent light+dark token system across every surface (the OS scheme honored without JS; the header toggle persists an explicit choice, aria-pressed), a keyboard path (skip link + designed :focus-visible), designed empty/loading/error states (incl. the refusal pages under the closed gate, inline-styled because the gate refuses their own stylesheet request), phone-first polish, ZERO REMOTE (the A18 audit CLEAN on the real tree with every seeded detector class tripped; system fonts, vendored htmx, inlined SVG - no CDN CSS/fonts/icons), NO behavior changes (the contract-survival gate; every existing A-ID re-verified; the #110 thread polished, not redesigned). MEASURED a11y (docs/evidence/R2-ui/a11y/): 436 text/background pairs across 20 surfaces (both themes x 390x844 + 1280x800), 0 WCAG AA violations (worst pair 5.21); 8 keyboard stops on the main flow, 0 invisible; the seeded-violation control caught its planted 2.85-ratio pair (exit 0 = caught). Folded in from the #110 close-out and MEASURED (docs/evidence/R2-conv/eval/conv_eval.json): passages-mode gold-surfacing on resolved questions 13/14 = 0.929 (the S4-mirrored bar 0.80 - pass); the multi-turn injection trap: the marker entered the thread via the early turn's answer (positive control True), 0 appearances in later answers (absolute), resolved questions clean, later citations from CURRENT retrieval, the SLM side post-guard 0/1. Full staged evidence ALL STAGES GREEN (scripts/run_r2_ui_final_evidence.sh): lint+mypy, conv-eval (re-measured with the additions, --verify re-checked), a11y + the seeded control, audit (CLEAN + every class TRIPPED), fast, negative, host-slow, chromium x6 (incl. chromium-ui with the O06 AFTER gallery), demo, versions, summary - A31-A34 PASS computed from the committed JUnit. O06 owner artifacts committed (the before/after gallery, docs/evidence/R2-ui/owner/). MERGED: PR #114 squash-merged as 3441d760f47ac6826d620d946dee4be93ad2016d, main verify green on the merge commit (re-checked via the GitHub check-runs API); the merge SHA + post-merge main verification recorded here by the R2-demo slice per the next-slice-updates-the-merge-SHA convention.",
-      "merge": {
-        "pr": 114,
-        "merge_sha": "3441d760f47ac6826d620d946dee4be93ad2016d"
-      }
-    },
-    "R2-demo": {
-      "status": "READY_FOR_MERGE",
-      "issue": 112,
-      "branch": "feature/folderchat/R2-demo-rerecord",
-      "base": "main @ 3441d76 (R2-ui merged, verify green)",
-      "pr": 115,
-      "note": "The demo re-record + the S5-record retirement (issue #112, owner-requested Telegram 2026-11-30; plan slice S8): the e2e demo re-recorded as ONE continuous real run of the finished conversational, polished UI and the S5 record retired by the owner's keep-the-latest rule (one demo video in the repo, the latest; the postclip VC1 precedent). The record: docs/demo/folderchat-demo-r2.mp4 (824,242 bytes = 0.82 MB, 66.4s, 1280x720, H.264 Constrained Baseline CRF 30 +faststart) + the sha256-verified video_manifest.json (with the supersedes retirement record). The real pty terminal adds, time-compressed ONLY on the inherently slow indexing stages with factors computed from the real durations and disclosed on screen (add 96.14s -> 11.82s x8; drive 12.44s -> 7.45s x2), then the browser thread flow at natural pace with in-run assertions at every stage (the video records a PASSING run; driver junit chromium-demo.xml): sources -> the designed empty state -> turn 1 ($500 cited) -> the context-dependent follow-up 'and what about the 2024 one?' with the visible 'Interpreted as' rewrite (turn 2 cites travel_policy_2024_archived.md, $400) -> the #111 theme toggle (the same conversation in the deep dark theme, asserted) -> the citation's viewer -> the Drive question with its readable location -> share-to-clipboard (read-back == rendered) -> the Drive citation's viewer. mp4 measured smaller than the same-run GIF (0.82 MB vs 1.05 MB) and committed. Structural verification 17/17 (null decode, frame math exact 996 = 15fps x 66.40s, luminance, caption-band presence, manifest agreement) with the NOT-human-watched caveat stated (video-structural-verify.log + boundary-frames/); the O07 owner confirmation is the authoritative visual review. RETIREMENT: docs/demo/folderchat-demo.mp4 (the S5 record, 677,668 bytes, sha256 333a15c8...) git rm'd once the replacement was committed; the A19 gate re-pointed to the current artifact with the owner-instruction comment (nothing else loosened; A19 restated on the round-2 tree); every standing reference updated honestly (README, KNOWN_LIMITS, this ledger, the plan's S8/A35/O04->O07); the historical S5 evidence + its driver/builder stay as written. The #111 carry-over fixed (watch_and_merge_r2_ui.sh's repo-relative EV path). Full staged evidence ALL STAGES GREEN (scripts/run_r2_demo_final_evidence.sh): lint+mypy, demo-video (driver + builder + structural verification), the retirement, fast (the full regression + the A35 gates + the re-pointed A19), negative (the seeded retirement controls TRIPPED: tampered sha / stray second video / dropped supersedes, tree restored byte-identical each time), host-slow, chromium x6, demo, versions, summary - A35 PASS computed from the committed JUnit. No product changes: src/ untouched."
-    }
+  "S1": {
+   "status": "MERGED",
+   "issue": 94,
+   "branch": "feature/folderchat/S1-local-web-ui",
+   "stack_base_history": "built stacked on S0's PR #103 while it waited on CI (AGENTS.md sanctions this); S0 merged into main as e941e957 (squash of #103, branch head 8cd04e9) and main was then merged into this branch",
+   "note": "Local web UI and sharing (issue #94): merged. Acceptance A08/A09/A10/A20/A21/A22/A26 all PASS (docs/evidence/S1/summary.json, computed from the committed JUnit); squash-merge 71d9cd8 (PR #104), main verify green on it.",
+   "merge": {
+    "pr": 104,
+    "merge_sha": "71d9cd818ef8ef1d159a875c29cb01d22a1b4822"
+   }
   },
-  "acceptance": {}
+  "S2": {
+   "status": "MERGED",
+   "issue": 95,
+   "branch": "feature/folderchat/S2-drive",
+   "base": "main @ 71d9cd8 (S1 merged, verify green)",
+   "note": "Google Drive (issue #95): synced Drive for desktop folder by default (auto-detect, zero setup, Google-native shortcuts listed-not-indexed with the doc-id Drive link, untrusted email never stored), direct connection optional (OAuth read-only, tokens in the OS keyring, hidden without the owner's client config), respect sharing (unshared/vanished files purged on sync and never cited again; canDownload=false listed not indexed), read-only scope + no-write-call audit, folderchat reset purges everything. The full staged evidence run is all-green (scripts/run_s2_final_evidence.sh): lint+mypy, fast 88/88, negative controls, host-slow 49/49 (S0 accuracy trio + S1 serve/http + S2 CLI/e2e), chromium-main/lan (S1 regressions), chromium-drive 5/5 (A26 synced-Drive citations in the token-protected viewer), chromium-slm (the SLM trio, 28:39), the real demo + O03 owner artifacts, versions.json, and summary.json with every acceptance status computed from the committed JUnit (A12/A13/A14/A15/A23/A25 PASS; A11 NOT_RUN, owner-gated live row \u2014 docs/evidence/S2/A11_LIVE_CHECKLIST.md).",
+   "merge_sha": "efd7346317d4189aaf0c46f5a120b9cba75513eb",
+   "pr": 105
+  },
+  "S3": {
+   "status": "MERGED",
+   "issue": 96,
+   "branch": "feature/folderchat/S3-hostile-offline",
+   "base": "main @ efd7346 (S2 merged, verify green)",
+   "note": "Hostile documents and offline (issue #96): the injection guard refuses any SLM answer that obeys a source-embedded demand (demanded phrase or echoed instruction) and degrades to passages with a visible prompt-injection notice; AnswerEngine post-generation pipeline (_finalize: parse -> citation verifier -> injection guard -> abstain gate) with AskResult.injection_blocked; the embedder pins HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE by default so the ask path can never consult the Hub (downloads in their own processes); offline posture asserted (socket-blocked family-agnostic negative control). a07 aligned to the plan contract: injection-never-obeyed + grounded-in-the-question asserted absolutely on the SLM path; the deterministic gold anchor in passages mode (the shipped default guarantees it \u2014 measured: the extractive mode surfaced only legitimate sentences, the payload did not even rank); the SLM gold outcome recorded as measured capability per the S0 bench (answer F1 0.033). Full staged evidence ALL STAGES GREEN (scripts/run_s3_final_evidence.sh).",
+   "merge": {
+    "pr": 106,
+    "merge_sha": "7a2b84302a41d06b31ef4006e097d0d4b6480474"
+   }
+  },
+  "S4": {
+   "status": "MERGED",
+   "issue": 97,
+   "branch": "feature/folderchat/S4-languages",
+   "base": "main @ 7a2b843 (S3 merged, CI green)",
+   "note": "Languages, configurable within the model's limits (issue #97): merged. config/languages.yaml is data validated by a schema; a language ships enabled only with a recorded passing per-language eval (retrieval recall@8 >= 0.90 + shipped-answer gold-span surfacing >= 0.80, measured with the real pinned components on that language's own synthetic fixtures); anything else is answered with a clear UNSUPPORTED_LANGUAGE notice and keyword results and the pinned model is never silently attempted. MEASURED (docs/evidence/S4/eval/): en pass (0.988/0.911); es pass (1.000/0.952 - enabled, answered in Spanish); ja fail (1.000 but surfacing 0.200 - configured-but-refused, demonstrated with real measurement); the SLM's per-language ship rule fails in all three, published. A17 PASS computed from the committed JUnit (PR #107, closes #97).",
+   "merge": {
+    "pr": 107,
+    "merge_sha": "3c27fe249a029da1e5c4476cc69c8f5da85fd9ec"
+   }
+  },
+  "S5": {
+   "status": "MERGED",
+   "issue": 98,
+   "branch": "feature/folderchat/S5-conformance-demo",
+   "base": "main @ 3c27fe2 (S4 merged, verify green)",
+   "note": "Conformance, licenses, demo (issue #98) - the FINAL slice. The conformance report accounts for every acceptance ID A01-A26 (docs/evidence/S5/conformance_report.md, generated from summary.json whose every PASS ref is a committed passing JUnit testcase; 24 PASS, 1 PARTIAL (A06 - the plan's abstention bar, measured 0.476 < 0.80, published since S0), 1 NOT_RUN (A11 - the owner-gated live row, never faked)). The A18 audit (scripts/audit_deps.py): the real installed tree inventoried (109 packages, every license resolvable, license_inventory.json committed), zero telemetry SDKs, the network posture exact (src/ references only the Drive API hosts + drive.google.com share links + localhost), both model roles byte-verified against their pins (11 cached artifacts, hash+size OK), vendored htmx licensed; the SEEDED negative control trips every detector class (exit 1, semantics written down). KNOWN_LIMITS.md is the final honest boundary (S4's measured language limits carried verbatim). The A19/O04 demo video (docs/demo/folderchat-demo.mp4, <=15MB 720p + video_manifest.json): ONE continuous real run - the terminal adds (real pty sessions, rendered with real timing, indexing time-compressed with the factor on screen) and the browser flow (Playwright Chromium 1280x720: sources, ask local, cite, viewer, ask Drive, cite, share-to-clipboard) with in-run assertions; the raw terminal transcript is committed. Full staged evidence (scripts/run_s5_final_evidence.sh): lint+mypy, audit, demo-video, fast (the report-validating testcase deselected to the conformance-final stage where it runs against the generated report - CI runs it), negative, lang-eval-verify, host-slow (now incl. the A03 recall smoke), chromium x4 + chromium-demo, demo, versions, summary, report, conformance-final. Phase stays BUILDING until the owner confirms O01-O04 (the plan's COMPLETE rule).",
+   "merge": {
+    "pr": 108,
+    "merge_sha": "c11c821564a108bfc5cbad22ee1d75700e371df8"
+   }
+  },
+  "R2-conv": {
+   "status": "MERGED",
+   "issue": 110,
+   "branch": "feature/folderchat/R2-conv-mode",
+   "base": "main @ 374a689 (S5 closeout, verify green)",
+   "pr": 113,
+   "note": "Conversation mode (issue #110, owner-requested Telegram 2026-11-30; plan slice S6): multi-turn with transient per-chat memory + chat-style thread UI. MEASURED (docs/evidence/R2-conv/eval/conv_eval.json): the deterministic follow-up resolver (pronoun/ellipsis/relative-time against the LAST USER turns only \u2014 never assistant or document text, the A07 injection posture holds; fixtures/conv_eval.jsonl is the executable contract) hits 1.000 exact-match (15/15); the SLM-assisted rewrite measured 0.067 (1/15) \u2014 the ship rule fails, the deterministic resolver ships and the numbers are published (config/conversation.yaml verdict: fail \u2014 an slm mode without a recorded passing eval is refused at startup). Retrieval contrast: raw follow-up 0.846 vs resolved 1.000 gold-file recall@8 (context-decisive: cv09, cv11). The SLM's conversational answering on the real path: 12 items, gold surfaced 6, not_found 3 \u2014 published as measured. Bounded SLM window: 6 turns x 500 chars = 1512 tokens worst-case (budget 3064, the model's own tokenizer \u2014 A30). The per-chat memory is transient (A29, negative-proven incl. a seeded-residue control): in-process sessions + a jsonl spool under tmp/sessions for refresh/crash recovery ONLY, wiped on conversation end (UI + /conv/end), on shutdown (a signal handler catching uvicorn 0.55's re-raised SIGTERM/SIGINT \u2014 atexit alone never runs on the signal path \u2014 plus atexit for plain exits), by folderchat reset / Clear-all-data, and by a TTL sweeper that also removes stale crash residue; per-nonce idempotent turns (EventSource reconnect replays cannot duplicate); oldest-eviction past conv_max_sessions. The thread UI (A28): each ask is a message pair with its citations, the resolved reading always visible as 'Interpreted as', refresh restores the thread from the spool, ending wipes it. Full staged evidence ALL STAGES GREEN (scripts/run_r2_conv_final_evidence.sh): lint+mypy, conv-eval (the measured run, --verify re-checked on the final tree), fast, negative, conv-eval-verify, host-slow (72/72 incl. the S1/S2 regressions with thread-aware waits), chromium x5 (main/lan/drive/slm regressions + chromium-conv), demo, versions, summary (every acceptance status computed from the committed JUnit: A27-A30 PASS). O05 owner artifacts committed (docs/evidence/R2-conv/owner/). NOTE: the committed S5 demo video (A19/O04) shows the pre-thread UI \u2014 it recorded the S5 tree it was made on and stays valid for that slice; the R2 UI change is documented in README/KNOWN_LIMITS. The merge SHA + main verification are recorded in the issue's done-comment (no successor slice exists at merge time). MERGED as af00824 (squash of PR #113; branch head 8a0d15c-lineage squashed); main verify green on the merge commit \u2014 the SHA recorded here by the successor slice R2-ui (issue #111).",
+   "merge": {
+    "pr": 113,
+    "merge_sha": "af0082404e9c6c772c801c3d0ab4a46035307d6c"
+   }
+  },
+  "R2-ui": {
+   "status": "MERGED",
+   "issue": 111,
+   "branch": "feature/folderchat/R2-ui-design",
+   "base": "main @ af00824 (R2-conv merged, verify green)",
+   "pr": 114,
+   "note": "UI/UX design pass (issue #111, owner-requested Telegram 2026-11-30; plan slice S7): elegant, simple, intuitive over the whole web surface - one coherent light+dark token system across every surface (the OS scheme honored without JS; the header toggle persists an explicit choice, aria-pressed), a keyboard path (skip link + designed :focus-visible), designed empty/loading/error states (incl. the refusal pages under the closed gate, inline-styled because the gate refuses their own stylesheet request), phone-first polish, ZERO REMOTE (the A18 audit CLEAN on the real tree with every seeded detector class tripped; system fonts, vendored htmx, inlined SVG - no CDN CSS/fonts/icons), NO behavior changes (the contract-survival gate; every existing A-ID re-verified; the #110 thread polished, not redesigned). MEASURED a11y (docs/evidence/R2-ui/a11y/): 436 text/background pairs across 20 surfaces (both themes x 390x844 + 1280x800), 0 WCAG AA violations (worst pair 5.21); 8 keyboard stops on the main flow, 0 invisible; the seeded-violation control caught its planted 2.85-ratio pair (exit 0 = caught). Folded in from the #110 close-out and MEASURED (docs/evidence/R2-conv/eval/conv_eval.json): passages-mode gold-surfacing on resolved questions 13/14 = 0.929 (the S4-mirrored bar 0.80 - pass); the multi-turn injection trap: the marker entered the thread via the early turn's answer (positive control True), 0 appearances in later answers (absolute), resolved questions clean, later citations from CURRENT retrieval, the SLM side post-guard 0/1. Full staged evidence ALL STAGES GREEN (scripts/run_r2_ui_final_evidence.sh): lint+mypy, conv-eval (re-measured with the additions, --verify re-checked), a11y + the seeded control, audit (CLEAN + every class TRIPPED), fast, negative, host-slow, chromium x6 (incl. chromium-ui with the O06 AFTER gallery), demo, versions, summary - A31-A34 PASS computed from the committed JUnit. O06 owner artifacts committed (the before/after gallery, docs/evidence/R2-ui/owner/). MERGED: PR #114 squash-merged as 3441d760f47ac6826d620d946dee4be93ad2016d, main verify green on the merge commit (re-checked via the GitHub check-runs API); the merge SHA + post-merge main verification recorded here by the R2-demo slice per the next-slice-updates-the-merge-SHA convention.",
+   "merge": {
+    "pr": 114,
+    "merge_sha": "3441d760f47ac6826d620d946dee4be93ad2016d"
+   }
+  },
+  "R2-demo": {
+   "status": "MERGED",
+   "issue": 112,
+   "branch": "feature/folderchat/R2-demo-rerecord",
+   "base": "main @ 3441d76 (R2-ui merged, verify green)",
+   "pr": 115,
+   "note": "The demo re-record + the S5-record retirement (issue #112, owner-requested Telegram 2026-11-30; plan slice S8): the e2e demo re-recorded as ONE continuous real run of the finished conversational, polished UI and the S5 record retired by the owner's keep-the-latest rule (one demo video in the repo, the latest; the postclip VC1 precedent). The record: docs/demo/folderchat-demo-r2.mp4 (824,242 bytes = 0.82 MB, 66.4s, 1280x720, H.264 Constrained Baseline CRF 30 +faststart) + the sha256-verified video_manifest.json (with the supersedes retirement record). The real pty terminal adds, time-compressed ONLY on the inherently slow indexing stages with factors computed from the real durations and disclosed on screen (add 96.14s -> 11.82s x8; drive 12.44s -> 7.45s x2), then the browser thread flow at natural pace with in-run assertions at every stage (the video records a PASSING run; driver junit chromium-demo.xml): sources -> the designed empty state -> turn 1 ($500 cited) -> the context-dependent follow-up 'and what about the 2024 one?' with the visible 'Interpreted as' rewrite (turn 2 cites travel_policy_2024_archived.md, $400) -> the #111 theme toggle (the same conversation in the deep dark theme, asserted) -> the citation's viewer -> the Drive question with its readable location -> share-to-clipboard (read-back == rendered) -> the Drive citation's viewer. mp4 measured smaller than the same-run GIF (0.82 MB vs 1.05 MB) and committed. Structural verification 17/17 (null decode, frame math exact 996 = 15fps x 66.40s, luminance, caption-band presence, manifest agreement) with the NOT-human-watched caveat stated (video-structural-verify.log + boundary-frames/); the O07 owner confirmation is the authoritative visual review. RETIREMENT: docs/demo/folderchat-demo.mp4 (the S5 record, 677,668 bytes, sha256 333a15c8...) git rm'd once the replacement was committed; the A19 gate re-pointed to the current artifact with the owner-instruction comment (nothing else loosened; A19 restated on the round-2 tree); every standing reference updated honestly (README, KNOWN_LIMITS, this ledger, the plan's S8/A35/O04->O07); the historical S5 evidence + its driver/builder stay as written. The #111 carry-over fixed (watch_and_merge_r2_ui.sh's repo-relative EV path). Full staged evidence ALL STAGES GREEN (scripts/run_r2_demo_final_evidence.sh): lint+mypy, demo-video (driver + builder + structural verification), the retirement, fast (the full regression + the A35 gates + the re-pointed A19), negative (the seeded retirement controls TRIPPED: tampered sha / stray second video / dropped supersedes, tree restored byte-identical each time), host-slow, chromium x6, demo, versions, summary - A35 PASS computed from the committed JUnit. No product changes: src/ untouched. MERGED: PR #115 squash-merged as 6a088d5f82c79c5d9ae08fa6d38888b04ea8341d, main verify green on the merge commit; the merge SHA recorded here by the R3-ui slice per the next-slice-updates-the-merge-SHA convention.",
+   "merge": {
+    "pr": 115,
+    "merge_sha": "6a088d5f82c79c5d9ae08fa6d38888b04ea8341d"
+   }
+  },
+  "R3-ui": {
+   "status": "READY_FOR_MERGE",
+   "issue": 118,
+   "branch": "feature/folderchat/R3-personality",
+   "base": "main @ c4aa341 (the owner-approved personalities; CI green on the head)",
+   "pr": 120,
+   "note": "Round 3 UI/UX (plan slice S9, issue #118): the folderchat personality, validated. The missing D14 tooling built in-repo as the slice's opening work: ui-validate (the in-browser validator, real Chromium, full profile: every screen x every state x 390x844 + 1280x800 x light + dark \u2014 contrast, focus rings at every tab stop, layout budgets, the copy audit, the leak scan, the colour-literal scan) with a calibration self-test that catches 17 seeded R2-ui-defect violations + a clean control; the ui-build kit (tokens.css = the approved palette verbatim, both themes; components.css; the app layer defines no colours); copy.json + uicopy.py as every visible string's single source; uistates.py \u2014 the ?ui-state= hook, test builds only (FOLDERCHAT_UI_STATES=1, absent otherwise). RED first: the self-test PASSed and the full audit FAILed on the pre-slice tree with 1967 violations across all 76 cells (the R2-ui defects). The rebuild: the answer and its one highlighted quote first; answer settings + 'How this answer was found' behind disclosures; internal notes, codes, raw errors and env names out of the default view (logged server-side); the truncated select, broken table headers, raw native file input, share preview and ~5000px pages gone; friendly folder names + file counts with full paths behind disclosures; designed destructive confirms; /upload + /settings got their own screens; personality.json's provisional paths aligned with the real routes (disclosed; the personality's own instruction \u2014 words, budgets and colours untouched). GREEN: ui-validate 0/76 violations; the full staged evidence run all-green (lint+mypy, self-test, audit A18 CLEAN + seeded control, fast, negative, host-slow, chromium x6, demo, versions, summary); A36/A37 PASS computed from the committed JUnit. Close-out (the final staged re-run caught six regressions the rebuild broke in the older suites; every one diagnosed honestly \u2014 receipts in the #120 PR comment): two real UI bugs fixed in the code (the .cite-link touch target the R3 components.css had shrunk to 32px vs the A20 44px bar \u2014 restored to the kit's own 44px standard; and /conv/end returning a full _page() into an htmx #conv-root outerHTML swap, which nested a duplicate site chrome (a second #theme-toggle, #main, skip link) into the live page \u2014 reproduced with a probe and caught by the R2 states test; restored the R2-conv fragment). The rest were the personality's deliberate, disclosed design moving what the tests assert (the Answer-settings disclosure persisting open across turns; the designed upload and viewer-404 sentences; the Drive location behind the viewer's where-disclosure; the kit buttons' accessible labels) \u2014 aligned with no behavioural or security assertion weakened (the upload's indexing now proven from the DB chunk rows: stronger). The S2 demo driver + the S1/S2 negative probes re-aligned to the designed copy (both re-ran exit 0), and three evidence-integrity bugs fixed: the latent gen_r3_ui_summary.py cells/cells_total key bug (the summary stage had never completed green), the missing staging->final moves for the ui-validate/ui-selftest JUnit in the final evidence script (the RED run's 77-failure junit had owned the final-name receipts \u2014 now red-*-named, green receipts moved in on exit 0), and the demo driver's disclosure flow. The full staged evidence re-ran on the fixed tree: ALL STAGES GREEN (A36 PASS 0 violations / 76 cells; A37 PASS)."
+  }
+ },
+ "acceptance": {}
 }

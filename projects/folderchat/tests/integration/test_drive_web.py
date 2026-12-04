@@ -54,7 +54,7 @@ def _post(srv, path, form: dict, timeout: float = 600):
 def test_sources_page_offers_synced_drive_and_hides_direct(drive_server):
     status, body, _ = http_get(drive_server.url("/sources"))
     assert status == 200, body[:400]
-    assert "Add your Google Drive (synced folder)" in body, \
+    assert "Google Drive" in body and "Add folder" in body and "no sign-in" in body, \
         "the synced Drive folder is the default, zero-setup way in (D3(a))"
     assert "Connect Drive directly" not in body, \
         "with no OAuth client config the direct option must be hidden (A25)"
@@ -113,7 +113,7 @@ def test_unshared_file_gone_from_web_after_sync(drive_server):
     acme.unlink()
     status, body, _ = _post(drive_server, "/drive/sync", {})
     assert status == 200, body[:400]
-    assert "purged 1" in body, body[:600]
+    assert "purged 1" in body and "Synced your Drive folders" in body, body[:600]
     q = urllib.parse.quote(ACME_Q)
     events = list(sse_events(drive_server.url(f"/ask/stream?q={q}&mode=passages"), timeout=180))
     done = "".join(e[1] for e in events if e[0] in ("done", "passage"))
@@ -146,7 +146,7 @@ def test_add_synced_via_http_and_later_reset(tmp_path):
         root = tmp_path / "GoogleDrive-fixture@example.com"
         shutil.copytree(DRIVE_MIRROR, root)
         status, body, _ = http_get(srv.url("/sources"))
-        assert "Add your Google Drive (synced folder)" in body
+        assert "Google Drive" in body and "Add folder" in body and "no sign-in" in body
         status, body, _ = _post(srv, "/drive/add-synced", {"path": str(root)})
         assert status == 200, body[:400]
         assert "Google Drive (synced folder)" in body and "expense_policy.md" in body.lower(), body[:600]
@@ -182,7 +182,7 @@ def test_direct_connect_hidden_even_when_posted_without_config(tmp_path):
     try:
         status, body, _ = _post(srv, "/drive/connect", {})
         assert status == 403, (status, body[:300])
-        assert "client config" in body.lower() and "synced" in body.lower(), \
+        assert "isn't set up" in body.lower() and "synced" in body.lower(), \
             "the refusal must name the config and point to the synced-folder option"
     finally:
         stop_server(srv)

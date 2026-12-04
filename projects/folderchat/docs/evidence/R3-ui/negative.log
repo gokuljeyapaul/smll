@@ -1,0 +1,29 @@
+== negative controls (expected == observed; PASS == the gate bit exactly) ==
+probe 1: ui-validate-seeded — the validator catches every seeded violation
+-- ui-validate-seeded: seeded violations caught (count): EXPECTED 17 | OBSERVED 17 | PASS
+-- ui-validate-seeded: clean control clean: EXPECTED True | OBSERVED True | PASS
+probe 2: copy-audit-seeded — a banned word in a copy string trips the audit
+-- copy-audit-seeded: the real copy file has no banned words: EXPECTED 0 | OBSERVED 0 | PASS
+-- copy-audit-seeded: SEEDED banned words detected: EXPECTED True | OBSERVED True | PASS
+probe 3: leak-scan-seeded — internal detail in the default view is caught
+-- leak-scan-seeded: SEEDED internal notes caught by the leak patterns: EXPECTED True | OBSERVED True | PASS
+   (5 of 6 leak patterns fired on the seeded view)
+-- leak-scan-seeded: the default-view copy carries none: EXPECTED 0 | OBSERVED 0 | PASS
+-- leak-scan-seeded: the found-disclosure copy DOES name the evidence (§9): EXPECTED True | OBSERVED True | PASS
+probe 4: tokens-seeded — an off-personality accent is caught
+-- tokens-seeded: SEEDED off-personality accent detected (differs from the approved palette): EXPECTED True | OBSERVED True | PASS
+   (seeded accent #2f5bd7 vs the approved #0f6466)
+probe 5: ui-state-hook — absent without the env var, present with it (A37)
+-- ui-state-hook: absent without FOLDERCHAT_UI_STATES: EXPECTED CLEAN | OBSERVED CLEAN | PASS
+-- ui-state-hook: present with FOLDERCHAT_UI_STATES=1: EXPECTED MARKER | OBSERVED MARKER | PASS
+probe 6: cli-question-limit — the prior-slice CLI control re-verified on this tree
+-- cli-question-limit: folderchat ask <1001 chars> exit code: EXPECTED 2 | OBSERVED 2 | PASS
+r3_ui_negative_probes: ALL CONTROLS PASS
+-- prior-slice CLI control (re-verified on this tree) --
+-- folderchat ask <1001 chars>  EXPECTED exit=2  OBSERVED exit=2
+Question too long: 1001 > 1000 characters.
+-- pytest negative suite (incl. the A24/A30 controls, real model) --
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 1 warning in 65.75s (0:01:05)
