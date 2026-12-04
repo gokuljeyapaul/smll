@@ -175,7 +175,7 @@ def test_a19_real_end_to_end_demo_recorded(tmp_path):
         page.keyboard.type(QUESTION_LOCAL, delay=35)
         pace(300)
         page.click("#ask-btn")
-        page.wait_for_selector("#final .share-text")
+        page.wait_for_selector("#final .share-text", state="attached")
         share_local = page.text_content("#share-text") or ""
         assert "$500" in page.locator("#answer-area").inner_text(), \
             "the gold value must surface in the streamed result"
@@ -198,7 +198,7 @@ def test_a19_real_end_to_end_demo_recorded(tmp_path):
         page.keyboard.type(QUESTION_DRIVE, delay=35)
         pace(300)
         page.click("#ask-btn")
-        page.wait_for_selector("#final .share-text")
+        page.wait_for_selector("#final .share-text", state="attached")
         share_drive = page.text_content("#share-text") or ""
         assert "Google Drive › My Drive › Policies › expense_policy.md" in share_drive, \
             share_drive[:400]
@@ -208,6 +208,9 @@ def test_a19_real_end_to_end_demo_recorded(tmp_path):
         # 7. open the Drive citation in the viewer
         page.locator(".passage .cite-link").first.click()
         page.wait_for_selector("#cited")
+        # R3 (S9): where the file lives sits behind the viewer's disclosure
+        # (PERSONALITY §8/§9) — open it for the readable Drive location
+        page.locator("main details.disclosure summary").last.click()
         assert "Google Drive › My Drive › Policies › expense_policy.md" in page.inner_text("body")
         pace(1500)
         mark("citation-viewer-drive")
@@ -219,7 +222,7 @@ def test_a19_real_end_to_end_demo_recorded(tmp_path):
         page.keyboard.type(QUESTION_LOCAL, delay=35)
         pace(200)
         page.click("#ask-btn")
-        page.wait_for_selector("#final .share-text")
+        page.wait_for_selector("#final .share-text", state="attached")
         expected = page.text_content("#share-text") or ""
         assert "[1]" in expected and '"' in expected, expected[:300]
         page.click("#share-btn")

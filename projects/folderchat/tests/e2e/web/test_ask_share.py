@@ -24,7 +24,7 @@ def _ask(page, question=QUESTION, mode="auto", timeout_ms=180_000):
     page.fill("#question", question)
     page.select_option("#mode", mode)
     page.click("#ask-btn")
-    page.wait_for_selector("#final .share-text", timeout=timeout_ms)
+    page.wait_for_selector("#final .share-text", state="attached", timeout=timeout_ms)
     return page.text_content("#share-text")
 
 
