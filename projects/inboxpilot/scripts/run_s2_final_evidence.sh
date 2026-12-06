@@ -164,10 +164,18 @@ fi
 
 if stage e2e; then
   echo "== e2e: the S2 flows via the test-suite e2e (CLI + the A10 browser flow) ==" | tee "$EV/e2e.log"
-  $PY -m pytest tests/e2e tests/integration -m "fast" --junitxml="$EV/junit/e2e.staging.xml" -q 2>&1 | tail -4 | tee -a "$EV/e2e.log"
+  $PY -m pytest tests/e2e tests/integration -m "fast" --ignore=tests/e2e/web \
+    --junitxml="$EV/junit/e2e.staging.xml" -q 2>&1 | tail -4 | tee -a "$EV/e2e.log"
   E2E=${PIPESTATUS[0]}
-  [ "$E2E" = 0 ] && mv "$EV/junit/e2e.staging.xml" "$EV/junit/e2e.xml" && mark e2e
-  echo "e2e exit=$E2E" | tee -a "$EV/e2e.log"
+  [ "$E2E" = 0 ] && mv "$EV/junit/e2e.staging.xml" "$EV/junit/e2e.xml"
+  # the A10 browser (web-platform) flow gets its own JUnit at a path carrying the
+  # platform token - verify_evidence.py requires web-platform PASS refs to name it
+  $PY -m pytest tests/e2e/web -m "fast" --junitxml="$EV/junit/web.staging.xml" -q 2>&1 | tail -4 | tee -a "$EV/e2e.log"
+  WEB=${PIPESTATUS[0]}
+  if [ "$E2E" = 0 ] && [ "$WEB" = 0 ] && [ -f "$EV/junit/web.staging.xml" ] && ! grep -q "<skipped" "$EV/junit/web.staging.xml"; then
+    mv "$EV/junit/web.staging.xml" "$EV/junit/web.xml" && mark e2e
+  fi
+  echo "e2e exit=$E2E web exit=$WEB" | tee -a "$EV/e2e.log"
 fi
 
 if stage versions; then

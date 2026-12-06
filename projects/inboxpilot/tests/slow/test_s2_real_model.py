@@ -61,11 +61,12 @@ def test_s2_forced_invalid_output_falls_back_and_is_flagged(cli, data_dir):
         timeout=1800)
     assert r.returncode == 0, (r.stdout, r.stderr)
     out = json.loads(r.stdout)
-    assert out["global_flag"], "the forced-invalid run must be visibly flagged"
-    assert out["threads"]
+    # the per-thread flags carry the fallback (the S1 convention: global_flag is
+    # reserved for whole-run failures like a missing model)
+    assert out["threads"], out
+    assert all(t["engine"] == "templates" for t in out["threads"]), out
+    assert all("fell_back_to_templates" in (t["flag"] or "") for t in out["threads"]), out
     for t in out["threads"]:
-        assert t["engine"] == "templates", t
-        assert "fell_back_to_templates" in (t["flag"] or ""), t
         assert t["draft"], "the fallback draft is never empty"
 
 

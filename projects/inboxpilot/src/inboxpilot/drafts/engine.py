@@ -69,18 +69,19 @@ def draft_thread(store: Store, thread_row: ThreadRow,
                   f"is in English.")
     t0 = time.monotonic()
 
-    def _scaffold(flag: str, latency: float) -> dict[str, object]:
+    def _scaffold(flag: str, latency: float | None) -> dict[str, object]:
         draft = template_draft(msgs, owner_addr, language_notice=notice)
         store.save_output(thread_row.id, "draft", "templates", flag, {"draft": draft})
         return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
                 "subject": thread_row.subject, "bucket": thread_row.bucket,
                 "draft": draft, "engine": "templates", "flag": flag or (
                     "sender_language_disabled_replied_in_english" if notice else ""),
-                "valid": False if flag else True, "latency_s": round(latency, 3),
+                "valid": False if flag else True,
+                "latency_s": round(latency, 3) if latency is not None else None,
                 "notice": notice, "raw_output": ""}
 
     if engine == "templates":
-        return _scaffold("", time.monotonic() - t0)
+        return _scaffold("", None)  # latency None: the bench records the true wall (the S1 baseline convention)
     if engine != "slm" or model is None:
         raise ValueError(f"engine {engine!r} needs a model (or use 'templates')")
 

@@ -151,11 +151,13 @@ def main() -> int:
                           "test_label_and_archive_proposals_preview_and_fail_closed",
                           "test_proposals_are_idempotent_per_thread",
                           "test_executor_audits_every_outcome"]),
-            ("e2e.xml", ["test_a10_approve_draft_flow_touches_nothing_until_approved",
-                         "test_a10_label_proposal_shows_exact_preview_and_gates",
-                         "test_approvals_list_and_dry_run_show_exact_operations",
+            ("e2e.xml", ["test_approvals_list_and_dry_run_show_exact_operations",
                          "test_approve_saves_to_drafts_on_the_fake_server",
-                         "test_serve_runs_the_approval_ui"])):
+                         "test_serve_runs_the_approval_ui"]),
+            # the browser (web-platform) A10 refs: verify_evidence.py requires the
+            # web-platform PASS references to name a 'web' path
+            ("web.xml", ["test_a10_approve_draft_flow_touches_nothing_until_approved",
+                         "test_a10_label_proposal_shows_exact_preview_and_gates"])):
         a10["tests"] += [f"junit:docs/evidence/S2/junit/{jf}::{n}" for n in names]
     a10["status"] = "PASS" if all(_passed_ref(r) for r in a10["tests"]) else "NOT_RUN"
     if a10["status"] == "PASS":

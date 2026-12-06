@@ -1,0 +1,13 @@
+{
+  "limitations": [
+    "The shipped triage engine (rules, by S0's ship rule) gates drafting: on the demo fixture only 1 of the 3 gold needs-reply threads is labelled needs_reply by rules, so `inboxpilot draft` proposes 1 draft - the honest product path (the S2 bench drafts exactly the threads the shipped triage labels needs-reply on the full eval600 fixture; the count and the mislabels are recorded in the eval JSON).",
+    "The templates baseline quotes the thread's ask verbatim (a span-scaffold), so its reply-point coverage is 1.0 by construction - the same baseline-shares-fixture-phrasing caveat S1 published; the SLM had to beat-or-match it on the same fixture set.",
+    "Label/archive proposals are previewed exactly and approval-gated in S2, but their mailbox EXECUTION lands with the S3/S4 mailbox executor (it needs a connected mailbox with those rights): approving one in S2 records the approval and touches nothing, with a visible S4 note - never a silent no-op.",
+    "The draft faithfulness metric is the committed lexical-support proxy from S1 (the numeric-in-prose blind spot carries over); a draft is a PROPOSAL in the owner's voice whose commitments become real only through the user's approval (D4), which is what the proxy and the reply-point coverage measure.",
+    "The A10 screens are the plain kit per the plan's pre-S7 rule (tokens from personality.json, one copy file, no colour literals); the full ui-validate personality audit is S7/A22 and is NOT claimed here.",
+    "The Gmail API path (D3 optional) is not wired in S2: IMAP is the default path, the requested OAuth scopes are exactly D3's (config/gmail.yaml, disabled), and the gmail drafts.create arm of A11 stays unexercised - the IMAP APPEND arm is the committed evidence.",
+    "A12's live row (the owner's test mailbox) is NOT_RUN and owner-gated (S3); S2's IMAP evidence is entirely against the local pure-Python fake IMAP test server driven by the recorded sanitized contract (no real credentials anywhere, G3).",
+    "Multilingual drafts: English ships (D5, config/languages.yaml); the Hindi owner-visual sample (O02) demonstrates what the pinned model produces when asked, with Hindi kept disabled in the shipped config until the S5/A17 language evals.",
+    "The draft grammar keeps the draft string UNBOUNDED (the S1 maxLength<=240 segfault lesson) with product bounds enforced in the validation layer; drafts longer than 1200 chars are refused and fall back to templates, visibly."
+  ]
+}

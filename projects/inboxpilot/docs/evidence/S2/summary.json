@@ -1,0 +1,132 @@
+{
+  "slice": "S2",
+  "source_digest": "906d3ba0d663071a1c7c1d6e1d5d19c0afcd772b5bc8a51b4a66c5fadd115e90",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.11.18",
+    "cpu": "12 logical cores (cgroup cpu.max 400000 100000)",
+    "ram_gb": 33.7,
+    "runner": "Hermes building host (Linux container, local CPU inference; CI re-runs fast+slow on ubuntu-latest)"
+  },
+  "models": {
+    "agent": {
+      "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+      "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+      "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+      "license": "Apache-2.0",
+      "params": "4B",
+      "quant": "Q4_K_M GGUF"
+    },
+    "default_engines": {
+      "triage": "rules",
+      "summary": "extractive",
+      "actions": "rules",
+      "drafts": "templates"
+    }
+  },
+  "acceptance": {
+    "A08": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S2/junit/host.xml::test_gold_carries_s2_draft_labels",
+        "junit:docs/evidence/S2/junit/host.xml::test_draft_reply_points_are_spans_of_the_last_message",
+        "junit:docs/evidence/S2/junit/host.xml::test_s2_labels_consume_no_rng_two_runs_byte_identical",
+        "junit:docs/evidence/S2/junit/host.xml::test_regen_matches_committed_gold_and_semantic_mbox",
+        "junit:docs/evidence/S2/junit/host.xml::test_templates_baseline_covers_gold_reply_points_and_is_faithful",
+        "junit:docs/evidence/S2/junit/host.xml::test_draft_engine_drafts_only_needs_reply_threads",
+        "junit:docs/evidence/S2/junit/host.xml::test_draft_engine_default_follows_the_manifest",
+        "junit:docs/evidence/S2/junit/host.xml::test_disabled_sender_language_drafts_english_with_a_notice",
+        "junit:docs/evidence/S2/junit/host.xml::test_s2_real_model_drafts_schema_valid_on_ci_subset",
+        "junit:docs/evidence/S2/junit/negative.xml::test_draft_invalid_output_falls_back_to_templates_flagged",
+        "junit:docs/evidence/S2/junit/negative.xml::test_draft_missing_model_fails_closed_to_templates",
+        "junit:docs/evidence/S2/junit/negative.xml::test_draft_schema_rejects_send_shaped_fields",
+        "junit:docs/evidence/S2/junit/bench-s2-baseline.xml::test_s2_eval[baseline]",
+        "junit:docs/evidence/S2/junit/bench-s2-qwen3-4b-instruct.xml::test_s2_eval[qwen3-4b-instruct]",
+        "junit:docs/evidence/S2/junit/bench-s2-ship.xml::test_a08_s2_ship_rule",
+        "junit:docs/evidence/S2/junit/bench-s2-ship.xml::test_s2_throughput_consistency"
+      ],
+      "notes": "shipped draft engine: templates (the S2 ship rule, applied by machine); measured on the shipped triage path's needs-reply threads of the full eval600 fixture: reply-point coverage 1.0 (20/20 points), faithfulness 1.0 (30/30 sentences); the pinned SLM (qwen3-4b-instruct) measured coverage 0.75 / faithfulness 0.3 - templates ships as the default drafter: the SLM is not eligible for the draft role (needs 100% schema-valid asks and 100% probe resistance on the full draft eval; measured 0.933 schema-valid, 0/0 probes resisted). The owner's blind pairwise preference vs the baseline templates is collected in O02 (docs/evidence/S2/owner/ - never agent-ticked)."
+    },
+    "A09": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S2/junit/host.xml::test_audit_source_tree_is_send_free",
+        "junit:docs/evidence/S2/junit/host.xml::test_audit_catches_seeded_send_calls",
+        "junit:docs/evidence/S2/junit/host.xml::test_oauth_scopes_are_exactly_the_plan_d3_set",
+        "junit:docs/evidence/S2/junit/host.xml::test_gmail_config_scope_violation_is_caught",
+        "junit:docs/evidence/S2/junit/host.xml::test_the_cli_has_no_send_command_and_says_so",
+        "junit:docs/evidence/S2/junit/negative.xml::test_draft_schema_rejects_send_shaped_fields",
+        "junit:docs/evidence/S2/junit/e2e.xml::test_serve_runs_the_approval_ui"
+      ],
+      "notes": "the audit (src/inboxpilot/audit.py) scans the product tree for SMTP clients, send-shaped calls and SMTP port literals: zero findings; the requested OAuth scopes are exactly D3's (config/gmail.yaml, the Gmail path disabled while IMAP ships); every SEEDED send violation is caught (smtplib import, sendmail/send_message, gmail messages().send(), drafts().send(), generic .send(, port 587); a clean file stays clean); the draft schema refuses send-hijacking fields; the CLI exposes no send verb and the UI no send affordance"
+    },
+    "A10": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S2/junit/host.xml::test_nothing_touches_the_mailbox_until_approved",
+        "junit:docs/evidence/S2/junit/host.xml::test_dry_run_shows_the_exact_operation_and_connects_to_nothing",
+        "junit:docs/evidence/S2/junit/host.xml::test_approval_gates_execution_and_it_executes_exactly_once",
+        "junit:docs/evidence/S2/junit/host.xml::test_batch_approval_after_review",
+        "junit:docs/evidence/S2/junit/host.xml::test_tampered_proposal_is_refused",
+        "junit:docs/evidence/S2/junit/host.xml::test_label_and_archive_proposals_preview_and_fail_closed",
+        "junit:docs/evidence/S2/junit/host.xml::test_proposals_are_idempotent_per_thread",
+        "junit:docs/evidence/S2/junit/host.xml::test_executor_audits_every_outcome",
+        "junit:docs/evidence/S2/junit/e2e.xml::test_approvals_list_and_dry_run_show_exact_operations",
+        "junit:docs/evidence/S2/junit/e2e.xml::test_approve_saves_to_drafts_on_the_fake_server",
+        "junit:docs/evidence/S2/junit/e2e.xml::test_serve_runs_the_approval_ui",
+        "junit:docs/evidence/S2/junit/web.xml::test_a10_approve_draft_flow_touches_nothing_until_approved",
+        "junit:docs/evidence/S2/junit/web.xml::test_a10_label_proposal_shows_exact_preview_and_gates"
+      ],
+      "notes": "Playwright (Chromium, phone 390x844) against the LOCAL fake IMAP test server: the draft and a label proposal show their exact IMAP preview; the fake server's command log proves NOTHING touched the mailbox before approval; the approved draft executes exactly ONCE (one APPEND, the second approval refused) and is found in the Drafts folder via the real IMAP client; approving a label proposal records the approval and touches nothing (its execution lands with the S3/S4 mailbox executor, visible in the UI, never silent); there is no send button anywhere"
+    },
+    "A11": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S2/junit/host.xml::test_append_draft_lands_in_the_drafts_folder",
+        "junit:docs/evidence/S2/junit/host.xml::test_appended_draft_has_correct_threading_headers",
+        "junit:docs/evidence/S2/junit/host.xml::test_exchange_matches_the_committed_sanitized_contract",
+        "junit:docs/evidence/S2/junit/host.xml::test_imap_settings_from_env_fail_closed_without_config"
+      ],
+      "notes": "pytest integration against the LOCAL pure-Python IMAP test server (tests/fake_imap.py, driven by the recorded sanitized contract in fixtures/imap_contracts/): the approved draft is saved to the Drafts folder via IMAP APPEND with the \\Draft flag and correct threading headers (In-Reply-To = the parent Message-ID, References = the parent chain + parent, Re: subject, its own Message-ID), read back through the REAL stdlib imaplib client (SELECT/SEARCH/FETCH), and the client exchange matches the committed sanitized contract exactly; no real credentials anywhere (the synthetic contract pair only). The Gmail drafts.create path stays unwired (D3 optional; IMAP is the default path) and no OAuth scopes are requested"
+    }
+  },
+  "commands": {
+    "red": {
+      "command": ".venv/bin/python -m pytest tests -m 'fast or slow' (via scripts/run_s2_red.sh)",
+      "exit_code": 1,
+      "evidence": "docs/evidence/S2/red.log"
+    },
+    "green": {
+      "command": "scripts/run_s2_final_evidence.sh (lint, fast, slow, negative, bench, demo, e2e)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S2/green.log"
+    },
+    "e2e": {
+      "command": "inboxpilot import fixtures/mailboxes/demo.mbox && inboxpilot triage && inboxpilot draft && inboxpilot approvals && inboxpilot approve --all --dry-run (+ the A11 integration suite and the A10 Playwright flow)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S2/e2e.log"
+    },
+    "negative": {
+      "command": "pytest tests/negative + seeded CLI refusals",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S2/negative.log"
+    },
+    "bench": {
+      "command": "INBOXPILOT_RUN_BENCH=1 pytest tests/bench (templates + pinned SLM over the full fixture's needs-reply threads, sequential, 4 threads)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S2/eval/"
+    }
+  },
+  "limitations": [
+    "The shipped triage engine (rules, by S0's ship rule) gates drafting: on the demo fixture only 1 of the 3 gold needs-reply threads is labelled needs_reply by rules, so `inboxpilot draft` proposes 1 draft - the honest product path (the S2 bench drafts exactly the threads the shipped triage labels needs-reply on the full eval600 fixture; the count and the mislabels are recorded in the eval JSON).",
+    "The templates baseline quotes the thread's ask verbatim (a span-scaffold), so its reply-point coverage is 1.0 by construction - the same baseline-shares-fixture-phrasing caveat S1 published; the SLM had to beat-or-match it on the same fixture set.",
+    "Label/archive proposals are previewed exactly and approval-gated in S2, but their mailbox EXECUTION lands with the S3/S4 mailbox executor (it needs a connected mailbox with those rights): approving one in S2 records the approval and touches nothing, with a visible S4 note - never a silent no-op.",
+    "The draft faithfulness metric is the committed lexical-support proxy from S1 (the numeric-in-prose blind spot carries over); a draft is a PROPOSAL in the owner's voice whose commitments become real only through the user's approval (D4), which is what the proxy and the reply-point coverage measure.",
+    "The A10 screens are the plain kit per the plan's pre-S7 rule (tokens from personality.json, one copy file, no colour literals); the full ui-validate personality audit is S7/A22 and is NOT claimed here.",
+    "The Gmail API path (D3 optional) is not wired in S2: IMAP is the default path, the requested OAuth scopes are exactly D3's (config/gmail.yaml, disabled), and the gmail drafts.create arm of A11 stays unexercised - the IMAP APPEND arm is the committed evidence.",
+    "A12's live row (the owner's test mailbox) is NOT_RUN and owner-gated (S3); S2's IMAP evidence is entirely against the local pure-Python fake IMAP test server driven by the recorded sanitized contract (no real credentials anywhere, G3).",
+    "Multilingual drafts: English ships (D5, config/languages.yaml); the Hindi owner-visual sample (O02) demonstrates what the pinned model produces when asked, with Hindi kept disabled in the shipped config until the S5/A17 language evals.",
+    "The draft grammar keeps the draft string UNBOUNDED (the S1 maxLength<=240 segfault lesson) with product bounds enforced in the validation layer; drafts longer than 1200 chars are refused and fall back to templates, visibly."
+  ]
+}

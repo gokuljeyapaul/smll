@@ -1,0 +1,52 @@
+== demo: the slice's observable result (offline after setup; the fake IMAP server via the test) ==
+Imported 36 messages (36 new, 0 duplicates) into 12 threads.
+[  1] FYI: the Quill & Press annual report final numbers — fyi — informational; nothing is asked of you in the last message (rules)
+[  2] Quick question about the Harrow & Vale brand guide — waiting — the thread's last message is yours; it is waiting on someone else (rules)
+[  3] 25% off everything at Fern & Field - this week only — promotion — marketing offer: promo keywords (% off, deal, deals) with a List-Unsubscribe header (rules)
+[  4] Quick question about the Larkspur packaging — needs_reply — the last message asks you a direct question that still needs an answer (rules)
+[  5] Your Fern & Field spring sale code inside (20% off) — promotion — marketing offer: promo keywords (% off, deal, deals) with a List-Unsubscribe header (rules)
+[  6] For reference: the Larkspur packaging style guide — fyi — informational; nothing is asked of you in the last message (rules)
+[  7] Action needed: the Cormorant book cover deliverables — action — the last message sets a concrete task with a due date ('due ') (rules)
+[  8] Morningstar Books Digest #167: what we're reading this week — newsletter — bulk digest: List-Unsubscribe/Precedence headers, informational content (rules)
+[  9] the Northwind mascot: holding until we hear back — waiting — the thread's last message is yours; it is waiting on someone else (rules)
+[ 10] Action needed: the Larkspur packaging deliverables — action — the last message sets a concrete task with a due date ('please sign') (rules)
+[ 11] Do you have the updated source files for the Halcyon rebrand? — fyi — informational; nothing is asked of you in the last message (rules)
+[ 12] The Ledger Weekly: this week in design finance (Issue #140) — newsletter — bulk digest: List-Unsubscribe/Precedence headers, informational content (rules)
+12 threads triaged (needs_reply 1, action 2, waiting 2, fyi 3, newsletter 2, promotion 2); engine=rules
+[  4] Quick question about the Larkspur packaging — draft proposed (templates)
+proposal #1: save_draft for thread 4 (proposed)
+1 draft(s) proposed; engine=templates; nothing executes until `inboxpilot approve`
+#1 [save_draft] thread 4 — proposed
+    APPEND "Drafts" (\Draft) "06-Dec-2026 20:27:59 +0000" {717}
+    --- the exact RFC822 bytes (717) ---
+    From: Priya Nair <priya@alderfinch.example>
+    To: m.patel@harrowvale.example
+1 proposal(s); `inboxpilot approve <id>...` executes the approved ones (preview only: --dry-run)
+DRY-RUN: nothing is approved and nothing touches the mailbox.
+#1 [save_draft] thread 4 (proposed) would run exactly:
+APPEND "Drafts" (\Draft) "06-Dec-2026 20:27:59 +0000" {717}
+--- the exact RFC822 bytes (717) ---
+From: Priya Nair <priya@alderfinch.example>
+To: m.patel@harrowvale.example
+Subject: Re: Quick question about the Larkspur packaging
+Date: Sun, 06 Dec 2026 20:27:59 -0000
+Message-ID: <179658887945.583539.18192978979303912978@alderfinch.example>
+In-Reply-To: <af0004-4@harrowvale.example>
+References: <af0004-0@harrowvale.example> <af0004-1@alderfinch.example>
+ <af0004-2@harrowvale.example> <af0004-3@alderfinch.example>
+ <af0004-4@harrowvale.example>
+X-Inboxpilot-Status: draft-saved-never-sent
+X-Inboxpilot-Source: approved-draft
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Hi Meera,
+
+Perfect. What do you think about the proposed palette?
+
+Priya
+
+....                                                                     [100%]
+4 passed in 3.29s
+demo exits: import=0 triage=0 draft=0 approvals=0 dryrun=0 imap_integration=0
