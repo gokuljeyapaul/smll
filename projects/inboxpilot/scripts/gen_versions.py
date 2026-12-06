@@ -34,17 +34,27 @@ def installed_distributions() -> dict[str, str]:
 
 
 def gguf_context_length(path: pathlib.Path) -> int | None:
-    """Read llama.context_length from the GGUF metadata (pure-python gguf reader)."""
+    """Read the context length from the GGUF metadata (pure-python gguf reader).
+
+    Different model families name the field differently ('llama.context_length',
+    '{arch}.context_length', 'general.context_length'), so every field whose name
+    ends in 'context_length' is considered (lowest wins if several - the safe
+    operating envelope)."""
     try:
         import gguf
-
-        reader = gguf.GGUFReader(str(path))
-        field = reader.get_field("llama.context_length")
-        if field is None:
-            return None
         import numpy as np
 
-        return int(np.asarray(field.parts[field.data[0]], dtype=np.int64).reshape(-1)[0])
+        reader = gguf.GGUFReader(str(path))
+        values = []
+        for field in reader.fields.values():
+            name = str(getattr(field, "name", b""))
+            if name.endswith("context_length"):
+                try:
+                    raw = np.asarray(field.parts[field.data[0]], dtype=np.int64).reshape(-1)[0]
+                    values.append(int(raw))
+                except (IndexError, TypeError, ValueError):
+                    continue
+        return min(values) if values else None
     except Exception:  # noqa: BLE001 - metadata is best-effort; the sha256 is the guarantee
         return None
 

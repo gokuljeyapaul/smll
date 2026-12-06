@@ -7,6 +7,24 @@
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
   },
-  "slices": {},
-  "acceptance": {}
+  "slices": {
+    "S0": {
+      "title": "Triage an inbox: pick the model by measurement",
+      "status": "READY_FOR_MERGE",
+      "branch": "feature/inboxpilot/S0-triage",
+      "pr": "https://github.com/gokuljeyapaul/smll/pull/135",
+      "evidence": "docs/evidence/S0/",
+      "model_selection": {
+        "default_engine": "rules",
+        "agent_role": "qwen3-4b-instruct",
+        "decision": "no SLM beat the rules baseline by the plan's 8 pp macro-F1 margin on the fixed bench subset (best: qwen3-4b-instruct 0.833 vs rules 0.763); rules ship as the default triage engine and the numbers are published (docs/evidence/S0/model_selection.md)"
+      }
+    }
+  },
+  "acceptance": {
+    "A01": "PASS",
+    "A02": "PASS",
+    "A03": "PASS",
+    "A04": "PASS"
+  }
 }

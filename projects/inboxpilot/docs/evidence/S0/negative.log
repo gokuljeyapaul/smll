@@ -1,0 +1,13 @@
+== negative controls (expected refusals; control passes when observed exit == expected) ==
+-- import /nonexistent-folder-xyz/inbox.mbox  EXPECTED exit=1  OBSERVED exit=1
+error: mbox not found: /nonexistent-folder-xyz/inbox.mbox
+-- triage (empty store)  EXPECTED exit=1  OBSERVED exit=1
+error: no messages to triage (no store at /tmp/inboxpilot-neg-data/inboxpilot.sqlite) - run `inboxpilot import <mbox>` first
+-- doctor (tampered model)  EXPECTED exit=1  OBSERVED exit=1
+[ok] sqlite FTS5 available
+[info] no store yet at /opt/data/home/.inboxpilot/inboxpilot.sqlite (import an mbox first)
+[ok] manifest: default triage engine = rules (set by the S0 bench; see docs/evidence/S0/model_selection.md)
+[FAIL] agent model qwen3-4b-instruct: size mismatch - want 2497280448 bytes (sha256 8cdb57cbb880d313...), got 47
+...                                                                      [100%]
+3 passed in 0.56s
+negative exit=0 (junit promoted only if all observed==expected)

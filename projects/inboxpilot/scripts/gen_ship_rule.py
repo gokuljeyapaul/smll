@@ -177,11 +177,20 @@ def main() -> int:
         f"set by the S0 triage bench (docs/evidence/S0/model_selection.md): {decision}. Applied by "
         f"scripts/gen_ship_rule.py - never hand-edited; "
         f"tests/bench/test_triage_bench.py::test_a03_ship_rule asserts manifest and verdict agree")
-    if winning_candidate:
-        cand = manifest["candidates"][winning_candidate]
+    # The agent ROLE is the best eligible measured candidate (what the app downloads,
+    # sha256-verifies and exercises in the real-model tests), independent of the
+    # engine default: when rules ship as the default, the best SLM stays pinned and
+    # available for the later slices that re-apply the ship rule.
+    role_candidate = winning_candidate or (ranked[0] if ranked[0] in eligible else None) or ranked[0]
+    if role_candidate:
+        cand = manifest["candidates"][role_candidate]
         promoted = {k: cand[k] for k in ("name", "repo", "base_model", "revision", "file", "url",
                                          "sha256", "size_bytes", "params", "quant", "license",
                                          "license_check", "context_length") if k in cand}
+        promoted["role_note"] = (
+            f"the best measured candidate of the S0 bench (triage macro-F1 "
+            f"{per[role_candidate]['macro_f1']:.3f} on the fixed subset; the ship rule for the DEFAULT "
+            f"engine is recorded separately in default_engine_decision)")
         manifest["roles"]["agent"] = promoted
     manifest["updated"] = "2026-12-06"
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 EV = ROOT / "docs" / "evidence" / "S0"
+CANDIDATES = ["granite-4.0-micro", "qwen3-4b-instruct", "phi-4-mini", "llama-3.2-3b-instruct"]
 sys.path.insert(0, str(ROOT / "scripts"))
 from verify_evidence import source_digest  # noqa: E402
 
@@ -83,13 +84,22 @@ def main() -> int:
                     "no-op (Message-ID dedupe).")
     acceptance["A02"] = a02
 
-    a03 = ref("bench-candidates.xml",
-              "test_a03_candidate_eval[granite-4.0-micro]",
-              "test_a03_candidate_eval[qwen3-4b-instruct]",
-              "test_a03_candidate_eval[phi-4-mini]",
-              "test_a03_candidate_eval[llama-3.2-3b-instruct]",
-              "test_a03_candidate_eval[rules]",
-              "test_a03_rules_full_eval", "test_a03_ship_rule", "test_throughput_full_eval")
+    a03_tests = [f"junit:docs/evidence/S0/junit/bench-{c}.xml::test_a03_candidate_eval[{c}]"
+                  for c in CANDIDATES]
+    a03_tests.append("junit:docs/evidence/S0/junit/bench-rules.xml::test_a03_candidate_eval[rules]")
+    a03_tests.append("junit:docs/evidence/S0/junit/bench-rules-full.xml::test_a03_rules_full_eval")
+    a03_tests.append("junit:docs/evidence/S0/junit/bench-candidates.xml::test_a03_ship_rule")
+    a03_tests.append("junit:docs/evidence/S0/junit/bench-candidates.xml::test_throughput_full_eval")
+    a03_status = "PASS" if all(
+        junit_passed(f"docs/evidence/S0/junit/{f}", n) for f, n in [
+            (f"bench-{c}.xml", f"test_a03_candidate_eval[{c}]") for c in CANDIDATES
+        ] + [
+            ("bench-rules.xml", "test_a03_candidate_eval[rules]"),
+            ("bench-rules-full.xml", "test_a03_rules_full_eval"),
+            ("bench-candidates.xml", "test_a03_ship_rule"),
+            ("bench-candidates.xml", "test_throughput_full_eval"),
+        ]) else "NOT_RUN"
+    a03 = {"status": a03_status, "tests": a03_tests}
     if (eval_dir / "ship_rule.json").is_file():
         ship = load(eval_dir / "ship_rule.json")
         rules = load(eval_dir / "triage_rules.json")

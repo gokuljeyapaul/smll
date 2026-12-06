@@ -29,11 +29,13 @@ def run_bench_enabled() -> bool:
 def pytest_collection_modifyitems(config, items):  # noqa: ANN001
     skip_bench = pytest.mark.skip(reason="bench runs on the building host only (INBOXPILOT_RUN_BENCH=1)")
     for item in items:
-        path = str(item.fspath).replace("\\", "/")
+        # marker assignment by directory component (item.fspath may be relative, so
+        # matching on the parent-directory names is the robust form)
+        parent = set(item.path.parent.parts)
         if not any(m in item.keywords for m in ("fast", "slow", "bench")):
-            if "/tests/bench/" in path:
+            if "bench" in parent:
                 item.add_marker(pytest.mark.bench)
-            elif "/tests/slow/" in path:
+            elif "slow" in parent:
                 item.add_marker(pytest.mark.slow)
             else:
                 item.add_marker(pytest.mark.fast)
