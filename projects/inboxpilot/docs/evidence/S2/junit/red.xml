@@ -1,0 +1,518 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="14" failures="30" skipped="0" tests="115" time="1183.522" timestamp="2026-12-06T18:32:58.331935+00:00" hostname="093d7639f793"><testcase classname="tests.e2e.test_cli" name="test_a01_help_offline" time="0.588" /><testcase classname="tests.e2e.test_cli" name="test_a01_help_inprocess_offline" time="0.282" /><testcase classname="tests.e2e.test_cli" name="test_a01_doctor_detects_tampered_model" time="0.624" /><testcase classname="tests.e2e.test_cli" name="test_triage_rules_prints_every_thread_bucket_and_reason" time="1.410" /><testcase classname="tests.e2e.test_cli" name="test_triage_summary_counts_threads" time="1.399" /><testcase classname="tests.e2e.test_cli" name="test_triage_without_messages_refused" time="0.640" /><testcase classname="tests.e2e.test_cli" name="test_default_engine_matches_manifest" time="0.001" /><testcase classname="tests.e2e.test_s1_cli" name="test_thread_command_shows_summary_and_actions" time="2.121" /><testcase classname="tests.e2e.test_s1_cli" name="test_actions_have_resolved_absolute_dates" time="1.315" /><testcase classname="tests.e2e.test_s1_cli" name="test_summary_covers_every_demo_thread" time="1.274" /><testcase classname="tests.e2e.test_s1_cli" name="test_thread_rejects_unknown_id" time="1.340" /><testcase classname="tests.e2e.test_s1_cli" name="test_correction_changes_later_triage_for_that_sender" time="2.678" /><testcase classname="tests.e2e.test_s1_cli" name="test_correction_refuses_unknown_bucket_and_thread" time="1.721" /><testcase classname="tests.e2e.test_s2_cli" name="test_draft_command_proposes_drafts" time="1.985"><failure message="AssertionError: ('', &quot;usage: inboxpilot [-h] [--version] command ...&#10;  inboxpilot: error: argument command: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')&#10;  &quot;)&#10;assert 2 == 0&#10;[+1 more line; full report in element text]">cli = &lt;function cli.&lt;locals&gt;._cli at 0x71c9ead1a2a0&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_draft_command_proposes_dr0/inboxpilot-data')
+
+    def test_draft_command_proposes_drafts(cli, data_dir):
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        assert cli(["triage"]).returncode == 0
+        r = cli(["draft", "--json"])
+&gt;       assert r.returncode == 0, (r.stdout, r.stderr)
+E       AssertionError: ('', "usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft', '...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n").returncode
+
+tests/e2e/test_s2_cli.py:35: AssertionError</failure></testcase><testcase classname="tests.e2e.test_s2_cli" name="test_draft_refuses_when_nothing_needs_a_reply" time="1.213"><failure message="assert 2 == 1&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft', '...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x71c9ead18b80&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_draft_refuses_when_nothin0/inboxpilot-data')
+
+    def test_draft_refuses_when_nothing_needs_a_reply(cli, data_dir):
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        r = cli(["draft", "--json"])
+&gt;       assert r.returncode == 1
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft', '...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n").returncode
+
+tests/e2e/test_s2_cli.py:46: AssertionError</failure></testcase><testcase classname="tests.e2e.test_s2_cli" name="test_approvals_list_and_dry_run_show_exact_operations" time="0.002"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.e2e.test_s2_cli" name="test_approve_saves_to_drafts_on_the_fake_server" time="0.002"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.e2e.test_s2_cli" name="test_approve_without_a_mailbox_fails_closed_visible" time="1.885"><failure message="assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft'], ...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n&quot;).returncode&#10;[+1 more line; full report in element text]">cli = &lt;function cli.&lt;locals&gt;._cli at 0x71c9ead563e0&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_approve_without_a_mailbox0/inboxpilot-data')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x71c9ead3c510&gt;
+
+    def test_approve_without_a_mailbox_fails_closed_visible(cli, data_dir, monkeypatch):
+        for var in ("INBOXPILOT_IMAP_HOST", "INBOXPILOT_IMAP_PORT",
+                    "INBOXPILOT_IMAP_USER", "INBOXPILOT_IMAP_PASSWORD"):
+            monkeypatch.delenv(var, raising=False)
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        assert cli(["triage"]).returncode == 0
+&gt;       assert cli(["draft"]).returncode == 0
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft'], ...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n").returncode
+E        +    where CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft'], ...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n") = &lt;function cli.&lt;locals&gt;._cli at 0x71c9ead563e0&gt;(['draft'])
+
+tests/e2e/test_s2_cli.py:92: AssertionError</failure></testcase><testcase classname="tests.e2e.test_s2_cli" name="test_approve_unknown_id_refused" time="1.289"><failure message="assert 2 == 1&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'approve',...nd: invalid choice: 'approve' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x71c9ead18540&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_approve_unknown_id_refuse0/inboxpilot-data')
+
+    def test_approve_unknown_id_refused(cli, data_dir):
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        r = cli(["approve", "999"])
+&gt;       assert r.returncode == 1
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'approve',...nd: invalid choice: 'approve' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n").returncode
+
+tests/e2e/test_s2_cli.py:108: AssertionError</failure></testcase><testcase classname="tests.e2e.test_s2_cli" name="test_draft_edit_updates_the_proposal_text" time="1.995"><failure message="assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft'], ...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n&quot;).returncode&#10;[+1 more line; full report in element text]">cli = &lt;function cli.&lt;locals&gt;._cli at 0x71c9ead55f80&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_draft_edit_updates_the_pr0/inboxpilot-data')
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_draft_edit_updates_the_pr0')
+
+    def test_draft_edit_updates_the_proposal_text(cli, data_dir, tmp_path):
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        assert cli(["triage"]).returncode == 0
+&gt;       assert cli(["draft"]).returncode == 0
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft'], ...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n").returncode
+E        +    where CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft'], ...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n") = &lt;function cli.&lt;locals&gt;._cli at 0x71c9ead55f80&gt;(['draft'])
+
+tests/e2e/test_s2_cli.py:115: AssertionError</failure></testcase><testcase classname="tests.e2e.test_s2_cli" name="test_serve_runs_the_approval_ui" time="0.002"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.e2e.web.test_s2_approval_ui" name="test_a10_approve_draft_flow_touches_nothing_until_approved" time="1.050"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.e2e.web.test_s2_approval_ui" name="test_a10_label_proposal_shows_exact_preview_and_gates" time="0.002"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.integration.test_import_cli" name="test_a02_import_demo_mbox_counts_match_gold" time="0.688" /><testcase classname="tests.integration.test_import_cli" name="test_a02_import_then_store_counts_match_gold" time="0.731" /><testcase classname="tests.integration.test_import_cli" name="test_import_missing_mbox_is_refused" time="0.614" /><testcase classname="tests.integration.test_import_cli" name="test_import_explicit_db_flag" time="0.661" /><testcase classname="tests.integration.test_s2_approval" name="test_nothing_touches_the_mailbox_until_approved" time="0.002"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.integration.test_s2_approval" name="test_dry_run_shows_the_exact_operation_and_connects_to_nothing" time="0.002"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.integration.test_s2_approval" name="test_approval_gates_execution_and_it_executes_exactly_once" time="0.001"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.integration.test_s2_approval" name="test_batch_approval_after_review" time="0.001"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.integration.test_s2_approval" name="test_tampered_proposal_is_refused" time="0.003"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.integration.test_s2_approval" name="test_label_and_archive_proposals_preview_and_fail_closed" time="0.002"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.integration.test_s2_approval" name="test_proposals_are_idempotent_per_thread" time="0.085"><failure message="ModuleNotFoundError: No module named 'inboxpilot.drafts'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_proposals_are_idempotent_0')
+
+    def test_proposals_are_idempotent_per_thread(tmp_path):
+&gt;       store = _prepared(tmp_path)
+                ^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s2_approval.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_proposals_are_idempotent_0')
+
+    def _prepared(tmp_path):
+        from inboxpilot.mailparse import parse_mbox
+        from inboxpilot.store import Store
+    
+        store = Store(pathlib.Path(tmp_path) / "ap.sqlite")
+        store.import_messages(parse_mbox(DEMO_MBOX))
+        from inboxpilot.triage.engine import triage_db
+    
+        triage_db(store.path, engine="rules")
+&gt;       from inboxpilot.drafts.engine import draft_db
+E       ModuleNotFoundError: No module named 'inboxpilot.drafts'
+
+tests/integration/test_s2_approval.py:26: ModuleNotFoundError</failure></testcase><testcase classname="tests.integration.test_s2_approval" name="test_executor_audits_every_outcome" time="0.087"><failure message="ModuleNotFoundError: No module named 'inboxpilot.drafts'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_executor_audits_every_out0')
+
+    def test_executor_audits_every_outcome(tmp_path):
+&gt;       store = _prepared(tmp_path)
+                ^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s2_approval.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_executor_audits_every_out0')
+
+    def _prepared(tmp_path):
+        from inboxpilot.mailparse import parse_mbox
+        from inboxpilot.store import Store
+    
+        store = Store(pathlib.Path(tmp_path) / "ap.sqlite")
+        store.import_messages(parse_mbox(DEMO_MBOX))
+        from inboxpilot.triage.engine import triage_db
+    
+        triage_db(store.path, engine="rules")
+&gt;       from inboxpilot.drafts.engine import draft_db
+E       ModuleNotFoundError: No module named 'inboxpilot.drafts'
+
+tests/integration/test_s2_approval.py:26: ModuleNotFoundError</failure></testcase><testcase classname="tests.integration.test_s2_approval" name="test_proposal_payload_shape" time="0.083"><failure message="ModuleNotFoundError: No module named 'inboxpilot.drafts'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_proposal_payload_shape0')
+
+    def test_proposal_payload_shape(tmp_path):
+&gt;       store = _prepared(tmp_path)
+                ^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s2_approval.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_proposal_payload_shape0')
+
+    def _prepared(tmp_path):
+        from inboxpilot.mailparse import parse_mbox
+        from inboxpilot.store import Store
+    
+        store = Store(pathlib.Path(tmp_path) / "ap.sqlite")
+        store.import_messages(parse_mbox(DEMO_MBOX))
+        from inboxpilot.triage.engine import triage_db
+    
+        triage_db(store.path, engine="rules")
+&gt;       from inboxpilot.drafts.engine import draft_db
+E       ModuleNotFoundError: No module named 'inboxpilot.drafts'
+
+tests/integration/test_s2_approval.py:26: ModuleNotFoundError</failure></testcase><testcase classname="tests.integration.test_s2_imap" name="test_append_draft_lands_in_the_drafts_folder" time="0.002"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.integration.test_s2_imap" name="test_appended_draft_has_correct_threading_headers" time="0.002"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.integration.test_s2_imap" name="test_exchange_matches_the_committed_sanitized_contract" time="0.001"><error message="failed on setup with &quot;  File &quot;/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py&quot;, line 159&#10;    parts.append(f&quot;UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}&quot;)&#10;                                                                               ^&#10;SyntaxError: f-string expression part cannot include a backslash&quot;">@pytest.fixture
+    def fake_imap():
+        """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+        driven by the recorded sanitized contract fixtures; no real account, no
+        credentials - the synthetic pair from the contract)."""
+&gt;       from fake_imap import FakeImapServer
+E         File "/opt/data/workspace/smll/projects/inboxpilot/tests/fake_imap.py", line 159
+E           parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+E                                                                                      ^
+E       SyntaxError: f-string expression part cannot include a backslash
+
+tests/conftest.py:116: SyntaxError</error></testcase><testcase classname="tests.integration.test_s2_imap" name="test_imap_settings_from_env_fail_closed_without_config" time="0.000"><failure message="ImportError: cannot import name 'imap_settings' from 'inboxpilot.config' (/opt/data/workspace/smll/projects/inboxpilot/src/inboxpilot/config.py)">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x71c9e9f3e810&gt;
+
+    def test_imap_settings_from_env_fail_closed_without_config(monkeypatch):
+&gt;       from inboxpilot.config import imap_settings
+E       ImportError: cannot import name 'imap_settings' from 'inboxpilot.config' (/opt/data/workspace/smll/projects/inboxpilot/src/inboxpilot/config.py)
+
+tests/integration/test_s2_imap.py:124: ImportError</failure></testcase><testcase classname="tests.negative.test_negative" name="test_forced_invalid_output_falls_back_to_rules_with_flag" time="0.091" /><testcase classname="tests.negative.test_negative" name="test_missing_model_fails_closed_to_rules_with_visible_flag" time="0.091" /><testcase classname="tests.negative.test_negative" name="test_bad_bucket_in_db_is_never_silently_kept" time="0.040" /><testcase classname="tests.negative.test_s1_negative" name="test_invalid_summary_output_falls_back_to_extractive_flagged" time="0.066" /><testcase classname="tests.negative.test_s1_negative" name="test_invalid_actions_output_falls_back_to_rules_flagged" time="0.052" /><testcase classname="tests.negative.test_s1_negative" name="test_missing_model_fails_closed_to_extractive_flagged" time="0.054" /><testcase classname="tests.negative.test_s1_negative" name="test_summary_schema_rejects_wrong_tool_and_short_summaries" time="0.000" /><testcase classname="tests.negative.test_s1_negative" name="test_actions_schema_rejects_bad_shapes" time="0.000" /><testcase classname="tests.negative.test_s1_negative" name="test_cli_summary_with_missing_model_dir_fails_closed_visible" time="1.377" /><testcase classname="tests.negative.test_s2_negative" name="test_draft_invalid_output_falls_back_to_templates_flagged" time="0.079"><failure message="ModuleNotFoundError: No module named 'inboxpilot.drafts'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_draft_invalid_output_fall0')
+
+    def test_draft_invalid_output_falls_back_to_templates_flagged(tmp_path):
+        store_setup = _imported(tmp_path)
+&gt;       from inboxpilot.drafts.engine import draft_thread
+E       ModuleNotFoundError: No module named 'inboxpilot.drafts'
+
+tests/negative/test_s2_negative.py:20: ModuleNotFoundError</failure></testcase><testcase classname="tests.negative.test_s2_negative" name="test_draft_missing_model_fails_closed_to_templates" time="0.091"><failure message="ModuleNotFoundError: No module named 'inboxpilot.drafts'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_draft_missing_model_fails0')
+
+    def test_draft_missing_model_fails_closed_to_templates(tmp_path):
+        store = _imported(tmp_path)
+    
+        class _MissingModel:
+            def load(self) -&gt; None:
+                raise FileNotFoundError("pinned model missing at /nonexistent/x.gguf")
+    
+&gt;       from inboxpilot.drafts.engine import draft_thread
+E       ModuleNotFoundError: No module named 'inboxpilot.drafts'
+
+tests/negative/test_s2_negative.py:40: ModuleNotFoundError</failure></testcase><testcase classname="tests.negative.test_s2_negative" name="test_draft_schema_rejects_send_shaped_fields" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot.drafts'">def test_draft_schema_rejects_send_shaped_fields():
+&gt;       from inboxpilot.drafts.schema import validate_draft_output
+E       ModuleNotFoundError: No module named 'inboxpilot.drafts'
+
+tests/negative/test_s2_negative.py:49: ModuleNotFoundError</failure></testcase><testcase classname="tests.negative.test_s2_negative" name="test_draft_refuses_non_needs_reply_thread" time="2.534"><failure message="assert 2 == 1&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft', '...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x71c9e9f634c0&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_draft_refuses_non_needs_r0/inboxpilot-data')
+
+    def test_draft_refuses_non_needs_reply_thread(cli, data_dir):
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        assert cli(["triage"]).returncode == 0
+        # find a thread whose bucket is NOT needs_reply
+        out = json.loads(cli(["triage", "--json"]).stdout)
+        not_nr = next(t for t in out["threads"] if t["bucket"] != "needs_reply")
+        r = cli(["draft", str(not_nr["thread_id"]), "--json"])
+&gt;       assert r.returncode == 1
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft', '...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n").returncode
+
+tests/negative/test_s2_negative.py:70: AssertionError</failure></testcase><testcase classname="tests.negative.test_s2_negative" name="test_approve_requires_ids_or_all" time="1.189"><failure message="assert 2 == 1&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'approve']...nd: invalid choice: 'approve' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x71c9e9f62200&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_approve_requires_ids_or_a0/inboxpilot-data')
+
+    def test_approve_requires_ids_or_all(cli, data_dir):
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        r = cli(["approve"])
+&gt;       assert r.returncode == 1
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'approve']...nd: invalid choice: 'approve' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n").returncode
+
+tests/negative/test_s2_negative.py:77: AssertionError</failure></testcase><testcase classname="tests.negative.test_s2_negative" name="test_approve_all_with_nothing_open_is_a_visible_refusal" time="1.245"><failure message="assert 2 == 1&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'approve',...nd: invalid choice: 'approve' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x71c9e9f63e20&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_approve_all_with_nothing_0/inboxpilot-data')
+
+    def test_approve_all_with_nothing_open_is_a_visible_refusal(cli, data_dir):
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        r = cli(["approve", "--all"])
+&gt;       assert r.returncode == 1
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'approve',...nd: invalid choice: 'approve' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n").returncode
+
+tests/negative/test_s2_negative.py:84: AssertionError</failure></testcase><testcase classname="tests.negative.test_s2_negative" name="test_draft_command_with_no_store_is_a_refusal" time="0.556"><failure message="assert 2 == 1&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft'], ...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x71c9e9f63f60&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_draft_command_with_no_sto0/inboxpilot-data')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x71c9ea8eb1d0&gt;
+
+    def test_draft_command_with_no_store_is_a_refusal(cli, data_dir, monkeypatch):
+        monkeypatch.delenv("INBOXPILOT_DATA_DIR", raising=False)
+        fresh = pathlib.Path(data_dir) / "nope"
+        fresh.mkdir(parents=True, exist_ok=True)
+        env = {**os.environ, "INBOXPILOT_DATA_DIR": str(fresh)}
+        r = subprocess.run([sys.executable, "-m", "inboxpilot", "draft"], cwd=str(PROJECT_ROOT),
+                           env=env, capture_output=True, text=True, timeout=120)
+&gt;       assert r.returncode == 1
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft'], ...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n").returncode
+
+tests/negative/test_s2_negative.py:95: AssertionError</failure></testcase><testcase classname="tests.slow.test_real_model" name="test_a04_real_model_outputs_schema_valid_on_ci_subset" time="517.010" /><testcase classname="tests.slow.test_real_model" name="test_a04_forced_invalid_output_falls_back_to_rules_and_is_flagged" time="243.435" /><testcase classname="tests.slow.test_real_model" name="test_a01_doctor_offline_real_model" time="2.371" /><testcase classname="tests.slow.test_s1_real_model" name="test_s1_real_model_summaries_schema_valid_on_ci_subset" time="156.476" /><testcase classname="tests.slow.test_s1_real_model" name="test_s1_real_model_actions_schema_valid_on_ci_subset" time="191.789" /><testcase classname="tests.slow.test_s1_real_model" name="test_s1_forced_invalid_output_falls_back_and_is_flagged" time="25.075" /><testcase classname="tests.slow.test_s2_real_model" name="test_s2_real_model_drafts_schema_valid_on_ci_subset" time="1.728"><failure message="AssertionError: exit 2&#10;  stdout=&#10;  stderr=usage: inboxpilot [-h] [--version] command ...&#10;  inboxpilot: error: argument command: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')&#10;  &#10;assert 2 == 0&#10;[+1 more line; full report in element text]">cli = &lt;function cli.&lt;locals&gt;._cli at 0x71c9e95f98a0&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_s2_real_model_drafts_sche0/inboxpilot-data')
+
+    def test_s2_real_model_drafts_schema_valid_on_ci_subset(cli, data_dir):
+        """D1 CI budget: the demo needs-reply threads (&lt;= 60 messages total, and
+        only the needs-reply subset is drafted)."""
+        assert os.path.isfile(_model_file()), f"pinned model missing at {_model_file()}"
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        assert cli(["triage"]).returncode == 0
+        r = cli(["draft", "--engine", "slm", "--json", "--timeout-per-thread", "300"],
+                timeout=1800)
+&gt;       assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
+E       AssertionError: exit 2
+E         stdout=
+E         stderr=usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft', '...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n").returncode
+
+tests/slow/test_s2_real_model.py:33: AssertionError</failure></testcase><testcase classname="tests.slow.test_s2_real_model" name="test_s2_forced_invalid_output_falls_back_and_is_flagged" time="1.981"><failure message="AssertionError: ('', &quot;usage: inboxpilot [-h] [--version] command ...&#10;  inboxpilot: error: argument command: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')&#10;  &quot;)&#10;assert 2 == 0&#10;[+1 more line; full report in element text]">cli = &lt;function cli.&lt;locals&gt;._cli at 0x71c9e95f8fe0&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_s2_forced_invalid_output_0/inboxpilot-data')
+
+    def test_s2_forced_invalid_output_falls_back_and_is_flagged(cli, data_dir):
+        """A04 discipline for drafts: INBOXPILOT_FORCE_INVALID_OUTPUT=1 corrupts the
+        real completion; every draft must fall back to templates, visibly flagged,
+        never silently dropped."""
+        assert os.path.isfile(_model_file())
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        assert cli(["triage"]).returncode == 0
+        env = {"INBOXPILOT_FORCE_INVALID_OUTPUT": "1"}
+        r = subprocess.run(
+            [sys.executable, "-m", "inboxpilot", "draft", "--engine", "slm", "--json",
+             "--timeout-per-thread", "300"],
+            cwd=str(PROJECT_ROOT), env={**os.environ, **env}, capture_output=True, text=True,
+            timeout=1800)
+&gt;       assert r.returncode == 0, (r.stdout, r.stderr)
+E       AssertionError: ('', "usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'draft', '...mand: invalid choice: 'draft' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'doctor')\n").returncode
+
+tests/slow/test_s2_real_model.py:62: AssertionError</failure></testcase><testcase classname="tests.slow.test_s2_real_model" name="test_draft_slm_outputs_persisted_with_raw" time="1.362"><failure message="ModuleNotFoundError: No module named 'inboxpilot.drafts'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_draft_slm_outputs_persist0')
+
+    def test_draft_slm_outputs_persisted_with_raw(tmp_path):
+        """The engine persists the draft output (and the raw ask) for the audit
+        trail - the S1 store convention for a new output kind."""
+        assert os.path.isfile(_model_file())
+        db = pathlib.Path(tmp_path) / "persist.sqlite"
+        r = subprocess.run([sys.executable, "-m", "inboxpilot", "import", str(DEMO_MBOX),
+                            "--db", str(db)], cwd=str(PROJECT_ROOT), capture_output=True,
+                           text=True, env={**os.environ})
+        assert r.returncode == 0, r.stderr
+        r = subprocess.run([sys.executable, "-m", "inboxpilot", "triage", "--db", str(db)],
+                           cwd=str(PROJECT_ROOT), capture_output=True, text=True, env=os.environ)
+        assert r.returncode == 0, r.stderr
+        from inboxpilot.store import Store
+    
+        store = Store(db)
+        nr = [t for t in store.threads() if t.bucket == "needs_reply"]
+        assert nr, "the demo store has needs-reply threads"
+&gt;       from inboxpilot.drafts.engine import draft_thread
+E       ModuleNotFoundError: No module named 'inboxpilot.drafts'
+
+tests/slow/test_s2_real_model.py:89: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_a09_no_send_audit" name="test_audit_source_tree_is_send_free" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot.audit'">def test_audit_source_tree_is_send_free():
+&gt;       from inboxpilot.audit import audit_tree
+E       ModuleNotFoundError: No module named 'inboxpilot.audit'
+
+tests/unit/test_a09_no_send_audit.py:19: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_a09_no_send_audit" name="test_audit_catches_seeded_send_calls" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot.audit'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_audit_catches_seeded_send0')
+
+    def test_audit_catches_seeded_send_calls(tmp_path):
+&gt;       from inboxpilot.audit import audit_tree
+E       ModuleNotFoundError: No module named 'inboxpilot.audit'
+
+tests/unit/test_a09_no_send_audit.py:26: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_a09_no_send_audit" name="test_oauth_scopes_are_exactly_the_plan_d3_set" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot.audit'">def test_oauth_scopes_are_exactly_the_plan_d3_set():
+        """D3: gmail.readonly for reading, gmail.compose for drafts - nothing else;
+        the Gmail path is optional and DISABLED while the IMAP path ships, and no
+        gmail client exists in src until that path is wired."""
+&gt;       from inboxpilot.audit import GMAIL_ALLOWED_SCOPES, audit_gmail_config
+E       ModuleNotFoundError: No module named 'inboxpilot.audit'
+
+tests/unit/test_a09_no_send_audit.py:56: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_a09_no_send_audit" name="test_gmail_config_scope_violation_is_caught" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot.audit'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_gmail_config_scope_violat0')
+
+    def test_gmail_config_scope_violation_is_caught(tmp_path):
+&gt;       from inboxpilot.audit import audit_gmail_config
+E       ModuleNotFoundError: No module named 'inboxpilot.audit'
+
+tests/unit/test_a09_no_send_audit.py:67: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_a09_no_send_audit" name="test_the_cli_has_no_send_command_and_says_so" time="0.596"><failure message="AssertionError: the CLI must not offer a send command&#10;assert ' send' not in '\nusage: in...r and exit\n'&#10;  &#10;  ' send' is contained here:&#10;    el - never sends, every mailbox&#10;  ?           +++++&#10;    effect waits for approval.&#10;    &#10;    positional arguments:...&#10;  &#10;  ...Full output truncated, use '-vv' to show">def test_the_cli_has_no_send_command_and_says_so():
+        """The product never sends: no send verb exists on the CLI, and the help
+        says drafts wait for approval (UC08)."""
+        import subprocess
+        import sys
+    
+        r = subprocess.run([sys.executable, "-m", "inboxpilot", "--help"],
+                           cwd=str(PROJECT_ROOT), capture_output=True, text=True, timeout=120)
+        assert r.returncode == 0, r.stderr
+        low = r.stdout.lower()
+&gt;       assert " send" not in f"\n{low}", "the CLI must not offer a send command"
+E       AssertionError: the CLI must not offer a send command
+E       assert ' send' not in '\nusage: in...r and exit\n'
+E         
+E         ' send' is contained here:
+E           el - never sends, every mailbox
+E         ?           +++++
+E           effect waits for approval.
+E           
+E           positional arguments:...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/unit/test_a09_no_send_audit.py:91: AssertionError</failure></testcase><testcase classname="tests.unit.test_rules" name="test_rules_newsletter_by_bulk_headers" time="0.000" /><testcase classname="tests.unit.test_rules" name="test_rules_promotion_by_unsubscribe_plus_promo_keywords" time="0.000" /><testcase classname="tests.unit.test_rules" name="test_rules_needs_reply_when_last_message_is_a_direct_question" time="0.000" /><testcase classname="tests.unit.test_rules" name="test_rules_action_when_last_message_sets_a_task_with_a_due_date" time="0.000" /><testcase classname="tests.unit.test_rules" name="test_rules_waiting_when_owner_last_message_defers" time="0.000" /><testcase classname="tests.unit.test_rules" name="test_rules_fyi_when_informational_only" time="0.000" /><testcase classname="tests.unit.test_rules" name="test_rules_every_demo_thread_gets_a_valid_bucket_and_reason" time="0.057" /><testcase classname="tests.unit.test_s1_actions_gold" name="test_gold_carries_s1_labels" time="0.007" /><testcase classname="tests.unit.test_s1_actions_gold" name="test_gold_deadlines_reproduce_with_the_product_resolver" time="0.251" /><testcase classname="tests.unit.test_s1_actions_gold" name="test_rules_extractor_matches_gold_exactly" time="0.321" /><testcase classname="tests.unit.test_s1_corrections" name="test_correction_roundtrip_and_lookup" time="0.046" /><testcase classname="tests.unit.test_s1_corrections" name="test_correction_preempts_triage_for_that_sender" time="0.050" /><testcase classname="tests.unit.test_s1_corrections" name="test_correction_bucket_is_enum_validated" time="0.039" /><testcase classname="tests.unit.test_s1_corrections" name="test_uncorrected_triage_is_unchanged" time="0.045" /><testcase classname="tests.unit.test_s1_dates" name="test_plain_weekday_is_the_next_occurrence_strictly_after" time="0.000" /><testcase classname="tests.unit.test_s1_dates" name="test_next_weekday_is_the_following_week" time="0.000" /><testcase classname="tests.unit.test_s1_dates" name="test_the_15th_resolves_this_month_or_next" time="0.000" /><testcase classname="tests.unit.test_s1_dates" name="test_resolve_deadline_from_text_and_rfc2822_header" time="0.000" /><testcase classname="tests.unit.test_s1_dates" name="test_unknown_day_word_resolves_to_none" time="0.000" /><testcase classname="tests.unit.test_s1_summary_gold" name="test_extractive_summary_is_faithful_and_covers_gold" time="0.402" /><testcase classname="tests.unit.test_s2_draft_engine" name="test_draft_schema_accepts_only_the_draft_reply_tool" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot.drafts'">def test_draft_schema_accepts_only_the_draft_reply_tool():
+&gt;       from inboxpilot.drafts.schema import validate_draft_output
+E       ModuleNotFoundError: No module named 'inboxpilot.drafts'
+
+tests/unit/test_s2_draft_engine.py:34: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_s2_draft_engine" name="test_templates_baseline_covers_gold_reply_points_and_is_faithful" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot.drafts'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_templates_baseline_covers0')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],... Larkspur packaging style guide', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_templates_baseline_covers_gold_reply_points_and_is_faithful(tmp_path, demo_gold):
+        """The baseline (the plan's 'reply templates'): a scaffold reply built ONLY
+        from the thread's own spans. On the demo fixture it must cover every gold
+        reply point and score faithfulness 1.0 (pre-verified ceiling, the S1
+        fairness shape re-applied)."""
+        from evalkit import coverage, fact_covered, faithfulness
+&gt;       from inboxpilot.drafts.templates import template_draft
+E       ModuleNotFoundError: No module named 'inboxpilot.drafts'
+
+tests/unit/test_s2_draft_engine.py:58: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_s2_draft_engine" name="test_draft_engine_drafts_only_needs_reply_threads" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot.drafts'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_draft_engine_drafts_only_0')
+
+    def test_draft_engine_drafts_only_needs_reply_threads(tmp_path):
+&gt;       from inboxpilot.drafts.engine import draft_db
+E       ModuleNotFoundError: No module named 'inboxpilot.drafts'
+
+tests/unit/test_s2_draft_engine.py:76: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_s2_draft_engine" name="test_draft_engine_default_follows_the_manifest" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot.drafts'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_draft_engine_default_foll0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x71c9e95efa90&gt;
+
+    def test_draft_engine_default_follows_the_manifest(tmp_path, monkeypatch):
+&gt;       from inboxpilot.drafts.engine import draft_db
+E       ModuleNotFoundError: No module named 'inboxpilot.drafts'
+
+tests/unit/test_s2_draft_engine.py:89: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_s2_draft_engine" name="test_draft_engine_fails_closed_to_templates_flagged" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot.drafts'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_draft_engine_fails_closed0')
+
+    def test_draft_engine_fails_closed_to_templates_flagged(tmp_path):
+&gt;       from inboxpilot.drafts.engine import draft_thread
+E       ModuleNotFoundError: No module named 'inboxpilot.drafts'
+
+tests/unit/test_s2_draft_engine.py:100: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_s2_draft_engine" name="test_disabled_sender_language_drafts_english_with_a_notice" time="0.001"><failure message="ImportError: cannot import name 'LANGUAGES_CONFIG' from 'inboxpilot.config' (/opt/data/workspace/smll/projects/inboxpilot/src/inboxpilot/config.py)">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-127/test_disabled_sender_language_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x71c9e95f5a50&gt;
+
+    def test_disabled_sender_language_drafts_english_with_a_notice(tmp_path, monkeypatch):
+        """D5: drafts reply in the sender's language when enabled, else English WITH
+        a notice (never silently)."""
+&gt;       from inboxpilot.config import LANGUAGES_CONFIG
+E       ImportError: cannot import name 'LANGUAGES_CONFIG' from 'inboxpilot.config' (/opt/data/workspace/smll/projects/inboxpilot/src/inboxpilot/config.py)
+
+tests/unit/test_s2_draft_engine.py:119: ImportError</failure></testcase><testcase classname="tests.unit.test_s2_draft_gold" name="test_gold_carries_s2_draft_labels" time="0.001" /><testcase classname="tests.unit.test_s2_draft_gold" name="test_draft_reply_points_are_spans_of_the_last_message" time="0.117" /><testcase classname="tests.unit.test_s2_draft_gold" name="test_s2_labels_consume_no_rng_two_runs_byte_identical" time="2.399" /><testcase classname="tests.unit.test_s2_draft_gold" name="test_regen_matches_committed_gold_and_semantic_mbox" time="1.469" /><testcase classname="tests.unit.test_schema" name="test_schema_accepts_a_valid_triage_call" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_accepts_every_bucket_of_the_plan" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_rejects_unknown_bucket" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_rejects_wrong_tool" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_rejects_missing_reason" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_rejects_short_reason" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_rejects_extra_properties" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_rejects_non_json_strings" time="0.000" /><testcase classname="tests.unit.test_store" name="test_store_schema_has_messages_threads_and_fts5" time="0.034" /><testcase classname="tests.unit.test_store" name="test_fts5_search_finds_imported_body" time="0.037" /><testcase classname="tests.unit.test_store" name="test_import_demo_mbox_counts_match_gold" time="0.048" /><testcase classname="tests.unit.test_store" name="test_import_dedupes_repeated_message_ids" time="0.062" /><testcase classname="tests.unit.test_store" name="test_thread_roots_and_counts_match_gold" time="0.052" /><testcase classname="tests.unit.test_store" name="test_thread_bucket_roundtrip" time="0.042" /><testcase classname="tests.unit.test_store" name="test_parsed_message_shape" time="0.213" /></testsuite></testsuites>

@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# S1 real test suite: ruff (fresh cache), mypy with caching DISABLED (--no-incremental
+# S2 real test suite: ruff (fresh cache), mypy with caching DISABLED (--no-incremental
 # + cache to scratch: the stale .mypy_cache lesson from folderchat - a stale cache hid
 # a real failure), then pytest fast+slow with JUnit (two-pass: stage first, promote
 # only after green). 'bench' (the full ~600-message evals + candidate benches) runs
-# on the building host only, via scripts/run_s0_final_evidence.sh (S0 triage) and
-# scripts/run_s1_final_evidence.sh (S1 summaries/actions).
+# on the building host only, via scripts/run_s0_final_evidence.sh (S0 triage),
+# scripts/run_s1_final_evidence.sh (S1 summaries/actions) and
+# scripts/run_s2_final_evidence.sh (S2 drafts).
+# The suite includes the S2 web e2e (Playwright Chromium, A10's approval UI against
+# the local fake IMAP test server).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 PHASE="$(bash "$(dirname "${BASH_SOURCE[0]}")/_phase.sh")"
@@ -16,10 +19,16 @@ fi
 .venv/bin/ruff check --no-cache src tests scripts/gen_fixtures.py scripts/fetch_model.py \
   scripts/verify_evidence.py scripts/gen_ship_rule.py scripts/gen_model_selection.py \
   scripts/gen_s0_summary.py scripts/gen_versions.py scripts/gen_s1_ship_rule.py \
-  scripts/gen_s1_selection.py scripts/gen_s1_summary.py
+  scripts/gen_s1_selection.py scripts/gen_s1_summary.py scripts/gen_s2_ship_rule.py \
+  scripts/gen_s2_selection.py scripts/gen_s2_summary.py scripts/gen_owner_samples.py
 .venv/bin/mypy --no-incremental --cache-dir="${TMPDIR:-/tmp}/inboxpilot-mypy-cache"
-EV="${INBOXPILOT_EVIDENCE_DIR:-docs/evidence/S1}"
+if [ -d /opt/data/home/.cache/ms-playwright ]; then
+  export PLAYWRIGHT_BROWSERS_PATH=/opt/data/home/.cache/ms-playwright
+fi
+EV="${INBOXPILOT_EVIDENCE_DIR:-docs/evidence/S2}"
 mkdir -p "$EV/junit"
+# two-pass junit bootstrap: stage first, promote only after green (never leave a
+# truncated JUnit behind for the evidence-integrity checks to read)
 .venv/bin/python -m pytest tests -m "fast or slow" \
   --junitxml="$EV/junit/host.staging.xml" -q
 mv "$EV/junit/host.staging.xml" "$EV/junit/host.xml"

@@ -49,10 +49,41 @@ def default_summary_engine(manifest: dict[str, Any]) -> str:
 
 
 def default_actions_engine(manifest: dict[str, Any]) -> str:
-    """The measured S1 decision for the actions role ('rules' until the SLM wins
-    its bar; set by scripts/gen_s1_ship_rule.py, never hand-edited)."""
+    """The measured S1 decision for the actions role ('rules' until the SLM
+    wins its bar; set by scripts/gen_s1_ship_rule.py, never hand-edited)."""
     engine = str(manifest.get("default_actions_engine") or "rules")
     return engine if engine in {"rules", "slm"} else "rules"
+
+
+def default_draft_engine(manifest: dict[str, Any]) -> str:
+    """The measured S2 decision for the draft role ('templates' until the SLM
+    wins its bar; set by scripts/gen_s2_ship_rule.py, never hand-edited)."""
+    engine = str(manifest.get("default_draft_engine") or "templates")
+    return engine if engine in {"templates", "slm"} else "templates"
+
+
+# D5: which languages the drafts may reply in (config/languages.yaml; the
+# enabled list is validated against the S5/A17 evals before a code is added).
+LANGUAGES_CONFIG = PROJECT_ROOT / "config" / "languages.yaml"
+
+
+def imap_settings() -> dict[str, object]:
+    """D3's IMAP path connection settings, env-vars only (G3: credentials live
+    in env vars or the OS keyring, never in git; tests use the local fake
+    server's synthetic pair). Fails closed with a visible error when the host
+    is not configured."""
+    host = os.environ.get("INBOXPILOT_IMAP_HOST", "").strip()
+    if not host:
+        raise RuntimeError("no mailbox is connected: INBOXPILOT_IMAP_HOST is not set "
+                           "(credentials live in env vars or the OS keyring, never in git)")
+    return {
+        "host": host,
+        "port": int(os.environ.get("INBOXPILOT_IMAP_PORT", "993")),
+        "user": os.environ.get("INBOXPILOT_IMAP_USER", ""),
+        "password": os.environ.get("INBOXPILOT_IMAP_PASSWORD", ""),
+        "ssl": os.environ.get("INBOXPILOT_IMAP_SSL", "1") not in ("0", "false", "no"),
+        "drafts_folder": os.environ.get("INBOXPILOT_DRAFTS_FOLDER", "Drafts"),
+    }
 
 
 def force_invalid_output() -> bool:

@@ -1,0 +1,10 @@
+# The Gmail API path's OAuth scopes (D3): gmail.readonly for reading, gmail.compose
+# for drafts - EXACTLY these two, nothing else (gmail.compose technically allows
+# sending, which is why the no-send audit also forbids every send-shaped call and
+# a seeded send call is caught in tests/unit/test_a09_no_send_audit.py).
+# The Gmail API path is OPTIONAL (the IMAP app-password path is the default) and
+# stays disabled until a later slice wires it; S2 ships IMAP APPEND-to-Drafts.
+enabled: false
+scopes:
+  - https://www.googleapis.com/auth/gmail.readonly
+  - https://www.googleapis.com/auth/gmail.compose

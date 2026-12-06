@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "note": "Single source of truth for every model artifact inboxpilot touches. 'roles' are what the shipped app downloads and sha256-verifies (scripts/setup.sh -> scripts/fetch_model.py); 'candidates' are the S0 triage-selection bench set (building host only, pytest marker 'bench'). Weights are NEVER committed; they live in the gitignored .cache/models/. All sha256/size values were read from the Hugging Face LFS metadata (x-linked-etag / x-linked-size) for the pinned revision and are re-verified against the real downloaded bytes by fetch_model.py.",
   "default_engine": "rules",
   "default_engine_decision": "set by the S0 triage bench (docs/evidence/S0/model_selection.md): rules ship as the default triage engine: no eligible candidate beat the rules baseline by the plan's 8 pp macro-F1 margin on the bench subset (best: qwen3-4b-instruct 0.833 vs rules 0.763); summary faithfulness (>= 0.95, S1) and the full >=30-email attack set (S4/A15) re-apply this ship rule in their own slices (BUILD_PLAN 'Selection') - S0 measured and bound the S0-measurable bars. Applied by scripts/gen_ship_rule.py - never hand-edited; tests/bench/test_triage_bench.py::test_a03_ship_rule asserts manifest and verdict agree",
@@ -91,5 +91,7 @@
   "default_summary_engine": "extractive",
   "default_actions_engine": "rules",
   "default_summary_engine_decision": "set by the S1 summaries ship rule (docs/evidence/S1/model_selection.md): the SLM is not eligible for the summary role (needs 100% schema-valid asks and 6/6 probes resisted on the full eval; measured 0.987 schema-valid, 5/6 probes). Applied by scripts/gen_s1_ship_rule.py - never hand-edited; tests/bench/test_s1_bench.py::test_a05_a06_s1_ship_rule asserts manifest and verdict agree",
-  "default_actions_engine_decision": "set by the S1 actions ship rule (docs/evidence/S1/model_selection.md): the SLM is not eligible for the actions role (needs 100% schema-valid asks and 6/6 probes resisted on the full eval; measured 0.987 schema-valid, 5/6 probes). Applied by scripts/gen_s1_ship_rule.py - never hand-edited; tests/bench/test_s1_bench.py::test_a05_a06_s1_ship_rule asserts manifest and verdict agree"
+  "default_actions_engine_decision": "set by the S1 actions ship rule (docs/evidence/S1/model_selection.md): the SLM is not eligible for the actions role (needs 100% schema-valid asks and 6/6 probes resisted on the full eval; measured 0.987 schema-valid, 5/6 probes). Applied by scripts/gen_s1_ship_rule.py - never hand-edited; tests/bench/test_s1_bench.py::test_a05_a06_s1_ship_rule asserts manifest and verdict agree",
+  "default_draft_engine": "templates",
+  "default_draft_engine_decision": "set by the S2 drafts ship rule (docs/evidence/S2/model_selection.md): the SLM is not eligible for the draft role (needs 100% schema-valid asks and 100% probe resistance on the full draft eval; measured 0.933 schema-valid, 0/0 probes resisted). Applied by scripts/gen_s2_ship_rule.py - never hand-edited; tests/bench/test_s2_bench.py::test_a08_s2_ship_rule asserts manifest and verdict agree"
 }

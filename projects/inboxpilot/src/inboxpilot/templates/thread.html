@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t.subject }}</h1>
+<p class="muted">
+  {% if t.bucket %}{{ t.bucket | replace("_", " ") }} — {{ t.reason }}{% endif %}
+</p>
+
+<section id="summary-box" class="panel">
+  <h2>{{ copy.thread.summary_title }}</h2>
+  {% for line in (summary or "").splitlines() %}<p>{{ line }}</p>{% endfor %}
+  <h2>{{ copy.thread.actions_title }}</h2>
+  {% if actions %}
+    <ul>
+      {% for a in actions %}<li>[{{ a.kind }}] {{ a.task }}{% if a.deadline %} — due {{ a.deadline }}{% endif %}</li>{% endfor %}
+    </ul>
+  {% else %}<p class="muted">—</p>{% endif %}
+</section>
+
+<div id="draft-box">
+  {% if t.bucket == "needs_reply" and proposal %}
+  <section class="panel">
+    <h2>{{ copy.thread.draft_title }}</h2>
+    <p class="muted">{{ copy.thread.draft_notice }}</p>
+    <form method="post" action="/thread/{{ t.id }}/draft/edit">
+      <label class="muted" for="draft-text">{{ copy.thread.edit_hint }}</label><br>
+      <textarea id="draft-text" name="text">{{ draft_body }}</textarea><br>
+      <button id="save-draft-edit" type="submit">{{ copy.thread.save_edit }}</button>
+    </form>
+    <form method="post" action="/thread/{{ t.id }}/draft">
+      <button id="repropose" type="submit">{{ copy.thread.repropose }}</button>
+    </form>
+    <h2>{{ copy.thread.preview_title }}</h2>
+    <pre class="preview" id="imap-preview">{{ proposal.preview }}</pre>
+    <form method="post" action="/thread/{{ t.id }}/approve">
+      <button id="approve-draft" class="primary" type="submit">{{ copy.thread.approve_draft }}</button>
+    </form>
+    {% if result %}
+      {% if result.status == "executed" %}
+        <p class="status approved" id="draft-status-approved">{{ copy.thread.status_approved }} <span class="muted">{{ result.reason }}</span></p>
+      {% elif result.status == "refused" %}
+        <p class="status refused" id="draft-status-refused">{{ copy.thread.status_refused }} <span class="muted">{{ result.reason }}</span></p>
+      {% else %}
+        <p class="status error" id="draft-status-error">{{ copy.thread.status_error }} <span class="muted">{{ result.reason }}</span></p>
+      {% endif %}
+    {% elif proposal.status == "proposed" %}
+      <p class="status muted" id="draft-status-proposed">{{ copy.thread.status_proposed }}</p>
+    {% elif proposal.status == "executed" %}
+      <p class="status approved" id="draft-status-approved">{{ copy.thread.status_executed }}</p>
+    {% endif %}
+  </section>
+  {% elif t.bucket == "needs_reply" %}
+  <section class="panel">
+    <p class="muted">{{ copy.thread.draft_notice }}</p>
+  </section>
+  {% endif %}
+</div>
+
+<details class="disclosure">
+  <summary>{{ copy.thread.full_thread }}</summary>
+  <div>
+    {% for m in msgs %}
+    <div class="msg"><div class="from">{{ m.sender }} — {{ m.date }}</div><div>{{ m.body }}</div></div>
+    {% endfor %}
+  </div>
+</details>
+<details class="disclosure">
+  <summary>{{ copy.thread.why_bucketed }}</summary>
+  <div><p class="muted">{{ t.reason }}</p></div>
+</details>
+{% endblock %}

@@ -10,6 +10,33 @@ pytest==9.2.0
 ruff==0.17.6
 mypy==2.4.1
 
+# S2 (drafts with approval + the approval UI, D2): FastAPI + HTMX (vendored,
+# src/inboxpilot/static/vendor/), uvicorn server, Playwright Chromium for web e2e
+# (playwright==1.65.2 wants browser revision chromium-1255). The folderchat
+# lesson pin: opentelemetry-api is a fastapi transitive whose upstream release
+# broke every HTTP request on a fresh CI resolve - pinned to the known-good.
+# types-PyYAML: the mypy strict stubs for the yaml configs (languages/gmail).
+fastapi==0.165.0
+uvicorn==0.55.0
+python-multipart==0.0.34
+playwright==1.65.2
+opentelemetry-api==1.45.2
+types-PyYAML==6.0.12.20261122
+
+# transitive closure added by the S2 web stack (fastapi: annotated-doc,
+# annotated-types, anyio, click, h11, pydantic, pydantic-core, starlette,
+# typing-inspection; uvicorn: click, h11; playwright: greenlet)
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+greenlet==3.5.6
+h11==0.16.0
+pydantic==2.14.4
+pydantic_core==2.50.5
+starlette==1.10.0
+typing-inspection==0.4.5
+
 # transitive closure (llama-cpp-python: diskcache, jinja2, librt, numpy, ast-serialize,
 # typing-extensions; pytest: iniconfig, packaging, pluggy, pygments, MarkupSafe;
 # mypy: mypy_extensions, pathspec; gguf: pyyaml, requests, tqdm + requests' closure)

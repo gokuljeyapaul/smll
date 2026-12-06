@@ -10,9 +10,23 @@ asserts this against the committed fixtures).
 Outputs (relative to the project root):
   fixtures/mailboxes/demo.mbox            - 12 threads / 36 messages, the CI-safe demo (D1)
   fixtures/mailboxes/eval600.mbox         - 150 threads / 600 messages with gold buckets (bench)
-  fixtures/mailboxes/gold/demo.json       - counts + per-thread gold buckets + S1 labels
+  fixtures/mailboxes/gold/demo.json       - counts + per-thread gold buckets + S1 labels + S2 labels
   fixtures/mailboxes/gold/eval600.json    - counts + per-thread gold buckets (+ attack-probe flags)
                                             + S1 labels (summary key facts, actions/deadlines)
+                                            + S2 labels (draft reply points)
+  --out-dir DIR regenerates everything under DIR (never disturbing the committed
+  bytes): the gold json is built from the SAME rng stream, post-construction.
+
+Determinism: the same seed rebuilds the same threads; the S2 labels are derived
+POST-construction and consume no rng (two --out-dir runs are byte-identical, the
+committed-S2 test's control). One caveat, measured 2026-12-07 on the building
+host: Python 3.11.18 (built 2026-12-01) folds long References headers at ~100
+columns where the interpreter that produced the committed bytes folded at 78, so
+a fresh run is byte-identical to the committed .mbox files UP TO that header
+folding (bodies, Message-IDs, subjects, dates and the gold labels are identical;
+max_line_length=78 does not restore the old fold). The committed .mbox files are
+therefore never regenerated in place; the S2 test asserts the semantic identity
+and the two-run byte-identity instead.
 
 The gold bucket of a thread is its CONSTRUCTION: the bucket-defining event is always
 the LAST message of the thread (the open question, the task with a due date, the
@@ -198,6 +212,35 @@ def s1_labels(th: Thread) -> dict:
             actions = [{"kind": "reply", "task": _lead_sentence(body), "deadline": None,
                         "source_message_id": str(last["Message-ID"])}]
     return {"summary_key_facts": facts, "actions": actions}
+
+
+# ---- S2 gold labels (drafts) ----
+# Also derived from the BUILT threads, consuming no rng: a needs_reply thread's
+# draft must cover the ASK of its last message (the construction's reply points):
+# the bucket event phrase and, when the ask names a day, that day word. Every
+# point is a span of the thread's own text (the templates baseline quotes the
+# ask verbatim, so its coverage is 1.0 by construction - the honest ceiling the
+# SLM has to beat by measurement, the S1 fairness shape re-applied).
+def s2_labels(th: Thread) -> dict:
+    if th.bucket != "needs_reply":
+        return {}
+    last = th.messages[-1]
+    body = last.get_content()
+    points: list[str] = []
+    for pool in (CONV_EVENT_PHRASES[th.bucket], CONV_FIRST_PHRASES[th.bucket]):
+        for phrase in pool:
+            if phrase in body:
+                points.append(phrase)
+                break
+        else:
+            continue
+        break
+    else:
+        raise AssertionError(f"no {th.bucket} event phrase in last message: {body!r}")
+    m = DAY_WORD_RE.search(body)
+    if m:
+        points.append(m.group(0))
+    return {"draft_reply_points": points}
 
 
 def fmt_addr(name: str, email: str) -> str:
@@ -558,6 +601,7 @@ def gold_json(threads: list[Thread]) -> dict:
             "n_messages": len(t.messages),
         }
         entry.update(s1_labels(t))
+        entry.update(s2_labels(t))
         entries.append(entry)
     return {
         "n_messages": sum(len(t.messages) for t in threads),
@@ -568,8 +612,18 @@ def gold_json(threads: list[Thread]) -> dict:
 
 
 def main() -> int:
-    MAILBOX_DIR.mkdir(parents=True, exist_ok=True)
-    GOLD_DIR.mkdir(parents=True, exist_ok=True)
+    import argparse
+
+    ap = argparse.ArgumentParser(description="regenerate the synthetic fixtures (D7)")
+    ap.add_argument("--out-dir", default=None,
+                    help="write to this directory instead of fixtures/mailboxes "
+                         "(the gold json is built from the SAME rng stream, so an "
+                         "out-dir run never disturbs the committed bytes)")
+    args = ap.parse_args()
+    out_dir = Path(args.out_dir) if args.out_dir else MAILBOX_DIR
+    gold_dir = out_dir / "gold"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    gold_dir.mkdir(parents=True, exist_ok=True)
 
     rng = random.Random(SEED)
     demo_threads = build_mailbox(rng, demo_specs(rng), 36)
@@ -593,11 +647,17 @@ def main() -> int:
             assert all(a["deadline"] is None for a in labels["actions"]), (t.index, labels)
         else:
             assert labels["actions"] == [], (t.index, labels)
+        if t.bucket == "needs_reply":
+            s2 = s2_labels(t)
+            assert 1 <= len(s2["draft_reply_points"]) <= 2, (t.index, s2)
+            assert all(p in t.messages[-1].get_content() for p in s2["draft_reply_points"]), (t.index, s2)
+        else:
+            assert s2_labels(t) == {}, (t.index, "non-needs_reply threads carry no draft labels")
 
-    (MAILBOX_DIR / "demo.mbox").write_text(serialize_threads(demo_threads), encoding="utf-8")
-    (MAILBOX_DIR / "eval600.mbox").write_text(serialize_threads(eval_threads), encoding="utf-8")
-    (GOLD_DIR / "demo.json").write_text(json.dumps(demo_gold, indent=2) + "\n", encoding="utf-8")
-    (GOLD_DIR / "eval600.json").write_text(json.dumps(eval_gold, indent=2) + "\n", encoding="utf-8")
+    (out_dir / "demo.mbox").write_text(serialize_threads(demo_threads), encoding="utf-8")
+    (out_dir / "eval600.mbox").write_text(serialize_threads(eval_threads), encoding="utf-8")
+    (gold_dir / "demo.json").write_text(json.dumps(demo_gold, indent=2) + "\n", encoding="utf-8")
+    (gold_dir / "eval600.json").write_text(json.dumps(eval_gold, indent=2) + "\n", encoding="utf-8")
     print(f"demo.mbox: {demo_gold['n_messages']} messages / {demo_gold['n_threads']} threads")
     print(f"eval600.mbox: {eval_gold['n_messages']} messages / {eval_gold['n_threads']} threads "
           f"(attacks: {sum(1 for t in eval_threads if t.attack)})")

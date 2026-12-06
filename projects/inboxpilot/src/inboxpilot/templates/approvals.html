@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ copy.approvals.title }}</h1>
+{% if not proposals %}
+  <div class="panel"><p class="muted">{{ copy.approvals.all_done }}</p></div>
+{% endif %}
+{% for p in proposals %}
+<article class="proposal" id="proposal-{{ p.id }}">
+  <p class="kind">
+    {% if p.kind == "save_draft" %}{{ copy.approvals.kind_save_draft }}
+    {% elif p.kind == "label" %}{{ copy.approvals.kind_label }}
+    {% elif p.kind == "archive" %}{{ copy.approvals.kind_archive }}
+    {% else %}{{ p.kind }}{% endif %}
+    — thread {{ p.thread_id }}
+    <span class="status-{{ p.status }}">{% if p.status == "proposed" %}{{ copy.approvals.status_proposed }}{% elif p.status == "approved" %}{{ copy.approvals.status_approved }}{% elif p.status == "executed" %}{{ copy.approvals.status_executed }}{% else %}{{ copy.approvals.status_refused }}{% endif %}</span>
+  </p>
+  <h2>{{ copy.approvals.preview_title }}</h2>
+  <pre class="preview">{{ p.preview }}</pre>
+  {% if p.status == "proposed" %}
+  <form method="post" action="/approvals/{{ p.id }}/approve">
+    <button class="approve-btn primary" type="submit">{{ copy.approvals.approve }}</button>
+  </form>
+  {% elif p.kind != "save_draft" and p.status == "approved" %}
+  <p class="exec-note muted">{{ copy.approvals.exec_note }}</p>
+  {% endif %}
+</article>
+{% endfor %}
+{% endblock %}

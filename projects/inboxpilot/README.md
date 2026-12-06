@@ -18,13 +18,14 @@ A local email assistant that fetches mail over IMAP/Gmail/.mbox and uses a small
 ## Commands
 
 ```bash
-bash scripts/setup.sh                          # venv (Python 3.11) + pinned deps + pinned model (sha256-verified)
+bash scripts/setup.sh                          # venv (Python 3.11) + pinned deps + pinned model (sha256-verified) + Playwright Chromium
 bash scripts/preflight.sh build                # prerequisite check
-bash scripts/test.sh                           # ruff + mypy + pytest fast/slow (JUnit to docs/evidence/S1/junit/)
+bash scripts/test.sh                           # ruff + mypy + pytest fast/slow (JUnit to docs/evidence/S2/junit/)
 bash scripts/demo.sh                           # the slice's observable result on fixtures
 bash scripts/verify.sh                        # plan lint + evidence integrity
 bash scripts/run_s0_final_evidence.sh          # S0 staged full evidence run (idempotent; bench on the building host)
 bash scripts/run_s1_final_evidence.sh          # S1 staged full evidence run (idempotent; bench on the building host)
+bash scripts/run_s2_final_evidence.sh          # S2 staged full evidence run (idempotent; bench on the building host)
 ```
 
 ## The S0 observable result
@@ -49,3 +50,18 @@ prints each thread's bucket (`needs_reply | action | waiting | fyi | newsletter 
 ```
 
 `thread <id>` shows the summary and extracted actions of one thread; relative deadlines ("by Thursday") resolve to absolute dates against the message's sent time and timezone; a bucket correction for a sender/topic pre-empts both triage engines, visibly. The engines are the ones the S1 bench measured ([`docs/evidence/S1/model_selection.md`](docs/evidence/S1/model_selection.md)) — invalid model output, a missing model or a timeout falls back to the extractive/rules baseline with a visible flag, never silently dropped.
+
+## The S2 observable result
+
+```bash
+.venv/bin/python -m inboxpilot import fixtures/mailboxes/demo.mbox
+.venv/bin/python -m inboxpilot triage
+.venv/bin/python -m inboxpilot draft              # propose draft replies for the needs-reply threads
+.venv/bin/python -m inboxpilot approvals          # every proposed action with its EXACT IMAP operation
+.venv/bin/python -m inboxpilot approve --all --dry-run   # the exact APPEND, touching nothing
+.venv/bin/python -m inboxpilot approve 1          # with INBOXPILOT_IMAP_* set: APPEND to the Drafts folder, once
+.venv/bin/python -m inboxpilot serve --port 8765  # the approval UI (edit the draft, approve, no send button)
+```
+
+`draft` proposes a reply for each thread the shipped triage labels needs-reply (the measured default engine, [`docs/evidence/S2/model_selection.md`](docs/evidence/S2/model_selection.md)); every mailbox effect is a proposed action ([D4](docs/BUILD_PLAN.md)): `approvals` shows the exact IMAP `APPEND` first, approving saves the draft to the Drafts folder via `IMAP APPEND` (the local fake IMAP test server in tests; no real credentials), executes exactly once, and a tampered payload is refused. There is no send code and no send button anywhere (A09's audit enforces it with seeded violations); label/archive proposals preview exactly and stay fail-closed until the S3/S4 mailbox executor. Invalid model output, a missing model or a timeout falls back to the templates baseline with a visible flag — never silently dropped.
+

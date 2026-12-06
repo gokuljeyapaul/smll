@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ copy.chrome.nav_inbox }}</h1>
+{% if empty %}
+  <div class="panel"><p><strong>{{ copy.states.empty.title }}</strong></p><p class="muted">{{ copy.states.empty.body }}</p></div>
+{% endif %}
+{% for bucket in order %}
+  {% set labels = {"needs_reply": copy.inbox.needs_reply, "action": copy.inbox.action,
+                   "waiting": copy.inbox.waiting, "fyi": copy.inbox.fyi,
+                   "newsletter": copy.inbox.newsletter, "promotion": copy.inbox.promotion} %}
+  <section class="bucket" id="{{ 'needs-reply-list' if bucket == 'needs_reply' else (bucket + '-list') }}">
+    <h2>{{ labels[bucket] }} <span class="muted">({{ counts[bucket] }})</span></h2>
+    <ul class="threads">
+      {% for t in groups[bucket] %}
+      <li><a class="thread-link" href="/thread/{{ t.id }}">
+        <span>{{ t.subject }}</span>
+        <span class="meta">{{ t.n_messages }} {% if t.n_messages == 1 %}message{% else %}messages{% endif %}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endfor %}
+{% endblock %}

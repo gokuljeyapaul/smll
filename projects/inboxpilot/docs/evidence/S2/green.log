@@ -1,0 +1,81 @@
+== lint: ruff + mypy (fresh caches) == 
+All checks passed!
+Success: no issues found in 37 source files
+ruff=0 mypy=0
+-- S2 bench candidate baseline: measuring (sequential, 4 threads) 19:25:11 loadavg=10.94 9.85 10.30
+s2-bench baseline: coverage=1.0 faithfulness=1.0 schema_valid=1.0 probes=0/0
+.
+1 passed in 2.53s
+-- S2 bench candidate qwen3-4b-instruct: measuring (sequential, 4 threads) 19:25:14 loadavg=10.94 9.85 10.30
+-- S2 bench candidate baseline: measuring (sequential, 4 threads) 19:28:57 loadavg=6.78 10.45 10.61
+s2-bench baseline: coverage=1.0 faithfulness=1.0 schema_valid=1.0 probes=0/0
+.
+1 passed in 2.37s
+-- S2 bench candidate qwen3-4b-instruct: measuring (sequential, 4 threads) 19:29:00 loadavg=6.78 10.45 10.61
+s2-bench qwen3-4b-instruct: coverage=0.75 faithfulness=0.3 schema_valid=0.9333 probes=0/0
+.
+1 passed in 658.12s (0:10:58)
+== apply the plan's ship rule to the measured S2 numbers (rewrites the manifest) ==
+gen_s2_ship_rule: drafts=templates
+gen_s2_ship_rule: templates ships as the default drafter: the SLM is not eligible for the draft role (needs 100% schema-valid asks and 100% probe resistance on the full draft eval; measured 0.933 schema-valid, 0/0 probes resisted)
+s2-ship-rule exit=0
+== S2 bench junit: ship rule + throughput consistency over the records ==
+..                                                                       [100%]
+2 passed, 2 deselected in 0.15s
+== pytest fast (no model inference; includes the A10 Playwright flows) ==
+........................................................................ [ 67%]
+..................................                                       [100%]
+106 passed, 26 deselected in 61.82s (0:01:01)
+fast exit=0
+== pytest slow (real pinned model, CI subset per D1) ==
+.........                                                                [100%]
+9 passed, 123 deselected in 1509.37s (0:25:09)
+slow exit=0
+== pytest fast+slow (the host JUnit for summary.json) ==
+-- S2 candidate baseline already measured (promoted junit + eval json) - skipped
+-- S2 candidate qwen3-4b-instruct already measured (promoted junit + eval json) - skipped
+== pytest fast+slow (the host JUnit for summary.json) ==
+........................................................................ [ 62%]
+...........................................                              [100%]
+115 passed, 17 deselected in 1283.83s (0:21:23)
+host exit=0
+== versions.json (dependency closure + model metadata from the GGUF bytes) ==
+gen_versions: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S2/versions.json
+== O02 owner samples (blind pairs, English + one Indian language) ==
+gen_owner_samples: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S2/owner/README.md (+ owner-key.md)
+  pair 'Quick question about the Harrow & Vale brand guide': slm_valid=True
+  pair 'Quick question about the Larkspur packaging': slm_valid=True
+  pair 'क्या आप अंतिम ऐसेट भेज सकते हैं?': slm_valid=True
+gen_owner_samples: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S2/owner/approval-screen.png
+== model_selection.md (the published S2 numbers) ==
+gen_s2_selection: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S2/model_selection.md
+== summary.json (digest-matched; requires the ledger flip first) ==
+gen_s2_summary: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S2/summary.json
+  A08: PASS
+  A09: PASS
+  A10: PASS
+  A11: PASS
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+FAIL: S2/A10: PASS needs a 'web' platform reference
+verify exits: plan_lint=0 verify_evidence=1
+........................................................................ [ 62%]
+...........................................                              [100%]
+115 passed, 17 deselected in 1806.96s (0:30:06)
+host exit=0
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+FAIL: S2/A10: PASS needs a 'web' platform reference
+verify exits: plan_lint=0 verify_evidence=1
+-- S2 candidate baseline already measured (promoted junit + eval json) - skipped
+-- S2 candidate qwen3-4b-instruct already measured (promoted junit + eval json) - skipped
+== summary.json (digest-matched; requires the ledger flip first) ==
+gen_s2_summary: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S2/summary.json
+  A08: PASS
+  A09: PASS
+  A10: PASS
+  A11: PASS
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: S2)
+verify exits: plan_lint=0 verify_evidence=0

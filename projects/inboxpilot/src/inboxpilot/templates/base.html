@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ copy.chrome.brand }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/base.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">{{ copy.chrome.skip }}</a>
+  <header class="top">
+    <a class="brand" href="/">{{ copy.chrome.brand }}</a>
+    <nav class="main" aria-label="primary">
+      <a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>{{ copy.chrome.nav_inbox }}</a>
+      <a href="/approvals" {% if request.url.path == "/approvals" %}aria-current="page"{% endif %}>{{ copy.chrome.nav_approvals }}</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer>{{ copy.chrome.footer }}</footer>
+</body>
+</html>

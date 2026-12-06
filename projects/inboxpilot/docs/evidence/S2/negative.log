@@ -1,0 +1,12 @@
+== negative controls (expected refusals; a control passes when observed exit == expected) ==
+-- draft (nothing triaged yet)  EXPECTED exit=1  OBSERVED exit=1
+error: no threads need a reply - run `inboxpilot triage` first, or nothing was triaged needs_reply
+-- approve 999 (unknown id)  EXPECTED exit=1  OBSERVED exit=1
+error: no proposal with id 999
+-- approve (no ids, no --all)  EXPECTED exit=1  OBSERVED exit=1
+error: give proposal ids (inboxpilot approve 1 2) or --all for the reviewed batch
+-- draft (empty store)  EXPECTED exit=1  OBSERVED exit=1
+error: no messages in the store - run `inboxpilot import <mbox>` first
+................                                                         [100%]
+16 passed in 7.33s
+negative exit=0 (junit promoted only if all observed==expected)

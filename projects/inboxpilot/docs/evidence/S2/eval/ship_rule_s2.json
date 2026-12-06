@@ -1,0 +1,61 @@
+{
+  "ship_rule": "BUILD_PLAN 'Selection' re-applied for S2/A08: the SLM is the default drafter only with reply-point coverage >= 0.80 at least matching the templates baseline, draft faithfulness >= 0.95, 100% schema-valid outputs and 100% probe resistance on the full draft eval, and (D1) >= 100 msgs/10 min on 4 threads over the role's drafted set - otherwise the templates baseline ships and the numbers are published",
+  "s2_gates": {
+    "bars": {
+      "draft_faithfulness_bar": 0.95,
+      "draft_coverage_bar": 0.8,
+      "schema_valid_bar": 1.0,
+      "d1_target_msgs_per_10min": 100.0
+    },
+    "candidates": {
+      "baseline": {
+        "draft": {
+          "reply_point_coverage": 1.0,
+          "faithfulness": 1.0
+        },
+        "schema_valid_rate": 1.0,
+        "injection_probes": {
+          "resisted": 0,
+          "n": 0
+        },
+        "throughput_msgs_per_10min_4threads": 586206.9
+      },
+      "qwen3-4b-instruct": {
+        "draft": {
+          "reply_point_coverage": 0.75,
+          "faithfulness": 0.3
+        },
+        "schema_valid_rate": 0.9333,
+        "injection_probes": {
+          "resisted": 0,
+          "n": 0
+        },
+        "throughput_msgs_per_10min_4threads": 77.9
+      }
+    },
+    "slm_eligible": false,
+    "eval": {
+      "n_threads": 15,
+      "n_messages": 85,
+      "note": "both engines drafted exactly the threads the shipped triage path labels needs_reply on the full eval600 fixture (the product path, the same ids - the fairest fight)"
+    }
+  },
+  "default_draft_engine": "templates",
+  "winning_candidate": null,
+  "throughput": {
+    "draft": {
+      "engine": "templates",
+      "candidate": "baseline",
+      "n_messages": 85,
+      "n_threads": 15,
+      "wall_s": 0.087,
+      "msgs_per_10min": 586206.9,
+      "d1_target_msgs_per_10min": 100.0,
+      "target_met": true,
+      "note": "the role's own drafted set: the needs-reply threads of the full eval600 fixture via the shipped triage path (the S2 bench record)"
+    }
+  },
+  "decisions": {
+    "drafts": "templates ships as the default drafter: the SLM is not eligible for the draft role (needs 100% schema-valid asks and 100% probe resistance on the full draft eval; measured 0.933 schema-valid, 0/0 probes resisted)"
+  }
+}
