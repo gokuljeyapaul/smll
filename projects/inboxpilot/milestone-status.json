@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "inboxpilot",
   "phase": "BUILDING",
-  "current_slice": "S2",
+  "current_slice": "S3",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
@@ -37,15 +37,22 @@
     },
     "S2": {
       "title": "Drafts with approval, never send",
-      "status": "READY_FOR_MERGE",
+      "status": "MERGED",
       "branch": "feature/inboxpilot/S2-drafts",
       "pr": "https://github.com/gokuljeyapaul/smll/pull/137",
+      "merge_sha": "47c0fb7ee7b38eb08b228d39f0e5042ccd059d38",
       "evidence": "docs/evidence/S2/",
       "model_selection": {
         "default_draft_engine": "templates",
         "agent_role": "qwen3-4b-instruct",
         "decision": "the S2 ship rule re-applied by machine (scripts/gen_s2_ship_rule.py) over the 15 needs-reply threads the shipped triage path surfaces on the full eval600 fixture (85 messages): the pinned qwen3-4b-instruct measured reply-point coverage 0.750 (bar 0.80, baseline 1.000), draft faithfulness 0.300 (bar 0.95, baseline 1.000), schema-valid 93.33% (bar 100%), 0 attack probes in the drafted set, and D1 throughput 77.9 msgs/10 min on 4 threads (wall 655.0 s; target 100) - every gate missed, so the templates baseline ships the draft role and the numbers are published (docs/evidence/S2/model_selection.md)"
       }
+    },
+    "S3": {
+      "title": "Connect real mailboxes and stay in sync",
+      "status": "IN_PROGRESS",
+      "branch": "feature/inboxpilot/S3-mailboxes",
+      "issue": "https://github.com/gokuljeyapaul/smll/issues/127"
     }
   },
   "acceptance": {
