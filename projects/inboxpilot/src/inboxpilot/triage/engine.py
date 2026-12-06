@@ -12,7 +12,7 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Protocol, cast
 
 from inboxpilot.config import (
     DEFAULT_TIMEOUT_PER_THREAD_S,
@@ -50,12 +50,21 @@ class TriageReport:
     global_flag: str = ""
 
 
-def _timed_ask(model: object, msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
+class EngineModel(Protocol):
+    """Anything that can answer triage asks with a raw completion string.
+
+    load() is optional (a pre-loaded model is asked directly; a missing/failing
+    load degrades to rules with a visible flag). The real implementation is
+    TriageModel; tests may pass stubs for the pure-logic fallback paths."""
+    def ask(self, messages: Sequence[ParsedMessage] | Sequence[MessageRow],
+            owner_addr: str) -> str: ...
+
+
+def _timed_ask(model: EngineModel, msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
                owner_addr: str, timeout_s: float) -> tuple[str | None, str]:
     """Ask the model with a wall-clock timeout. Returns (raw_output | None, error_flag)."""
-    ask = model.ask  # every engine model answers ask(messages, owner_addr)
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-        fut = pool.submit(ask, msgs, owner_addr)
+        fut = pool.submit(model.ask, msgs, owner_addr)
         try:
             return fut.result(timeout=timeout_s), ""
         except concurrent.futures.TimeoutError:
@@ -68,7 +77,7 @@ def _timed_ask(model: object, msgs: Sequence[ParsedMessage] | Sequence[MessageRo
 
 def triage_thread(store: Store, thread_row: ThreadRow,
                   msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
-                  engine: str, model: object | None = None,
+                  engine: str, model: EngineModel | None = None,
                   owner_addr: str = OWNER_ADDR,
                   timeout_per_thread: float | None = None) -> dict[str, object]:
     """Triage ONE thread with the named engine and persist the result.
@@ -103,7 +112,7 @@ def triage_thread(store: Store, thread_row: ThreadRow,
             "latency_s": round(latency, 3), "raw_output": raw or ""}
 
 
-def triage_db(db_path: Path | str, engine: str = "default", model: object | None = None,
+def triage_db(db_path: Path | str, engine: str = "default", model: EngineModel | None = None,
               limit: int | None = None, owner_addr: str = OWNER_ADDR,
               timeout_per_thread: float | None = None,
               manifest: dict[str, Any] | None = None) -> TriageReport:
