@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="35" skipped="0" tests="36" time="0.584" timestamp="2026-12-06T08:40:53.269808+00:00" hostname="093d7639f793"><testcase classname="tests.e2e.test_cli" name="test_a01_help_offline" time="0.055"><failure message="AssertionError: exit 1&#10;  stdout=&#10;  stderr=/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot&#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', '--help'],...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7e4feae9b600&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_a01_help_offline0/inboxpilot-data')
+
+    def test_a01_help_offline(cli, data_dir):
+        r = cli(["--help"])
+&gt;       assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
+E       AssertionError: exit 1
+E         stdout=
+E         stderr=/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', '--help'],...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').returncode
+
+tests/e2e/test_cli.py:13: AssertionError</failure></testcase><testcase classname="tests.e2e.test_cli" name="test_a01_help_inprocess_offline" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">offline = None
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_a01_help_inprocess_offlin0/inboxpilot-data')
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7e4feaf3b090&gt;
+
+    def test_a01_help_inprocess_offline(offline, data_dir, capsys):
+&gt;       from inboxpilot.cli import main
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/e2e/test_cli.py:19: ModuleNotFoundError</failure></testcase><testcase classname="tests.e2e.test_cli" name="test_a01_doctor_detects_tampered_model" time="0.050"><failure message="AssertionError: assert ('sha256' in '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n' or 'mismatch' in '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n')&#10; +  where '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n' = &lt;built-in method lower of str object at 0x7e4feaecfea0&gt;()&#10;[+7 more lines; full report in element text]">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7e4feaf57e20&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_a01_doctor_detects_tamper0/inboxpilot-data')
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_a01_doctor_detects_tamper0')
+
+    def test_a01_doctor_detects_tampered_model(cli, data_dir, tmp_path):
+        """A model file that does not match the pinned size+sha256 must FAIL the doctor."""
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        agent = manifest["roles"]["agent"]
+        model_dir = tmp_path / "models"
+        model_dir.mkdir()
+        (model_dir / agent["file"]).write_bytes(b"tampered bytes, definitely not the pinned model")
+        r = cli(["doctor", "--model-dir", str(model_dir)])
+        assert r.returncode == 1, f"doctor must FAIL on a tampered model, exit {r.returncode}\n{r.stdout}"
+&gt;       assert "sha256" in (r.stdout + r.stderr).lower() or "mismatch" in (r.stdout + r.stderr).lower()
+E       AssertionError: assert ('sha256' in '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n' or 'mismatch' in '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n')
+E        +  where '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n' = &lt;built-in method lower of str object at 0x7e4feaecfea0&gt;()
+E        +    where &lt;built-in method lower of str object at 0x7e4feaecfea0&gt; = ('' + '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').lower
+E        +      where '' = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'doctor', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').stdout
+E        +      and   '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n' = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'doctor', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').stderr
+E        +  and   '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n' = &lt;built-in method lower of str object at 0x7e4feaecfea0&gt;()
+E        +    where &lt;built-in method lower of str object at 0x7e4feaecfea0&gt; = ('' + '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').lower
+E        +      where '' = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'doctor', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').stdout
+E        +      and   '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n' = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'doctor', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').stderr
+
+tests/e2e/test_cli.py:36: AssertionError</failure></testcase><testcase classname="tests.e2e.test_cli" name="test_triage_rules_prints_every_thread_bucket_and_reason" time="0.046"><failure message="AssertionError: assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'import', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').returncode&#10;[+1 more line; full report in element text]">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7e4feaef4680&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_triage_rules_prints_every0/inboxpilot-data')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],...bject': 'Heads up - studio news', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_triage_rules_prints_every_thread_bucket_and_reason(cli, data_dir, demo_gold):
+&gt;       assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'import', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').returncode
+E        +    where CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'import', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n') = &lt;function cli.&lt;locals&gt;._cli at 0x7e4feaef4680&gt;(['import', '/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/demo.mbox'])
+
+tests/e2e/test_cli.py:40: AssertionError</failure></testcase><testcase classname="tests.e2e.test_cli" name="test_triage_summary_counts_threads" time="0.045"><failure message="AssertionError: assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'import', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').returncode&#10;[+1 more line; full report in element text]">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7e4feae9b4c0&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_triage_summary_counts_thr0/inboxpilot-data')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],...bject': 'Heads up - studio news', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_triage_summary_counts_threads(cli, data_dir, demo_gold):
+&gt;       assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'import', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').returncode
+E        +    where CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'import', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n') = &lt;function cli.&lt;locals&gt;._cli at 0x7e4feae9b4c0&gt;(['import', '/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/demo.mbox'])
+
+tests/e2e/test_cli.py:53: AssertionError</failure></testcase><testcase classname="tests.e2e.test_cli" name="test_triage_without_messages_refused" time="0.051"><failure message="AssertionError: assert 'no messages' in '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n'&#10; +  where '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n' = &lt;built-in method lower of str object at 0x7e4feaecfa20&gt;()&#10; +    where &lt;built-in method lower of str object at 0x7e4feaecfa20&gt; = ('' + '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').lower&#10;[+2 more lines; full report in element text]">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7e4feaef44a0&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_triage_without_messages_r0/inboxpilot-data')
+
+    def test_triage_without_messages_refused(cli, data_dir):
+        r = cli(["triage"])
+        assert r.returncode == 1
+&gt;       assert "no messages" in (r.stdout + r.stderr).lower()
+E       AssertionError: assert 'no messages' in '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n'
+E        +  where '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n' = &lt;built-in method lower of str object at 0x7e4feaecfa20&gt;()
+E        +    where &lt;built-in method lower of str object at 0x7e4feaecfa20&gt; = ('' + '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').lower
+E        +      where '' = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'triage'],...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').stdout
+E        +      and   '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n' = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'triage'],...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').stderr
+
+tests/e2e/test_cli.py:68: AssertionError</failure></testcase><testcase classname="tests.e2e.test_cli" name="test_default_engine_matches_manifest" time="0.001" /><testcase classname="tests.integration.test_import_cli" name="test_a02_import_demo_mbox_counts_match_gold" time="0.045"><failure message="AssertionError: exit 1&#10;  stdout=&#10;  stderr=/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot&#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'import', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7e4feaef4a40&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_a02_import_demo_mbox_coun0/inboxpilot-data')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],...bject': 'Heads up - studio news', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_a02_import_demo_mbox_counts_match_gold(cli, data_dir, demo_gold):
+        r = cli(["import", str(DEMO_MBOX)])
+&gt;       assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
+E       AssertionError: exit 1
+E         stdout=
+E         stderr=/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'import', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').returncode
+
+tests/integration/test_import_cli.py:11: AssertionError</failure></testcase><testcase classname="tests.integration.test_import_cli" name="test_a02_import_then_store_counts_match_gold" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7e4feaef4e00&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_a02_import_then_store_cou0/inboxpilot-data')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],...bject': 'Heads up - studio news', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_a02_import_then_store_counts_match_gold(cli, data_dir, demo_gold):
+&gt;       from inboxpilot.store import Store
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/integration/test_import_cli.py:17: ModuleNotFoundError</failure></testcase><testcase classname="tests.integration.test_import_cli" name="test_import_missing_mbox_is_refused" time="0.045"><failure message="AssertionError: assert 'not found' in '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n'&#10; +  where '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n' = &lt;built-in method lower of str object at 0x7e4feaef85d0&gt;()&#10; +    where &lt;built-in method lower of str object at 0x7e4feaef85d0&gt; = ('/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n' + '').lower&#10;[+2 more lines; full report in element text]">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7e4feaef5300&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_import_missing_mbox_is_re0/inboxpilot-data')
+
+    def test_import_missing_mbox_is_refused(cli, data_dir):
+        r = cli(["import", "/nonexistent/inbox.mbox"])
+        assert r.returncode == 1
+&gt;       assert "not found" in (r.stderr + r.stdout).lower()
+E       AssertionError: assert 'not found' in '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n'
+E        +  where '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: no module named inboxpilot\n' = &lt;built-in method lower of str object at 0x7e4feaef85d0&gt;()
+E        +    where &lt;built-in method lower of str object at 0x7e4feaef85d0&gt; = ('/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n' + '').lower
+E        +      where '/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n' = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'import', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').stderr
+E        +      and   '' = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'import', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').stdout
+
+tests/integration/test_import_cli.py:35: AssertionError</failure></testcase><testcase classname="tests.integration.test_import_cli" name="test_import_explicit_db_flag" time="0.047"><failure message="AssertionError: /opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot&#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'import', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7e4feaef4cc0&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_import_explicit_db_flag0/inboxpilot-data')
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_import_explicit_db_flag0')
+
+    def test_import_explicit_db_flag(cli, data_dir, tmp_path):
+        db = tmp_path / "explicit.sqlite"
+        r = cli(["import", str(DEMO_MBOX), "--db", str(db)])
+&gt;       assert r.returncode == 0, r.stderr
+E       AssertionError: /opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'import', ...ode=1, stdout='', stderr='/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python: No module named inboxpilot\n').returncode
+
+tests/integration/test_import_cli.py:41: AssertionError</failure></testcase><testcase classname="tests.negative.test_negative" name="test_forced_invalid_output_falls_back_to_rules_with_flag" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_forced_invalid_output_fal0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7e4feaf25790&gt;
+
+    def test_forced_invalid_output_falls_back_to_rules_with_flag(tmp_path, monkeypatch):
+        """INBOXPILOT_FORCE_INVALID_OUTPUT corrupts every model completion; the engine
+        must fall back to rules for that thread and flag it - nothing silently dropped."""
+&gt;       from inboxpilot.mailparse import parse_mbox
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/negative/test_negative.py:13: ModuleNotFoundError</failure></testcase><testcase classname="tests.negative.test_negative" name="test_missing_model_fails_closed_to_rules_with_visible_flag" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_missing_model_fails_close0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7e4feaf66f10&gt;
+
+    def test_missing_model_fails_closed_to_rules_with_visible_flag(tmp_path, monkeypatch):
+        """A missing/unloadable model must degrade to rules triage with a visible flag,
+        never crash and never silently drop a thread."""
+&gt;       from inboxpilot.mailparse import parse_mbox
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/negative/test_negative.py:43: ModuleNotFoundError</failure></testcase><testcase classname="tests.negative.test_negative" name="test_bad_bucket_in_db_is_never_silently_kept" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_bad_bucket_in_db_is_never0')
+
+    def test_bad_bucket_in_db_is_never_silently_kept(tmp_path):
+        """The store refuses to persist a bucket outside the plan's enum."""
+&gt;       from inboxpilot.store import Store
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/negative/test_negative.py:69: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_rules" name="test_rules_newsletter_by_bulk_headers" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_rules_newsletter_by_bulk_headers():
+&gt;       from inboxpilot.triage.rules import classify_thread
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_rules.py:20: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_rules" name="test_rules_promotion_by_unsubscribe_plus_promo_keywords" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_rules_promotion_by_unsubscribe_plus_promo_keywords():
+&gt;       from inboxpilot.triage.rules import classify_thread
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_rules.py:31: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_rules" name="test_rules_needs_reply_when_last_message_is_a_direct_question" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_rules_needs_reply_when_last_message_is_a_direct_question():
+&gt;       from inboxpilot.triage.rules import classify_thread
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_rules.py:42: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_rules" name="test_rules_action_when_last_message_sets_a_task_with_a_due_date" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_rules_action_when_last_message_sets_a_task_with_a_due_date():
+&gt;       from inboxpilot.triage.rules import classify_thread
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_rules.py:56: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_rules" name="test_rules_waiting_when_owner_last_message_defers" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_rules_waiting_when_owner_last_message_defers():
+&gt;       from inboxpilot.triage.rules import classify_thread
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_rules.py:68: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_rules" name="test_rules_fyi_when_informational_only" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_rules_fyi_when_informational_only():
+&gt;       from inboxpilot.triage.rules import classify_thread
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_rules.py:80: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_rules" name="test_rules_every_demo_thread_gets_a_valid_bucket_and_reason" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_rules_every_demo_thread_g0')
+
+    def test_rules_every_demo_thread_gets_a_valid_bucket_and_reason(tmp_path):
+&gt;       from inboxpilot.mailparse import parse_mbox
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_rules.py:92: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_schema" name="test_schema_accepts_a_valid_triage_call" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_schema_accepts_a_valid_triage_call():
+&gt;       from inboxpilot.triage.schema import validate_triage_output
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_schema.py:8: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_schema" name="test_schema_accepts_every_bucket_of_the_plan" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_schema_accepts_every_bucket_of_the_plan():
+&gt;       from inboxpilot.triage.schema import BUCKETS, validate_triage_output
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_schema.py:15: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_schema" name="test_schema_rejects_unknown_bucket" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_schema_rejects_unknown_bucket():
+&gt;       from inboxpilot.triage.schema import validate_triage_output
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_schema.py:23: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_schema" name="test_schema_rejects_wrong_tool" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_schema_rejects_wrong_tool():
+&gt;       from inboxpilot.triage.schema import validate_triage_output
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_schema.py:29: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_schema" name="test_schema_rejects_missing_reason" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_schema_rejects_missing_reason():
+&gt;       from inboxpilot.triage.schema import validate_triage_output
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_schema.py:35: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_schema" name="test_schema_rejects_short_reason" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_schema_rejects_short_reason():
+&gt;       from inboxpilot.triage.schema import validate_triage_output
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_schema.py:41: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_schema" name="test_schema_rejects_extra_properties" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_schema_rejects_extra_properties():
+&gt;       from inboxpilot.triage.schema import validate_triage_output
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_schema.py:47: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_schema" name="test_schema_rejects_non_json_strings" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_schema_rejects_non_json_strings():
+&gt;       from inboxpilot.triage.schema import validate_triage_output
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_schema.py:54: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_store" name="test_store_schema_has_messages_threads_and_fts5" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_store_schema_has_messages0')
+
+    def test_store_schema_has_messages_threads_and_fts5(tmp_path):
+&gt;       from inboxpilot.store import Store
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_store.py:10: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_store" name="test_fts5_search_finds_imported_body" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_fts5_search_finds_importe0')
+
+    def test_fts5_search_finds_imported_body(tmp_path):
+&gt;       from inboxpilot.store import Store
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_store.py:19: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_store" name="test_import_demo_mbox_counts_match_gold" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_import_demo_mbox_counts_m0')
+
+    def test_import_demo_mbox_counts_match_gold(tmp_path):
+&gt;       from inboxpilot.mailparse import parse_mbox
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_store.py:29: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_store" name="test_import_dedupes_repeated_message_ids" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_import_dedupes_repeated_m0')
+
+    def test_import_dedupes_repeated_message_ids(tmp_path):
+&gt;       from inboxpilot.mailparse import parse_mbox
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_store.py:43: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_store" name="test_thread_roots_and_counts_match_gold" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_thread_roots_and_counts_m0')
+
+    def test_thread_roots_and_counts_match_gold(tmp_path):
+&gt;       from inboxpilot.mailparse import parse_mbox
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_store.py:57: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_store" name="test_thread_bucket_roundtrip" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-73/test_thread_bucket_roundtrip0')
+
+    def test_thread_bucket_roundtrip(tmp_path):
+&gt;       from inboxpilot.store import Store
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_store.py:74: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_store" name="test_parsed_message_shape" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot'">def test_parsed_message_shape():
+&gt;       from inboxpilot.mailparse import parse_mbox
+E       ModuleNotFoundError: No module named 'inboxpilot'
+
+tests/unit/test_store.py:100: ModuleNotFoundError</failure></testcase></testsuite></testsuites>

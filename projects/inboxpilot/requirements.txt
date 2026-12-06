@@ -1,0 +1,35 @@
+# inboxpilot pinned dependencies - resolved at build time (S0, 2026-12-06).
+# This file is the single source of pins; setup.sh installs exactly these.
+# Direct pins first; then the FULL resolved transitive closure (recorded per slice
+# in docs/evidence/<slice>/versions.json). The opentelemetry lesson from the sibling
+# project: an unpinned transitive broke fastapi on CI's fresh resolve - this file
+# carries the pins so every resolve is identical.
+llama-cpp-python==0.3.38
+gguf==0.19.0
+pytest==9.2.0
+ruff==0.17.6
+mypy==2.4.1
+
+# transitive closure (llama-cpp-python: diskcache, jinja2, librt, numpy, ast-serialize,
+# typing-extensions; pytest: iniconfig, packaging, pluggy, pygments, MarkupSafe;
+# mypy: mypy_extensions, pathspec; gguf: pyyaml, requests, tqdm + requests' closure)
+ast_serialize==0.13.1
+certifi==2026.11.20
+charset_normalizer==3.5.3
+diskcache==5.6.3
+idna==3.21
+iniconfig==2.3.1
+Jinja2==3.1.6
+librt==0.17.0
+MarkupSafe==3.0.4
+mypy_extensions==1.2.0
+numpy==2.4.6
+packaging==26.4
+pathspec==1.1.1
+pluggy==1.7.0
+Pygments==2.21.0
+PyYAML==6.0.4
+requests==2.34.2
+tqdm==4.70.1
+typing_extensions==4.16.0
+urllib3==2.8.0
