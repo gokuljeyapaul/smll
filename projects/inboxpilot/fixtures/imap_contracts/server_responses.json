@@ -1,0 +1,9 @@
+{
+  "protocol_note": "Sanitized, synthetic IMAP contract (D3/D7): the canned server-side lines the local test server serves. No real account anywhere - the credentials pair is synthetic and committed here on purpose (it only ever authenticates against tests/fake_imap.py on 127.0.0.1).",
+  "credentials": {"user": "priya@testmail.example", "password": "synthetic-app-password-000"},
+  "greeting": "* OK inboxpilot contract IMAP4rev1 server ready",
+  "capability": "* CAPABILITY IMAP4rev1 LITERAL+",
+  "folders": ["INBOX", "Drafts", "Archive"],
+  "drafts_folder": "Drafts",
+  "append_ok": "APPEND completed (draft saved to Drafts)"
+}

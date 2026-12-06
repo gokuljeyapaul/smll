@@ -87,3 +87,49 @@ def demo_gold() -> dict:
 @pytest.fixture
 def eval_gold() -> dict:
     return json.loads(GOLD["eval600"].read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------- S2 (drafts)
+IMAP_CONTRACTS = FIXTURES / "imap_contracts"
+
+
+@pytest.fixture(scope="session")
+def pw_browser():
+    """Real Chromium for the A10 web flows (the folderchat pattern)."""
+    if os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "") == "":
+        cache = pathlib.Path("/opt/data/home/.cache/ms-playwright")
+        if cache.is_dir():
+            os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        yield browser
+        browser.close()
+
+
+@pytest.fixture
+def fake_imap():
+    """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
+    driven by the recorded sanitized contract fixtures; no real account, no
+    credentials - the synthetic pair from the contract)."""
+    from fake_imap import FakeImapServer
+
+    server = FakeImapServer(IMAP_CONTRACTS).start()
+    yield server
+    server.stop()
+
+
+@pytest.fixture
+def imap_env(fake_imap, monkeypatch):
+    """Env pointing the product's IMAP adapter at the fake server (G3: the
+    synthetic credentials from the committed contract, never real ones)."""
+    from fake_imap import CONTRACT_CREDENTIALS
+
+    for key, value in (("INBOXPILOT_IMAP_HOST", "127.0.0.1"),
+                       ("INBOXPILOT_IMAP_PORT", str(fake_imap.port)),
+                       ("INBOXPILOT_IMAP_USER", CONTRACT_CREDENTIALS["user"]),
+                       ("INBOXPILOT_IMAP_PASSWORD", CONTRACT_CREDENTIALS["password"]),
+                       ("INBOXPILOT_IMAP_SSL", "0")):
+        monkeypatch.setenv(key, value)
+    return fake_imap
