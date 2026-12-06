@@ -1,0 +1,166 @@
+"""The triage engine: rules by default-or-by-measurement, the SLM by the ship rule.
+
+Fail-closed by design (the plan's hard rules): an invalid model output, an unloadable
+model or a per-thread timeout degrades to the rules baseline for that thread with a
+visible flag; nothing is silently dropped or invented. `--json` reports the flag
+per thread plus a global flag.
+"""
+from __future__ import annotations
+
+import concurrent.futures
+import time
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Protocol, cast
+
+from inboxpilot.config import (
+    DEFAULT_TIMEOUT_PER_THREAD_S,
+    OWNER_ADDR,
+    PRODUCT_DEFAULT_THREADS,
+    load_manifest,
+    model_dir,
+)
+from inboxpilot.mailparse import ParsedMessage
+from inboxpilot.store import MessageRow, Store, ThreadRow
+from inboxpilot.triage.llm import TriageModel
+from inboxpilot.triage.rules import classify_thread
+from inboxpilot.triage.schema import validate_triage_output
+
+
+@dataclass(frozen=True)
+class ThreadTriage:
+    thread_id: int
+    root_message_id: str
+    subject: str
+    bucket: str
+    reason: str
+    engine: str
+    flag: str
+    valid: bool
+    latency_s: float
+    raw_output: str
+
+
+@dataclass(frozen=True)
+class TriageReport:
+    engine: str
+    n_threads: int
+    threads: list[ThreadTriage]
+    global_flag: str = ""
+
+
+class EngineModel(Protocol):
+    """Anything that can answer triage asks with a raw completion string.
+
+    load() is optional (a pre-loaded model is asked directly; a missing/failing
+    load degrades to rules with a visible flag). The real implementation is
+    TriageModel; tests may pass stubs for the pure-logic fallback paths."""
+    def ask(self, messages: Sequence[ParsedMessage] | Sequence[MessageRow],
+            owner_addr: str) -> str: ...
+
+
+def _timed_ask(model: EngineModel, msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
+               owner_addr: str, timeout_s: float) -> tuple[str | None, str]:
+    """Ask the model with a wall-clock timeout. Returns (raw_output | None, error_flag)."""
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+        fut = pool.submit(model.ask, msgs, owner_addr)
+        try:
+            return fut.result(timeout=timeout_s), ""
+        except concurrent.futures.TimeoutError:
+            return None, "model_timeout_fell_back_to_rules"
+        except Exception as err:  # noqa: BLE001 - any model error degrades to rules
+            if "model file missing" in str(err).lower() or isinstance(err, FileNotFoundError):
+                return None, "model_load_failed_fell_back_to_rules"
+            return None, f"model_error_fell_back_to_rules({type(err).__name__})"
+
+
+def triage_thread(store: Store, thread_row: ThreadRow,
+                  msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
+                  engine: str, model: EngineModel | None = None,
+                  owner_addr: str = OWNER_ADDR,
+                  timeout_per_thread: float | None = None) -> dict[str, object]:
+    """Triage ONE thread with the named engine and persist the result.
+
+    Returns the measured row for the bench: root_id, bucket, reason, engine, flag,
+    valid (schema-valid model output), latency_s, raw_output.
+    """
+    timeout = timeout_per_thread or DEFAULT_TIMEOUT_PER_THREAD_S
+    if engine == "rules":
+        bucket, reason = classify_thread(msgs, owner_addr)
+        store.update_thread_bucket(thread_row.id, bucket, reason, "rules", "")
+        return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
+                "engine": "rules", "flag": "", "valid": True, "latency_s": None,
+                "raw_output": ""}
+    if engine != "slm" or model is None:
+        raise ValueError(f"engine {engine!r} needs a model (or use 'rules')")
+    t0 = time.monotonic()
+    raw, err_flag = _timed_ask(model, msgs, owner_addr, timeout)
+    latency = time.monotonic() - t0
+    parsed = validate_triage_output(raw) if raw is not None else None
+    if parsed is not None:
+        bucket, reason = parsed
+        store.update_thread_bucket(thread_row.id, bucket, reason, "slm", "")
+        return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
+                "engine": "slm", "flag": "", "valid": True, "latency_s": round(latency, 3),
+                "raw_output": raw}
+    bucket, reason = classify_thread(msgs, owner_addr)
+    flag = err_flag or "model_output_invalid_fell_back_to_rules"
+    store.update_thread_bucket(thread_row.id, bucket, reason, "rules", flag)
+    return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
+            "engine": "rules", "flag": flag, "valid": False,
+            "latency_s": round(latency, 3), "raw_output": raw or ""}
+
+
+def triage_db(db_path: Path | str, engine: str = "default", model: EngineModel | None = None,
+              limit: int | None = None, owner_addr: str = OWNER_ADDR,
+              timeout_per_thread: float | None = None,
+              manifest: dict[str, Any] | None = None) -> TriageReport:
+    """Triage every thread in the store. The engine is 'rules', 'slm', or 'default'
+    (the manifest's measured decision). The model is built from the manifest's
+    roles.agent unless one is injected (bench/negative controls)."""
+    resolved = engine
+    if resolved == "default":
+        m = manifest or load_manifest()
+        resolved = str(m.get("default_engine") or "rules")
+    store = Store(db_path)
+    threads = store.threads()
+    if limit is not None:
+        threads = threads[:limit]
+    global_flag = ""
+
+    if resolved == "slm":
+        if model is None:
+            m = manifest or load_manifest()
+            model = TriageModel(m["roles"]["agent"], model_dir(), n_threads=PRODUCT_DEFAULT_THREADS)
+        loader = getattr(model, "load", None)
+        if callable(loader):  # load() is optional: a pre-loaded model is asked directly
+            try:
+                loader()
+            except Exception as err:  # noqa: BLE001 - degrade to rules, visible
+                global_flag = f"model_load_failed({type(err).__name__})"
+
+    out: list[ThreadTriage] = []
+    for t in threads:
+        msgs = store.thread_messages(t.id)
+        unusable = resolved == "slm" and bool(global_flag)
+        if unusable:
+            bucket, reason = classify_thread(msgs, owner_addr)
+            store.update_thread_bucket(t.id, bucket, reason, "rules",
+                                       "model_load_failed_fell_back_to_rules")
+            out.append(ThreadTriage(
+                thread_id=t.id, root_message_id=t.root_message_id, subject=t.subject,
+                bucket=bucket, reason=reason, engine="rules",
+                flag="model_load_failed_fell_back_to_rules", valid=False,
+                latency_s=0.0, raw_output=""))
+            continue
+        row = triage_thread(store, t, msgs, resolved, model=model, owner_addr=owner_addr,
+                            timeout_per_thread=timeout_per_thread)
+        out.append(ThreadTriage(
+            thread_id=t.id, root_message_id=t.root_message_id, subject=t.subject,
+            bucket=cast(str, row["bucket"]), reason=cast(str, row["reason"]),
+            engine=cast(str, row["engine"]), flag=cast(str, row["flag"]),
+            valid=cast(bool, row["valid"]), latency_s=cast(float, row["latency_s"] or 0.0),
+            raw_output=cast(str, row["raw_output"])))
+    return TriageReport(engine=resolved, n_threads=len(out), threads=out,
+                        global_flag=global_flag)

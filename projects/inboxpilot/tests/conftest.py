@@ -1,0 +1,89 @@
+"""Shared fixtures. Deliberately imports nothing from inboxpilot at module level:
+at RED time every test must fail per-test on the missing behaviour, not die at collection."""
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import socket
+import subprocess
+import sys
+
+import pytest
+
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[1]
+FIXTURES = PROJECT_ROOT / "fixtures"
+MAILBOX_DIR = FIXTURES / "mailboxes"
+DEMO_MBOX = MAILBOX_DIR / "demo.mbox"
+EVAL_MBOX = MAILBOX_DIR / "eval600.mbox"
+GOLD = {"demo": MAILBOX_DIR / "gold" / "demo.json", "eval600": MAILBOX_DIR / "gold" / "eval600.json"}
+MODELS_DIR = pathlib.Path(os.environ.get("INBOXPILOT_MODEL_DIR", PROJECT_ROOT / ".cache" / "models"))
+MANIFEST = pathlib.Path(os.environ.get("INBOXPILOT_MANIFEST", PROJECT_ROOT / "scripts" / "model_manifest.json"))
+OWNER_ADDR = "priya@alderfinch.example"  # the mailbox owner in the synthetic world (D7)
+
+
+def run_bench_enabled() -> bool:
+    return os.environ.get("INBOXPILOT_RUN_BENCH", "") == "1"
+
+
+def pytest_collection_modifyitems(config, items):  # noqa: ANN001
+    skip_bench = pytest.mark.skip(reason="bench runs on the building host only (INBOXPILOT_RUN_BENCH=1)")
+    for item in items:
+        # marker assignment by directory component (item.fspath may be relative, so
+        # matching on the parent-directory names is the robust form)
+        parent = set(item.path.parent.parts)
+        if not any(m in item.keywords for m in ("fast", "slow", "bench")):
+            if "bench" in parent:
+                item.add_marker(pytest.mark.bench)
+            elif "slow" in parent:
+                item.add_marker(pytest.mark.slow)
+            else:
+                item.add_marker(pytest.mark.fast)
+        if "bench" in item.keywords and not run_bench_enabled():
+            item.add_marker(skip_bench)
+
+
+@pytest.fixture
+def data_dir(tmp_path, monkeypatch):
+    """Isolated app data dir for both in-process and CLI-subprocess runs."""
+    d = tmp_path / "inboxpilot-data"
+    monkeypatch.setenv("INBOXPILOT_DATA_DIR", str(d))
+    yield d
+
+
+@pytest.fixture
+def cli(data_dir):
+    """Run the inboxpilot CLI as a subprocess (behavioural e2e), returning the CompletedProcess."""
+    def _cli(args: list[str], timeout: int = 900) -> subprocess.CompletedProcess:
+        env = dict(os.environ)
+        env["INBOXPILOT_DATA_DIR"] = str(data_dir)
+        return subprocess.run(
+            [sys.executable, "-m", "inboxpilot", *args],
+            cwd=str(PROJECT_ROOT), env=env, capture_output=True, text=True, timeout=timeout,
+        )
+    return _cli
+
+
+@pytest.fixture
+def offline(monkeypatch):
+    """Refuse any socket creation: whatever runs under this fixture must work with no network."""
+
+    class NoNetwork(socket.socket):
+        def __init__(self, *a, **kw):  # noqa: ANN002, ANN003
+            raise AssertionError("network access attempted while offline guard is active")
+
+    monkeypatch.setattr(socket, "socket", NoNetwork)
+    monkeypatch.setattr(
+        socket, "create_connection",
+        lambda *a, **kw: (_ for _ in ()).throw(AssertionError("network access attempted while offline")))
+    yield
+
+
+@pytest.fixture
+def demo_gold() -> dict:
+    return json.loads(GOLD["demo"].read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def eval_gold() -> dict:
+    return json.loads(GOLD["eval600"].read_text(encoding="utf-8"))

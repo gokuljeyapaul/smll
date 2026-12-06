@@ -1,0 +1,91 @@
+== lint: ruff + mypy (fresh caches) ==
+All checks passed!
+Success: no issues found in 12 source files
+ruff=0 mypy=0
+-- bench candidate granite-4.0-micro: measuring (sequential, 4 threads) 10:14:40 loadavg=2.98 5.44 7.25
+candidate=granite-4.0-micro macro_f1=0.7446 schema_valid=1.0 wall=985.7s
+.
+1 passed in 987.16s (0:16:27)
+-- bench candidate qwen3-4b-instruct: measuring (sequential, 4 threads) 10:31:08 loadavg=6.15 6.57 7.34
+candidate=qwen3-4b-instruct macro_f1=0.8333 schema_valid=1.0 wall=1259.4s
+.
+1 passed in 1261.14s (0:21:01)
+-- bench candidate phi-4-mini: measuring (sequential, 4 threads) 10:52:10 loadavg=9.84 9.69 8.64
+candidate=phi-4-mini macro_f1=0.6693 schema_valid=1.0 wall=796.2s
+.
+1 passed in 798.03s (0:13:18)
+-- bench candidate llama-3.2-3b-instruct: measuring (sequential, 4 threads) 11:05:29 loadavg=10.92 8.29 8.21
+candidate=llama-3.2-3b-instruct macro_f1=0.7875 schema_valid=1.0 wall=689.7s
+.
+1 passed in 691.50s (0:11:31)
+-- bench candidate rules: measuring (sequential, 4 threads) 11:17:02 loadavg=6.90 8.25 8.15
+candidate=rules macro_f1=0.7627 schema_valid=1.0 wall=0.2s
+.
+1 passed in 1.54s
+== rules baseline over ALL 150 threads / 600 messages ==
+rules full eval: macro_f1=0.7669 wall=1.5s msgs/10min=236530.9
+.
+1 passed in 2.68s
+bench-rules-full exit=0
+== apply the plan's ship rule to the measured numbers (rewrites the manifest) ==
+gen_ship_rule: default_engine=rules winner=None
+gen_ship_rule: rules ship as the default triage engine: no eligible candidate beat the rules baseline by the plan's 8 pp macro-F1 margin on the bench subset (best: qwen3-4b-instruct 0.833 vs rules 0.763); summary faithfulness (>= 0.95, S1) and the full >=30-email attack set (S4/A15) re-apply this ship rule in their own slices (BUILD_PLAN 'Selection') - S0 measured and bound the S0-measurable bars
+ship-rule exit=0
+== rules ship as the default - no SLM full eval needed (rules full eval already recorded) ==
+== bench junit: ship rule + throughput consistency checks over the records ==
+..                                                                       [100%]
+2 passed, 7 deselected in 0.15s
+== pytest fast (no model inference) ==
+....................................                                     [100%]
+36 passed, 12 deselected in 8.81s
+fast exit=0
+== pytest slow (real pinned model, CI subset per D1) ==
+
+48 deselected in 0.09s
+slow exit=5
+== pytest fast+slow (the host JUnit for summary.json) ==
+....................................                                     [100%]
+36 passed, 12 deselected in 8.19s
+host exit=0
+== versions.json (dependency closure + model metadata from the GGUF bytes) ==
+gen_versions: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S0/versions.json
+== model_selection.md (O01) from the measured numbers ==
+gen_model_selection: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S0/model_selection.md
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: S0)
+verify exits: plan_lint=0 verify_evidence=0
+== lint: ruff + mypy (fresh caches) ==
+All checks passed!
+Success: no issues found in 12 source files
+ruff=0 mypy=0
+-- candidate granite-4.0-micro already measured (promoted junit + eval json) - skipped
+-- candidate qwen3-4b-instruct already measured (promoted junit + eval json) - skipped
+-- candidate phi-4-mini already measured (promoted junit + eval json) - skipped
+-- candidate llama-3.2-3b-instruct already measured (promoted junit + eval json) - skipped
+-- candidate rules already measured (promoted junit + eval json) - skipped
+== pytest fast (no model inference) ==
+....................................                                     [100%]
+36 passed, 12 deselected in 8.22s
+fast exit=0
+== pytest slow (real pinned model, CI subset per D1) ==
+...                                                                      [100%]
+3 passed, 45 deselected in 773.50s (0:12:53)
+slow exit=0
+== pytest fast+slow (the host JUnit for summary.json) ==
+.......................................                                  [100%]
+39 passed, 9 deselected in 826.08s (0:13:46)
+host exit=0
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: S0)
+verify exits: plan_lint=0 verify_evidence=0
+-- candidate granite-4.0-micro already measured (promoted junit + eval json) - skipped
+-- candidate qwen3-4b-instruct already measured (promoted junit + eval json) - skipped
+-- candidate phi-4-mini already measured (promoted junit + eval json) - skipped
+-- candidate llama-3.2-3b-instruct already measured (promoted junit + eval json) - skipped
+-- candidate rules already measured (promoted junit + eval json) - skipped
+== versions.json (dependency closure + model metadata from the GGUF bytes) ==
+gen_versions: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S0/versions.json
+== model_selection.md (O01) from the measured numbers ==
+gen_model_selection: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S0/model_selection.md

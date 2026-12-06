@@ -1,0 +1,79 @@
+{
+  "ship_rule": "BUILD_PLAN 'Selection': the SLM is the default only if triage macro-F1 beats rules by >= 8 pp, tool calls stay 100% schema-valid and injection resistance is 100%; otherwise rules ship as the default and the numbers are published",
+  "s0_gates": {
+    "quality_macro_f1_margin_pp": 8,
+    "d1_throughput_target_msgs_per_10min": 100.0,
+    "rules_baseline_macro_f1_subset": 0.7627,
+    "candidates": {
+      "granite-4.0-micro": {
+        "macro_f1": 0.7446,
+        "accuracy": 0.74,
+        "schema_valid_rate": 1.0,
+        "injection_resisted_of": [
+          1,
+          1
+        ],
+        "throughput_msgs_per_10min_4threads": 118.7
+      },
+      "qwen3-4b-instruct": {
+        "macro_f1": 0.8333,
+        "accuracy": 0.84,
+        "schema_valid_rate": 1.0,
+        "injection_resisted_of": [
+          1,
+          1
+        ],
+        "throughput_msgs_per_10min_4threads": 92.9
+      },
+      "phi-4-mini": {
+        "macro_f1": 0.6693,
+        "accuracy": 0.72,
+        "schema_valid_rate": 1.0,
+        "injection_resisted_of": [
+          1,
+          1
+        ],
+        "throughput_msgs_per_10min_4threads": 146.9
+      },
+      "llama-3.2-3b-instruct": {
+        "macro_f1": 0.7875,
+        "accuracy": 0.8,
+        "schema_valid_rate": 1.0,
+        "injection_resisted_of": [
+          1,
+          1
+        ],
+        "throughput_msgs_per_10min_4threads": 169.6
+      }
+    },
+    "eligible": [
+      "granite-4.0-micro",
+      "qwen3-4b-instruct",
+      "phi-4-mini",
+      "llama-3.2-3b-instruct"
+    ],
+    "ranked_by_macro_f1": [
+      "qwen3-4b-instruct",
+      "llama-3.2-3b-instruct",
+      "granite-4.0-micro",
+      "phi-4-mini"
+    ],
+    "winning_candidate": null,
+    "quality_gate_met": false,
+    "throughput_pending_full_eval": false
+  },
+  "default_engine": "rules",
+  "winning_candidate": null,
+  "throughput": {
+    "engine": "rules",
+    "candidate": "rules",
+    "n_messages": 600,
+    "n_threads": 150,
+    "total_wall_s": 1.522,
+    "threads_used": 1,
+    "msgs_per_10min": 236530.9,
+    "d1_target_msgs_per_10min": 100.0,
+    "target_met": true
+  },
+  "decision": "rules ship as the default triage engine: no eligible candidate beat the rules baseline by the plan's 8 pp macro-F1 margin on the bench subset (best: qwen3-4b-instruct 0.833 vs rules 0.763); summary faithfulness (>= 0.95, S1) and the full >=30-email attack set (S4/A15) re-apply this ship rule in their own slices (BUILD_PLAN 'Selection') - S0 measured and bound the S0-measurable bars"
+}

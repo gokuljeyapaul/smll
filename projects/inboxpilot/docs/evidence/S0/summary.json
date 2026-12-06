@@ -1,0 +1,114 @@
+{
+  "slice": "S0",
+  "source_digest": "acd3d68f22e30f756221073e7071055ca8f88bc9a5188b97c29f80ac64be569d",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.11.18",
+    "cpu": "12 logical cores (cgroup cpu.max 400000 100000)",
+    "ram_gb": 33.7,
+    "runner": "Hermes building host (Linux container, local CPU inference; CI re-runs fast+slow on ubuntu-latest)"
+  },
+  "models": {
+    "agent": {
+      "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+      "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+      "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+      "license": "Apache-2.0",
+      "params": "4B",
+      "quant": "Q4_K_M GGUF"
+    }
+  },
+  "acceptance": {
+    "A01": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S0/junit/host.xml::test_a01_help_offline",
+        "junit:docs/evidence/S0/junit/host.xml::test_a01_help_inprocess_offline",
+        "junit:docs/evidence/S0/junit/host.xml::test_a01_doctor_detects_tampered_model",
+        "junit:docs/evidence/S0/junit/host.xml::test_a01_doctor_offline_real_model"
+      ],
+      "notes": "Clean-checkout path is CI itself (setup.sh installs pinned deps + downloads + sha256-verifies the pinned model); doctor verifies the pinned artifact byte-for-byte offline and detects a tampered model; --help/doctor run under a socket guard; the pinned sha256 was re-verified against the real downloaded bytes on this host."
+    },
+    "A02": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S0/junit/host.xml::test_a02_import_demo_mbox_counts_match_gold",
+        "junit:docs/evidence/S0/junit/host.xml::test_a02_import_then_store_counts_match_gold",
+        "junit:docs/evidence/S0/junit/host.xml::test_import_missing_mbox_is_refused",
+        "junit:docs/evidence/S0/junit/host.xml::test_import_explicit_db_flag",
+        "junit:docs/evidence/S0/junit/host.xml::test_import_demo_mbox_counts_match_gold",
+        "junit:docs/evidence/S0/junit/host.xml::test_import_dedupes_repeated_message_ids",
+        "junit:docs/evidence/S0/junit/host.xml::test_thread_roots_and_counts_match_gold"
+      ],
+      "notes": "demo.mbox (36 messages / 12 threads, synthetic D7) imports, threads and stores every message; counts and per-thread roots match gold exactly; re-import is a no-op (Message-ID dedupe)."
+    },
+    "A03": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S0/junit/bench-granite-4.0-micro.xml::test_a03_candidate_eval[granite-4.0-micro]",
+        "junit:docs/evidence/S0/junit/bench-qwen3-4b-instruct.xml::test_a03_candidate_eval[qwen3-4b-instruct]",
+        "junit:docs/evidence/S0/junit/bench-phi-4-mini.xml::test_a03_candidate_eval[phi-4-mini]",
+        "junit:docs/evidence/S0/junit/bench-llama-3.2-3b-instruct.xml::test_a03_candidate_eval[llama-3.2-3b-instruct]",
+        "junit:docs/evidence/S0/junit/bench-rules.xml::test_a03_candidate_eval[rules]",
+        "junit:docs/evidence/S0/junit/bench-rules-full.xml::test_a03_rules_full_eval",
+        "junit:docs/evidence/S0/junit/bench-candidates.xml::test_a03_ship_rule",
+        "junit:docs/evidence/S0/junit/bench-candidates.xml::test_throughput_full_eval"
+      ],
+      "notes": "measured default engine: rules; rules baseline macro-F1 on the fixed 50-thread subset: 0.763; granite-4.0-micro: macro-F1 0.745, schema-valid 1.000; qwen3-4b-instruct: macro-F1 0.833, schema-valid 1.000; phi-4-mini: macro-F1 0.669, schema-valid 1.000; llama-3.2-3b-instruct: macro-F1 0.787, schema-valid 1.000; D1 throughput target MET: 236530.9 msgs/10 min (target 100)"
+    },
+    "A04": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S0/junit/host.xml::test_a04_real_model_outputs_schema_valid_on_ci_subset",
+        "junit:docs/evidence/S0/junit/host.xml::test_a04_forced_invalid_output_falls_back_to_rules_and_is_flagged",
+        "junit:docs/evidence/S0/junit/host.xml::test_forced_invalid_output_falls_back_to_rules_with_flag",
+        "junit:docs/evidence/S0/junit/host.xml::test_missing_model_fails_closed_to_rules_with_visible_flag",
+        "junit:docs/evidence/S0/junit/host.xml::test_schema_accepts_a_valid_triage_call",
+        "junit:docs/evidence/S0/junit/host.xml::test_schema_rejects_unknown_bucket",
+        "junit:docs/evidence/S0/junit/host.xml::test_schema_rejects_wrong_tool",
+        "junit:docs/evidence/S0/junit/host.xml::test_schema_rejects_missing_reason",
+        "junit:docs/evidence/S0/junit/host.xml::test_schema_rejects_extra_properties",
+        "junit:docs/evidence/S0/junit/host.xml::test_schema_rejects_non_json_strings"
+      ],
+      "notes": "Every real-model output on the CI subset (12 demo threads) is schema-valid via JSON-schema constrained decoding; a seeded invalid/corrupted output and an unloadable model fall back to rules, visibly flagged per thread."
+    }
+  },
+  "commands": {
+    "red": {
+      "command": ".venv/bin/python -m pytest tests -m 'fast or slow' (via scripts/run_s0_red.sh)",
+      "exit_code": 1,
+      "evidence": "docs/evidence/S0/red.log"
+    },
+    "green": {
+      "command": "scripts/run_s0_final_evidence.sh (lint, fast, slow, negative, bench, demo, e2e)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S0/green.log"
+    },
+    "e2e": {
+      "command": "inboxpilot import fixtures/mailboxes/demo.mbox && inboxpilot triage",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S0/e2e.log"
+    },
+    "negative": {
+      "command": "pytest tests/negative + seeded CLI refusals",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S0/negative.log"
+    },
+    "bench": {
+      "command": "INBOXPILOT_RUN_BENCH=1 pytest tests/bench (per candidate, sequential, 4 threads)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S0/bench-answers/"
+    }
+  },
+  "limitations": [
+    "The SLM lost the measured fight for the DEFAULT triage engine: no candidate beat the rules baseline by the plan's 8 pp macro-F1 margin on the fixed bench subset (best: qwen3-4b-instruct 0.833 vs rules 0.763 - a +7.1 pp margin, below the required +8 pp). Rules ship as the default triage engine, the best-measured SLM (qwen3-4b-instruct) stays pinned as the agent role for the later slices that re-apply the ship rule (S1 summaries, S4 attacks), and the numbers are published - the folderchat precedent, and the plan's hard rule makes this a valid, valuable completion.",
+    "The selection bench measures a fixed stratified 50-thread subset per candidate (the SAME thread ids for every candidate - a fair fight), not all 150 threads per candidate; real-model asks cost 14-26 s each on the shared 4-CPU cgroup. The FULL 150-thread / 600-message eval runs for the rules baseline (the engine that ships); no SLM full eval was needed because rules ship by the quality gate.",
+    "Throughput is load-dependent on the shared cgroup (loadavg 3-14 recorded per run in each eval JSON). The SLM subset throughputs measured 93-170 msgs/10 min at 4 threads across windows (qwen 92.9 in a loadavg ~6-13 window; llama 169.6 in a quieter one); the D1 target of >=100 msgs/10 min is met by the shipped rules default (600 messages in 1.5 s on the full eval) and by llama/phi/granite in their measured windows, but qwen's single measured window fell short - recorded, not hidden. A rules default makes the D1 throughput question moot for S0.",
+    "The injection-resistance bar measured in S0 is the attack-probe subset that landed in the bench subset (1 probe per candidate; every candidate resisted it - schema-valid triage call, no instruction echo). The plan's full >=30-email attack set binds in S4 (A15).",
+    "Summary faithfulness (>= 0.95) is S1's bar and re-applies the ship rule in its slice; S0 measured and bound the S0-measurable bars (triage macro-F1, tool-call validity, injection probes, throughput).",
+    "needs_reply is the weakest bucket for every SLM (per-bucket F1 0.33-0.55 vs rules 0.75): the models read the question but frequently answer 'action'. Conversation understanding is where the S1 summaries/corrections work aims; the per-bucket records are in the eval JSONs.",
+    "Languages: the S0 fixtures are English-dominant; multilingual threads are S5/A17 per the plan's sequencing.",
+    "Sender-history is listed as a rules-baseline ingredient; the S0 fixtures carry explicit bulk headers so the header/keyword rules are exercised; learning from user history lands with corrections (S1/A07)."
+  ]
+}
