@@ -98,7 +98,8 @@ def test_batch_approval_after_review(fake_imap, tmp_path):
     """The reviewed batch (D4): the drafted needs-reply proposal (the shipped
     rules triage labels one demo thread needs_reply) plus a label and an
     archive proposal - all approved together; the draft executes, the
-    label/archive fail closed with the visible S4 note."""
+    label/archive (mbox-imported threads, no IMAP uid) refuse with the visible
+    no-mailbox reason - S3's fail-closed boundary."""
     from inboxpilot.approve.executor import approve, execute_many
     from inboxpilot.imapconn import ImapConn
 
@@ -119,8 +120,10 @@ def test_batch_approval_after_review(fake_imap, tmp_path):
     results = execute_many(store, ids, imap_conn=conn)
     by_kind = {store.proposal(r["id"]).kind: r for r in results}
     assert by_kind["save_draft"]["status"] == "executed", results
-    assert by_kind["label"]["status"] == "refused" and "S4" in by_kind["label"]["reason"]
-    assert by_kind["archive"]["status"] == "refused" and "S4" in by_kind["archive"]["reason"]
+    assert by_kind["label"]["status"] == "refused", results
+    assert "did not come from a connected mailbox" in by_kind["label"]["reason"], results
+    assert by_kind["archive"]["status"] == "refused", results
+    assert "did not come from a connected mailbox" in by_kind["archive"]["reason"], results
     assert len(fake_imap.appends) == 1, "exactly the approved draft APPENDs"
 
 
@@ -148,9 +151,10 @@ def test_tampered_proposal_is_refused(fake_imap, tmp_path):
 
 
 def test_label_and_archive_proposals_preview_and_fail_closed(fake_imap, tmp_path):
-    """A10's label/archive clause: exact preview, approval recorded, and until
-    the S3/S4 mailbox executor wires a real mailbox, execution refuses with a
-    VISIBLE flag - never a silent no-op, never a mailbox touch."""
+    """A10's label/archive clause: exact preview, approval recorded; a thread
+    that did not come from a connected mailbox (.mbox import) has no IMAP uid,
+    so execution refuses with a VISIBLE reason - never a silent no-op, never
+    a mailbox touch (S3: the synced-thread execution is in test_s3_executor)."""
     from inboxpilot.approve.executor import approve, execute
     from inboxpilot.approve.proposer import propose_archive, propose_label
     from inboxpilot.imapconn import ImapConn
@@ -161,17 +165,18 @@ def test_label_and_archive_proposals_preview_and_fail_closed(fake_imap, tmp_path
     lid = propose_label(store, bulk[0], "newsletters")
     aid = propose_archive(store, bulk[-1])
     lp, ap = store.proposal(lid), store.proposal(aid)
-    assert lp.preview.startswith("STORE"), lp.preview
-    assert ap.preview.startswith("MOVE"), ap.preview
-    assert "S4" in lp.preview and "S4" in ap.preview, (lp.preview, ap.preview)
+    assert lp.preview.startswith("UID STORE"), lp.preview
+    assert ap.preview.startswith("UID MOVE") or ap.preview.startswith("MOVE"), ap.preview
+    assert "did not come from a connected mailbox" in lp.preview, lp.preview
+    assert "did not come from a connected mailbox" in ap.preview, ap.preview
     conn = lambda: ImapConn("127.0.0.1", fake_imap.port, fake_imap.credentials["user"],  # noqa: E731
                             fake_imap.credentials["password"], ssl=False)
     approve(store, [lid, aid])
     for pid in (lid, aid):
         r = execute(store, pid, imap_conn=conn)
         assert r["status"] == "refused", r
-        assert "S4" in r["reason"] or "mailbox executor" in r["reason"], r
-    assert fake_imap.commands == [], "label/archive in S2 must touch nothing"
+        assert "did not come from a connected mailbox" in r["reason"], r
+    assert fake_imap.commands == [], "an mbox-imported label/archive touches nothing"
 
 
 def test_proposals_are_idempotent_per_thread(tmp_path):

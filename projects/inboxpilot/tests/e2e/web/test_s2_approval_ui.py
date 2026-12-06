@@ -140,18 +140,20 @@ def test_a10_label_proposal_shows_exact_preview_and_gates(pw_browser, ui_env, mo
     pid = propose_label(store, bulk[0], "newsletters")
     assert pid > 0
 
-    context = pw_browser.new_context(viewport={"width": 390, "height": 844})
+    context = pw_browser.new_context(viewport={"width": 390, "height": 844},
+                                     is_mobile=True, has_touch=True)
     page = context.new_page()
     page.goto(server.base + "/approvals")
     row = page.locator(f"#proposal-{pid}")
     preview = row.locator(".preview").inner_text(timeout=10_000)
-    assert preview.startswith("STORE"), preview
-    assert "S4" in preview, "the label's execution boundary is visible, not silent"
+    assert preview.startswith("UID STORE"), preview
+    assert "did not come from a connected mailbox" in preview, \
+        "the label's execution boundary is visible, not silent"
     assert fake_imap.commands == [], "viewing and previewing touch nothing"
     row.locator("button.approve-btn").click()
     page.wait_for_selector(f"#proposal-{pid} .status-approved", timeout=10_000)
     note = row.locator(".exec-note").inner_text(timeout=10_000)
-    assert "S4" in note or "mailbox executor" in note, note
+    assert "did not come from a connected mailbox" in note, note
     assert fake_imap.commands == [] and fake_imap.appends == [], \
-        "approving a label proposal in S2 touches nothing (fail-closed, visible)"
+        "approving an mbox-imported label touches nothing (fail-closed, visible)"
     context.close()

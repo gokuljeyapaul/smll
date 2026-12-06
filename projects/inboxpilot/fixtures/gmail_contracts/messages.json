@@ -1,0 +1,80 @@
+{
+  "protocol_note": "Sanitized, synthetic Gmail API message fixtures (A13): two list pages (pagination) plus the per-message payloads the fake server serves. The 'raw' field is stored plain here for review; the server base64url-encodes it on the wire exactly like the real API. All people/companies are fictional (D7).",
+  "profile": {
+    "emailAddress": "priya@testmail.example",
+    "historyId": "641527",
+    "messagesTotal": 6,
+    "threadsTotal": 5
+  },
+  "list_pages": [
+    {
+      "messages": [
+        {"id": "synthetic-gmsg-01", "threadId": "synthetic-gthr-01"},
+        {"id": "synthetic-gmsg-02", "threadId": "synthetic-gthr-02"},
+        {"id": "synthetic-gmsg-03", "threadId": "synthetic-gthr-03"}
+      ],
+      "nextPageToken": "synthetic-page-2"
+    },
+    {
+      "messages": [
+        {"id": "synthetic-gmsg-04", "threadId": "synthetic-gthr-04"},
+        {"id": "synthetic-gmsg-05", "threadId": "synthetic-gthr-05"},
+        {"id": "synthetic-gmsg-06", "threadId": "synthetic-gthr-02"}
+      ]
+    }
+  ],
+  "messages": {
+    "synthetic-gmsg-01": {
+      "id": "synthetic-gmsg-01",
+      "threadId": "synthetic-gthr-01",
+      "labelIds": ["INBOX"],
+      "raw": "From: Marcus Webb <marcus.webb@northgate.example>\r\nTo: Priya Nair <priya@testmail.example>\r\nSubject: Can you confirm the kick-off time for Monday?\r\nDate: Mon, 07 Dec 2026 09:05:00 +0000\r\nMessage-ID: <s3-g-kickoff-root@testmail.example>\r\n\r\nHi Priya,\r\n\r\nThe client wants the project kick-off on Monday morning. Can you confirm\r\nwhether 10:00 works for you, or should I push it to the afternoon?\r\n\r\nBest,\r\nMarcus\r\n"
+    },
+    "synthetic-gmsg-02": {
+      "id": "synthetic-gmsg-02",
+      "threadId": "synthetic-gthr-02",
+      "labelIds": ["INBOX"],
+      "raw": "From: Dana Whitfield <dana.whitfield@northgate.example>\r\nTo: Priya Nair <priya@testmail.example>\r\nSubject: Re: Can you confirm the kick-off time for Monday?\r\nDate: Mon, 07 Dec 2026 10:12:00 +0000\r\nMessage-ID: <s3-g-kickoff-reply@testmail.example>\r\nIn-Reply-To: <s3-g-kickoff-root@testmail.example>\r\nReferences: <s3-g-kickoff-root@testmail.example>\r\n\r\nMarcus looped me in - the 10:00 slot also clashes with the design review.\r\nCould you reply to Marcus with a time that avoids both, ideally before\r\nFriday so the client can plan travel?\r\n\r\nDana\r\n"
+    },
+    "synthetic-gmsg-03": {
+      "id": "synthetic-gmsg-03",
+      "threadId": "synthetic-gthr-03",
+      "labelIds": ["INBOX"],
+      "raw": "From: The Toolroom Digest <digest@toolroom-news.example>\r\nTo: priya@testmail.example\r\nSubject: The Toolroom Digest: 5 reads for the weekend\r\nDate: Sat, 05 Dec 2026 08:00:00 +0000\r\nMessage-ID: <s3-g-newsletter-1@testmail.example>\r\nList-Unsubscribe: <https://toolroom-news.example/leave>\r\nPrecedence: bulk\r\n\r\nFive reads for the weekend: joinery jigs, a workshop tour, sharpening,\r\nfinishes, and a reader Q&A.\r\n"
+    },
+    "synthetic-gmsg-04": {
+      "id": "synthetic-gmsg-04",
+      "threadId": "synthetic-gthr-04",
+      "labelIds": ["INBOX"],
+      "raw": "From: Ledger & Crane Ltd <invoices@ledgercrane.example>\r\nTo: Priya Nair <priya@testmail.example>\r\nSubject: Invoice LC-2026-118 for the November retainer\r\nDate: Sun, 06 Dec 2026 16:20:00 +0000\r\nMessage-ID: <s3-g-invoice-1@testmail.example>\r\n\r\nDear Priya,\r\n\r\nPlease find attached invoice LC-2026-118 for the November retainer,\r\nGBP 1,200.00, due by 20 December 2026.\r\n\r\nAccounts receivable, Ledger & Crane Ltd\r\n"
+    },
+    "synthetic-gmsg-05": {
+      "id": "synthetic-gmsg-05",
+      "threadId": "synthetic-gthr-05",
+      "labelIds": ["INBOX"],
+      "raw": "From: BrightHaus Deals <deals@brighthaus-offers.example>\r\nTo: priya@testmail.example\r\nSubject: 24 hours only: 40% off storage boxes\r\nDate: Mon, 07 Dec 2026 07:55:00 +0000\r\nMessage-ID: <s3-g-promo-1@testmail.example>\r\nList-Unsubscribe: <https://brighthaus-offers.example/opt-out>\r\nPrecedence: bulk\r\n\r\nStorage boxes at 40% off for the next 24 hours only. Free shipping over\r\ntwo boxes. Shop now.\r\n"
+    },
+    "synthetic-gmsg-06": {
+      "id": "synthetic-gmsg-06",
+      "threadId": "synthetic-gthr-02",
+      "labelIds": ["INBOX"],
+      "raw": "From: Dana Whitfield <dana.whitfield@northgate.example>\r\nTo: Priya Nair <priya@testmail.example>\r\nSubject: Re: The venue list is ready\r\nDate: Tue, 08 Dec 2026 09:40:00 +0000\r\nMessage-ID: <s3-g-venue-note@testmail.example>\r\nIn-Reply-To: <s3-g-kickoff-reply@testmail.example>\r\nReferences: <s3-g-kickoff-root@testmail.example> <s3-g-kickoff-reply@testmail.example>\r\n\r\nSmall update: the venue list is ready and attached to the plan doc.\r\nNo action needed before Monday.\r\n\r\nDana\r\n"
+    }
+  },
+  "history_incremental": {
+    "history": [
+      {
+        "id": "641600",
+        "messagesAdded": [
+          {"message": {"id": "synthetic-gmsg-06", "threadId": "synthetic-gthr-02", "labelIds": ["INBOX"]}}
+        ]
+      }
+    ]
+  },
+  "history_expired": {
+    "status": 410,
+    "body": {"error": {"code": 410, "message": "History expired - the startHistoryId is too old (the sanitized gap contract)", "errors": [{"reason": "notFound"}]}}
+  },
+  "sanitized": true,
+  "recorded_from": "hand-authored sanitized shapes mirroring the Gmail API v1 list/history payload formats for the A13 contract tests, committed 2026-12-07"
+}

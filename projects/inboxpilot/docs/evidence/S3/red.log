@@ -1,0 +1,1227 @@
+# S3 RED evidence - real command, real output, 2026-12-06T21:39:05Z
+
+## $ .venv/bin/python -m pytest tests -m "fast or slow" --junitxml=docs/evidence/S3/junit/red.staging.xml -q
+.....................FFFFFFFF.EEEE.......F.F.......FFFFFFFFFFFFFFF.FFFFF [ 43%]
+FFFFFFFFFF............................................................FF [ 87%]
+FFFFF...............                                                     [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_a10_approve_draft_flow_touches_nothing_until_approved _
+
+    @pytest.fixture(scope="session")
+    def pw_browser():
+        """Real Chromium for the A10 web flows (the folderchat pattern)."""
+        if os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "") == "":
+            cache = pathlib.Path("/opt/data/home/.cache/ms-playwright")
+            if cache.is_dir():
+                os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
+        from playwright.sync_api import sync_playwright
+    
+        with sync_playwright() as pw:
+>           browser = pw.chromium.launch()
+                      ^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py:4113: in launch
+    self._sync(
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/browser_type.py:176: in launch
+    await self._channel.launch(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitable = <Future finished exception=Error("Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-he...right Team                                         ║\n╚════════════════════════════════════════════════════════════╝")>
+mapper = <function BrowserTypeChannel.launch.<locals>.<lambda> at 0x7928437872e0>
+
+    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:
+        # Python: the result of a channel call, mapped by the generated channel method.
+>       return mapper(await awaitable)
+                      ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:398: Error
+___ ERROR at setup of test_a10_label_proposal_shows_exact_preview_and_gates ____
+
+    @pytest.fixture(scope="session")
+    def pw_browser():
+        """Real Chromium for the A10 web flows (the folderchat pattern)."""
+        if os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "") == "":
+            cache = pathlib.Path("/opt/data/home/.cache/ms-playwright")
+            if cache.is_dir():
+                os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
+        from playwright.sync_api import sync_playwright
+    
+        with sync_playwright() as pw:
+>           browser = pw.chromium.launch()
+                      ^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py:4113: in launch
+    self._sync(
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/browser_type.py:176: in launch
+    await self._channel.launch(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitable = <Future finished exception=Error("Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-he...right Team                                         ║\n╚════════════════════════════════════════════════════════════╝")>
+mapper = <function BrowserTypeChannel.launch.<locals>.<lambda> at 0x7928437872e0>
+
+    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:
+        # Python: the result of a channel call, mapped by the generated channel method.
+>       return mapper(await awaitable)
+                      ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:398: Error
+___ ERROR at setup of test_a10_label_with_synced_mailbox_executes_store_once ___
+
+    @pytest.fixture(scope="session")
+    def pw_browser():
+        """Real Chromium for the A10 web flows (the folderchat pattern)."""
+        if os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "") == "":
+            cache = pathlib.Path("/opt/data/home/.cache/ms-playwright")
+            if cache.is_dir():
+                os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
+        from playwright.sync_api import sync_playwright
+    
+        with sync_playwright() as pw:
+>           browser = pw.chromium.launch()
+                      ^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py:4113: in launch
+    self._sync(
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/browser_type.py:176: in launch
+    await self._channel.launch(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitable = <Future finished exception=Error("Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-he...right Team                                         ║\n╚════════════════════════════════════════════════════════════╝")>
+mapper = <function BrowserTypeChannel.launch.<locals>.<lambda> at 0x7928437872e0>
+
+    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:
+        # Python: the result of a channel call, mapped by the generated channel method.
+>       return mapper(await awaitable)
+                      ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:398: Error
+_ ERROR at setup of test_a10_label_without_mailbox_info_stays_fail_closed_visible _
+
+    @pytest.fixture(scope="session")
+    def pw_browser():
+        """Real Chromium for the A10 web flows (the folderchat pattern)."""
+        if os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "") == "":
+            cache = pathlib.Path("/opt/data/home/.cache/ms-playwright")
+            if cache.is_dir():
+                os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
+        from playwright.sync_api import sync_playwright
+    
+        with sync_playwright() as pw:
+>           browser = pw.chromium.launch()
+                      ^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py:4113: in launch
+    self._sync(
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/browser_type.py:176: in launch
+    await self._channel.launch(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitable = <Future finished exception=Error("Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-he...right Team                                         ║\n╚════════════════════════════════════════════════════════════╝")>
+mapper = <function BrowserTypeChannel.launch.<locals>.<lambda> at 0x7928437872e0>
+
+    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:
+        # Python: the result of a channel call, mapped by the generated channel method.
+>       return mapper(await awaitable)
+                      ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:398: Error
+=================================== FAILURES ===================================
+_______________ test_connect_then_sync_then_incremental_sync_cli _______________
+
+corpus_env = <fake_imap.FakeImapServer object at 0x7928437f40d0>
+cli = <function cli.<locals>._cli at 0x7928437ad8a0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_connect_then_sync_then_in0')
+
+    def test_connect_then_sync_then_incremental_sync_cli(corpus_env, cli, tmp_path):
+        db = tmp_path / "flow.sqlite"
+        first = cli(["connect", "--db", str(db), "--no-keyring"])
+>       assert first.returncode == 0, first.stderr
+E       AssertionError: usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'connect' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'approve', 'serve', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'connect',... 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'approve', 'serve', 'doctor')\n").returncode
+
+tests/e2e/test_s3_cli.py:30: AssertionError
+___________ test_sync_uses_the_connected_settings_when_env_is_absent ___________
+
+corpus_env = <fake_imap.FakeImapServer object at 0x7928437f4650>
+cli = <function cli.<locals>._cli at 0x7928437d6ca0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_uses_the_connected_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7928437a66d0>
+
+    def test_sync_uses_the_connected_settings_when_env_is_absent(
+            corpus_env, cli, tmp_path, monkeypatch):
+        """After `connect` recorded the non-secret settings in the store, `sync`
+        connects from them (the password still comes from the env/keyring, G3)."""
+        db = tmp_path / "meta.sqlite"
+>       assert cli(["connect", "--db", str(db), "--no-keyring"]).returncode == 0
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'connect',... 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'approve', 'serve', 'doctor')\n").returncode
+E        +    where CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'connect',... 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'approve', 'serve', 'doctor')\n") = <function cli.<locals>._cli at 0x7928437d6ca0>(['connect', '--db', '/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_uses_the_connected_s0/meta.sqlite', '--no-keyring'])
+
+tests/e2e/test_s3_cli.py:70: AssertionError
+___________________ test_sync_cli_refuses_without_a_mailbox ____________________
+
+cli = <function cli.<locals>._cli at 0x7928437d7060>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_cli_refuses_without_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7928437a7f50>
+
+    def test_sync_cli_refuses_without_a_mailbox(cli, tmp_path, monkeypatch):
+        for var in ("INBOXPILOT_IMAP_HOST", "INBOXPILOT_IMAP_PORT", "INBOXPILOT_IMAP_USER",
+                    "INBOXPILOT_IMAP_PASSWORD"):
+            monkeypatch.delenv(var, raising=False)
+        result = cli(["sync", "--db", str(tmp_path / "none.sqlite")])
+>       assert result.returncode == 1, (result.returncode, result.stdout)
+E       AssertionError: (2, '')
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'sync', '-... 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'approve', 'serve', 'doctor')\n").returncode
+
+tests/e2e/test_s3_cli.py:83: AssertionError
+_______ test_connect_refuses_an_unreachable_server_after_bounded_retries _______
+
+cli = <function cli.<locals>._cli at 0x792843785a80>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_connect_refuses_an_unreac0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x792825b08dd0>
+
+    def test_connect_refuses_an_unreachable_server_after_bounded_retries(
+            cli, tmp_path, monkeypatch):
+        monkeypatch.setenv("INBOXPILOT_IMAP_HOST", "127.0.0.1")
+        monkeypatch.setenv("INBOXPILOT_IMAP_PORT", "1")  # nothing listens there
+        result = cli(["connect", "--db", str(tmp_path / "dead.sqlite"), "--no-keyring",
+                      "--retry-attempts", "2", "--retry-delay", "0.01"])
+>       assert result.returncode == 1, (result.returncode, result.stdout)
+E       AssertionError: (2, '')
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'connect',... 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'approve', 'serve', 'doctor')\n").returncode
+
+tests/e2e/test_s3_cli.py:94: AssertionError
+___________ test_connect_refuses_without_a_usable_keyring_by_default ___________
+
+cli = <function cli.<locals>._cli at 0x7928437858a0>
+corpus_env = <fake_imap.FakeImapServer object at 0x7928437f4810>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_connect_refuses_without_a0')
+
+    def test_connect_refuses_without_a_usable_keyring_by_default(cli, corpus_env, tmp_path):
+        """On a headless host the default `connect` FAILS CLOSED: without a usable
+        OS keyring backend it refuses to store the password, visibly (the
+        folderchat design: no silent fallback to a plaintext file)."""
+        result = cli(["connect", "--db", str(tmp_path / "keyring.sqlite")])
+>       assert result.returncode == 1, (result.returncode, result.stdout)
+E       AssertionError: (2, '')
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'connect',... 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'approve', 'serve', 'doctor')\n").returncode
+
+tests/e2e/test_s3_cli.py:104: AssertionError
+______________ test_sync_cli_reports_uidvalidity_resync_and_moves ______________
+
+corpus_env = <fake_imap.FakeImapServer object at 0x7928437a5a90>
+cli = <function cli.<locals>._cli at 0x7928437854e0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_cli_reports_uidvalid0')
+
+    def test_sync_cli_reports_uidvalidity_resync_and_moves(corpus_env, cli, tmp_path):
+        db = tmp_path / "validity.sqlite"
+>       assert cli(["connect", "--db", str(db), "--no-keyring"]).returncode == 0
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'connect',... 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'approve', 'serve', 'doctor')\n").returncode
+E        +    where CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'connect',... 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'approve', 'serve', 'doctor')\n") = <function cli.<locals>._cli at 0x7928437854e0>(['connect', '--db', '/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_cli_reports_uidvalid0/validity.sqlite', '--no-keyring'])
+
+tests/e2e/test_s3_cli.py:112: AssertionError
+__________ test_sync_cli_gmail_source_refuses_visibly_while_disabled ___________
+
+cli = <function cli.<locals>._cli at 0x7928437d6c00>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_cli_gmail_source_ref0')
+
+    def test_sync_cli_gmail_source_refuses_visibly_while_disabled(cli, tmp_path):
+        result = cli(["sync", "--db", str(tmp_path / "g.sqlite"), "--source", "gmail"])
+>       assert result.returncode == 1, (result.returncode, result.stdout)
+E       AssertionError: (2, '')
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'sync', '-... 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'approve', 'serve', 'doctor')\n").returncode
+
+tests/e2e/test_s3_cli.py:129: AssertionError
+_________________ test_the_sync_cli_never_prints_the_password __________________
+
+corpus_env = <fake_imap.FakeImapServer object at 0x79284378c410>
+cli = <function cli.<locals>._cli at 0x7928437d7100>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_the_sync_cli_never_prints0')
+
+    def test_the_sync_cli_never_prints_the_password(corpus_env, cli, tmp_path):
+        from fake_imap import CONTRACT_CREDENTIALS
+    
+        db = tmp_path / "g3.sqlite"
+        r1 = cli(["connect", "--db", str(db), "--no-keyring"])
+        r2 = cli(["sync", "--db", str(db), "--folders", "INBOX"])
+>       assert r1.returncode == 0 and r2.returncode == 0, (r1.stderr, r2.stderr)
+E       AssertionError: ("usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'connect' (choo... 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'approve', 'serve', 'doctor')
+E         ")
+E       assert (2 == 0)
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'connect',... 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'approve', 'serve', 'doctor')\n").returncode
+
+tests/e2e/test_s3_cli.py:139: AssertionError
+_______________________ test_batch_approval_after_review _______________________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x7927f7c48810>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_batch_approval_after_revi0')
+
+    def test_batch_approval_after_review(fake_imap, tmp_path):
+        """The reviewed batch (D4): the drafted needs-reply proposal (the shipped
+        rules triage labels one demo thread needs_reply) plus a label and an
+        archive proposal - all approved together; the draft executes, the
+        label/archive (mbox-imported threads, no IMAP uid) refuse with the visible
+        no-mailbox reason - S3's fail-closed boundary."""
+        from inboxpilot.approve.executor import approve, execute_many
+        from inboxpilot.imapconn import ImapConn
+    
+        store = _prepared(tmp_path)
+        from inboxpilot.approve.proposer import propose_archive, propose_drafts, propose_label
+    
+        ids = propose_drafts(store, owner_addr=OWNER_ADDR)
+        assert ids, "the shipped triage path surfaces needs-reply threads to draft"
+        bulk = [t for t in store.threads() if t.bucket in ("newsletter", "promotion")]
+        assert bulk, "the demo mailbox has bulk threads"
+        ids = ids + [propose_label(store, bulk[0], "newsletters"),
+                     propose_archive(store, bulk[-1])]
+        assert len(ids) == 3
+        conn = lambda: ImapConn("127.0.0.1", fake_imap.port, fake_imap.credentials["user"],  # noqa: E731
+                                fake_imap.credentials["password"], ssl=False)
+        # the reviewed batch: the user saw the list, then approves them all
+        approve(store, ids)
+        results = execute_many(store, ids, imap_conn=conn)
+        by_kind = {store.proposal(r["id"]).kind: r for r in results}
+        assert by_kind["save_draft"]["status"] == "executed", results
+        assert by_kind["label"]["status"] == "refused", results
+>       assert "did not come from a connected mailbox" in by_kind["label"]["reason"], results
+E       AssertionError: [{'id': 1, 'status': 'executed', 'reason': '', 'imap_response': "APPEND [b'APPEND completed (draft saved to Drafts)']"...ion lands with the S3/S4 mailbox executor (it needs a connected mailbox with those rights); the approval is recorded'}]
+E       assert 'did not come from a connected mailbox' in 'label/archive execution lands with the S3/S4 mailbox executor (it needs a connected mailbox with those rights); the approval is recorded'
+
+tests/integration/test_s2_approval.py:124: AssertionError
+___________ test_label_and_archive_proposals_preview_and_fail_closed ___________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x7927f7be9fd0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_label_and_archive_proposa0')
+
+    def test_label_and_archive_proposals_preview_and_fail_closed(fake_imap, tmp_path):
+        """A10's label/archive clause: exact preview, approval recorded; a thread
+        that did not come from a connected mailbox (.mbox import) has no IMAP uid,
+        so execution refuses with a VISIBLE reason - never a silent no-op, never
+        a mailbox touch (S3: the synced-thread execution is in test_s3_executor)."""
+        from inboxpilot.approve.executor import approve, execute
+        from inboxpilot.approve.proposer import propose_archive, propose_label
+        from inboxpilot.imapconn import ImapConn
+    
+        store = _prepared(tmp_path)
+        bulk = [t for t in store.threads() if t.bucket in ("newsletter", "promotion")]
+        assert bulk, "the demo mailbox has bulk threads"
+        lid = propose_label(store, bulk[0], "newsletters")
+        aid = propose_archive(store, bulk[-1])
+        lp, ap = store.proposal(lid), store.proposal(aid)
+>       assert lp.preview.startswith("UID STORE"), lp.preview
+E       AssertionError: STORE <uid> +FLAGS ("newsletters") on the connected mailbox
+E         [label/archive execution lands with the S3/S4 mailbox executor (it needs a connected mailbox with those rights); the approval is recorded]
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7927f7bfdc30>('UID STORE')
+E        +    where <built-in method startswith of str object at 0x7927f7bfdc30> = 'STORE <uid> +FLAGS ("newsletters") on the connected mailbox\n[label/archive execution lands with the S3/S4 mailbox executor (it needs a connected mailbox with those rights); the approval is recorded]'.startswith
+E        +      where 'STORE <uid> +FLAGS ("newsletters") on the connected mailbox\n[label/archive execution lands with the S3/S4 mailbox executor (it needs a connected mailbox with those rights); the approval is recorded]' = ProposalRow(id=1, kind='label', thread_id=3, payload={'kind': 'label', 'label': 'newsletters', 'thread_id': 3, 'thread...d', approval_hash=None, imap_response=None, created_at='2026-12-06T21:39:53+00:00', approved_at=None, executed_at=None).preview
+
+tests/integration/test_s2_approval.py:168: AssertionError
+______________ test_approved_label_executes_the_exact_store_once _______________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x792814224250>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7927f7b4a7a0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_approved_label_executes_t0')
+
+    def test_approved_label_executes_the_exact_store_once(corpus_imap, imap_conn_factory, tmp_path):
+        from inboxpilot.approve.executor import approve, execute
+        from inboxpilot.approve.proposer import propose_label
+    
+>       store = _synced_store(tmp_path, imap_conn_factory)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_executor.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_approved_label_executes_t0')
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7927f7b4a7a0>
+
+    def _synced_store(tmp_path, imap_conn_factory):
+        from inboxpilot.store import Store
+    
+        store = Store(tmp_path / "s3exec.sqlite")
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_executor.py:18: ModuleNotFoundError
+_________________ test_approved_archive_executes_uid_move_once _________________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x792814226250>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7927f7b4ad40>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_approved_archive_executes0')
+
+    def test_approved_archive_executes_uid_move_once(corpus_imap, imap_conn_factory, tmp_path):
+        from inboxpilot.approve.executor import approve, execute
+        from inboxpilot.approve.proposer import propose_archive
+    
+>       store = _synced_store(tmp_path, imap_conn_factory)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_executor.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_approved_archive_executes0')
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7927f7b4ad40>
+
+    def _synced_store(tmp_path, imap_conn_factory):
+        from inboxpilot.store import Store
+    
+        store = Store(tmp_path / "s3exec.sqlite")
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_executor.py:18: ModuleNotFoundError
+____________________ test_unapproved_label_touches_nothing _____________________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x792814298190>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7927f7b4b060>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_unapproved_label_touches_0')
+
+    def test_unapproved_label_touches_nothing(corpus_imap, imap_conn_factory, tmp_path):
+        from inboxpilot.approve.executor import execute
+        from inboxpilot.approve.proposer import propose_label
+    
+>       store = _synced_store(tmp_path, imap_conn_factory)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_executor.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_unapproved_label_touches_0')
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7927f7b4b060>
+
+    def _synced_store(tmp_path, imap_conn_factory):
+        from inboxpilot.store import Store
+    
+        store = Store(tmp_path / "s3exec.sqlite")
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_executor.py:18: ModuleNotFoundError
+_________ test_label_without_synced_mailbox_info_fails_closed_visible __________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7927f7b39910>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_label_without_synced_mail0')
+
+    def test_label_without_synced_mailbox_info_fails_closed_visible(corpus_imap, tmp_path):
+        """A label proposed on an .mbox-imported thread has NO folder/uid: its
+        execution is refused with a visible reason (the approval stays recorded)."""
+        from conftest import DEMO_MBOX
+        from inboxpilot.approve.executor import approve, execute
+        from inboxpilot.approve.proposer import propose_label
+        from inboxpilot.mailparse import parse_mbox
+        from inboxpilot.store import Store
+    
+        store = Store(tmp_path / "mbox.sqlite")
+        store.import_messages(parse_mbox(DEMO_MBOX))
+        thread = [t for t in store.threads() if t.bucket in ("newsletter", "promotion")] or store.threads()
+        pid = propose_label(store, thread[0], "bulk")
+        assert "mailbox" not in store.proposal(pid).payload, \
+            "an .mbox thread has no IMAP mailbox info"
+        approve(store, [pid])
+        corpus_imap.reset_log()
+        result = execute(store, pid, imap_conn=lambda: _conn(corpus_imap))
+        assert result["status"] == "refused", result
+>       assert "did not come from a connected mailbox" in result["reason"], result
+E       AssertionError: {'id': 1, 'status': 'refused', 'reason': 'label/archive execution lands with the S3/S4 mailbox executor (it needs a connected mailbox with those rights); the approval is recorded'}
+E       assert 'did not come from a connected mailbox' in 'label/archive execution lands with the S3/S4 mailbox executor (it needs a connected mailbox with those rights); the approval is recorded'
+
+tests/integration/test_s3_executor.py:118: AssertionError
+__________ test_approved_label_on_a_vanished_message_refuses_visibly ___________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7927f7b5d610>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7927f7b49bc0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_approved_label_on_a_vanis0')
+
+    def test_approved_label_on_a_vanished_message_refuses_visibly(
+            corpus_imap, imap_conn_factory, tmp_path):
+        """The message was expunged after approval: the STORE fails closed with a
+        visible reason (the IMAP server's own refusal surfaces), nothing else."""
+        from inboxpilot.approve.executor import approve, execute
+        from inboxpilot.approve.proposer import propose_label
+    
+>       store = _synced_store(tmp_path, imap_conn_factory)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_executor.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_approved_label_on_a_vanis0')
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7927f7b49bc0>
+
+    def _synced_store(tmp_path, imap_conn_factory):
+        from inboxpilot.store import Store
+    
+        store = Store(tmp_path / "s3exec.sqlite")
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_executor.py:18: ModuleNotFoundError
+__________ test_label_preview_is_the_exact_store_command_when_synced ___________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7928473dbad0>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7927f7b4a7a0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_label_preview_is_the_exac0')
+
+    def test_label_preview_is_the_exact_store_command_when_synced(
+            corpus_imap, imap_conn_factory, tmp_path):
+        from inboxpilot.approve.proposer import propose_label
+    
+>       store = _synced_store(tmp_path, imap_conn_factory)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_executor.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_label_preview_is_the_exac0')
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7927f7b4a7a0>
+
+    def _synced_store(tmp_path, imap_conn_factory):
+        from inboxpilot.store import Store
+    
+        store = Store(tmp_path / "s3exec.sqlite")
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_executor.py:18: ModuleNotFoundError
+______ test_label_preview_without_mailbox_info_keeps_the_visible_boundary ______
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_label_preview_without_mai0')
+
+    def test_label_preview_without_mailbox_info_keeps_the_visible_boundary(tmp_path):
+        from conftest import DEMO_MBOX
+        from inboxpilot.approve.proposer import propose_label
+        from inboxpilot.mailparse import parse_mbox
+        from inboxpilot.store import Store
+    
+        store = Store(tmp_path / "mboxp.sqlite")
+        store.import_messages(parse_mbox(DEMO_MBOX))
+        thread = store.threads()[0]
+        pid = propose_label(store, thread, "bulk")
+        preview = store.proposal(pid).preview
+>       assert preview.startswith("UID STORE"), preview
+E       AssertionError: STORE <uid> +FLAGS ("bulk") on the connected mailbox
+E         [label/archive execution lands with the S3/S4 mailbox executor (it needs a connected mailbox with those rights); the approval is recorded]
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7927f7c06d30>('UID STORE')
+E        +    where <built-in method startswith of str object at 0x7927f7c06d30> = 'STORE <uid> +FLAGS ("bulk") on the connected mailbox\n[label/archive execution lands with the S3/S4 mailbox executor (it needs a connected mailbox with those rights); the approval is recorded]'.startswith
+
+tests/integration/test_s3_executor.py:169: AssertionError
+_________________ test_tampered_label_payload_is_still_refused _________________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x79281426f6d0>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7928142504a0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_tampered_label_payload_is0')
+
+    def test_tampered_label_payload_is_still_refused(corpus_imap, imap_conn_factory, tmp_path):
+        from inboxpilot.approve.executor import approve, execute
+        from inboxpilot.approve.proposer import propose_label
+    
+>       store = _synced_store(tmp_path, imap_conn_factory)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_executor.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_tampered_label_payload_is0')
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7928142504a0>
+
+    def _synced_store(tmp_path, imap_conn_factory):
+        from inboxpilot.store import Store
+    
+        store = Store(tmp_path / "s3exec.sqlite")
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_executor.py:18: ModuleNotFoundError
+__________ test_the_sync_report_and_audit_never_contain_the_password ___________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x792814273710>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7927f7baf7e0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_the_sync_report_and_audit0')
+
+    def test_the_sync_report_and_audit_never_contain_the_password(
+            corpus_imap, imap_conn_factory, tmp_path):
+        """G3: the synthetic password never appears in the store, the audit log or
+        the sync report (the fake server's pair stands in for a real secret)."""
+        import json as _json
+    
+        from inboxpilot.store import Store
+    
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_executor.py:197: ModuleNotFoundError
+__________ test_gmail_messages_list_paginates_every_page_exactly_once __________
+
+fake_gmail = <fake_gmail.FakeGmailServer object at 0x79281426e250>
+
+    def test_gmail_messages_list_paginates_every_page_exactly_once(fake_gmail):
+>       client = _client(fake_gmail)
+                 ^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_gmail.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fake_gmail = <fake_gmail.FakeGmailServer object at 0x79281426e250>, kw = {}
+
+    def _client(fake_gmail, **kw):
+>       from inboxpilot.gmailapi import GmailClient
+E       ModuleNotFoundError: No module named 'inboxpilot.gmailapi'
+
+tests/integration/test_s3_gmail.py:23: ModuleNotFoundError
+________________ test_gmail_get_message_parses_the_real_rfc822 _________________
+
+fake_gmail = <fake_gmail.FakeGmailServer object at 0x79281423bb90>
+
+    def test_gmail_get_message_parses_the_real_rfc822(fake_gmail):
+>       client = _client(fake_gmail)
+                 ^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_gmail.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fake_gmail = <fake_gmail.FakeGmailServer object at 0x79281423bb90>, kw = {}
+
+    def _client(fake_gmail, **kw):
+>       from inboxpilot.gmailapi import GmailClient
+E       ModuleNotFoundError: No module named 'inboxpilot.gmailapi'
+
+tests/integration/test_s3_gmail.py:23: ModuleNotFoundError
+____ test_gmail_history_gap_flags_a_full_resync_and_nothing_is_reprocessed _____
+
+fake_gmail = <fake_gmail.FakeGmailServer object at 0x7927f7b5f310>
+
+    def test_gmail_history_gap_flags_a_full_resync_and_nothing_is_reprocessed(fake_gmail):
+        """The historyId-gap contract: a valid history.list returns the added
+        message; an EXPIRED historyId (410) raises the visible gap error the sync
+        caller turns into a full resync - never a silent skip."""
+>       from inboxpilot.gmailapi import GmailHistoryExpired
+E       ModuleNotFoundError: No module named 'inboxpilot.gmailapi'
+
+tests/integration/test_s3_gmail.py:61: ModuleNotFoundError
+________ test_gmail_token_refresh_recovers_from_an_expired_access_token ________
+
+fake_gmail = <fake_gmail.FakeGmailServer object at 0x792814d65c50>
+
+    def test_gmail_token_refresh_recovers_from_an_expired_access_token(fake_gmail):
+        """The token-refresh contract: a stale access token (401) is refreshed
+        exactly once via the committed /token endpoint and the request retried."""
+        oauth = json.loads((GMAIL_CONTRACTS / "oauth.json").read_text(encoding="utf-8"))
+>       from inboxpilot.gmailapi import GmailClient
+E       ModuleNotFoundError: No module named 'inboxpilot.gmailapi'
+
+tests/integration/test_s3_gmail.py:82: ModuleNotFoundError
+_________ test_gmail_429_backoff_honours_retry_after_then_fails_closed _________
+
+fake_gmail = <fake_gmail.FakeGmailServer object at 0x7927f7b67fd0>
+
+    def test_gmail_429_backoff_honours_retry_after_then_fails_closed(fake_gmail):
+        """The 429/backoff contract: Retry-After is honoured, retries are bounded,
+        and after the bound the adapter fails CLOSED with a visible error - the
+        sleeps record exactly the honoured backoff."""
+>       from inboxpilot.gmailapi import GmailApiError
+E       ModuleNotFoundError: No module named 'inboxpilot.gmailapi'
+
+tests/integration/test_s3_gmail.py:103: ModuleNotFoundError
+___________________ test_gmail_adapter_surface_is_read_only ____________________
+
+    def test_gmail_adapter_surface_is_read_only():
+        """A09 carries over to the Gmail adapter: no send-shaped call, no
+        drafts.create, no SMTP port; the only write-shaped endpoint it knows is
+        the OAuth token exchange. The requested scopes stay exactly D3's."""
+        import re
+    
+        src = (pathlib.Path(__file__).resolve().parents[1] / "src" / "inboxpilot" /
+>              "gmailapi.py").read_text(encoding="utf-8")
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_gmail.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/tests/src/inboxpilot/gmailapi.py')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/inboxpilot/tests/src/inboxpilot/gmailapi.py'
+
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:1044: FileNotFoundError
+____________ test_sync_source_gmail_refuses_visibly_while_disabled _____________
+
+fake_gmail = <fake_gmail.FakeGmailServer object at 0x79281423bf50>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_source_gmail_refuses0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7927f7f88750>
+
+    def test_sync_source_gmail_refuses_visibly_while_disabled(fake_gmail, tmp_path, monkeypatch):
+        """The product surface: `sync --source gmail` is refused while the optional
+        path stays disabled in config (D3) - a visible refusal, never a silent
+        skip or an attempted real connection."""
+        from inboxpilot.store import Store
+    
+>       from inboxpilot.sync import sync_source_enabled
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_gmail.py:156: ModuleNotFoundError
+_________________ test_fake_server_speaks_the_s3_uid_contract __________________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7927f7c28e10>
+
+    def test_fake_server_speaks_the_s3_uid_contract(corpus_imap):
+        """The fake server's UID dialect is real IMAP enough for the stdlib client:
+        STATUS carries UIDVALIDITY/UIDNEXT, UID SEARCH lists UIDs, UID FETCH with
+        BODY.PEEK reads the body WITHOUT setting \\Seen, a plain BODY[] read DOES
+        set it (so the PEEK proof means something), UID STORE mutates flags and
+        UID MOVE moves the message to a new UID in the destination folder."""
+        import imaplib
+    
+        c = imaplib.IMAP4("127.0.0.1", corpus_imap.port)
+        c.login(corpus_imap.credentials["user"], corpus_imap.credentials["password"])
+        typ, data = c.status("INBOX", "(UIDVALIDITY UIDNEXT MESSAGES)")
+        assert typ == "OK" and b"UIDVALIDITY 1" in data[0] and b"MESSAGES 10" in data[0], data
+        assert c.select("INBOX")[0] == "OK"
+        typ, data = c.uid("search", None, "ALL")
+        assert typ == "OK" and len(data[0].split()) == INBOX_N, data
+        uid1 = data[0].split()[0]
+    
+        # BODY.PEEK[] read: body comes back, no \Seen ever
+        typ, data = c.uid("fetch", uid1.decode(), "(UID FLAGS INTERNALDATE BODY.PEEK[])")
+        assert typ == "OK", data
+        raw = b"".join(part[1] for part in data if isinstance(part, tuple))
+>       assert b"kick-off" in raw or b"workshop" in raw, raw[:200]
+E       AssertionError: b''
+E       assert (b'kick-off' in b'' or b'workshop' in b'')
+
+tests/integration/test_s3_imap_sync.py:62: AssertionError
+______________ test_first_sync_imports_every_message_exactly_once ______________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x792814227050>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7928142ebc40>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_first_sync_imports_every_0')
+
+    def test_first_sync_imports_every_message_exactly_once(corpus_imap, imap_conn_factory, tmp_path):
+        store = _store(tmp_path)
+>       report = _sync(store, imap_conn_factory)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_imap_sync.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <inboxpilot.store.Store object at 0x79281429a2d0>
+conn_factory = <function imap_conn_factory.<locals>._factory at 0x7928142ebc40>
+folders = ('INBOX', 'Archive')
+
+    def _sync(store, conn_factory, folders=("INBOX", "Archive")):
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_imap_sync.py:30: ModuleNotFoundError
+_________ test_second_sync_is_incremental_and_new_arrivals_are_triaged _________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7927f70a7ad0>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7928142ebf60>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_second_sync_is_incrementa0')
+
+    def test_second_sync_is_incremental_and_new_arrivals_are_triaged(
+            corpus_imap, imap_conn_factory, tmp_path):
+        store = _store(tmp_path)
+>       first = _sync(store, imap_conn_factory)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_imap_sync.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <inboxpilot.store.Store object at 0x7927f70a4210>
+conn_factory = <function imap_conn_factory.<locals>._factory at 0x7928142ebf60>
+folders = ('INBOX', 'Archive')
+
+    def _sync(store, conn_factory, folders=("INBOX", "Archive")):
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_imap_sync.py:30: ModuleNotFoundError
+_______________ test_sync_processes_exactly_once_across_restart ________________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x79281428e390>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x792814288040>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_processes_exactly_on0')
+
+    def test_sync_processes_exactly_once_across_restart(corpus_imap, imap_conn_factory, tmp_path):
+        """A restart (a fresh process/store open on the same db file) re-syncs
+        incrementally: nothing is fetched again, nothing reprocessed (A14)."""
+        from inboxpilot.store import Store
+    
+        db = pathlib.Path(tmp_path) / "restart.sqlite"
+>       first = _sync(Store(db), imap_conn_factory)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_imap_sync.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <inboxpilot.store.Store object at 0x79281428ea90>
+conn_factory = <function imap_conn_factory.<locals>._factory at 0x792814288040>
+folders = ('INBOX', 'Archive')
+
+    def _sync(store, conn_factory, folders=("INBOX", "Archive")):
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_imap_sync.py:30: ModuleNotFoundError
+_______________ test_sync_detects_folder_moves_as_moves_not_new ________________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7927f7b5f990>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x792814288540>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_detects_folder_moves0')
+
+    def test_sync_detects_folder_moves_as_moves_not_new(corpus_imap, imap_conn_factory, tmp_path):
+        """A14's folder-move contract: a message moved INBOX -> Archive between syncs
+        is recorded as ONE move (a new UID in the destination), never re-imported,
+        and the source folder honestly reports the vanish."""
+        store = _store(tmp_path)
+>       _sync(store, imap_conn_factory)
+
+tests/integration/test_s3_imap_sync.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <inboxpilot.store.Store object at 0x792814277650>
+conn_factory = <function imap_conn_factory.<locals>._factory at 0x792814288540>
+folders = ('INBOX', 'Archive')
+
+    def _sync(store, conn_factory, folders=("INBOX", "Archive")):
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_imap_sync.py:30: ModuleNotFoundError
+_____________________ test_sync_detects_vanished_messages ______________________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7928142a5b10>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x792814288a40>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_detects_vanished_mes0')
+
+    def test_sync_detects_vanished_messages(corpus_imap, imap_conn_factory, tmp_path):
+        store = _store(tmp_path)
+>       _sync(store, imap_conn_factory)
+
+tests/integration/test_s3_imap_sync.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <inboxpilot.store.Store object at 0x7928142a5fd0>
+conn_factory = <function imap_conn_factory.<locals>._factory at 0x792814288a40>
+folders = ('INBOX', 'Archive')
+
+    def _sync(store, conn_factory, folders=("INBOX", "Archive")):
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_imap_sync.py:30: ModuleNotFoundError
+______________ test_sync_detects_flag_edits_without_reprocessing _______________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7928142e7b50>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7928142880e0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_detects_flag_edits_w0')
+
+    def test_sync_detects_flag_edits_without_reprocessing(corpus_imap, imap_conn_factory, tmp_path):
+        store = _store(tmp_path)
+>       _sync(store, imap_conn_factory)
+
+tests/integration/test_s3_imap_sync.py:207: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <inboxpilot.store.Store object at 0x7928142e5d90>
+conn_factory = <function imap_conn_factory.<locals>._factory at 0x7928142880e0>
+folders = ('INBOX', 'Archive')
+
+    def _sync(store, conn_factory, folders=("INBOX", "Archive")):
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_imap_sync.py:30: ModuleNotFoundError
+________ test_uidvalidity_change_forces_full_resync_without_duplicates _________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7927f7bd2fd0>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7928142891c0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_uidvalidity_change_forces0')
+
+    def test_uidvalidity_change_forces_full_resync_without_duplicates(
+            corpus_imap, imap_conn_factory, tmp_path):
+        """A13's UIDVALIDITY-change contract: after the server resets UIDs, the
+        folder's cached UID map is void, the sync refetches everything, dedupes by
+        Message-ID and processes nothing twice (a visible resync flag)."""
+        store = _store(tmp_path)
+>       _sync(store, imap_conn_factory)
+
+tests/integration/test_s3_imap_sync.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <inboxpilot.store.Store object at 0x7927f7bd0f50>
+conn_factory = <function imap_conn_factory.<locals>._factory at 0x7928142891c0>
+folders = ('INBOX', 'Archive')
+
+    def _sync(store, conn_factory, folders=("INBOX", "Archive")):
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_imap_sync.py:30: ModuleNotFoundError
+_______________ test_sync_reads_use_body_peek_and_never_set_seen _______________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x79281423ac50>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x792814288a40>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_reads_use_body_peek_0')
+
+    def test_sync_reads_use_body_peek_and_never_set_seen(corpus_imap, imap_conn_factory, tmp_path):
+        store = _store(tmp_path)
+>       report = _sync(store, imap_conn_factory)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_imap_sync.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <inboxpilot.store.Store object at 0x79281425b990>
+conn_factory = <function imap_conn_factory.<locals>._factory at 0x792814288a40>
+folders = ('INBOX', 'Archive')
+
+    def _sync(store, conn_factory, folders=("INBOX", "Archive")):
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_imap_sync.py:30: ModuleNotFoundError
+___________________ test_sync_paginates_uid_fetch_in_batches ___________________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7928142e6910>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7928142899e0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_paginates_uid_fetch_0')
+
+    def test_sync_paginates_uid_fetch_in_batches(corpus_imap, imap_conn_factory, tmp_path):
+        """The pagination contract: many messages, paged UID FETCH ranges, every
+        message fetched exactly once."""
+        for i in range(30):
+            corpus_imap.add_message(
+                "INBOX",
+                (f"From: Bulk Sender <bulk{i}@toolroom-news.example>\r\n"
+                 f"To: priya@alderfinch.example\r\n"
+                 f"Subject: Reader tip {i}\r\n"
+                 f"Date: Mon, 07 Dec 2026 12:00:00 +0000\r\n"
+                 f"Message-ID: <s3-page-{i}@testmail.example>\r\n"
+                 f"List-Unsubscribe: <https://toolroom-news.example/leave>\r\n"
+                 f"Precedence: bulk\r\n\r\nTip {i} for the weekend workshop.\r\n").encode())
+        total = INBOX_N + 30
+        store = _store(tmp_path)
+>       report = _sync(store, imap_conn_factory, folders=("INBOX",))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s3_imap_sync.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <inboxpilot.store.Store object at 0x7927f7fb8ed0>
+conn_factory = <function imap_conn_factory.<locals>._factory at 0x7928142899e0>
+folders = ('INBOX',)
+
+    def _sync(store, conn_factory, folders=("INBOX", "Archive")):
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_imap_sync.py:30: ModuleNotFoundError
+_________ test_sync_exchange_matches_the_committed_sanitized_contract __________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7927f7094dd0>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7928142891c0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_exchange_matches_the0')
+
+    def test_sync_exchange_matches_the_committed_sanitized_contract(
+            corpus_imap, imap_conn_factory, tmp_path):
+        """The first-sync exchange is exactly the recorded, sanitized contract
+        (tags normalized away): connect, STATUS, EXAMINE, UID SEARCH, paged
+        BODY.PEEK fetches, LOGOUT - and no STORE anywhere (the read path)."""
+        contract_path = IMAP_CONTRACTS / "sync_session.json"
+>       assert contract_path.is_file(), "the recorded sanitized sync contract must be committed"
+E       AssertionError: the recorded sanitized sync contract must be committed
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/fixtures/imap_contracts/sync_session.json').is_file
+
+tests/integration/test_s3_imap_sync.py:282: AssertionError
+________________ test_bounded_retries_recover_then_fail_closed _________________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7927f7ff91d0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7927f7ff8890>
+
+    def test_bounded_retries_recover_then_fail_closed(corpus_imap, monkeypatch):
+        """A13's backoff contract: transient connection drops are retried a BOUNDED
+        number of times with backoff and then recovered; a dead server fails closed
+        with a visible error after the bound - never an infinite loop."""
+>       from inboxpilot.imapconn import MailboxUnreachable, connect_imap
+E       ImportError: cannot import name 'MailboxUnreachable' from 'inboxpilot.imapconn' (/opt/data/workspace/smll/projects/inboxpilot/src/inboxpilot/imapconn.py)
+
+tests/integration/test_s3_imap_sync.py:297: ImportError
+_______________ test_sync_without_a_mailbox_fails_closed_visible _______________
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_sync_without_a_mailbox_fa0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7927f7f22890>
+
+    def test_sync_without_a_mailbox_fails_closed_visible(tmp_path, monkeypatch):
+        for var in ("INBOXPILOT_IMAP_HOST", "INBOXPILOT_IMAP_PORT", "INBOXPILOT_IMAP_USER",
+                    "INBOXPILOT_IMAP_PASSWORD"):
+            monkeypatch.delenv(var, raising=False)
+        from inboxpilot.imapconn import ImapConn
+>       from inboxpilot.sync import sync_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.sync'
+
+tests/integration/test_s3_imap_sync.py:320: ModuleNotFoundError
+__________________ test_the_corpus_is_committed_and_sanitized __________________
+
+    def test_the_corpus_is_committed_and_sanitized():
+        corpus = json.loads(SYNC_CORPUS.read_text(encoding="utf-8"))
+        assert corpus["sanitized"] is True
+        assert len(corpus["messages"]) == INBOX_N + ARCHIVE_N
+        assert corpus["owner_addr"] == "priya@alderfinch.example"
+        for m in corpus["messages"]:
+            assert "Message-ID:" in m["raw"]
+>           assert "@example>" in m["raw"] or "@example\r\n" in m["raw"], \
+                "every domain in the corpus is a reserved .example domain (RFC 2606 - synthetic)"
+E           AssertionError: every domain in the corpus is a reserved .example domain (RFC 2606 - synthetic)
+E           assert ('@example>' in 'From: Marcus Webb <marcus.webb@northgate.example>\r\nTo: Priya Nair <priya@alderfinch.example>\r\nSubject: Can you co...ning. Can you confirm\r\nwhether 10:00 works for you, or should I push it to the afternoon?\r\n\r\nBest,\r\nMarcus\r\n' or '@example\r\n' in 'From: Marcus Webb <marcus.webb@northgate.example>\r\nTo: Priya Nair <priya@alderfinch.example>\r\nSubject: Can you co...ning. Can you confirm\r\nwhether 10:00 works for you, or should I push it to the afternoon?\r\n\r\nBest,\r\nMarcus\r\n')
+
+tests/integration/test_s3_imap_sync.py:337: AssertionError
+_________________ test_password_roundtrips_through_the_keyring _________________
+
+memory_keyring = <test_s3_credentials._MemoryKeyring object at 0x79281413c9d0>
+
+    def test_password_roundtrips_through_the_keyring(memory_keyring):
+>       from inboxpilot.credentials import (get_mailbox_password, keyring_backend_name,
+                                            store_mailbox_password)
+E       ModuleNotFoundError: No module named 'inboxpilot.credentials'
+
+tests/unit/test_s3_credentials.py:45: ModuleNotFoundError
+______________________ test_delete_removes_the_credential ______________________
+
+memory_keyring = <test_s3_credentials._MemoryKeyring object at 0x7927f7f9fc10>
+
+    def test_delete_removes_the_credential(memory_keyring):
+>       from inboxpilot.credentials import delete_mailbox_password, get_mailbox_password, store_mailbox_password
+E       ModuleNotFoundError: No module named 'inboxpilot.credentials'
+
+tests/unit/test_s3_credentials.py:58: ModuleNotFoundError
+______________ test_headless_fail_backend_refuses_storing_visibly ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7927f7f9fb10>
+
+    def test_headless_fail_backend_refuses_storing_visibly(monkeypatch):
+        """keyring's real fail backend (the headless host) refuses to store - the
+        product surfaces that visibly and stores NOTHING (fail closed)."""
+        import keyring
+        from keyring.backends.fail import Keyring as FailKeyring
+    
+        monkeypatch.setattr(keyring, "get_keyring", lambda: FailKeyring())
+>       from inboxpilot.credentials import store_mailbox_password
+E       ModuleNotFoundError: No module named 'inboxpilot.credentials'
+
+tests/unit/test_s3_credentials.py:74: ModuleNotFoundError
+___________________ test_env_var_fallback_when_keyring_empty ___________________
+
+memory_keyring = <test_s3_credentials._MemoryKeyring object at 0x7927f7fdffd0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7927f7fdf890>
+
+    def test_env_var_fallback_when_keyring_empty(memory_keyring, monkeypatch):
+>       from inboxpilot.credentials import get_mailbox_password
+E       ModuleNotFoundError: No module named 'inboxpilot.credentials'
+
+tests/unit/test_s3_credentials.py:81: ModuleNotFoundError
+_______________ test_no_env_password_leaks_into_keyring_storage ________________
+
+memory_keyring = <test_s3_credentials._MemoryKeyring object at 0x7927f7fd2690>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7927f7fd02d0>
+
+    def test_no_env_password_leaks_into_keyring_storage(memory_keyring, monkeypatch):
+        """The env fallback READS only; it never writes the env secret into the
+        keyring (store_mailbox_password is the only write path)."""
+        monkeypatch.setenv("INBOXPILOT_IMAP_PASSWORD", "synthetic-app-password-000")
+>       from inboxpilot.credentials import get_mailbox_password
+E       ModuleNotFoundError: No module named 'inboxpilot.credentials'
+
+tests/unit/test_s3_credentials.py:94: ModuleNotFoundError
+_____________ test_connect_stores_settings_but_never_the_password ______________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x79281427b350>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-148/test_connect_stores_settings_b0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7927f7fb5350>
+
+    def test_connect_stores_settings_but_never_the_password(corpus_imap, tmp_path, monkeypatch):
+        """The `connect` surface: non-secret settings persist in the store's meta;
+        the password goes to the keyring ONLY - the db file and the audit log stay
+        secret-free (G3)."""
+        import pathlib
+    
+        monkeypatch.setenv("INBOXPILOT_IMAP_HOST", "127.0.0.1")
+        monkeypatch.setenv("INBOXPILOT_IMAP_PORT", str(corpus_imap.port))
+        monkeypatch.setenv("INBOXPILOT_IMAP_USER", "priya@testmail.example")
+        monkeypatch.setenv("INBOXPILOT_IMAP_PASSWORD", "synthetic-app-password-000")
+        monkeypatch.setenv("INBOXPILOT_IMAP_SSL", "0")
+    
+>       from inboxpilot.credentials import connect_mailbox
+E       ModuleNotFoundError: No module named 'inboxpilot.credentials'
+
+tests/unit/test_s3_credentials.py:112: ModuleNotFoundError
+__________________ test_sync_report_and_audit_carry_no_secret __________________
+
+memory_keyring = <test_s3_credentials._MemoryKeyring object at 0x79281427b390>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79281427bf10>
+
+    def test_sync_report_and_audit_carry_no_secret(memory_keyring, monkeypatch):
+        """Whatever the credential store records is inspectable and secret-free."""
+        monkeypatch.setenv("INBOXPILOT_IMAP_PASSWORD", "synthetic-app-password-000")
+>       from inboxpilot.credentials import mailbox_status
+E       ModuleNotFoundError: No module named 'inboxpilot.credentials'
+
+tests/unit/test_s3_credentials.py:134: ModuleNotFoundError
+=========================== short test summary info ============================
+ERROR tests/e2e/web/test_s2_approval_ui.py::test_a10_approve_draft_flow_touches_nothing_until_approved
+ERROR tests/e2e/web/test_s2_approval_ui.py::test_a10_label_proposal_shows_exact_preview_and_gates
+ERROR tests/e2e/web/test_s3_ui.py::test_a10_label_with_synced_mailbox_executes_store_once
+ERROR tests/e2e/web/test_s3_ui.py::test_a10_label_without_mailbox_info_stays_fail_closed_visible
+FAILED tests/e2e/test_s3_cli.py::test_connect_then_sync_then_incremental_sync_cli
+FAILED tests/e2e/test_s3_cli.py::test_sync_uses_the_connected_settings_when_env_is_absent
+FAILED tests/e2e/test_s3_cli.py::test_sync_cli_refuses_without_a_mailbox - As...
+FAILED tests/e2e/test_s3_cli.py::test_connect_refuses_an_unreachable_server_after_bounded_retries
+FAILED tests/e2e/test_s3_cli.py::test_connect_refuses_without_a_usable_keyring_by_default
+FAILED tests/e2e/test_s3_cli.py::test_sync_cli_reports_uidvalidity_resync_and_moves
+FAILED tests/e2e/test_s3_cli.py::test_sync_cli_gmail_source_refuses_visibly_while_disabled
+FAILED tests/e2e/test_s3_cli.py::test_the_sync_cli_never_prints_the_password
+FAILED tests/integration/test_s2_approval.py::test_batch_approval_after_review
+FAILED tests/integration/test_s2_approval.py::test_label_and_archive_proposals_preview_and_fail_closed
+FAILED tests/integration/test_s3_executor.py::test_approved_label_executes_the_exact_store_once
+FAILED tests/integration/test_s3_executor.py::test_approved_archive_executes_uid_move_once
+FAILED tests/integration/test_s3_executor.py::test_unapproved_label_touches_nothing
+FAILED tests/integration/test_s3_executor.py::test_label_without_synced_mailbox_info_fails_closed_visible
+FAILED tests/integration/test_s3_executor.py::test_approved_label_on_a_vanished_message_refuses_visibly
+FAILED tests/integration/test_s3_executor.py::test_label_preview_is_the_exact_store_command_when_synced
+FAILED tests/integration/test_s3_executor.py::test_label_preview_without_mailbox_info_keeps_the_visible_boundary
+FAILED tests/integration/test_s3_executor.py::test_tampered_label_payload_is_still_refused
+FAILED tests/integration/test_s3_executor.py::test_the_sync_report_and_audit_never_contain_the_password
+FAILED tests/integration/test_s3_gmail.py::test_gmail_messages_list_paginates_every_page_exactly_once
+FAILED tests/integration/test_s3_gmail.py::test_gmail_get_message_parses_the_real_rfc822
+FAILED tests/integration/test_s3_gmail.py::test_gmail_history_gap_flags_a_full_resync_and_nothing_is_reprocessed
+FAILED tests/integration/test_s3_gmail.py::test_gmail_token_refresh_recovers_from_an_expired_access_token
+FAILED tests/integration/test_s3_gmail.py::test_gmail_429_backoff_honours_retry_after_then_fails_closed
+FAILED tests/integration/test_s3_gmail.py::test_gmail_adapter_surface_is_read_only
+FAILED tests/integration/test_s3_gmail.py::test_sync_source_gmail_refuses_visibly_while_disabled
+FAILED tests/integration/test_s3_imap_sync.py::test_fake_server_speaks_the_s3_uid_contract
+FAILED tests/integration/test_s3_imap_sync.py::test_first_sync_imports_every_message_exactly_once
+FAILED tests/integration/test_s3_imap_sync.py::test_second_sync_is_incremental_and_new_arrivals_are_triaged
+FAILED tests/integration/test_s3_imap_sync.py::test_sync_processes_exactly_once_across_restart
+FAILED tests/integration/test_s3_imap_sync.py::test_sync_detects_folder_moves_as_moves_not_new
+FAILED tests/integration/test_s3_imap_sync.py::test_sync_detects_vanished_messages
+FAILED tests/integration/test_s3_imap_sync.py::test_sync_detects_flag_edits_without_reprocessing
+FAILED tests/integration/test_s3_imap_sync.py::test_uidvalidity_change_forces_full_resync_without_duplicates
+FAILED tests/integration/test_s3_imap_sync.py::test_sync_reads_use_body_peek_and_never_set_seen
+FAILED tests/integration/test_s3_imap_sync.py::test_sync_paginates_uid_fetch_in_batches
+FAILED tests/integration/test_s3_imap_sync.py::test_sync_exchange_matches_the_committed_sanitized_contract
+FAILED tests/integration/test_s3_imap_sync.py::test_bounded_retries_recover_then_fail_closed
+FAILED tests/integration/test_s3_imap_sync.py::test_sync_without_a_mailbox_fails_closed_visible
+FAILED tests/integration/test_s3_imap_sync.py::test_the_corpus_is_committed_and_sanitized
+FAILED tests/unit/test_s3_credentials.py::test_password_roundtrips_through_the_keyring
+FAILED tests/unit/test_s3_credentials.py::test_delete_removes_the_credential
+FAILED tests/unit/test_s3_credentials.py::test_headless_fail_backend_refuses_storing_visibly
+FAILED tests/unit/test_s3_credentials.py::test_env_var_fallback_when_keyring_empty
+FAILED tests/unit/test_s3_credentials.py::test_no_env_password_leaks_into_keyring_storage
+FAILED tests/unit/test_s3_credentials.py::test_connect_stores_settings_but_never_the_password
+FAILED tests/unit/test_s3_credentials.py::test_sync_report_and_audit_carry_no_secret
+47 failed, 113 passed, 17 deselected, 4 errors in 1356.09s (0:22:36)
+
+EXIT CODE: 1
