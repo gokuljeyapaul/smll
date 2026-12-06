@@ -4,7 +4,7 @@ Cited answers from your folders and Google Drive. **SLM showcase:** Grounded Q&A
 
 Ask questions of local folders and Google Drive (incl. shared files and shared drives, read-only) and get answers that quote and cite the exact passage or say "not found"; share answers as text with links to the source docs. A citation-native small model runs locally on CPU.
 
-**Status:** `BUILDING` — S0–S5 merged (the campaign delivered); round 2 adds conversation mode (issue #110, plan slice S6). See [`docs/status.md`](docs/status.md).
+**Status:** `COMPLETE` — 11 slices over three rounds (S0–S5, conversation mode + UI pass + demo, then the calm-librarian personality + demo), all merged; epic #99 closed by the owner on 2026-12-05. A01–A38: 36 PASS, A06 PARTIAL (abstention bar, measured), A11 NOT_RUN (owner-gated live Google sign-in). See [`docs/status.md`](docs/status.md) and [`docs/KNOWN_LIMITS.md`](docs/KNOWN_LIMITS.md).
 
 | What | Where |
 |---|---|
