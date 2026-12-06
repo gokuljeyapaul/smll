@@ -4,7 +4,7 @@ Local email triage, summaries and approved drafts — never sends. **SLM showcas
 
 A local email assistant that fetches mail over IMAP/Gmail/.mbox and uses a small tool-calling model on CPU to triage, summarise, extract deadlines and draft replies in the sender's language; every mailbox effect waits for approval and it can never send email.
 
-**Status:** `BUILDING` — S0 delivered the CLI triage core; see [`docs/status.md`](docs/status.md).
+**Status:** `BUILDING` — S0 delivered the triage core, S1 the summaries/actions/deadlines + corrections surfaces; see [`docs/status.md`](docs/status.md).
 
 | What | Where |
 |---|---|
@@ -12,17 +12,19 @@ A local email assistant that fetches mail over IMAP/Gmail/.mbox and uses a small
 | Operating rules for the building agent | [AGENTS.md](AGENTS.md) |
 | Ledger | [docs/status.md](docs/status.md) |
 | Runner mechanics | [docs/runners/](docs/runners/) |
-| Measured model selection (S0) | [docs/evidence/S0/model_selection.md](docs/evidence/S0/model_selection.md) |
+| Measured model selection (S0 triage) | [docs/evidence/S0/model_selection.md](docs/evidence/S0/model_selection.md) |
+| Measured model selection (S1 summaries/actions) | [docs/evidence/S1/model_selection.md](docs/evidence/S1/model_selection.md) |
 
 ## Commands
 
 ```bash
 bash scripts/setup.sh                          # venv (Python 3.11) + pinned deps + pinned model (sha256-verified)
 bash scripts/preflight.sh build                # prerequisite check
-bash scripts/test.sh                           # ruff + mypy + pytest fast/slow (JUnit to docs/evidence/S0/junit/)
+bash scripts/test.sh                           # ruff + mypy + pytest fast/slow (JUnit to docs/evidence/S1/junit/)
 bash scripts/demo.sh                           # the slice's observable result on fixtures
 bash scripts/verify.sh                        # plan lint + evidence integrity
-bash scripts/run_s0_final_evidence.sh          # the staged full evidence run (idempotent; bench on the building host)
+bash scripts/run_s0_final_evidence.sh          # S0 staged full evidence run (idempotent; bench on the building host)
+bash scripts/run_s1_final_evidence.sh          # S1 staged full evidence run (idempotent; bench on the building host)
 ```
 
 ## The S0 observable result
@@ -33,3 +35,17 @@ bash scripts/run_s0_final_evidence.sh          # the staged full evidence run (i
 ```
 
 prints each thread's bucket (`needs_reply | action | waiting | fyi | newsletter | promotion`) and a one-line reason from the engine the S0 bench measured to be the best choice (`docs/evidence/S0/model_selection.md`); a `doctor` command verifies the pinned model byte-for-byte offline. Invalid model output, a missing model or a per-thread timeout falls back to the rules baseline with a visible flag — never silently dropped.
+
+## The S1 observable result
+
+```bash
+.venv/bin/python -m inboxpilot import fixtures/mailboxes/demo.mbox
+.venv/bin/python -m inboxpilot triage
+.venv/bin/python -m inboxpilot thread 7          # a faithful summary + the thread's open actions with resolved dates
+.venv/bin/python -m inboxpilot summary            # batch summaries (the manifest's measured default engine)
+.venv/bin/python -m inboxpilot actions            # batch open actions/deadlines, absolute ISO dates
+.venv/bin/python -m inboxpilot correct 1 --bucket newsletter   # your correction changes later triage for that sender
+.venv/bin/python -m inboxpilot triage             # thread 1 now follows the correction (engine=corrections)
+```
+
+`thread <id>` shows the summary and extracted actions of one thread; relative deadlines ("by Thursday") resolve to absolute dates against the message's sent time and timezone; a bucket correction for a sender/topic pre-empts both triage engines, visibly. The engines are the ones the S1 bench measured ([`docs/evidence/S1/model_selection.md`](docs/evidence/S1/model_selection.md)) — invalid model output, a missing model or a timeout falls back to the extractive/rules baseline with a visible flag, never silently dropped.

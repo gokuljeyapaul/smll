@@ -41,6 +41,20 @@ def load_manifest() -> dict[str, Any]:
     return data
 
 
+def default_summary_engine(manifest: dict[str, Any]) -> str:
+    """The measured S1 decision for the summary role ('extractive' until the SLM
+    wins its bar; set by scripts/gen_s1_ship_rule.py, never hand-edited)."""
+    engine = str(manifest.get("default_summary_engine") or "extractive")
+    return engine if engine in {"extractive", "slm"} else "extractive"
+
+
+def default_actions_engine(manifest: dict[str, Any]) -> str:
+    """The measured S1 decision for the actions role ('rules' until the SLM wins
+    its bar; set by scripts/gen_s1_ship_rule.py, never hand-edited)."""
+    engine = str(manifest.get("default_actions_engine") or "rules")
+    return engine if engine in {"rules", "slm"} else "rules"
+
+
 def force_invalid_output() -> bool:
     """Negative-control shim (A04): corrupt every real model completion so the
     validation layer must refuse it and fall back to rules, visibly flagged."""

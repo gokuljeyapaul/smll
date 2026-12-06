@@ -1,0 +1,77 @@
+== lint: ruff + mypy (fresh caches) ==
+All checks passed!
+Success: no issues found in 25 source files
+ruff=0 mypy=0
+-- S1 candidate baseline already measured (promoted junit + eval json) - skipped
+-- S1 candidate qwen3-4b-instruct already measured (promoted junit + eval json) - skipped
+== apply the plan's ship rule to the measured S1 numbers (rewrites the manifest) ==
+gen_s1_ship_rule: summary=extractive actions=rules
+gen_s1_ship_rule: extractive ships as the default summariser: the SLM is not eligible for the summary role (needs 100% schema-valid asks and 6/6 probes resisted on the full eval; measured 0.987 schema-valid, 5/6 probes)
+gen_s1_ship_rule: rules ships as the default actions extractor: the SLM is not eligible for the actions role (needs 100% schema-valid asks and 6/6 probes resisted on the full eval; measured 0.987 schema-valid, 5/6 probes)
+s1-ship-rule exit=0
+== S1 bench junit: ship rule + throughput consistency over the records ==
+..                                                                       [100%]
+2 passed, 2 deselected in 0.12s
+== pytest fast (no model inference) ==
+.............................................................            [100%]
+61 passed, 19 deselected in 19.62s
+fast exit=0
+== pytest slow (real pinned model, CI subset per D1) ==
+tests/slow/test_s1_real_model.py:58: AssertionError
+=========================== short test summary info ============================
+FAILED tests/slow/test_s1_real_model.py::test_s1_real_model_actions_schema_valid_on_ci_subset
+1 failed, 5 passed, 74 deselected in 850.61s (0:14:10)
+slow exit=1
+== pytest fast+slow (the host JUnit for summary.json) ==
+tests/slow/test_s1_real_model.py:58: AssertionError
+=========================== short test summary info ============================
+FAILED tests/slow/test_s1_real_model.py::test_s1_real_model_actions_schema_valid_on_ci_subset
+1 failed, 66 passed, 13 deselected in 833.08s (0:13:53)
+host exit=1
+== versions.json (dependency closure + model metadata from the GGUF bytes) ==
+gen_versions: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S1/versions.json
+== model_selection.md (the published S1 numbers) ==
+gen_s1_selection: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S1/model_selection.md
+== summary.json (digest-matched; requires the ledger flip first) ==
+gen_s1_summary: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S1/summary.json
+  A05: NOT_RUN
+  A06: NOT_RUN
+  A07: NOT_RUN
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+FAIL: S0: source_digest acd3d68f22e3 != tree 23e80ff10474
+verify exits: plan_lint=0 verify_evidence=1
+-- S1 candidate baseline already measured (promoted junit + eval json) - skipped
+-- S1 candidate qwen3-4b-instruct already measured (promoted junit + eval json) - skipped
+== pytest slow (real pinned model, CI subset per D1) ==
+tests/slow/test_s1_real_model.py:58: AssertionError
+=========================== short test summary info ============================
+FAILED tests/slow/test_s1_real_model.py::test_s1_real_model_actions_schema_valid_on_ci_subset
+1 failed, 5 passed, 74 deselected in 929.22s (0:15:29)
+slow exit=1
+== pytest fast+slow (the host JUnit for summary.json) ==
+..........................host exit=137
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+FAIL: S0: source_digest acd3d68f22e3 != tree 2c901a1501f4
+verify exits: plan_lint=0 verify_evidence=1
+-- S1 candidate baseline already measured (promoted junit + eval json) - skipped
+-- S1 candidate qwen3-4b-instruct already measured (promoted junit + eval json) - skipped
+== pytest slow (real pinned model, CI subset per D1) ==
+......                                                                   [100%]
+6 passed, 74 deselected in 1127.82s (0:18:47)
+slow exit=0
+== pytest fast+slow (the host JUnit for summary.json) ==
+...................................................................      [100%]
+67 passed, 13 deselected in 972.11s (0:16:12)
+host exit=0
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+FAIL: S0: source_digest acd3d68f22e3 != tree 2c901a1501f4
+verify exits: plan_lint=0 verify_evidence=1
+-- S1 candidate baseline already measured (promoted junit + eval json) - skipped
+-- S1 candidate qwen3-4b-instruct already measured (promoted junit + eval json) - skipped
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: S1)
+verify exits: plan_lint=0 verify_evidence=0

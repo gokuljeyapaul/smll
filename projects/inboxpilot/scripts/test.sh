@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# S0 real test suite: ruff (fresh cache), mypy with caching DISABLED (--no-incremental
+# S1 real test suite: ruff (fresh cache), mypy with caching DISABLED (--no-incremental
 # + cache to scratch: the stale .mypy_cache lesson from folderchat - a stale cache hid
 # a real failure), then pytest fast+slow with JUnit (two-pass: stage first, promote
-# only after green). 'bench' (the full ~600-message eval + candidate bench) runs on the
-# building host only, via scripts/run_s0_final_evidence.sh.
+# only after green). 'bench' (the full ~600-message evals + candidate benches) runs
+# on the building host only, via scripts/run_s0_final_evidence.sh (S0 triage) and
+# scripts/run_s1_final_evidence.sh (S1 summaries/actions).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 PHASE="$(bash "$(dirname "${BASH_SOURCE[0]}")/_phase.sh")"
@@ -14,9 +15,10 @@ if [ "$PHASE" = "PLAN_ONLY" ]; then
 fi
 .venv/bin/ruff check --no-cache src tests scripts/gen_fixtures.py scripts/fetch_model.py \
   scripts/verify_evidence.py scripts/gen_ship_rule.py scripts/gen_model_selection.py \
-  scripts/gen_s0_summary.py scripts/gen_versions.py
+  scripts/gen_s0_summary.py scripts/gen_versions.py scripts/gen_s1_ship_rule.py \
+  scripts/gen_s1_selection.py scripts/gen_s1_summary.py
 .venv/bin/mypy --no-incremental --cache-dir="${TMPDIR:-/tmp}/inboxpilot-mypy-cache"
-EV="${INBOXPILOT_EVIDENCE_DIR:-docs/evidence/S0}"
+EV="${INBOXPILOT_EVIDENCE_DIR:-docs/evidence/S1}"
 mkdir -p "$EV/junit"
 .venv/bin/python -m pytest tests -m "fast or slow" \
   --junitxml="$EV/junit/host.staging.xml" -q

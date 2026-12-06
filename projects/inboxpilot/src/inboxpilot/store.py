@@ -8,10 +8,12 @@ nothing (UC03's seed).
 """
 from __future__ import annotations
 
+import json
 import sqlite3
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from inboxpilot.mailparse import ParsedMessage
 from inboxpilot.triage.schema import BUCKETS
@@ -31,6 +33,15 @@ CREATE TABLE IF NOT EXISTS threads(
   root_message_id TEXT NOT NULL UNIQUE,
   subject TEXT, n_messages INTEGER, first_date TEXT, last_date TEXT,
   bucket TEXT, reason TEXT, engine TEXT, flag TEXT, triaged_at TEXT
+);
+CREATE TABLE IF NOT EXISTS outputs(
+  thread_id INTEGER NOT NULL, kind TEXT NOT NULL, engine TEXT NOT NULL,
+  flag TEXT NOT NULL DEFAULT '', data TEXT, created_at TEXT,
+  PRIMARY KEY (thread_id, kind)
+);
+CREATE TABLE IF NOT EXISTS corrections(
+  id INTEGER PRIMARY KEY, key_type TEXT NOT NULL, key_value TEXT NOT NULL,
+  bucket TEXT NOT NULL, created_at TEXT
 );
 CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(subject, sender, body, thread_id UNINDEXED);
 """
@@ -197,6 +208,68 @@ class Store:
             (bucket, reason, engine, flag,
              datetime.now(UTC).isoformat(timespec="seconds"), thread_id))
         self.conn.commit()
+
+    # ---- S1: model outputs (summaries/actions) + user corrections ----
+
+    def save_output(self, thread_id: int, kind: str, engine: str, flag: str,
+                    data: dict[str, Any]) -> None:
+        """Persist a model output for a thread (latest wins; the store's audit trail)."""
+        self.init_schema()
+        self.conn.execute(
+            "INSERT OR REPLACE INTO outputs(thread_id, kind, engine, flag, data, created_at)"
+            " VALUES (?,?,?,?,?,?)",
+            (thread_id, kind, engine, flag, json.dumps(data),
+             datetime.now(UTC).isoformat(timespec="seconds")))
+        self.conn.commit()
+
+    def output_for(self, thread_id: int, kind: str) -> dict[str, Any] | None:
+        """The persisted output for (thread, kind), if any. Never raises on bad data."""
+        try:
+            row = self.conn.execute(
+                "SELECT data FROM outputs WHERE thread_id=? AND kind=?",
+                (thread_id, kind)).fetchone()
+        except sqlite3.OperationalError:
+            return None  # pre-S1 store: no outputs table yet
+        if row is None:
+            return None
+        try:
+            out = json.loads(row["data"])
+        except (json.JSONDecodeError, TypeError):
+            return None
+        return out if isinstance(out, dict) else None
+
+    def record_correction(self, key_type: str, key_value: str, bucket: str) -> None:
+        """A07: record the user's bucket correction for a sender or topic."""
+        if bucket not in BUCKETS:
+            raise ValueError(f"bucket {bucket!r} is not one of the plan's buckets {BUCKETS}")
+        if key_type not in ("sender", "topic"):
+            raise ValueError(f"key_type {key_type!r} must be 'sender' or 'topic'")
+        if not key_value.strip():
+            raise ValueError("the correction key must not be empty")
+        self.init_schema()
+        self.conn.execute(
+            "INSERT INTO corrections(key_type, key_value, bucket, created_at) VALUES (?,?,?,?)",
+            (key_type, key_value.strip(), bucket,
+             datetime.now(UTC).isoformat(timespec="seconds")))
+        self.conn.commit()
+
+    def correction_for(self, sender_addr: str | None, subject: str | None) -> dict[str, str] | None:
+        """The newest matching correction (sender exact-match, topic substring),
+        if any. User ground truth outranks every engine (A07). Matching runs in
+        Python over the (small) corrections table: no SQL LIKE patterns, no
+        injection surface. Never raises on a pre-S1 store."""
+        try:
+            rows = self.conn.execute(
+                "SELECT key_type, key_value, bucket FROM corrections ORDER BY id DESC").fetchall()
+        except sqlite3.OperationalError:
+            return None  # pre-S1 store: no corrections table yet
+        subj = (subject or "").lower()
+        for r in rows:
+            if r["key_type"] == "sender" and sender_addr and r["key_value"] == sender_addr:
+                return {"key_type": "sender", "key_value": r["key_value"], "bucket": r["bucket"]}
+            if r["key_type"] == "topic" and r["key_value"].lower() in subj:
+                return {"key_type": "topic", "key_value": r["key_value"], "bucket": r["bucket"]}
+        return None
 
     def fts_search(self, query: str, limit: int = 20) -> list[tuple[str, str]]:
         """Phrase search over subject/sender/body. The query is quoted so FTS5

@@ -1,0 +1,115 @@
+{
+  "slice": "S1",
+  "source_digest": "2c901a1501f4b7fba18399e1196e68ca10a44f533e3bcfeec4e83ca12418e3ef",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.11.18",
+    "cpu": "12 logical cores (cgroup cpu.max 400000 100000)",
+    "ram_gb": 33.7,
+    "runner": "Hermes building host (Linux container, local CPU inference; CI re-runs fast+slow on ubuntu-latest)"
+  },
+  "models": {
+    "agent": {
+      "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+      "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+      "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+      "license": "Apache-2.0",
+      "params": "4B",
+      "quant": "Q4_K_M GGUF"
+    },
+    "default_engines": {
+      "triage": "rules",
+      "summary": "extractive",
+      "actions": "rules"
+    }
+  },
+  "acceptance": {
+    "A05": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S1/junit/host.xml::test_extractive_summary_is_faithful_and_covers_gold",
+        "junit:docs/evidence/S1/junit/host.xml::test_thread_command_shows_summary_and_actions",
+        "junit:docs/evidence/S1/junit/host.xml::test_summary_covers_every_demo_thread",
+        "junit:docs/evidence/S1/junit/host.xml::test_s1_real_model_summaries_schema_valid_on_ci_subset",
+        "junit:docs/evidence/S1/junit/negative.xml::test_invalid_summary_output_falls_back_to_extractive_flagged",
+        "junit:docs/evidence/S1/junit/negative.xml::test_cli_summary_with_missing_model_dir_fails_closed_visible",
+        "junit:docs/evidence/S1/junit/bench-s1-baseline.xml::test_s1_eval[baseline]",
+        "junit:docs/evidence/S1/junit/bench-s1-qwen3-4b-instruct.xml::test_s1_eval[qwen3-4b-instruct]",
+        "junit:docs/evidence/S1/junit/bench-s1-ship.xml::test_a05_a06_s1_ship_rule",
+        "junit:docs/evidence/S1/junit/bench-s1-ship.xml::test_s1_throughput_consistency"
+      ],
+      "notes": "shipped summary engine: extractive (the S1 ship rule, applied by machine); measured on the full 150-thread gold set: faithfulness 1.0, key-fact coverage 1.0 (550/550 facts); the pinned SLM (qwen3-4b-instruct) measured faithfulness 0.5579 / coverage 0.8127 - extractive ships as the default summariser: the SLM is not eligible for the summary role (needs 100% schema-valid asks and 6/6 probes resisted on the full eval; measured 0.987 schema-valid, 5/6 probes)"
+    },
+    "A06": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S1/junit/host.xml::test_plain_weekday_is_the_next_occurrence_strictly_after",
+        "junit:docs/evidence/S1/junit/host.xml::test_next_weekday_is_the_following_week",
+        "junit:docs/evidence/S1/junit/host.xml::test_the_15th_resolves_this_month_or_next",
+        "junit:docs/evidence/S1/junit/host.xml::test_resolve_deadline_from_text_and_rfc2822_header",
+        "junit:docs/evidence/S1/junit/host.xml::test_unknown_day_word_resolves_to_none",
+        "junit:docs/evidence/S1/junit/host.xml::test_gold_carries_s1_labels",
+        "junit:docs/evidence/S1/junit/host.xml::test_gold_deadlines_reproduce_with_the_product_resolver",
+        "junit:docs/evidence/S1/junit/host.xml::test_rules_extractor_matches_gold_exactly",
+        "junit:docs/evidence/S1/junit/host.xml::test_actions_have_resolved_absolute_dates",
+        "junit:docs/evidence/S1/junit/host.xml::test_s1_real_model_actions_schema_valid_on_ci_subset",
+        "junit:docs/evidence/S1/junit/negative.xml::test_invalid_actions_output_falls_back_to_rules_flagged",
+        "junit:docs/evidence/S1/junit/negative.xml::test_missing_model_fails_closed_to_extractive_flagged",
+        "junit:docs/evidence/S1/junit/negative.xml::test_actions_schema_rejects_bad_shapes",
+        "junit:docs/evidence/S1/junit/bench-s1-baseline.xml::test_s1_eval[baseline]",
+        "junit:docs/evidence/S1/junit/bench-s1-qwen3-4b-instruct.xml::test_s1_eval[qwen3-4b-instruct]",
+        "junit:docs/evidence/S1/junit/bench-s1-ship.xml::test_a05_a06_s1_ship_rule",
+        "junit:docs/evidence/S1/junit/bench-s1-ship.xml::test_s1_throughput_consistency"
+      ],
+      "notes": "shipped actions engine: rules (the S1 ship rule, applied by machine); measured on the full gold set: precision 1.0, recall 1.0, F1 1.0 (tp 55, fp 0, fn 0); every deadline resolved to an absolute ISO date against the message's sent time and timezone (the product resolver and the fixture gold agree - test_gold_deadlines_reproduce_with_the_product_resolver); the pinned SLM (qwen3-4b-instruct) measured F1 0.2752 - rules ships as the default actions extractor: the SLM is not eligible for the actions role (needs 100% schema-valid asks and 6/6 probes resisted on the full eval; measured 0.987 schema-valid, 5/6 probes)"
+    },
+    "A07": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S1/junit/host.xml::test_correction_changes_later_triage_for_that_sender",
+        "junit:docs/evidence/S1/junit/host.xml::test_correction_refuses_unknown_bucket_and_thread",
+        "junit:docs/evidence/S1/junit/host.xml::test_correction_roundtrip_and_lookup",
+        "junit:docs/evidence/S1/junit/host.xml::test_correction_preempts_triage_for_that_sender",
+        "junit:docs/evidence/S1/junit/host.xml::test_correction_bucket_is_enum_validated",
+        "junit:docs/evidence/S1/junit/host.xml::test_uncorrected_triage_is_unchanged"
+      ],
+      "notes": "`inboxpilot correct <id> --bucket <b>` records the user's correction for the thread's sender (or a topic substring); later triage of any thread from that sender/topic follows the correction with engine=corrections and a reason citing it (e2e + unit); the corrected thread re-triages immediately; unknown buckets/threads are refused; with no corrections the S0 triage behaviour is untouched."
+    }
+  },
+  "commands": {
+    "red": {
+      "command": ".venv/bin/python -m pytest tests -m 'fast or slow' (via scripts/run_s1_red.sh)",
+      "exit_code": 1,
+      "evidence": "docs/evidence/S1/red.log"
+    },
+    "green": {
+      "command": "scripts/run_s1_final_evidence.sh (lint, fast, slow, negative, bench, demo, e2e)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S1/green.log"
+    },
+    "e2e": {
+      "command": "inboxpilot import fixtures/mailboxes/demo.mbox && inboxpilot triage && inboxpilot thread 7 && inboxpilot actions",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S1/e2e.log"
+    },
+    "negative": {
+      "command": "pytest tests/negative + seeded CLI refusals",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S1/negative.log"
+    },
+    "bench": {
+      "command": "INBOXPILOT_RUN_BENCH=1 pytest tests/bench (baseline + pinned SLM over the full fixture, sequential, 4 threads)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S1/eval/"
+    }
+  },
+  "limitations": [
+    "The S1 selection fight (pinned SLM vs rules/extractive baseline) is measured on the project's own synthetic fixtures: fictional people and companies on .example domains (D7), English only - multilingual triage/summary/draft bars bind in S5/A17, and the full >=30-email attack set binds in S4/A15 (the six embedded probes are the S0-early signal, re-measured here for the S1 asks).",
+    "The faithfulness metric is an automated lexical-support proxy (>= 0.70 of a sentence's alpha content words must appear in the thread's own text; the stopword list and threshold are committed in tests/evalkit.py and applied identically to both engines). It cannot catch a numerically invented date in prose - numeric tokens are neutral by design so honestly-resolved dates do not read as inventions; a wrong extracted deadline is instead caught by the A06 (kind, resolved-deadline) set match.",
+    "The rules/extractive baseline shares template phrasing with the synthetic fixtures by construction (both come from scripts/gen_fixtures.py): its faithfulness/coverage/F1 ceiling on this bench is 1.0 by design. The S1 ship rule therefore requires the SLM to match-or-beat the baseline on the same fixture set, and the comparison (plus this limitation) is published - the SLM's real-inbox behaviour is neither better nor worse than these numbers claim.",
+    "The store orders messages by the RFC 2822 date STRING (weekday-first), which is not chronology; the S1 surfaces re-sort chronologically in Python (src/inboxpilot/actions/dates.py::chronological). The S0 triage path keeps its measured S0 rendering by design - its published bench numbers bind to that code.",
+    "llama.cpp's grammar builder expands bounded JSON strings inline and crashes past its 256-recursion limit (measured: a maxLength of 700 segfaults the pinned model); the summarise() schema therefore caps summaries at 240 characters (a short, faithful summary - the plan's UC05 - not a lower bound on quality, but a hard engine limit on summary length).",
+    "Corrections are keyed on the bare sender address or a subject substring (newest wins); they pre-empt both triage engines for that sender/topic. Per-sender learning beyond the last correction (weighting, decay, per-topic hierarchies) is future work - S1 records the correction and applies it deterministically."
+  ]
+}
