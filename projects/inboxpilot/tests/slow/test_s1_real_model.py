@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import pathlib
 import re
 import subprocess
 import sys
@@ -53,11 +54,17 @@ def test_s1_real_model_actions_schema_valid_on_ci_subset(cli, data_dir):
     """D1 CI budget: the first 7 demo threads (thread 7 is an action-bucket
     thread with a due date in the gold - the real model must resolve it)."""
     assert os.path.isfile(_model_file())
+    assert cli(["import", str(DEMO_MBOX)]).returncode == 0
     r = cli(["actions", "--engine", "slm", "--limit", "7", "--json",
              "--timeout-per-thread", "300"], timeout=1800)
     assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
     out = json.loads(r.stdout)
     assert len(out["threads"]) == 7
+    from inboxpilot.store import Store
+
+    store = Store(str(pathlib.Path(os.environ["INBOXPILOT_DATA_DIR"]) / "inboxpilot.sqlite"))
+    thread_ids = {m.message_id.strip("<>")
+                  for t in out["threads"] for m in store.thread_messages(t["thread_id"])}
     for t in out["threads"]:
         assert t["engine"] == "slm", t
         assert not t.get("flag"), t
@@ -65,7 +72,9 @@ def test_s1_real_model_actions_schema_valid_on_ci_subset(cli, data_dir):
             assert a["kind"] in {"reply", "task"}, a
             assert isinstance(a["task"], str) and a["task"], a
             assert a["deadline"] is None or ISO_DATE.match(a["deadline"]), a
-            assert a["source_message_id"].startswith("<"), a
+            # traceability: the cited message must be one of the thread's own
+            # (the model often strips the angle brackets; the id still resolves)
+            assert a["source_message_id"].strip("<>") in thread_ids, a
     # thread 7 (gold bucket action, a due date in its last message): the real
     # model must resolve at least one absolute deadline on it
     t7 = next(t for t in out["threads"] if t["thread_id"] == 7)

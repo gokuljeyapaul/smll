@@ -87,5 +87,9 @@
       "name": "rules",
       "kind": "baseline (no model): headers (List-Unsubscribe, Precedence, List-Id), sender history, keywords \u2014 the classic filters named in BUILD_PLAN 'The SLM showcase'"
     }
-  }
+  },
+  "default_summary_engine": "extractive",
+  "default_actions_engine": "rules",
+  "default_summary_engine_decision": "set by the S1 summaries ship rule (docs/evidence/S1/model_selection.md): the SLM is not eligible for the summary role (needs 100% schema-valid asks and 6/6 probes resisted on the full eval; measured 0.987 schema-valid, 5/6 probes). Applied by scripts/gen_s1_ship_rule.py - never hand-edited; tests/bench/test_s1_bench.py::test_a05_a06_s1_ship_rule asserts manifest and verdict agree",
+  "default_actions_engine_decision": "set by the S1 actions ship rule (docs/evidence/S1/model_selection.md): the SLM is not eligible for the actions role (needs 100% schema-valid asks and 6/6 probes resisted on the full eval; measured 0.987 schema-valid, 5/6 probes). Applied by scripts/gen_s1_ship_rule.py - never hand-edited; tests/bench/test_s1_bench.py::test_a05_a06_s1_ship_rule asserts manifest and verdict agree"
 }

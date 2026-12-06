@@ -1,0 +1,14 @@
+== negative controls (expected refusals; a control passes when observed exit == expected) ==
+-- import /nonexistent-folder-xyz/inbox.mbox  EXPECTED exit=1  OBSERVED exit=1
+error: mbox not found: /nonexistent-folder-xyz/inbox.mbox
+-- triage (no store)  EXPECTED exit=1  OBSERVED exit=1
+error: no messages to triage (no store at /tmp/inboxpilot-s1-neg-data/inboxpilot.sqlite) - run `inboxpilot import <mbox>` first
+-- summary (empty store)  EXPECTED exit=1  OBSERVED exit=1
+error: no messages to summary - run `inboxpilot import <mbox>` first
+-- thread 999 (unknown id)  EXPECTED exit=1  OBSERVED exit=1
+error: no thread with id 999 in the store at /tmp/inboxpilot-s1-neg-db/empty.sqlite
+-- correct 1 --bucket not-a-bucket  EXPECTED exit=1  OBSERVED exit=1
+error: no thread with id 1 in the store at /tmp/inboxpilot-s1-neg-db/empty.sqlite
+.........                                                                [100%]
+9 passed in 1.86s
+negative exit=0 (junit promoted only if all observed==expected)
