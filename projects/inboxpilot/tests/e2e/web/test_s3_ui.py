@@ -5,13 +5,13 @@ label proposal without mailbox info (an .mbox-imported thread) stays
 fail-closed and visible, touching nothing. No send affordance anywhere."""
 from __future__ import annotations
 
+import os
+import socket
 import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
-import socket
-import os
 
 import pytest
 
@@ -69,14 +69,17 @@ def _synced_label_proposal(corpus_imap, tmp_path):
     needs-reply thread through the product's own proposer (the payload carries
     the synced mailbox info: folder + uid + message_id)."""
     from inboxpilot.approve.proposer import propose_label
+    from inboxpilot.imapconn import ImapConn
     from inboxpilot.store import Store
     from inboxpilot.sync import sync_mailbox
 
     store = Store(tmp_path / "s3web.sqlite")
-    conn_factory = (lambda: __import__("inboxpilot.imapconn", fromlist=["ImapConn"]).ImapConn(
-        "127.0.0.1", corpus_imap.port, corpus_imap.credentials["user"],
-        corpus_imap.credentials["password"], ssl=False))
-    sync_mailbox(store, conn_factory, folders=["INBOX", "Archive"])
+
+    def _factory():
+        return ImapConn("127.0.0.1", corpus_imap.port, corpus_imap.credentials["user"],
+                        corpus_imap.credentials["password"], ssl=False)
+
+    sync_mailbox(store, _factory, folders=["INBOX", "Archive"])
     threads = [t for t in store.threads() if t.bucket == "needs_reply"]
     assert threads, "the synced corpus must surface a needs-reply thread"
     pid = propose_label(store, threads[0], "needs-a-reply")
@@ -104,12 +107,13 @@ def test_a10_label_with_synced_mailbox_executes_store_once(pw_browser, corpus_im
         assert len(corpus_imap.stores) == 1 and "+FLAGS" in corpus_imap.stores[0], \
             corpus_imap.stores
         note = row.locator(".exec-note").inner_text(timeout=10_000)
-        assert "executed" in note.lower(), note
-        # exactly once: approving again is refused, nothing more happens
+        assert note.rstrip().endswith(": OK"), note
+        # exactly once: the executed row no longer offers an approve affordance,
+        # and the server log still holds exactly one STORE
         page.goto(server.base + "/approvals")
         row = page.locator(f"#proposal-{pid}")
-        row.locator("button.approve-btn").click()
-        page.wait_for_selector(f"#proposal-{pid} .status-refused", timeout=30_000)
+        assert row.locator("button.approve-btn").count() == 0, \
+            "an executed proposal must not be re-approvable from the UI"
         assert len(corpus_imap.stores) == 1, "no second STORE ever"
         context.close()
     finally:
@@ -147,7 +151,8 @@ def test_a10_label_without_mailbox_info_stays_fail_closed_visible(
         assert "did not come from a connected mailbox" in preview, preview
         corpus_imap.reset_log()
         row.locator("button.approve-btn").click()
-        page.wait_for_selector(f"#proposal-{pid} .status-refused", timeout=30_000)
+        # the approval is recorded; the EXECUTION refusal is visible in the note
+        page.wait_for_selector(f"#proposal-{pid} .status-approved", timeout=30_000)
         note = row.locator(".exec-note").inner_text(timeout=10_000)
         assert "did not come from a connected mailbox" in note, note
         assert corpus_imap.stores == [] and corpus_imap.commands == [], \

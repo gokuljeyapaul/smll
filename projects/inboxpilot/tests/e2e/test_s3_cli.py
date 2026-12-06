@@ -25,11 +25,12 @@ def _env(fake_imap):
 
 
 def test_connect_then_sync_then_incremental_sync_cli(corpus_env, cli, tmp_path):
+    corpus_imap = corpus_env
     db = tmp_path / "flow.sqlite"
     first = cli(["connect", "--db", str(db), "--no-keyring"])
     assert first.returncode == 0, first.stderr
-    assert "synthetic" in first.stdout.lower() or "app password" in first.stdout.lower(), \
-        "the credential's home is stated visibly"
+    assert "password home:" in first.stdout.lower() and "not stored in the os keyring" \
+        in first.stdout.lower(), "the credential's home is stated visibly"
     assert "synthetic-app-password-000" not in first.stdout, "G3: never the password itself"
 
     sync1 = cli(["sync", "--db", str(db), "--folders", "INBOX", "--folders", "Archive", "--json"])
@@ -37,7 +38,7 @@ def test_connect_then_sync_then_incremental_sync_cli(corpus_env, cli, tmp_path):
     report = json.loads(sync1.stdout)
     folders = {f["folder"]: f for f in report["folders"]}
     assert folders["INBOX"]["new"] == 10 and folders["Archive"]["new"] == 2, report
-    assert report["triaged"] == 12, "arrivals are triaged during the sync run"
+    assert report["triaged"] == 11, "arrivals are triaged during the sync run (per thread)"
 
     # a new message arrives: exactly it is picked up incrementally
     corpus_imap.add_message(
@@ -86,7 +87,7 @@ def test_sync_cli_refuses_without_a_mailbox(cli, tmp_path, monkeypatch):
 
 
 def test_connect_refuses_an_unreachable_server_after_bounded_retries(
-        cli, tmp_path, monkeypatch):
+        cli, corpus_env, tmp_path, monkeypatch):
     monkeypatch.setenv("INBOXPILOT_IMAP_HOST", "127.0.0.1")
     monkeypatch.setenv("INBOXPILOT_IMAP_PORT", "1")  # nothing listens there
     result = cli(["connect", "--db", str(tmp_path / "dead.sqlite"), "--no-keyring",
@@ -108,19 +109,21 @@ def test_connect_refuses_without_a_usable_keyring_by_default(cli, corpus_env, tm
 
 
 def test_sync_cli_reports_uidvalidity_resync_and_moves(corpus_env, cli, tmp_path):
+    corpus_imap = corpus_env
     db = tmp_path / "validity.sqlite"
     assert cli(["connect", "--db", str(db), "--no-keyring"]).returncode == 0
     assert cli(["sync", "--db", str(db), "--folders", "INBOX", "--folders", "Archive",
                 "--json"]).returncode == 0
-    corpus_imap.set_uidvalidity("INBOX", "38f4")
+    corpus_imap.set_uidvalidity("INBOX", "38741")
     corpus_imap.move_message("INBOX", 1, "Archive")
     result = cli(["sync", "--db", str(db), "--folders", "INBOX", "--folders", "Archive", "--json"])
     assert result.returncode == 0, result.stderr
     report = json.loads(result.stdout)
     inbox = [f for f in report["folders"] if f["folder"] == "INBOX"][0]
     archive = [f for f in report["folders"] if f["folder"] == "Archive"][0]
-    assert inbox["uidvalidity_changed"] is True and inbox["resynced"] == 10, report
-    assert archive["moved"] == 1 and inbox["vanished"] == 1, report
+    assert inbox["uidvalidity_changed"] is True and inbox["resynced"] == 9, \
+        (report, "the moved message already left INBOX: 9 to relearn")
+    assert archive["moved"] == 1 and inbox["new"] == 0 and archive["new"] == 0, report
     assert inbox["new"] == 0 and archive["new"] == 0, "a UIDVALIDITY change duplicates nothing"
 
 

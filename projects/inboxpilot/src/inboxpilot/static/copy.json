@@ -7,9 +7,18 @@
     "footer": "inboxpilot runs on this machine. Replies are drafts until you approve them. Nothing is ever sent."
   },
   "states": {
-    "empty": {"title": "Nothing here yet", "body": "Connect a mailbox, or import an export to try it offline."},
-    "not_found": {"title": "No thread matches that", "body": "Try a name, a subject or a date."},
-    "error": {"title": "Couldn't reach your mailbox", "body": "Check the connection or the app password, then try again."}
+    "empty": {
+      "title": "Nothing here yet",
+      "body": "Connect a mailbox, or import an export to try it offline."
+    },
+    "not_found": {
+      "title": "No thread matches that",
+      "body": "Try a name, a subject or a date."
+    },
+    "error": {
+      "title": "Couldn't reach your mailbox",
+      "body": "Check the connection or the app password, then try again."
+    }
   },
   "inbox": {
     "needs_reply": "Needs your reply",
@@ -51,6 +60,7 @@
     "status_executed": "executed",
     "status_refused": "refused",
     "preview_title": "The exact operation",
-    "exec_note": "Recorded. It applies when the mailbox executor connects (planned with the mailbox slices)."
+    "exec_note": "Recorded. It executes when the synced message's mailbox is connected - a thread that did not come from a connected mailbox cannot be labelled or archived, and the refusal is shown here.",
+    "exec_result_title": "Last attempt:"
   }
 }

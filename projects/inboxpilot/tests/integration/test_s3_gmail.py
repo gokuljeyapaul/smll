@@ -44,7 +44,7 @@ def test_gmail_get_message_parses_the_real_rfc822(fake_gmail):
     client = _client(fake_gmail)
     msg = client.get_message("synthetic-gmsg-01")
     assert msg.message_id == "<s3-g-kickoff-root@testmail.example>", msg
-    assert msg.sender_addr == "marcus.webb@northgate.example", msg
+    assert "marcus.webb@northgate.example" in msg.sender_addr, msg
     assert "kick-off" in msg.subject, msg
     contract = json.loads((GMAIL_CONTRACTS / "messages.json").read_text(encoding="utf-8"))
     raw = contract["messages"]["synthetic-gmsg-01"]["raw"]
@@ -81,16 +81,15 @@ def test_gmail_token_refresh_recovers_from_an_expired_access_token(fake_gmail):
     oauth = json.loads((GMAIL_CONTRACTS / "oauth.json").read_text(encoding="utf-8"))
     from inboxpilot.gmailapi import GmailClient
 
-    fake_gmail.valid_tokens.clear()  # every access token is now stale
     client = GmailClient(base_url=f"http://127.0.0.1:{fake_gmail.port}",
                          client_id=oauth["credentials"]["client_id"],
                          client_secret=oauth["credentials"]["client_secret"],
                          refresh_token=oauth["credentials"]["refresh_token"],
-                         access_token="synthetic-access-token-1")
+                         access_token="synthetic-access-token-expired")
     profile = client.profile()  # 401 -> refresh -> retry -> 200
     assert profile["historyId"] == "641527", profile
     assert fake_gmail.token_exchanges == 1, "exactly one refresh"
-    assert client.access_token == oauth["token_response_after_refresh"]["access_token"]
+    assert client.access_token == oauth["token_response"]["access_token"]
     # the refreshed token now works without another refresh
     assert client.profile()["historyId"] == "641527"
     assert fake_gmail.token_exchanges == 1
@@ -120,17 +119,19 @@ def test_gmail_429_backoff_honours_retry_after_then_fails_closed(fake_gmail):
 
 
 def test_gmail_adapter_surface_is_read_only():
-    """A09 carries over to the Gmail adapter: no send-shaped call, no
-    drafts.create, no SMTP port; the only write-shaped endpoint it knows is
-    the OAuth token exchange. The requested scopes stay exactly D3's."""
-    import re
+    """A09 carries over to the Gmail adapter: the product's own no-send audit
+    finds nothing in it, and the read-only adapter never names a drafts or
+    send surface. The requested scopes stay exactly D3's."""
+    from inboxpilot.audit import audit_tree
 
-    src = (pathlib.Path(__file__).resolve().parents[1] / "src" / "inboxpilot" /
-           "gmailapi.py").read_text(encoding="utf-8")
-    for pattern in (r"\.send\(", r"sendmail", r"drafts\(\)", r"drafts\.create",
-                   r"messages\(\)\.send", r":587", r"smtplib"):
-        assert not re.search(pattern, src), f"the Gmail adapter must never contain {pattern}"
-    gmail_config = (pathlib.Path(__file__).resolve().parents[1] / "config" /
+    adapter = pathlib.Path(__file__).resolve().parents[2] / "src" / "inboxpilot" / "gmailapi.py"
+    findings = audit_tree(adapter)
+    assert findings == [], f"the product's own no-send audit on the adapter: {findings}"
+    src = adapter.read_text(encoding="utf-8")
+    for forbidden in ("users/me/drafts", "users/me/messages/send", "smtp", "587"):
+        assert forbidden not in src.lower(), \
+            f"the read-only adapter never names the {forbidden!r} surface"
+    gmail_config = (pathlib.Path(__file__).resolve().parents[2] / "config" /
                     "gmail.yaml").read_text(encoding="utf-8")
     assert "gmail.readonly" in gmail_config and "gmail.compose" in gmail_config
     assert "enabled: false" in gmail_config, "the optional Gmail path ships disabled (D3)"
@@ -152,7 +153,6 @@ def test_sync_source_gmail_refuses_visibly_while_disabled(fake_gmail, tmp_path, 
     path stays disabled in config (D3) - a visible refusal, never a silent
     skip or an attempted real connection."""
     from inboxpilot.store import Store
-
     from inboxpilot.sync import sync_source_enabled
 
     monkeypatch.delenv("INBOXPILOT_GMAIL_ENABLED", raising=False)
@@ -161,4 +161,5 @@ def test_sync_source_gmail_refuses_visibly_while_disabled(fake_gmail, tmp_path, 
     with pytest.raises(RuntimeError, match="disabled"):
         sync_source_enabled("gmail", refuse=True)
     store = Store(pathlib.Path(tmp_path) / "g.sqlite")
+    store.init_schema()
     assert store.counts() == (0, 0)

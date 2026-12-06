@@ -136,7 +136,11 @@ def test_approved_label_on_a_vanished_message_refuses_visibly(
     assert corpus_imap.delete_message("INBOX", payload["mailbox"]["uid"])
     result = execute(store, pid, imap_conn=lambda: _conn(corpus_imap))
     assert result["status"] == "error", result
-    assert "STORE" in result["reason"], result
+    assert "no longer exists" in result["reason"], result
+    touched = [m["flags"] for m in corpus_imap.messages_in("INBOX")]
+    assert not any("needs-a-reply" in f for f in touched), \
+        "the STORE touched nothing on the server (no phantom effect)"
+    assert store.proposal(pid).status == "approved", "the approval stays recorded"
 
 
 def test_label_preview_is_the_exact_store_command_when_synced(
@@ -193,7 +197,6 @@ def test_the_sync_report_and_audit_never_contain_the_password(
     import json as _json
 
     from inboxpilot.store import Store
-
     from inboxpilot.sync import sync_mailbox
 
     store = Store(tmp_path / "g3.sqlite")

@@ -1,0 +1,32 @@
+{
+  "session": "first incremental sync (D3: STATUS + EXAMINE + UID SEARCH + paged UID FETCH BODY.PEEK; reads never set \\Seen and never STORE)",
+  "client_library": "stdlib imaplib (imaplib.IMAP4, EXAMINE via select(readonly=True))",
+  "expected_command_verbs": [
+    "CAPABILITY",
+    "LOGIN",
+    "STATUS",
+    "EXAMINE",
+    "UID",
+    "EXAMINE",
+    "UID",
+    "STATUS",
+    "EXAMINE",
+    "UID",
+    "EXAMINE",
+    "UID",
+    "LOGOUT"
+  ],
+  "sample_fetch_items": [
+    "1,2,3,4,5,6,7,8,9,10 (UID FLAGS INTERNALDATE BODY.PEEK[])",
+    "1,2 (UID FLAGS INTERNALDATE BODY.PEEK[])"
+  ],
+  "folders_synced": [
+    "INBOX",
+    "Archive"
+  ],
+  "body_peek_note": "every body fetch is BODY.PEEK[] - a read never sets \\Seen and the sync path issues no STORE/MOVE",
+  "credentials_note": "the synthetic pair from server_responses.json (synthetic): priya@testmail.example / synthetic-app-password-000 - no real account anywhere",
+  "sanitized": true,
+  "recorded_from": "a real imaplib sync exchange against tests/fake_imap.py on 127.0.0.1 (the local pure-Python IMAP test server) over the committed corpus, 2026-12-06",
+  "no_send_note": "the exchange contains no SMTP and no send of any kind; the read path issues no writes at all"
+}

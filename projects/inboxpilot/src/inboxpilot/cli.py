@@ -112,6 +112,35 @@ def _build_parser() -> argparse.ArgumentParser:
     p_serve.add_argument("--port", type=int, default=8765)
     p_serve.add_argument("--db", default=None, help="store path (default: the data dir's db)")
 
+    p_connect = sub.add_parser("connect", help="verify and record a mailbox (IMAP app "
+                                               "password via the OS keyring; never sends)")
+    p_connect.add_argument("--db", default=None, help="store path (default: the data dir's db)")
+    p_connect.add_argument("--host", default=None, help="IMAP host (default: INBOXPILOT_IMAP_HOST)")
+    p_connect.add_argument("--port", type=int, default=None, help="IMAP port (default: 993)")
+    p_connect.add_argument("--user", default=None, help="mailbox user (default: INBOXPILOT_IMAP_USER)")
+    p_connect.add_argument("--ssl", choices=["0", "1"], default=None, help="TLS (default: on)")
+    p_connect.add_argument("--folders", default=None,
+                           help="folders to sync, comma-separated (default: INBOX; UC01)")
+    p_connect.add_argument("--no-keyring", action="store_true",
+                           help="headless/testing path: keep the password in "
+                                 "INBOXPILOT_IMAP_PASSWORD instead of the OS keyring")
+    p_connect.add_argument("--retry-attempts", type=int, default=3,
+                           help="bounded connect retries (default: 3, then fail closed)")
+    p_connect.add_argument("--retry-delay", type=float, default=1.0, help="first retry delay")
+
+    p_sync = sub.add_parser("sync", help="sync the connected mailbox incrementally and "
+                                        "triage what arrives (reads never mark seen)")
+    p_sync.add_argument("--db", default=None, help="store path (default: the data dir's db)")
+    p_sync.add_argument("--folders", action="append", default=None,
+                        help="folder to sync (repeatable; default: the connected choice)")
+    p_sync.add_argument("--source", choices=["imap", "gmail"], default="imap",
+                        help="mailbox source (default: imap; gmail is D3's optional path)")
+    p_sync.add_argument("--page-size", type=int, default=10, help="UID FETCH batch size")
+    p_sync.add_argument("--retry-attempts", type=int, default=3,
+                        help="bounded connect retries (default: 3, then fail closed)")
+    p_sync.add_argument("--retry-delay", type=float, default=1.0, help="first retry delay")
+    p_sync.add_argument("--json", action="store_true", help="emit the sync report as JSON only")
+
     p_doctor = sub.add_parser("doctor", help="offline integrity check (store, manifest, models)")
     p_doctor.add_argument("--db", default=None, help="store path (default: the data dir's db)")
     p_doctor.add_argument("--model-dir", default=None,
@@ -577,6 +606,74 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"#{res['id']} not executed: {res['reason']}", file=sys.stderr)
         if failures:
             return 1
+        return 0
+
+    if args.command == "connect":
+        import os
+
+        from inboxpilot.credentials import MailboxCredentialsError, connect_mailbox
+        from inboxpilot.imapconn import MailboxUnreachable
+
+        db = Path(args.db) if args.db else default_db()
+        if args.host:
+            os.environ["INBOXPILOT_IMAP_HOST"] = args.host
+        if args.port is not None:
+            os.environ["INBOXPILOT_IMAP_PORT"] = str(args.port)
+        if args.user:
+            os.environ["INBOXPILOT_IMAP_USER"] = args.user
+        if args.ssl is not None:
+            os.environ["INBOXPILOT_IMAP_SSL"] = args.ssl
+        try:
+            connect_report = connect_mailbox(
+                db, store_password_in_keyring=not args.no_keyring,
+                retry_attempts=args.retry_attempts, retry_delay=args.retry_delay,
+                folders=args.folders)
+        except (MailboxCredentialsError, MailboxUnreachable, RuntimeError) as err:
+            print(f"error: {err}", file=sys.stderr)
+            return 1
+        s = connect_report["settings"]
+        print(f"Connected {s['user']}@{s['host']}:{s['port']} - folders: "
+              f"{', '.join(connect_report['folders'])}")
+        print(f"Password home: {connect_report['password_home']}")
+        print("Non-secret settings recorded in the store; nothing can ever be sent "
+              "(no send code exists).")
+        return 0
+
+    if args.command == "sync":
+        from inboxpilot.imapconn import MailboxUnreachable
+        from inboxpilot.sync import sync_from_settings, sync_source_enabled
+
+        db = Path(args.db) if args.db else default_db()
+        try:
+            sync_source_enabled(args.source, refuse=True)
+        except RuntimeError as err:
+            print(f"error: {err}", file=sys.stderr)
+            return 1
+        from inboxpilot.store import Store
+
+        store = Store(db)
+        store.init_schema()
+        try:
+            sync_report = sync_from_settings(store, folders=args.folders,
+                                             batch_size=args.page_size,
+                                             attempts=args.retry_attempts,
+                                             delay=args.retry_delay)
+        except (MailboxUnreachable, RuntimeError, LookupError) as err:
+            print(f"error: {err}", file=sys.stderr)
+            return 1
+        if args.json:
+            print(json.dumps(sync_report.as_dict(), indent=2))
+            return 0
+        for f in sync_report.folders:
+            changed = " (UIDVALIDITY CHANGED - full resync, deduped)" if f.uidvalidity_changed else ""
+            print(f"{f.folder}: uidvalidity {f.uidvalidity}{changed} | "
+                  f"new: {f.new} | moved: {f.moved} | vanished: {f.vanished} | "
+                  f"edited: {f.edited} | resynced: {f.resynced} | pages: {f.pages}")
+        print(f"totals: new {sync_report.new}, moved {sync_report.moved}, "
+              f"vanished {sync_report.vanished}, edited {sync_report.edited}; "
+              f"triaged {sync_report.triaged} (arrivals triaged as they arrive)")
+        if sync_report.flag:
+            print(f"WARNING: {sync_report.flag}", file=sys.stderr)
         return 0
 
     if args.command == "serve":

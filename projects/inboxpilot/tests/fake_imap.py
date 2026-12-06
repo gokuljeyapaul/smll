@@ -418,7 +418,7 @@ class FakeImapServer:
         if len(bits) < 2:
             return False
         spec, items = bits[0], bits[1]
-        want_body = "BODY[]" in items or "RFC822" in items
+        want_body = "BODY.PEEK" in items or "BODY[]" in items or "RFC822" in items
         peek = "BODY.PEEK" in items or not want_body
         want_flags_only = "FLAGS" in items and not want_body
         for uid in self._parse_uid_set(spec, msgs):

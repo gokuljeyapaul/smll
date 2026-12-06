@@ -164,11 +164,11 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
             raise HTTPException(status_code=404, detail=COPY["states"]["not_found"]["title"])
         if p.status == "proposed":
             do_approve(store, [pid])
-        if p.kind == "save_draft":
-            conn_factory = (ImapConn.from_env if state["imap_configured"] else (lambda: None))
-            execute(store, pid, imap_conn=conn_factory)
+        if state["imap_configured"]:
+            conn_factory: Any = ImapConn.from_env
         else:
-            execute(store, pid, imap_conn=(lambda: None))
+            conn_factory = lambda: None  # noqa: E731 - no mailbox: fail closed, visibly
+        execute(store, pid, imap_conn=conn_factory)
         return approvals(request)
 
     return app

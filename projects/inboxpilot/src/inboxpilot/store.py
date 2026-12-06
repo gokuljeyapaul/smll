@@ -63,6 +63,28 @@ CREATE TABLE IF NOT EXISTS audit_log(
   detail TEXT,
   created_at TEXT
 );
+CREATE TABLE IF NOT EXISTS sync_folders(
+  folder TEXT PRIMARY KEY,
+  uidvalidity TEXT NOT NULL,
+  uid_map TEXT NOT NULL DEFAULT '{}',
+  last_sync_at TEXT
+);
+CREATE TABLE IF NOT EXISTS sync_events(
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL,
+  folder TEXT,
+  uid INTEGER,
+  message_id TEXT,
+  detail TEXT,
+  created_at TEXT
+);
+CREATE TABLE IF NOT EXISTS message_mailbox(
+  message_id TEXT PRIMARY KEY,
+  folder TEXT NOT NULL,
+  uid INTEGER NOT NULL,
+  flags TEXT NOT NULL DEFAULT '[]',
+  vanished_at TEXT
+);
 CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(subject, sender, body, thread_id UNINDEXED);
 """
 
@@ -159,6 +181,15 @@ class Store:
             "SELECT name FROM sqlite_master WHERE type IN ('table','view')").fetchall()
         return {r["name"] for r in rows}
 
+    def _thread_root_in_store(self, message_id: str) -> str | None:
+        """The stored thread's root for a message already in the store (the
+        incremental-sync threading path: a reply arriving in a LATER sync pass
+        joins its parent's existing thread)."""
+        row = self.conn.execute(
+            "SELECT t.root_message_id FROM messages m JOIN threads t ON m.thread_id = t.id "
+            "WHERE m.message_id = ?", (message_id,)).fetchone()
+        return str(row["root_message_id"]) if row else None
+
     def import_messages(self, msgs: list[ParsedMessage]) -> tuple[int, int, int]:
         """Store + thread the messages; dedupe by Message-ID. Returns (new, dup, threads)."""
         self.init_schema()
@@ -168,8 +199,11 @@ class Store:
         if not fresh:
             n_threads = int(self.conn.execute("SELECT COUNT(*) FROM threads").fetchone()[0])
             return 0, dup, n_threads
-        known_ids = {m.message_id for m in fresh}
+        known_ids = {m.message_id for m in fresh} | existing
         keys = _thread_keys(fresh, _parent_of(fresh, known_ids))
+        # an ancestor already in the store carries its stored thread's root: a
+        # reply arriving in a LATER sync pass joins its parent's thread
+        keys = [(self._thread_root_in_store(k) or k) if k in existing else k for k in keys]
         key_to_tid: dict[str, int] = {}
         n_new = 0
         for m, key in zip(fresh, keys, strict=True):
@@ -440,3 +474,98 @@ class Store:
         rows = self.conn.execute(
             "SELECT kind, detail FROM audit_log ORDER BY id").fetchall()
         return [(r["kind"], r["detail"] or "") for r in rows]
+
+    # ------------------------------------------------------------- S3: sync state
+    def meta_set(self, key: str, value: str) -> None:
+        self.init_schema()
+        self.conn.execute(
+            "INSERT INTO meta(key, value) VALUES (?,?) "
+            "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, value))
+        self.conn.commit()
+
+    def meta_get(self, key: str) -> str | None:
+        self.init_schema()
+        row = self.conn.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+        return str(row["value"]) if row else None
+
+    def sync_state(self, folder: str) -> dict[str, Any] | None:
+        """The folder's incremental-sync state: the UIDVALIDITY it last saw and
+        its uid -> {message_id, flags} map (None when never synced)."""
+        self.init_schema()
+        row = self.conn.execute(
+            "SELECT uidvalidity, uid_map, last_sync_at FROM sync_folders WHERE folder=?",
+            (folder,)).fetchone()
+        if row is None:
+            return None
+        return {"folder": folder, "uidvalidity": str(row["uidvalidity"]),
+                "uid_map": json.loads(row["uid_map"] or "{}"),
+                "last_sync_at": row["last_sync_at"]}
+
+    def set_sync_state(self, folder: str, uidvalidity: str,
+                       uid_map: dict[str, dict[str, Any]]) -> None:
+        self.init_schema()
+        now = datetime.now(UTC).isoformat(timespec="seconds")
+        self.conn.execute(
+            "INSERT INTO sync_folders(folder, uidvalidity, uid_map, last_sync_at) VALUES (?,?,?,?) "
+            "ON CONFLICT(folder) DO UPDATE SET uidvalidity=excluded.uidvalidity, "
+            "uid_map=excluded.uid_map, last_sync_at=excluded.last_sync_at",
+            (folder, uidvalidity, json.dumps(uid_map, sort_keys=True), now))
+        self.conn.commit()
+
+    def record_sync_event(self, kind: str, folder: str, uid: int, message_id: str,
+                          detail: str = "") -> None:
+        self.init_schema()
+        self.conn.execute(
+            "INSERT INTO sync_events(kind, folder, uid, message_id, detail, created_at) "
+            "VALUES (?,?,?,?,?,?)",
+            (kind, folder, uid, message_id, detail,
+             datetime.now(UTC).isoformat(timespec="seconds")))
+        self.conn.commit()
+
+    def sync_events(self) -> list[tuple[str, str, int, str, str]]:
+        self.init_schema()
+        rows = self.conn.execute(
+            "SELECT kind, folder, uid, message_id, detail FROM sync_events ORDER BY id"
+        ).fetchall()
+        return [(r["kind"], r["folder"] or "", int(r["uid"] or 0), r["message_id"] or "",
+                 r["detail"] or "") for r in rows]
+
+    def mailbox_info(self, message_id: str) -> dict[str, Any] | None:
+        """Where a synced message lives on the server (folder + uid + flags);
+        the label/archive payloads carry this so execution is EXACT (D4)."""
+        self.init_schema()
+        row = self.conn.execute(
+            "SELECT folder, uid, flags, vanished_at FROM message_mailbox WHERE message_id=?",
+            (message_id,)).fetchone()
+        if row is None:
+            return None
+        return {"folder": row["folder"], "uid": int(row["uid"]),
+                "flags": json.loads(row["flags"] or "[]"), "vanished_at": row["vanished_at"]}
+
+    def set_mailbox_info(self, message_id: str, folder: str, uid: int,
+                         flags: list[str]) -> None:
+        """Upsert (a fresh sighting clears any vanished marker: the message
+        exists again, e.g. it moved folders)."""
+        self.init_schema()
+        self.conn.execute(
+            "INSERT INTO message_mailbox(message_id, folder, uid, flags, vanished_at) "
+            "VALUES (?,?,?,?,NULL) "
+            "ON CONFLICT(message_id) DO UPDATE SET folder=excluded.folder, "
+            "uid=excluded.uid, flags=excluded.flags, vanished_at=NULL",
+            (message_id, folder, uid, json.dumps(flags, sort_keys=True)))
+        self.conn.commit()
+
+    def mark_mailbox_vanished(self, message_id: str, detail: str = "") -> None:
+        self.init_schema()
+        self.conn.execute(
+            "UPDATE message_mailbox SET vanished_at=? WHERE message_id=?",
+            (datetime.now(UTC).isoformat(timespec="seconds") + (f" ({detail})" if detail else ""),
+             message_id))
+        self.conn.commit()
+
+    def set_proposal_response(self, proposal_id: int, response: str) -> None:
+        """Record the last execution outcome (visible in the approvals UI)."""
+        self.init_schema()
+        self.conn.execute("UPDATE proposals SET imap_response=? WHERE id=?",
+                          (response[:400], proposal_id))
+        self.conn.commit()

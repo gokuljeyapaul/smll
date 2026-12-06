@@ -36,14 +36,16 @@ class _MemoryKeyring:
 def memory_keyring(monkeypatch):
     backend = _MemoryKeyring()
     import keyring
+    import keyring.core
 
+    # keyring's module-level helpers resolve the backend through keyring.core
     monkeypatch.setattr(keyring, "get_keyring", lambda: backend)
+    monkeypatch.setattr(keyring.core, "get_keyring", lambda: backend)
     yield backend
 
 
 def test_password_roundtrips_through_the_keyring(memory_keyring):
-    from inboxpilot.credentials import (get_mailbox_password, keyring_backend_name,
-                                        store_mailbox_password)
+    from inboxpilot.credentials import get_mailbox_password, keyring_backend_name, store_mailbox_password
 
     with pytest.raises(LookupError):
         get_mailbox_password("priya@testmail.example", allow_env=False)

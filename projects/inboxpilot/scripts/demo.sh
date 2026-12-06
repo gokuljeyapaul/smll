@@ -23,4 +23,8 @@ rm -f "$DB"
 .venv/bin/python -m inboxpilot draft --db "$DB"
 .venv/bin/python -m inboxpilot approvals --db "$DB"
 .venv/bin/python -m inboxpilot approve --all --dry-run --db "$DB"
+# the S3 observable result: connect -> sync -> incremental sync, on the local
+# fake IMAP test server with the committed sanitized corpus (G3: the synthetic
+# contract pair; the reads never mark anything; arrivals are triaged as they arrive)
+.venv/bin/python -m pytest tests/e2e/test_s3_cli.py -m fast -q
 echo "demo: OK"

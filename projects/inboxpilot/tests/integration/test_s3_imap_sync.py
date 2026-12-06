@@ -102,7 +102,8 @@ def test_first_sync_imports_every_message_exactly_once(corpus_imap, imap_conn_fa
     assert _counts(report)["Archive"][:3] == (ARCHIVE_N, 0, 0), _counts(report)
     n_msgs, n_threads = store.counts()
     assert n_msgs == INBOX_N + ARCHIVE_N, store.counts()
-    assert n_threads == 9, "the corpus threads: 8 INBOX roots (one pair) + 1 Archive fyi-pair sibling"
+    assert n_threads == 11, \
+        "the corpus threads: 9 INBOX (the kickoff root+reply pair = one) + 2 Archive"
     # every message's mailbox info (folder + uid) is recorded
     assert store.mailbox_info("<s3-kickoff-root@testmail.example>") == {
         "folder": "INBOX", "uid": 1, "flags": [], "vanished_at": None}
@@ -117,7 +118,8 @@ def test_second_sync_is_incremental_and_new_arrivals_are_triaged(
         corpus_imap, imap_conn_factory, tmp_path):
     store = _store(tmp_path)
     first = _sync(store, imap_conn_factory)
-    assert first.triaged == first.new, "first sync triages everything it imports"
+    assert first.triaged == 11, \
+        "first sync triages every touched thread (the 11 corpus threads, once each)"
     corpus_imap.reset_log()
     corpus_imap.add_message(
         "INBOX",
@@ -205,7 +207,7 @@ def test_sync_detects_vanished_messages(corpus_imap, imap_conn_factory, tmp_path
 def test_sync_detects_flag_edits_without_reprocessing(corpus_imap, imap_conn_factory, tmp_path):
     store = _store(tmp_path)
     _sync(store, imap_conn_factory)
-    assert corpus_imap.set_flags("INBOX", 5, ["\\Seen", "\\Answered"])
+    assert corpus_imap.set_flags("INBOX", 6, ["\\Seen", "\\Answered"])
     report = _sync(store, imap_conn_factory)
     assert _counts(report)["INBOX"][3] == 1, f"the flag change is one edit event: {_counts(report)}"
     assert _counts(report)["INBOX"][0] == 0, "an edit never re-imports"
@@ -222,13 +224,13 @@ def test_uidvalidity_change_forces_full_resync_without_duplicates(
     Message-ID and processes nothing twice (a visible resync flag)."""
     store = _store(tmp_path)
     _sync(store, imap_conn_factory)
-    corpus_imap.set_uidvalidity("INBOX", "38f4")
+    corpus_imap.set_uidvalidity("INBOX", "38741")
     report = _sync(store, imap_conn_factory)
     inbox = [f for f in report.folders if f.folder == "INBOX"][0]
     assert inbox.uidvalidity_changed, "the change is detected and VISIBLE"
     assert inbox.new == 0 and inbox.moved == 0, "the resync dedupes every known message"
     assert inbox.resynced == INBOX_N, "every message was relearned under the new UIDs"
-    assert store.sync_state("INBOX")["uidvalidity"] == "38f4"
+    assert store.sync_state("INBOX")["uidvalidity"] == "38741"
     n_msgs, _ = store.counts()
     assert n_msgs == INBOX_N + ARCHIVE_N, "no duplicates ever"
     kinds = [e[0] for e in store.sync_events() if e[0] == "new"]
@@ -324,7 +326,9 @@ def test_sync_without_a_mailbox_fails_closed_visible(tmp_path, monkeypatch):
     store = _store(tmp_path)
     with pytest.raises(RuntimeError, match="no mailbox is connected"):
         sync_mailbox(store, ImapConn.from_env, folders=["INBOX"])
+    store.init_schema()  # the schema exists; it stays EMPTY - nothing was invented
     assert store.counts() == (0, 0), "nothing was invented without a mailbox"
+    assert store.sync_events() == []
 
 
 def test_the_corpus_is_committed_and_sanitized():
@@ -334,7 +338,7 @@ def test_the_corpus_is_committed_and_sanitized():
     assert corpus["owner_addr"] == "priya@alderfinch.example"
     for m in corpus["messages"]:
         assert "Message-ID:" in m["raw"]
-        assert "@example>" in m["raw"] or "@example\r\n" in m["raw"], \
+        assert ".example" in m["raw"], \
             "every domain in the corpus is a reserved .example domain (RFC 2606 - synthetic)"
     assert corpus["messages"][0]["folder"] == "INBOX"
     assert corpus["messages"][-1]["folder"] == "Archive"

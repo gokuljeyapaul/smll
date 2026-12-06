@@ -112,7 +112,6 @@ def test_env_only_credentials_never_leak_into_files(corpus_env, tmp_path):
     """The env credential is used for the connection but never written to any
     file under the data dir (G3: no secret at rest)."""
     from conftest import PROJECT_ROOT as _ROOT  # noqa: F401 - parity with siblings
-
     from inboxpilot.credentials import connect_mailbox
     from inboxpilot.store import Store
 

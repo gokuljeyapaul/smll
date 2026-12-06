@@ -1,7 +1,12 @@
 """The proposal layer (D4): every mailbox effect is a PROPOSED action. The
 proposer builds the payload (the exact bytes/operation) and the dry-run preview
 (the literal IMAP command plus the exact RFC822 bytes); nothing here touches a
-mailbox - the executor is the only code that does, and only after approval."""
+mailbox - the executor is the only code that does, and only after approval.
+S3: label/archive payloads carry the synced message's mailbox info (folder +
+uid, from the store's message_mailbox rows) so the preview is the EXACT STORE/
+MOVE command and the executor hits exactly the approved message; a thread that
+did not come from a connected mailbox (an .mbox import) carries no uid - its
+preview says so and its execution fails closed, visibly."""
 from __future__ import annotations
 
 import base64
@@ -12,9 +17,9 @@ from typing import Any
 from inboxpilot.imapconn import draft_rfc822, internaldate_now
 from inboxpilot.store import Store, ThreadRow
 
-S4_EXECUTION_NOTE = (
-    "label/archive execution lands with the S3/S4 mailbox executor (it needs a "
-    "connected mailbox with those rights); the approval is recorded")
+NO_MAILBOX_NOTE = ("this thread's messages did not come from a connected mailbox - "
+                   "there is no IMAP uid to operate on; the approval is recorded and the "
+                   "execution will be refused visibly")
 
 
 def payload_digest(payload: dict[str, Any]) -> str:
@@ -66,6 +71,20 @@ def _set_body(rfc822: bytes, body: str) -> bytes:
     return head + b"\r\n\r\n" + (body + "\n").encode()
 
 
+def _mailbox_info_for_thread(store: Store, thread_id: int) -> dict[str, Any] | None:
+    """The mailbox coordinates of the thread's LAST message (a synced message
+    carries folder + uid). None for an .mbox-imported thread - the fail-closed
+    boundary. A vanished message (expunged since the last sync) is not a valid
+    execution target either."""
+    msgs = store.thread_messages(thread_id)
+    for m in reversed(msgs):
+        info = store.mailbox_info(m.message_id)
+        if info is not None and not info.get("vanished_at"):
+            return {"folder": info["folder"], "uid": info["uid"],
+                    "message_id": m.message_id}
+    return None
+
+
 def preview_for(payload: dict[str, Any]) -> str:
     """The EXACT IMAP operation (the dry-run shows precisely this, D4)."""
     if payload.get("kind") == "save_draft":
@@ -78,11 +97,19 @@ def preview_for(payload: dict[str, Any]) -> str:
         return (f'APPEND "{folder}" ({flags}) "{internaldate}" {{{n}}}\n'
                 f"--- the exact RFC822 bytes ({n}) ---\n{raw.decode('utf-8', 'replace')}")
     if payload.get("kind") == "label":
-        return (f'STORE <uid> +FLAGS ("{payload["label"]}") on the connected mailbox\n'
-                f"[{S4_EXECUTION_NOTE}]")
+        mailbox = payload.get("mailbox") or {}
+        if mailbox.get("uid"):
+            return (f'UID STORE {mailbox["uid"]} +FLAGS ("{payload["label"]}") '
+                    f'on {mailbox["folder"]}')
+        return (f'UID STORE <uid> +FLAGS ("{payload["label"]}") on the connected mailbox\n'
+                f"[{NO_MAILBOX_NOTE}]")
     if payload.get("kind") == "archive":
-        return (f"MOVE <uid> \"{payload.get('archive_folder', 'Archive')}\" on the connected "
-                f"mailbox\n[{S4_EXECUTION_NOTE}]")
+        mailbox = payload.get("mailbox") or {}
+        dest = payload.get("archive_folder", "Archive")
+        if mailbox.get("uid"):
+            return f'UID MOVE {mailbox["uid"]} "{dest}" (from {mailbox["folder"]})'
+        return (f'MOVE <uid> "{dest}" on the connected mailbox\n'
+                f"[{NO_MAILBOX_NOTE}]")
     return "(unknown proposal kind)"
 
 
@@ -135,13 +162,21 @@ def update_draft_text(store: Store, proposal_id: int, body: str) -> int:
 
 
 def propose_label(store: Store, thread_row: ThreadRow, label: str) -> int:
-    payload = {"kind": "label", "label": label, "thread_root_id": thread_row.root_message_id,
-               "thread_id": thread_row.id}
+    mailbox = _mailbox_info_for_thread(store, thread_row.id)
+    payload: dict[str, Any] = {"kind": "label", "label": label,
+                               "thread_root_id": thread_row.root_message_id,
+                               "thread_id": thread_row.id}
+    if mailbox is not None:
+        payload["mailbox"] = mailbox
     return _add(store, "label", thread_row.id, payload)
 
 
 def propose_archive(store: Store, thread_row: ThreadRow,
                     archive_folder: str = "Archive") -> int:
-    payload = {"kind": "archive", "archive_folder": archive_folder,
-               "thread_root_id": thread_row.root_message_id, "thread_id": thread_row.id}
+    mailbox = _mailbox_info_for_thread(store, thread_row.id)
+    payload: dict[str, Any] = {"kind": "archive", "archive_folder": archive_folder,
+                              "thread_root_id": thread_row.root_message_id,
+                              "thread_id": thread_row.id}
+    if mailbox is not None:
+        payload["mailbox"] = mailbox
     return _add(store, "archive", thread_row.id, payload)

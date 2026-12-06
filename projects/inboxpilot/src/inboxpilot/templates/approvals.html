@@ -20,7 +20,9 @@
   <form method="post" action="/approvals/{{ p.id }}/approve">
     <button class="approve-btn primary" type="submit">{{ copy.approvals.approve }}</button>
   </form>
-  {% elif p.kind != "save_draft" and p.status == "approved" %}
+  {% elif p.imap_response %}
+  <p class="exec-note muted"><span>{{ copy.approvals.exec_result_title }}</span> {{ p.imap_response }}</p>
+  {% elif p.status == "approved" %}
   <p class="exec-note muted">{{ copy.approvals.exec_note }}</p>
   {% endif %}
 </article>
