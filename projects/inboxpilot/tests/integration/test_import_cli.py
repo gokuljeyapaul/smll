@@ -1,9 +1,7 @@
 """Integration (A02): `inboxpilot import` threads and stores every message; counts match gold."""
 from __future__ import annotations
 
-import json
-
-from conftest import DEMO_MBOX, GOLD
+from conftest import DEMO_MBOX
 
 
 def test_a02_import_demo_mbox_counts_match_gold(cli, data_dir, demo_gold):

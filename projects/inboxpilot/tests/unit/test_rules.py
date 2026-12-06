@@ -89,10 +89,10 @@ def test_rules_fyi_when_informational_only():
 
 
 def test_rules_every_demo_thread_gets_a_valid_bucket_and_reason(tmp_path):
+    from conftest import DEMO_MBOX
     from inboxpilot.mailparse import parse_mbox
     from inboxpilot.store import Store
     from inboxpilot.triage.rules import classify_thread
-    from conftest import DEMO_MBOX
 
     s = Store(tmp_path / "t.sqlite")
     s.init_schema()

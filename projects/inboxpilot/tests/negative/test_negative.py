@@ -2,18 +2,16 @@
 or visibly flagged. A control passes when the observed behaviour is the refusal."""
 from __future__ import annotations
 
-import json
-
 from conftest import OWNER_ADDR
 
 
 def test_forced_invalid_output_falls_back_to_rules_with_flag(tmp_path, monkeypatch):
     """INBOXPILOT_FORCE_INVALID_OUTPUT corrupts every model completion; the engine
     must fall back to rules for that thread and flag it - nothing silently dropped."""
+    from conftest import DEMO_MBOX
     from inboxpilot.mailparse import parse_mbox
     from inboxpilot.store import Store
     from inboxpilot.triage.engine import triage_db
-    from conftest import DEMO_MBOX
 
     monkeypatch.setenv("INBOXPILOT_FORCE_INVALID_OUTPUT", "1")
 
@@ -40,10 +38,10 @@ def test_forced_invalid_output_falls_back_to_rules_with_flag(tmp_path, monkeypat
 def test_missing_model_fails_closed_to_rules_with_visible_flag(tmp_path, monkeypatch):
     """A missing/unloadable model must degrade to rules triage with a visible flag,
     never crash and never silently drop a thread."""
+    from conftest import DEMO_MBOX
     from inboxpilot.mailparse import parse_mbox
     from inboxpilot.store import Store
     from inboxpilot.triage.engine import triage_db
-    from conftest import DEMO_MBOX
 
     class UnloadableModel:
         def load(self):  # noqa: ANN201
@@ -79,7 +77,8 @@ def test_bad_bucket_in_db_is_never_silently_kept(tmp_path):
     else:
         # refusing-by-exception is one valid shape; the other is ignore-with-error.
         row = s.threads()[0]
-        assert row.bucket in {"needs_reply", "action", "waiting", "fyi", "newsletter", "promotion"} or row.bucket is None
+        valid = {"needs_reply", "action", "waiting", "fyi", "newsletter", "promotion"}
+        assert row.bucket in valid or row.bucket is None
 
 
 def _one_msg():

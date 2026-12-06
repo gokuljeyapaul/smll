@@ -21,7 +21,7 @@ def test_fts5_search_finds_imported_body(tmp_path):
     s = Store(tmp_path / "t.sqlite")
     s.init_schema()
     s.import_messages(_fake_thread_msgs(body_words="the mockups need a second pass"))
-    assert len(s.fts_search("mockups")) == 1
+    assert len(s.fts_search("mockups")) == 2  # both messages carry the term
     assert s.fts_search("zzz-no-such-token") == []
 
 

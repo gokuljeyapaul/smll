@@ -44,7 +44,9 @@ def test_a04_forced_invalid_output_falls_back_to_rules_and_is_flagged(cli, data_
     env = dict(os.environ)
     env["INBOXPILOT_DATA_DIR"] = str(data_dir)
     env["INBOXPILOT_FORCE_INVALID_OUTPUT"] = "1"
-    import subprocess, sys, pathlib
+    import pathlib
+    import subprocess
+    import sys
     r = subprocess.run([sys.executable, "-m", "inboxpilot", "triage", "--engine", "slm", "--json",
                         "--timeout-per-thread", "300"],
                        cwd=str(pathlib.Path(__file__).resolve().parents[2]),

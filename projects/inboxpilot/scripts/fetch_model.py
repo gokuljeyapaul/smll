@@ -164,7 +164,7 @@ def main() -> int:
         return 0
 
     ok = True
-    for name, entry in wanted:
+    for _, entry in wanted:
         target = MODELS_DIR / entry["file"]
         if not fetch_verified(entry["url"], target, entry["sha256"], entry["size_bytes"]):
             ok = False

@@ -17,6 +17,8 @@ import platform
 import random
 import time
 
+import pytest
+
 from conftest import EVAL_MBOX, GOLD, MANIFEST, MODELS_DIR, OWNER_ADDR, PROJECT_ROOT
 
 EV = PROJECT_ROOT / "docs" / "evidence" / "S0" / "eval"
@@ -140,14 +142,12 @@ def _gold_by_root(gold: dict) -> dict:
 
 
 def _build_db(tmp_path: pathlib.Path) -> pathlib.Path:
-    import subprocess, sys
+    import subprocess
+    import sys
     db = tmp_path / "bench.sqlite"
     subprocess.run([sys.executable, "-m", "inboxpilot", "import", str(EVAL_MBOX), "--db", str(db)],
                    cwd=str(PROJECT_ROOT), check=True, capture_output=True, text=True)
     return db
-
-
-import pytest
 
 
 @pytest.mark.parametrize("candidate", CANDIDATES)
@@ -236,13 +236,57 @@ def test_a03_rules_full_eval(tmp_path):
           f"msgs/10min={out['throughput_msgs_per_10min_4threads']}")
 
 
+def test_a03_winner_full_eval(tmp_path):
+    """The ship-rule winner's FULL 150-thread / ~600-message eval (the shipped
+    configuration) - recorded BEFORE gen_ship_rule re-applies the D1 throughput
+    gate. Skipped (recorded as rules-only) when rules ship as the default."""
+    verdict = json.loads((EV / "ship_rule.json").read_text(encoding="utf-8"))
+    engine = verdict["default_engine"]
+    if engine == "rules":
+        assert (EV / "triage_rules_full.json").is_file(), "rules full eval must be recorded"
+        print("winner_full: rules ships as the default - full eval already recorded")
+        return
+    winner = verdict["winning_candidate"]
+    gold = json.loads(GOLD["eval600"].read_text(encoding="utf-8"))
+    by_root = _gold_by_root(gold)
+    db = _build_db(tmp_path)
+    machine = _machine()
+
+    from inboxpilot.store import Store
+    from inboxpilot.triage import engine as engine_mod
+    from inboxpilot.triage.llm import TriageModel
+
+    entry = json.loads(MANIFEST.read_text(encoding="utf-8"))["candidates"][winner]
+    model = TriageModel(entry, MODELS_DIR, n_threads=BENCH_THREADS)
+    store = Store(db)
+    threads = store.threads()
+    assert len(threads) == gold["n_threads"]
+    started = time.monotonic()
+    results = [engine_mod.triage_thread(store, t, store.thread_messages(t.id), engine="slm",
+                                        model=model, owner_addr=OWNER_ADDR) for t in threads]
+    wall_s = time.monotonic() - started
+    machine["loadavg_after"] = _loadavg()
+    model_info = {k: entry.get(k) for k in ("repo", "revision", "file", "sha256", "params", "quant")}
+    model_info["n_threads"] = BENCH_THREADS
+
+    out = _evaluate(results, by_root, [t.root_message_id for t in threads], model_info, machine, wall_s)
+    out["candidate"] = winner
+    out["eval"] = "full"
+    (EV / f"triage_{winner}_full.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    assert out["n_messages"] == gold["n_messages"]
+    assert out["n_threads"] == gold["n_threads"]
+    print(f"winner {winner} full eval: macro_f1={out['macro_f1']} wall={wall_s:.1f}s "
+          f"msgs/10min={out['throughput_msgs_per_10min_4threads']}")
+
+
 def test_a03_ship_rule():
     """Apply the plan's ship rule only once every candidate is measured; the verdict
     rewrites scripts/model_manifest.json (default engine + shipped role) and records
     eval/ship_rule.json. Guarded: missing candidates fail with the list."""
     missing = [c for c in CANDIDATES if not (EV / f"triage_{c}.json").is_file()]
     assert not missing, f"ship rule applied before every candidate was measured; missing: {missing}"
-    import subprocess, sys
+    import subprocess
+    import sys
 
     r = subprocess.run([sys.executable, "scripts/gen_ship_rule.py"], cwd=str(PROJECT_ROOT),
                        capture_output=True, text=True)
@@ -257,31 +301,32 @@ def test_a03_ship_rule():
 
 
 def test_throughput_full_eval(tmp_path):
-    """The engine that SHIPS triages the full eval; record the real throughput and
-    apply D1's target to the measured case (never a loosened metric)."""
-    verdict = json.loads((EV / "ship_rule.json").read_text(encoding="utf-8"))
-    engine = verdict["default_engine"]
+    """The recorded throughput.json must be the EXACT measured outcome of the full
+    eval for the engine that SHIPS (written by scripts/gen_ship_rule.py), and the
+    D1 target verdict must be consistent with the recorded numbers and the
+    ship-rule decision (never a loosened metric)."""
+    assert (EV / "throughput.json").is_file(), (
+        "throughput.json must be recorded (run scripts/gen_ship_rule.py after the "
+        "shipped engine's full eval)")
+    t = json.loads((EV / "throughput.json").read_text(encoding="utf-8"))
+    ship = json.loads((EV / "ship_rule.json").read_text(encoding="utf-8"))
     gold = json.loads(GOLD["eval600"].read_text(encoding="utf-8"))
-    if engine == "rules":
-        full = json.loads((EV / "triage_rules_full.json").read_text(encoding="utf-8"))
-    else:
-        full_path = EV / f"triage_{verdict['winning_candidate']}_full.json"
-        assert full_path.is_file(), f"the winning SLM's full eval must exist ({full_path})"
-        full = json.loads(full_path.read_text(encoding="utf-8"))
-    throughput = {
-        "engine": engine,
-        "n_messages": full["n_messages"],
-        "n_threads": full["n_threads"],
-        "total_wall_s": full["latency_s"]["total_wall_s"],
-        "threads_used": full.get("model", {}).get("n_threads", 1),
-        "msgs_per_10min": full["throughput_msgs_per_10min_4threads"],
-        "d1_target_msgs_per_10min": D1_TARGET_MSGS_PER_10MIN,
-        "target_met": full["throughput_msgs_per_10min_4threads"] >= D1_TARGET_MSGS_PER_10MIN,
-        "machine": full["machine"],
-    }
-    assert throughput["msgs_per_10min"] == round(
-        throughput["n_messages"] / throughput["total_wall_s"] * 600.0, 1)
-    assert throughput["n_messages"] == gold["n_messages"]
-    (EV / "throughput.json").write_text(json.dumps(throughput, indent=2) + "\n", encoding="utf-8")
-    print(f"throughput: {throughput['msgs_per_10min']} msgs/10min (target "
-          f"{D1_TARGET_MSGS_PER_10MIN}) met={throughput['target_met']}")
+    assert t["engine"] == ship["default_engine"], (
+        f"throughput.json records {t['engine']} but the ship rule decided {ship['default_engine']}")
+    full_name = "rules_full" if t["engine"] == "rules" else f"{ship['winning_candidate']}_full"
+    full = json.loads((EV / f"triage_{full_name}.json").read_text(encoding="utf-8"))
+    # the ONE exact outcome for the measured case (never blind either/or acceptance)
+    assert t["n_messages"] == full["n_messages"] == gold["n_messages"]
+    assert t["n_threads"] == full["n_threads"] == gold["n_threads"]
+    assert t["total_wall_s"] == full["latency_s"]["total_wall_s"]
+    assert t["msgs_per_10min"] == round(t["n_messages"] / t["total_wall_s"] * 600.0, 1)
+    assert t["msgs_per_10min"] == full["throughput_msgs_per_10min_4threads"]
+    assert t["d1_target_msgs_per_10min"] == D1_TARGET_MSGS_PER_10MIN
+    assert t["target_met"] == (t["msgs_per_10min"] >= D1_TARGET_MSGS_PER_10MIN)
+    # an SLM default must have MET the D1 target on its full eval (the gate that
+    # would otherwise flip the default to rules, with the numbers published)
+    if t["engine"] == "slm":
+        assert t["target_met"] or ship["s0_gates"]["throughput_pending_full_eval"], (
+            "an SLM default may only ship with the D1 throughput target met (or pending re-measure)")
+    print(f"throughput: {t['msgs_per_10min']} msgs/10min on {t['threads_used']} threads "
+          f"(target {D1_TARGET_MSGS_PER_10MIN}) met={t['target_met']}")

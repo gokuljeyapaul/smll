@@ -16,13 +16,15 @@ def test_schema_accepts_every_bucket_of_the_plan():
 
     assert set(BUCKETS) == {"needs_reply", "action", "waiting", "fyi", "newsletter", "promotion"}
     for b in BUCKETS:
-        assert validate_triage_output({"tool": "triage", "bucket": b, "reason": "reason text here"}) == (b, "reason text here")
+        out = {"tool": "triage", "bucket": b, "reason": "reason text here"}
+        assert validate_triage_output(out) == (b, "reason text here")
 
 
 def test_schema_rejects_unknown_bucket():
     from inboxpilot.triage.schema import validate_triage_output
 
-    assert validate_triage_output({"tool": "triage", "bucket": "delete_everything", "reason": "reason text here"}) is None
+    out = {"tool": "triage", "bucket": "delete_everything", "reason": "reason text here"}
+    assert validate_triage_output(out) is None
 
 
 def test_schema_rejects_wrong_tool():
