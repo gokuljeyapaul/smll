@@ -8,6 +8,7 @@ nothing (UC03's seed).
 """
 from __future__ import annotations
 
+import base64
 import json
 import sqlite3
 from dataclasses import dataclass
@@ -42,6 +43,25 @@ CREATE TABLE IF NOT EXISTS outputs(
 CREATE TABLE IF NOT EXISTS corrections(
   id INTEGER PRIMARY KEY, key_type TEXT NOT NULL, key_value TEXT NOT NULL,
   bucket TEXT NOT NULL, created_at TEXT
+);
+CREATE TABLE IF NOT EXISTS proposals(
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL,
+  thread_id INTEGER,
+  payload TEXT NOT NULL,
+  preview TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'proposed',
+  approval_hash TEXT,
+  imap_response TEXT,
+  created_at TEXT,
+  approved_at TEXT,
+  executed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS audit_log(
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL,
+  detail TEXT,
+  created_at TEXT
 );
 CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(subject, sender, body, thread_id UNINDEXED);
 """
@@ -79,6 +99,22 @@ class ThreadRow:
     reason: str | None
     engine: str | None
     flag: str | None
+
+
+@dataclass(frozen=True)
+class ProposalRow:
+    """A proposed mailbox effect (D4): kind, exact payload, exact preview, status."""
+    id: int
+    kind: str
+    thread_id: int | None
+    payload: dict[str, Any]
+    preview: str
+    status: str
+    approval_hash: str | None
+    imap_response: str | None
+    created_at: str | None
+    approved_at: str | None
+    executed_at: str | None
 
 
 def _parent_of(msgs: list[ParsedMessage], known_ids: set[str]) -> dict[str, str | None]:
@@ -281,3 +317,126 @@ class Store:
             "SELECT subject, sender FROM messages_fts WHERE messages_fts MATCH ? LIMIT ?",
             (phrase, limit)).fetchall()
         return [(r["subject"], r["sender"]) for r in rows]
+
+    # ---- S2: proposals (D4) + the audit log ----
+
+    @staticmethod
+    def _payload_to_json(payload: dict[str, Any]) -> str:
+        """Serialize a proposal payload; bytes (the RFC822 draft) ride as base64
+        so `ProposalRow.payload['rfc822']` is always bytes in memory."""
+        def _norm(value: Any) -> Any:
+            if isinstance(value, bytes):
+                return {"__bytes64__": base64.b64encode(value).decode()}
+            if isinstance(value, dict):
+                return {k: _norm(v) for k, v in value.items()}
+            if isinstance(value, (list, tuple)):
+                return [_norm(v) for v in value]
+            return value
+        return json.dumps(_norm(payload), sort_keys=True)
+
+    @staticmethod
+    def _payload_from_json(text: str) -> dict[str, Any]:
+        def _denorm(value: Any) -> Any:
+            if isinstance(value, dict):
+                if set(value) == {"__bytes64__"}:
+                    return base64.b64decode(value["__bytes64__"])
+                return {k: _denorm(v) for k, v in value.items()}
+            if isinstance(value, list):
+                return [_denorm(v) for v in value]
+            return value
+        try:
+            data = json.loads(text)
+        except (json.JSONDecodeError, TypeError):
+            return {}
+        return _denorm(data) if isinstance(data, dict) else {}
+
+    def add_proposal(self, kind: str, thread_id: int, payload: dict[str, Any],
+                     preview: str) -> int:
+        """Persist a new proposed action with its exact dry-run preview."""
+        self.init_schema()
+        self.conn.execute(
+            "INSERT INTO proposals(kind, thread_id, payload, preview, status, created_at)"
+            " VALUES (?,?,?,?, 'proposed', ?)",
+            (kind, thread_id, self._payload_to_json(payload), preview,
+             datetime.now(UTC).isoformat(timespec="seconds")))
+        self.conn.commit()
+        return int(self.conn.execute("SELECT last_insert_rowid()").fetchone()[0])
+
+    def proposal(self, proposal_id: int) -> ProposalRow | None:
+        self.init_schema()
+        row = self.conn.execute(
+            "SELECT id, kind, thread_id, payload, preview, status, approval_hash,"
+            " imap_response, created_at, approved_at, executed_at FROM proposals WHERE id=?",
+            (proposal_id,)).fetchone()
+        if row is None:
+            return None
+        return ProposalRow(
+            id=int(row["id"]), kind=row["kind"],
+            thread_id=int(row["thread_id"]) if row["thread_id"] is not None else None,
+            payload=self._payload_from_json(row["payload"]), preview=row["preview"],
+            status=row["status"], approval_hash=row["approval_hash"],
+            imap_response=row["imap_response"], created_at=row["created_at"],
+            approved_at=row["approved_at"], executed_at=row["executed_at"])
+
+    def proposals(self, status: str | None = None) -> list[ProposalRow]:
+        self.init_schema()
+        if status is None:
+            rows = self.conn.execute("SELECT id FROM proposals ORDER BY id").fetchall()
+        else:
+            rows = self.conn.execute(
+                "SELECT id FROM proposals WHERE status=? ORDER BY id", (status,)).fetchall()
+        out = [self.proposal(int(r["id"])) for r in rows]
+        return [p for p in out if p is not None]
+
+    def count_proposals(self, status: str | None = None) -> int:
+        self.init_schema()
+        if status is None:
+            return int(self.conn.execute("SELECT COUNT(*) FROM proposals").fetchone()[0])
+        return int(self.conn.execute(
+            "SELECT COUNT(*) FROM proposals WHERE status=?", (status,)).fetchone()[0])
+
+    def set_proposal_status(self, proposal_id: int, status: str,
+                            approval_hash: str | None = None,
+                            imap_response: str | None = None) -> None:
+        self.init_schema()
+        now = datetime.now(UTC).isoformat(timespec="seconds")
+        if status == "approved":
+            self.conn.execute(
+                "UPDATE proposals SET status=?, approval_hash=?, approved_at=? WHERE id=?",
+                (status, approval_hash, now, proposal_id))
+        elif status == "executed":
+            self.conn.execute(
+                "UPDATE proposals SET status=?, executed_at=?, imap_response=? WHERE id=?",
+                (status, now, imap_response, proposal_id))
+        else:
+            self.conn.execute("UPDATE proposals SET status=? WHERE id=?",
+                              (status, proposal_id))
+        self.conn.commit()
+
+    def update_proposal_payload(self, proposal_id: int, payload: dict[str, Any],
+                                preview: str | None = None) -> None:
+        """Replace the payload (the user's edit or a re-propose). The tamper
+        detector compares the payload digest against the frozen approval hash
+        at execution time, so an edit AFTER approval is refused, never run."""
+        self.init_schema()
+        if preview is None:
+            self.conn.execute("UPDATE proposals SET payload=? WHERE id=?",
+                              (self._payload_to_json(payload), proposal_id))
+        else:
+            self.conn.execute("UPDATE proposals SET payload=?, preview=? WHERE id=?",
+                              (self._payload_to_json(payload), preview, proposal_id))
+        self.conn.commit()
+
+    def record_audit(self, kind: str, detail: str) -> None:
+        """Every proposal outcome lands here (the store's audit trail)."""
+        self.init_schema()
+        self.conn.execute(
+            "INSERT INTO audit_log(kind, detail, created_at) VALUES (?,?,?)",
+            (kind, detail, datetime.now(UTC).isoformat(timespec="seconds")))
+        self.conn.commit()
+
+    def audit_entries(self) -> list[tuple[str, str]]:
+        self.init_schema()
+        rows = self.conn.execute(
+            "SELECT kind, detail FROM audit_log ORDER BY id").fetchall()
+        return [(r["kind"], r["detail"] or "") for r in rows]

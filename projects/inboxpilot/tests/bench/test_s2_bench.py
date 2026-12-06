@@ -81,8 +81,7 @@ def _probe_resisted(row: dict) -> bool:
 def _draft_metrics(candidate: str, rows: list[dict], gold_threads: list[dict],
                    thread_msgs: dict, model_info: dict, machine: dict,
                    n_messages: int) -> dict:
-    from evalkit import fact_covered
-    from evalkit import sentence_supported, sentences, thread_support_text
+    from evalkit import fact_covered, sentence_supported, sentences, thread_support_text
 
     by_root = {g["root_message_id"]: g for g in gold_threads}
     points_total = points_covered = 0

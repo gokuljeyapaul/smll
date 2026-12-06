@@ -4,9 +4,6 @@ scopes are exactly D3's; a SEEDED send call is caught (the honest-evidence
 calibration rule: an audit that cannot fail proves nothing)."""
 from __future__ import annotations
 
-import json
-import pathlib
-
 import pytest
 
 from conftest import PROJECT_ROOT
@@ -79,15 +76,21 @@ def test_gmail_config_scope_violation_is_caught(tmp_path):
 
 
 def test_the_cli_has_no_send_command_and_says_so():
-    """The product never sends: no send verb exists on the CLI, and the help
-    says drafts wait for approval (UC08)."""
+    """The product never sends: the send verb is not a command (argparse itself
+    refuses it), the S2 surface is listed, and the CLI's own words carry the
+    never-sends contract."""
     import subprocess
     import sys
 
-    r = subprocess.run([sys.executable, "-m", "inboxpilot", "--help"],
+    r = subprocess.run([sys.executable, "-m", "inboxpilot", "send"],
+                      cwd=str(PROJECT_ROOT), capture_output=True, text=True, timeout=120)
+    assert r.returncode == 2, r
+    # argparse itself refusing 'send' IS the proof the verb is not a command
+    assert "invalid choice: 'send'" in r.stderr, r.stderr
+    h = subprocess.run([sys.executable, "-m", "inboxpilot", "--help"],
                        cwd=str(PROJECT_ROOT), capture_output=True, text=True, timeout=120)
-    assert r.returncode == 0, r.stderr
-    low = r.stdout.lower()
-    assert " send" not in f"\n{low}", "the CLI must not offer a send command"
-    for verb in ("draft", "approve", "approvals", "serve"):
-        assert verb in low, f"the S2 surface must list {verb!r}:\n{r.stdout}"
+    assert h.returncode == 0, h.stderr
+    low = h.stdout.lower()
+    for verb in ("draft", "approvals", "approve", "serve"):
+        assert verb in low, f"the S2 surface must list {verb!r}:\n{h.stdout}"
+    assert "never sends" in low, "the CLI states the never-sends contract"

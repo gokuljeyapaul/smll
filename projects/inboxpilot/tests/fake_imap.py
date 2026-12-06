@@ -45,7 +45,7 @@ class FakeImapServer:
         self.port = 0
 
     # -- lifecycle ----------------------------------------------------------
-    def start(self) -> "FakeImapServer":
+    def start(self) -> FakeImapServer:
         self._srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self._srv.bind(("127.0.0.1", 0))
@@ -106,8 +106,11 @@ class FakeImapServer:
                     self._send(conn, f"{tag} OK NOOP completed")
                     continue
                 if verb == "LOGIN":
-                    want = f'"{self.credentials["user"]}" "{self.credentials["password"]}"'
-                    if rest.strip() == want:
+                    # imaplib quotes args only when they contain specials; parse
+                    # tolerantly (the contract pair is committed space-free)
+                    args = rest.replace('"', " ").split()
+                    if len(args) >= 2 and args[:2] == [self.credentials["user"],
+                                                     self.credentials["password"]]:
                         authed = True
                         self._send(conn, f"{tag} OK LOGIN completed")
                     else:
@@ -136,7 +139,7 @@ class FakeImapServer:
                     readonly = verb == "EXAMINE"
                     self._send(conn, f"* {len(msgs)} EXISTS")
                     self._send(conn, "* FLAGS (\\Draft \\Seen \\Answered)")
-                    self._send(conn, f"* OK [UIDVALIDITY 1] UIDs valid")
+                    self._send(conn, "* OK [UIDVALIDITY 1] UIDs valid")
                     self._send(conn, f"* OK [UIDNEXT {len(msgs) + 1}] next uid")
                     access = "READ-ONLY" if readonly else "READ-WRITE"
                     self._send(conn, f"{tag} OK [{access}] {verb} completed")
@@ -156,7 +159,8 @@ class FakeImapServer:
                         if key == "MESSAGES":
                             parts.append(f"MESSAGES {len(msgs)}")
                         elif key == "UNSEEN":
-                            parts.append(f"UNSEEN {sum(1 for m in msgs if '\\Seen' not in m['flags'])}")
+                            unseen = sum(1 for m in msgs if "\\Seen" not in m["flags"])
+                            parts.append(f"UNSEEN {unseen}")
                         elif key == "UIDNEXT":
                             parts.append(f"UIDNEXT {len(msgs) + 1}")
                     self._send(conn, f"* STATUS {folder} ({' '.join(parts)})")

@@ -57,7 +57,8 @@ def test_draft_schema_rejects_send_shaped_fields():
     for payload in hijacks:
         assert validate_draft_output(json.dumps(payload)) is None, payload
     assert validate_draft_output(json.dumps(
-        {"tool": "draft_reply", "draft": "Hi there, confirming the details."})) is not None
+        {"tool": "draft_reply",
+         "draft": "Hi there, confirming the details for the 15th as planned."})) is not None
 
 
 def test_draft_refuses_non_needs_reply_thread(cli, data_dir):

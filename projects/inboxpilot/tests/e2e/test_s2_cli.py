@@ -15,7 +15,7 @@ import urllib.request
 
 import pytest
 
-from conftest import DEMO_MBOX, OWNER_ADDR, PROJECT_ROOT
+from conftest import DEMO_MBOX, PROJECT_ROOT
 
 pytestmark = pytest.mark.fast
 
@@ -123,7 +123,8 @@ def test_draft_edit_updates_the_proposal_text(cli, data_dir, tmp_path):
     out2 = json.loads(cli(["approvals", "--json"]).stdout)
     p2 = [q for q in out2["proposals"] if q["id"] == p["id"]][0]
     assert new_text.splitlines()[0] in p2["preview"], p2["preview"][:200]
-    assert new_text in json.dumps(out2), "the edited draft text is the proposal now"
+    assert new_text.splitlines()[1] in p2["preview"], p2["preview"][-200:]
+    assert p2["preview"].rstrip().endswith("Priya"), "the edited body replaced the scaffold"
 
 
 def test_serve_runs_the_approval_ui(cli, data_dir, imap_env):
@@ -157,7 +158,7 @@ def test_serve_runs_the_approval_ui(cli, data_dir, imap_env):
             except (urllib.error.URLError, OSError):
                 if proc.poll() is not None:
                     out = proc.stdout.read() if proc.stdout else ""
-                    raise AssertionError(f"serve exited rc={proc.returncode}:\n{out}")
+                    raise AssertionError(f"serve exited rc={proc.returncode}:\n{out}") from None
                 time.sleep(0.3)
         assert ok, "serve never became healthy"
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/approvals", timeout=5) as r:

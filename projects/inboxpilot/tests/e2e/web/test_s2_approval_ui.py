@@ -8,7 +8,6 @@ from __future__ import annotations
 import email
 import imaplib
 import os
-import pathlib
 import socket
 import subprocess
 import sys
@@ -18,7 +17,7 @@ import urllib.request
 
 import pytest
 
-from conftest import DEMO_MBOX, OWNER_ADDR, PROJECT_ROOT
+from conftest import DEMO_MBOX, PROJECT_ROOT
 
 pytestmark = pytest.mark.fast
 
@@ -145,14 +144,13 @@ def test_a10_label_proposal_shows_exact_preview_and_gates(pw_browser, ui_env, mo
     page = context.new_page()
     page.goto(server.base + "/approvals")
     row = page.locator(f"#proposal-{pid}")
-    row.wait_for_selector(".preview", timeout=10_000)
-    preview = row.locator(".preview").inner_text()
+    preview = row.locator(".preview").inner_text(timeout=10_000)
     assert preview.startswith("STORE"), preview
     assert "S4" in preview, "the label's execution boundary is visible, not silent"
     assert fake_imap.commands == [], "viewing and previewing touch nothing"
     row.locator("button.approve-btn").click()
-    row.wait_for_selector(".status-approved", timeout=10_000)
-    note = row.locator(".exec-note").inner_text()
+    page.wait_for_selector(f"#proposal-{pid} .status-approved", timeout=10_000)
+    note = row.locator(".exec-note").inner_text(timeout=10_000)
     assert "S4" in note or "mailbox executor" in note, note
     assert fake_imap.commands == [] and fake_imap.appends == [], \
         "approving a label proposal in S2 touches nothing (fail-closed, visible)"

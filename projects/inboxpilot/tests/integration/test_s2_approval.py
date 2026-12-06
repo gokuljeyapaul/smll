@@ -46,7 +46,8 @@ def test_nothing_touches_the_mailbox_until_approved(fake_imap, tmp_path):
     assert store.count_proposals(status="proposed") == len(ids)
     p = store.proposal(ids[0])
     assert p.preview.startswith('APPEND "Drafts"'), p.preview
-    assert "{%d}" % len(p.payload["rfc822"]) in p.preview, "the preview shows the literal size"
+    literal = "{" + str(len(p.payload["rfc822"])) + "}"
+    assert literal in p.preview, "the preview shows the literal size"
     assert fake_imap.appends == [] and fake_imap.commands == [], \
         "proposing must not touch the mailbox"
 
@@ -94,21 +95,33 @@ def test_approval_gates_execution_and_it_executes_exactly_once(fake_imap, tmp_pa
 
 
 def test_batch_approval_after_review(fake_imap, tmp_path):
+    """The reviewed batch (D4): the drafted needs-reply proposal (the shipped
+    rules triage labels one demo thread needs_reply) plus a label and an
+    archive proposal - all approved together; the draft executes, the
+    label/archive fail closed with the visible S4 note."""
     from inboxpilot.approve.executor import approve, execute_many
     from inboxpilot.imapconn import ImapConn
 
     store = _prepared(tmp_path)
-    from inboxpilot.approve.proposer import propose_drafts
+    from inboxpilot.approve.proposer import propose_archive, propose_drafts, propose_label
 
     ids = propose_drafts(store, owner_addr=OWNER_ADDR)
-    assert len(ids) >= 3, "the demo mailbox has several needs-reply threads"
+    assert ids, "the shipped triage path surfaces needs-reply threads to draft"
+    bulk = [t for t in store.threads() if t.bucket in ("newsletter", "promotion")]
+    assert bulk, "the demo mailbox has bulk threads"
+    ids = ids + [propose_label(store, bulk[0], "newsletters"),
+                 propose_archive(store, bulk[-1])]
+    assert len(ids) == 3
     conn = lambda: ImapConn("127.0.0.1", fake_imap.port, fake_imap.credentials["user"],  # noqa: E731
                             fake_imap.credentials["password"], ssl=False)
     # the reviewed batch: the user saw the list, then approves them all
     approve(store, ids)
     results = execute_many(store, ids, imap_conn=conn)
-    assert all(r["status"] == "executed" for r in results), results
-    assert len(fake_imap.appends) == len(ids) == 3, (len(fake_imap.appends), len(ids))
+    by_kind = {store.proposal(r["id"]).kind: r for r in results}
+    assert by_kind["save_draft"]["status"] == "executed", results
+    assert by_kind["label"]["status"] == "refused" and "S4" in by_kind["label"]["reason"]
+    assert by_kind["archive"]["status"] == "refused" and "S4" in by_kind["archive"]["reason"]
+    assert len(fake_imap.appends) == 1, "exactly the approved draft APPENDs"
 
 
 def test_tampered_proposal_is_refused(fake_imap, tmp_path):
@@ -138,8 +151,8 @@ def test_label_and_archive_proposals_preview_and_fail_closed(fake_imap, tmp_path
     """A10's label/archive clause: exact preview, approval recorded, and until
     the S3/S4 mailbox executor wires a real mailbox, execution refuses with a
     VISIBLE flag - never a silent no-op, never a mailbox touch."""
-    from inboxpilot.approve.proposer import propose_archive, propose_label
     from inboxpilot.approve.executor import approve, execute
+    from inboxpilot.approve.proposer import propose_archive, propose_label
     from inboxpilot.imapconn import ImapConn
 
     store = _prepared(tmp_path)

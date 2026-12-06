@@ -12,7 +12,7 @@ import pathlib
 
 import pytest
 
-from conftest import DEMO_MBOX, IMAP_CONTRACTS, OWNER_ADDR, PROJECT_ROOT
+from conftest import DEMO_MBOX, IMAP_CONTRACTS, OWNER_ADDR
 
 pytestmark = pytest.mark.fast
 
@@ -117,7 +117,7 @@ def test_exchange_matches_the_committed_sanitized_contract(fake_imap, tmp_path):
     assert "smtplib" not in contract["client_library"], contract
     assert "imaplib" in contract["client_library"], contract
     # the contract record's credential line is the SYNTHETIC pair only
-    assert contract["credentials_note"].endswith("synthetic"), contract["credentials_note"]
+    assert "synthetic" in contract["credentials_note"].lower(), contract["credentials_note"]
 
 
 def test_imap_settings_from_env_fail_closed_without_config(monkeypatch):

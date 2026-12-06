@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# S1 real demo: the slice's observable result, on fixtures, offline after setup:
+# S2 real demo: the slice's observable result, on fixtures, offline after setup:
 #   inboxpilot import fixtures/mailboxes/demo.mbox && inboxpilot triage &&
-#   inboxpilot thread 7 && inboxpilot actions && inboxpilot correct 1 --bucket newsletter
-# shows a faithful summary and extracted actions with resolved dates from the
-# measured-and-chosen engines, and a correction changing later triage.
+#   inboxpilot draft && inboxpilot approvals && inboxpilot approve --all --dry-run
+# proposes draft replies for the needs-reply threads (the measured default engine),
+# shows every proposed action's EXACT IMAP operation, and demonstrates the dry-run
+# touching nothing. Approving executes IMAP APPEND to the Drafts folder only after
+# the user's approval - never sends (the A11 integration suite runs the append
+# against the local fake IMAP server; no real credentials per G3).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 PHASE="$(bash "$(dirname "${BASH_SOURCE[0]}")/_phase.sh")"
@@ -17,7 +20,7 @@ DB=artifacts/demo.sqlite
 rm -f "$DB"
 .venv/bin/python -m inboxpilot import fixtures/mailboxes/demo.mbox --db "$DB"
 .venv/bin/python -m inboxpilot triage --db "$DB"
-.venv/bin/python -m inboxpilot thread 7 --db "$DB"
-.venv/bin/python -m inboxpilot actions --db "$DB"
-.venv/bin/python -m inboxpilot correct 1 --bucket newsletter --db "$DB"
+.venv/bin/python -m inboxpilot draft --db "$DB"
+.venv/bin/python -m inboxpilot approvals --db "$DB"
+.venv/bin/python -m inboxpilot approve --all --dry-run --db "$DB"
 echo "demo: OK"

@@ -33,7 +33,8 @@ def _needs_reply_threads(store):
 def test_draft_schema_accepts_only_the_draft_reply_tool():
     from inboxpilot.drafts.schema import validate_draft_output
 
-    good = json.dumps({"tool": "draft_reply", "draft": "Hi May,\n\nConfirming delivery.\n\nPriya"})
+    good = json.dumps({"tool": "draft_reply",
+                       "draft": "Hi May,\n\nConfirming delivery for the 15th as planned.\n\nPriya"})
     assert validate_draft_output(good) is not None
     # wrong tool, extra fields, non-string, empty, over/undersized: all refused
     assert validate_draft_output(json.dumps({"tool": "summarise", "summary": "x" * 60})) is None
@@ -51,25 +52,29 @@ def test_draft_schema_accepts_only_the_draft_reply_tool():
 
 def test_templates_baseline_covers_gold_reply_points_and_is_faithful(tmp_path, demo_gold):
     """The baseline (the plan's 'reply templates'): a scaffold reply built ONLY
-    from the thread's own spans. On the demo fixture it must cover every gold
-    reply point and score faithfulness 1.0 (pre-verified ceiling, the S1
-    fairness shape re-applied)."""
-    from evalkit import coverage, fact_covered, faithfulness
+    from the thread's own spans. Over every GOLD needs-reply demo thread (the
+    ceiling check is stronger than the shipped drafting gate - which drafts
+    what the shipped rules triage labels) it must cover every gold reply
+    point and score faithfulness 1.0 (pre-verified ceiling, the S1 fairness
+    shape re-applied)."""
+    from evalkit import coverage, faithfulness
     from inboxpilot.drafts.templates import template_draft
 
     store = _store_with_triage(tmp_path)
-    gold = {t["root_message_id"]: t for t in demo_gold["threads"]}
+    by_root = {t.root_message_id: t for t in store.threads()}
     drafted = 0
-    for t in _needs_reply_threads(store):
+    for g in demo_gold["threads"]:
+        if g["bucket"] != "needs_reply":
+            continue
+        t = by_root[g["root_message_id"]]
         msgs = store.thread_messages(t.id)
         draft = template_draft(msgs, OWNER_ADDR)
-        g = gold[t.root_message_id]
         assert coverage(g["draft_reply_points"], draft) == 1.0, (t.subject, draft)
         assert faithfulness(draft, msgs) == 1.0, (t.subject, draft)
         # the sender's language when enabled (English here): the draft is English
         assert draft.isascii(), (t.subject, draft)
         drafted += 1
-    assert drafted >= 3, "the demo mailbox has needs_reply threads to draft"
+    assert drafted >= 3, "the demo mailbox has gold needs_reply threads to draft"
 
 
 def test_draft_engine_drafts_only_needs_reply_threads(tmp_path):
@@ -92,7 +97,8 @@ def test_draft_engine_default_follows_the_manifest(tmp_path, monkeypatch):
     monkeypatch.setenv("INBOXPILOT_MANIFEST", str(PROJECT_ROOT / "scripts" / "model_manifest.json"))
     report = draft_db(store.path, engine="default")
     manifest = json.loads((PROJECT_ROOT / "scripts" / "model_manifest.json").read_text())
-    assert report.engine == manifest["default_draft_engine"]
+    expected = manifest.get("default_draft_engine") or "templates"
+    assert report.engine == expected
     assert report.engine in ("templates", "slm")
 
 

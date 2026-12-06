@@ -1,0 +1,16 @@
+{
+  "session": "save_draft execution (D3: IMAP APPEND to the Drafts folder)",
+  "client_library": "stdlib imaplib (imaplib.IMAP4)",
+  "expected_command_verbs": [
+    "CAPABILITY",
+    "LOGIN",
+    "APPEND",
+    "LOGOUT"
+  ],
+  "drafts_folder": "Drafts",
+  "credentials_note": "the synthetic pair from server_responses.json (synthetic): priya@testmail.example / synthetic-app-password-000 - no real account anywhere",
+  "sanitized": true,
+  "recorded_from": "a real imaplib exchange against tests/fake_imap.py on 127.0.0.1 (the local pure-Python IMAP test server), 2026-12-07",
+  "sample_append_line": "FLJJ2 APPEND Drafts (\\Draft) \"06-Dec-2026 19:01:08 +0000\" {717}",
+  "no_send_note": "the exchange contains no SMTP and no send of any kind; APPEND is the only write"
+}

@@ -39,8 +39,8 @@ def test_gold_carries_s2_draft_labels(demo_gold, eval_gold):
 def test_draft_reply_points_are_spans_of_the_last_message(demo_gold, eval_gold):
     """Every reply point is drawn from the thread's own text (the gold IS the
     construction - the fixture-honesty rule re-applied for S2)."""
-    from inboxpilot.mailparse import parse_mbox
     from conftest import DEMO_MBOX, EVAL_MBOX
+    from inboxpilot.mailparse import parse_mbox
 
     for mbox, gold in ((DEMO_MBOX, demo_gold), (EVAL_MBOX, eval_gold)):
         msgs = {m.message_id: m for m in parse_mbox(mbox)}

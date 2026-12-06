@@ -81,6 +81,37 @@ def _build_parser() -> argparse.ArgumentParser:
     p_correct.add_argument("--value", default=None,
                            help="the topic substring (required with --key topic)")
 
+    p_draft = sub.add_parser(
+        "draft", help="propose draft replies for needs-reply threads (approval-gated; never sends)")
+    p_draft.add_argument("thread_id", type=int, nargs="?", default=None,
+                         help="only this thread (it must be needs-reply)")
+    p_draft.add_argument("--db", default=None, help="store path (default: the data dir's db)")
+    p_draft.add_argument("--engine", choices=["default", "templates", "slm"], default="default",
+                         help="draft engine (default: the manifest's measured S2 decision)")
+    p_draft.add_argument("--text-file", default=None,
+                         help="replace the draft body for the thread (the user's edit)")
+    p_draft.add_argument("--limit", type=int, default=None, help="only the first N threads")
+    p_draft.add_argument("--timeout-per-thread", type=float, default=DEFAULT_TIMEOUT_PER_THREAD_S,
+                         help="wall-clock budget per SLM ask in seconds (fallback on timeout)")
+    p_draft.add_argument("--json", action="store_true", help="emit the report as JSON only")
+
+    p_approvals = sub.add_parser("approvals", help="list proposed actions with their exact previews")
+    p_approvals.add_argument("--db", default=None, help="store path (default: the data dir's db)")
+    p_approvals.add_argument("--json", action="store_true", help="emit the list as JSON only")
+
+    p_approve = sub.add_parser("approve", help="approve proposed actions (individually or --all) and "
+                                              "execute them - never sends")
+    p_approve.add_argument("ids", type=int, nargs="*", default=[], help="proposal ids to approve")
+    p_approve.add_argument("--all", action="store_true",
+                           help="approve every OPEN proposal (the reviewed batch)")
+    p_approve.add_argument("--dry-run", action="store_true",
+                           help="show the exact IMAP operation for each item; touch nothing")
+    p_approve.add_argument("--db", default=None, help="store path (default: the data dir's db)")
+
+    p_serve = sub.add_parser("serve", help="run the approval UI (FastAPI + HTMX; never sends)")
+    p_serve.add_argument("--port", type=int, default=8765)
+    p_serve.add_argument("--db", default=None, help="store path (default: the data dir's db)")
+
     p_doctor = sub.add_parser("doctor", help="offline integrity check (store, manifest, models)")
     p_doctor.add_argument("--db", default=None, help="store path (default: the data dir's db)")
     p_doctor.add_argument("--model-dir", default=None,
@@ -370,6 +401,195 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Recorded your correction: {args.key} {key_value!r} -> {args.bucket}.")
         print(f"Thread {crow.id} re-triaged as {out['bucket']} — {out['reason']} ({out['engine']}).")
         print("Later triage of threads from this sender/topic follows the correction.")
+        return 0
+
+    if args.command == "draft":
+        db = Path(args.db) if args.db else default_db()
+        if not Path(db).is_file():
+            print(f"error: no store at {db} - run `inboxpilot import <mbox>` first", file=sys.stderr)
+            return 1
+        from inboxpilot.store import Store
+
+        n, _ = Store(db).counts()
+        if n == 0:
+            print("error: no messages in the store - run `inboxpilot import <mbox>` first",
+                  file=sys.stderr)
+            return 1
+        if args.text_file and args.thread_id is None:
+            print("error: --text-file needs a thread id: draft <id> --text-file <path>",
+                  file=sys.stderr)
+            return 1
+        from inboxpilot.drafts.engine import draft_db
+
+        if args.thread_id is not None:
+            target = [t for t in Store(db).threads() if t.id == args.thread_id]
+            if target and target[0].bucket != "needs_reply":
+                print(f"error: thread {args.thread_id} is bucketed '{target[0].bucket}' - only "
+                      f"needs-reply threads get draft proposals", file=sys.stderr)
+                return 1
+        edited: dict[int, str] = {}
+        if args.text_file is not None:
+            tid = args.thread_id
+            if tid is None:  # unreachable: checked above (mypy narrowing)
+                return 1
+            edited[tid] = Path(args.text_file).read_text(encoding="utf-8")
+        try:
+            rep = draft_db(db, engine=args.engine, thread_id=args.thread_id,
+                           limit=args.limit, timeout_per_thread=args.timeout_per_thread)
+            if not rep.threads:
+                if args.thread_id is not None:
+                    print(f"error: no needs-reply thread {args.thread_id} in the store at {db}",
+                          file=sys.stderr)
+                else:
+                    print("error: no threads need a reply - run `inboxpilot triage` first, "
+                          "or nothing was triaged needs_reply", file=sys.stderr)
+                return 1
+            from inboxpilot.approve.proposer import propose_drafts, update_draft_text
+
+            store = Store(db)
+            propose_drafts(store)
+            proposals = []
+            for dr in rep.threads:
+                prop = next((pr for pr in store.proposals()
+                             if pr.kind == "save_draft" and pr.thread_id == dr.thread_id), None)
+                if prop is None:
+                    continue
+                if dr.thread_id in edited:
+                    update_draft_text(store, prop.id, edited[dr.thread_id])
+                    prop = store.proposal(prop.id)
+                    if prop is None:  # pragma: no cover - just re-read it
+                        continue
+                proposals.append({"id": prop.id, "thread_id": dr.thread_id,
+                                  "kind": "save_draft", "status": prop.status,
+                                  "preview": prop.preview})
+        except Exception as err:  # noqa: BLE001 - report the exact refusal
+            print(f"error: {err}", file=sys.stderr)
+            return 1
+        if args.json:
+            print(json.dumps({
+                "engine": rep.engine, "n_threads": rep.n_threads,
+                "n_skipped_not_needs_reply": rep.n_skipped_not_needs_reply,
+                "global_flag": rep.global_flag,
+                "threads": [{"thread_id": dr.thread_id, "root_message_id": dr.root_message_id,
+                             "subject": dr.subject, "bucket": dr.bucket, "draft": dr.draft,
+                             "engine": dr.engine, "flag": dr.flag, "valid": dr.valid,
+                             "latency_s": dr.latency_s, "notice": dr.notice}
+                            for dr in rep.threads],
+                "proposals": proposals}, indent=2))
+        else:
+            for dr in rep.threads:
+                flag = f"; {dr.flag}" if dr.flag else ""
+                print(f"[{dr.thread_id:>3}] {dr.subject} — draft proposed ({dr.engine}{flag})")
+            for p in proposals:
+                print(f"proposal #{p['id']}: save_draft for thread {p['thread_id']} "
+                      f"({p['status']})")
+            print(f"{rep.n_threads} draft(s) proposed; engine={rep.engine}; nothing executes "
+                  f"until `inboxpilot approve`")
+        if rep.global_flag:
+            print(f"WARNING: {rep.global_flag} - fell back to templates (visible, nothing dropped)",
+                  file=sys.stderr)
+        return 0
+
+    if args.command == "approvals":
+        db = Path(args.db) if args.db else default_db()
+        if not Path(db).is_file():
+            print(f"error: no store at {db} - run `inboxpilot import <mbox>` first", file=sys.stderr)
+            return 1
+        from inboxpilot.store import Store
+
+        props = Store(db).proposals()
+        if args.json:
+            print(json.dumps({"proposals": [
+                {"id": pw.id, "kind": pw.kind, "thread_id": pw.thread_id, "status": pw.status,
+                 "preview": pw.preview} for pw in props]}, indent=2))
+            return 0
+        if not props:
+            print("no proposals yet - run `inboxpilot draft` (never sends)")
+            return 0
+        for pw in props:
+            print(f"#{pw.id} [{pw.kind}] thread {pw.thread_id} — {pw.status}")
+            for line in pw.preview.splitlines()[:4]:
+                print(f"    {line}")
+        print(f"{len(props)} proposal(s); `inboxpilot approve <id>...` executes the approved "
+              f"ones (preview only: --dry-run)")
+        return 0
+
+    if args.command == "approve":
+        db = Path(args.db) if args.db else default_db()
+        if not Path(db).is_file():
+            print(f"error: no store at {db} - run `inboxpilot import <mbox>` first", file=sys.stderr)
+            return 1
+        from inboxpilot.store import Store
+
+        store = Store(db)
+        if not args.ids and not args.all:
+            print("error: give proposal ids (inboxpilot approve 1 2) or --all for the "
+                  "reviewed batch", file=sys.stderr)
+            return 1
+        if args.all:
+            ids = [p.id for p in store.proposals(status="proposed")]
+            if not ids:
+                print("error: nothing open to approve - propose first (`inboxpilot draft`)",
+                      file=sys.stderr)
+                return 1
+        else:
+            ids = list(args.ids)
+        unknown = [i for i in ids if store.proposal(i) is None]
+        if unknown:
+            print(f"error: no proposal with id {unknown[0]}", file=sys.stderr)
+            return 1
+        if args.dry_run:
+            print("DRY-RUN: nothing is approved and nothing touches the mailbox.")
+            for i in ids:
+                prop_row = store.proposal(i)
+                assert prop_row is not None, "the unknown check above guarantees it exists"
+                print(f"#{i} [{prop_row.kind}] thread {prop_row.thread_id} "
+                      f"({prop_row.status}) would run exactly:")
+                print(prop_row.preview)
+            return 0
+        from inboxpilot.approve.executor import approve as record_approvals
+        from inboxpilot.approve.executor import execute_many
+        from inboxpilot.imapconn import ImapConn
+
+        approvals = record_approvals(store, ids, note="cli batch" if args.all else "cli")
+        refused_approval = [ap for ap in approvals if ap["status"] == "refused"]
+        if refused_approval:
+            print(f"error: proposal {refused_approval[0]['id']}: "
+                  f"{refused_approval[0]['reason']}", file=sys.stderr)
+            return 1
+        try:
+            ImapConn.from_env().logout()
+        except Exception as err:  # noqa: BLE001 - fail closed, visible (nothing touched)
+            for ap in approvals:
+                if ap["status"] == "approved":
+                    print(f"#{ap['id']} approved (recorded) - not executed: {err}", file=sys.stderr)
+            print(f"error: {err}", file=sys.stderr)
+            return 1
+        approve_results = execute_many(store, ids, imap_conn=lambda: ImapConn.from_env())
+        failures = [res for res in approve_results if res["status"] in ("refused", "error")]
+        for res in approve_results:
+            if res["status"] == "executed":
+                done = store.proposal(res["id"])
+                assert done is not None, "executed implies it exists"
+                print(f"#{res['id']} approved and executed: APPEND to {done.payload['folder']} "
+                      f"completed (never sent)")
+            else:
+                print(f"#{res['id']} not executed: {res['reason']}", file=sys.stderr)
+        if failures:
+            return 1
+        return 0
+
+    if args.command == "serve":
+        import os
+
+        import uvicorn
+
+        db = Path(args.db) if args.db else default_db()
+        imap_ok = bool(os.environ.get("INBOXPILOT_IMAP_HOST", "").strip())
+        from inboxpilot.webapp import create_app
+
+        app = create_app(db, imap_configured=imap_ok)
+        uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
         return 0
 
     if args.command == "doctor":
