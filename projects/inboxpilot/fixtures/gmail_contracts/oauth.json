@@ -1,0 +1,22 @@
+{
+  "protocol_note": "Sanitized, synthetic Gmail API contract (D3/D7/A13): the canned server-side JSON the local fake Gmail HTTP test server (tests/fake_gmail.py) serves. No real Google account anywhere - the tokens, ids and addresses are synthetic and committed here on purpose; the fake server runs on 127.0.0.1 and nothing in the product ever contacts googleapis.com in tests. The Gmail API path is OPTIONAL (D3: IMAP app-password is the default) and stays disabled in config/gmail.yaml.",
+  "credentials": {
+    "client_id": "synthetic-client-id-000.apps.example",
+    "client_secret": "synthetic-client-secret-000",
+    "refresh_token": "1//synthetic-refresh-token-000",
+    "note": "synthetic OAuth pair - only ever exchanged against tests/fake_gmail.py on 127.0.0.1"
+  },
+  "token_response": {
+    "access_token": "synthetic-access-token-1",
+    "expires_in": 3600,
+    "token_type": "Bearer"
+  },
+  "token_response_after_refresh": {
+    "access_token": "synthetic-access-token-2",
+    "expires_in": 3600,
+    "token_type": "Bearer"
+  },
+  "scopes_note": "the requested OAuth scopes are exactly D3's (gmail.readonly + gmail.compose, config/gmail.yaml); there is NO send call anywhere in the adapter (A09 audit)",
+  "sanitized": true,
+  "recorded_from": "hand-authored sanitized shapes mirroring the Gmail API v1 JSON for the A13 contract tests, committed 2026-12-07"
+}

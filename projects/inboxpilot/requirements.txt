@@ -23,6 +23,26 @@ playwright==1.65.2
 opentelemetry-api==1.45.2
 types-PyYAML==6.0.12.20261122
 
+# S3 (connect real mailboxes, D3): the OS keyring credential store. The mailbox
+# app password lives in the OS keyring (macOS Keychain / Windows Credential
+# Manager / a Linux desktop keyring via SecretStorage), never in git or logs;
+# on a headless host keyring resolves to the fail backend and the product
+# refuses to store credentials - visibly, by design (G3).
+keyring==25.7.0
+SecretStorage==3.5.0
+jeepney==0.9.0
+cryptography==51.0.1
+cffi==2.1.1
+pycparser==3.12
+jaraco.classes==3.4.0
+jaraco.context==6.1.2
+jaraco.functools==4.6.0
+importlib_metadata==10.2.0
+zipp==4.1.2
+more-itertools==11.2.1
+backports.tarfile==1.2.0
+lazy-importer==0.1.0
+
 # transitive closure added by the S2 web stack (fastapi: annotated-doc,
 # annotated-types, anyio, click, h11, pydantic, pydantic-core, starlette,
 # typing-inspection; uvicorn: click, h11; playwright: greenlet)

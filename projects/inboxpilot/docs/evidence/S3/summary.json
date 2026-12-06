@@ -1,0 +1,120 @@
+{
+  "slice": "S3",
+  "source_digest": "36e6c94adbf4bedd9f19a2935d9a21152b1ea86fe624161d328bf4844f763807",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.11.18",
+    "cpu": "12 logical cores (cgroup cpu.max 400000 100000)",
+    "ram_gb": 33.7,
+    "runner": "Hermes building host (Linux container, local CPU inference; CI re-runs fast+slow on ubuntu-latest)"
+  },
+  "models": {
+    "agent": {
+      "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+      "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+      "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+      "license": "Apache-2.0",
+      "params": "4B",
+      "quant": "Q4_K_M GGUF"
+    },
+    "default_engines": {
+      "triage": "rules",
+      "summary": "extractive",
+      "actions": "rules",
+      "drafts": "templates"
+    }
+  },
+  "acceptance": {
+    "A12": {
+      "status": "NOT_RUN",
+      "tests": [
+        "junit:docs/evidence/S3/junit/host.xml::test_connect_then_sync_then_incremental_sync_cli",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_uses_the_connected_settings_when_env_is_absent",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_cli_refuses_without_a_mailbox",
+        "junit:docs/evidence/S3/junit/host.xml::test_connect_refuses_an_unreachable_server_after_bounded_retries",
+        "junit:docs/evidence/S3/junit/host.xml::test_connect_refuses_without_a_usable_keyring_by_default",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_cli_reports_uidvalidity_resync_and_moves",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_cli_gmail_source_refuses_visibly_while_disabled",
+        "junit:docs/evidence/S3/junit/host.xml::test_the_sync_cli_never_prints_the_password",
+        "junit:docs/evidence/S3/junit/host.xml::test_password_roundtrips_through_the_keyring_backend",
+        "junit:docs/evidence/S3/junit/host.xml::test_headless_fail_backend_refuses_storing_visibly",
+        "junit:docs/evidence/S3/junit/host.xml::test_env_var_fallback_when_keyring_empty",
+        "junit:docs/evidence/S3/junit/host.xml::test_connect_stores_settings_but_never_the_password",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_report_and_audit_carry_no_secret"
+      ],
+      "notes": "NOT_RUN owner-gated (the plan's live row): the building runner has no owner test mailbox and never touches a real credential (G3); the committed live checklist is docs/evidence/S3/A12_LIVE_CHECKLIST.md. The deterministic ring around the live row is green: `connect` (verified LIST + keyring/env credential homes, G3-clean) and the full `sync` CLI flow against the local fake IMAP test server (first sync, an incremental second sync that picks up exactly the new arrival, triaged as it arrives), the fail-closed refusals (no mailbox, unreachable server after bounded retries, headless keyring, disabled gmail source) and the credential-store unit contracts."
+    },
+    "A13": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S3/junit/host.xml::test_fake_server_speaks_the_s3_uid_contract",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_reads_use_body_peek_and_never_set_seen",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_paginates_uid_fetch_in_batches",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_exchange_matches_the_committed_sanitized_contract",
+        "junit:docs/evidence/S3/junit/host.xml::test_bounded_retries_recover_then_fail_closed",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_without_a_mailbox_fails_closed_visible",
+        "junit:docs/evidence/S3/junit/host.xml::test_gmail_messages_list_paginates_every_page_exactly_once",
+        "junit:docs/evidence/S3/junit/host.xml::test_gmail_history_gap_flags_a_full_resync_and_nothing_is_reprocessed",
+        "junit:docs/evidence/S3/junit/host.xml::test_gmail_token_refresh_recovers_from_an_expired_access_token",
+        "junit:docs/evidence/S3/junit/host.xml::test_gmail_429_backoff_honours_retry_after_then_fails_closed",
+        "junit:docs/evidence/S3/junit/host.xml::test_gmail_adapter_surface_is_read_only",
+        "junit:docs/evidence/S3/junit/host.xml::test_gmail_contract_fixtures_are_committed_and_sanitized",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_source_gmail_refuses_visibly_while_disabled",
+        "junit:docs/evidence/S3/junit/host.xml::test_gmail_get_message_parses_the_real_rfc822",
+        "junit:docs/evidence/S3/junit/negative.xml::test_no_send_audit_still_clean_with_s3_adapters"
+      ],
+      "notes": "pytest contracts against the LOCAL fake servers with the recorded sanitized contract fixtures (fixtures/imap_contracts/ + fixtures/gmail_contracts/, synthetic only - G3): the IMAP adapter's first-sync exchange matches the committed sanitized contract exactly (STATUS/EXAMINE/UID SEARCH/paged UID FETCH BODY.PEEK/LOGOUT, no STORE anywhere on the read path); reads use BODY.PEEK and never set \\Seen (the control proves a non-PEEK BODY[] read does); UID FETCH pages in batches with every message fetched exactly once; a UIDVALIDITY change forces a full resync with zero duplicates; transient connection drops are retried a BOUNDED number of times with backoff and a dead server fails closed visibly; the Gmail read adapter passes its contract fixtures - pageToken pagination, the historyId-gap 410 (full-resync flag), token refresh on a stale token, 429 backoff honouring Retry-After that fails closed after bounded retries - and its surface is read-only (no send anywhere; the Gmail path stays disabled per D3 and sync --source gmail refuses visibly)"
+    },
+    "A14": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S3/junit/host.xml::test_first_sync_imports_every_message_exactly_once",
+        "junit:docs/evidence/S3/junit/host.xml::test_second_sync_is_incremental_and_new_arrivals_are_triaged",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_processes_exactly_once_across_restart",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_detects_folder_moves_as_moves_not_new",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_detects_vanished_messages",
+        "junit:docs/evidence/S3/junit/host.xml::test_sync_detects_flag_edits_without_reprocessing",
+        "junit:docs/evidence/S3/junit/host.xml::test_uidvalidity_change_forces_full_resync_without_duplicates",
+        "junit:docs/evidence/S3/junit/host.xml::test_the_corpus_is_committed_and_sanitized",
+        "junit:docs/evidence/S3/junit/e2e.xml::test_sync_cli_reports_uidvalidity_resync_and_moves",
+        "junit:docs/evidence/S3/junit/host.xml::test_approved_label_executes_the_exact_store_once",
+        "junit:docs/evidence/S3/junit/host.xml::test_approved_archive_executes_uid_move_once"
+      ],
+      "notes": "pytest against the local fake IMAP test server (the real imaplib client): each message is processed exactly once - first sync imports everything, a second sync picks up exactly the new arrival (triaged in the same run), a restart re-syncs with zero refetches/reprocessing, a folder move is ONE move event with the source's honest vanish record (the message exists exactly once in the store, dedupe by Message-ID), an expunge is a vanished event (the local record survives, nothing reprocessed), a flag change is an edit event (content untouched), and a UIDVALIDITY change rebuilds the folder's UID map with zero duplicates; the approved label/archive EXECUTION (S2's deferred work) runs the exact UID STORE +FLAGS / UID MOVE exactly once through the executor"
+    }
+  },
+  "commands": {
+    "red": {
+      "command": ".venv/bin/python -m pytest tests -m 'fast or slow' (via scripts/run_s3_red.sh)",
+      "exit_code": 1,
+      "evidence": "docs/evidence/S3/red.log"
+    },
+    "green": {
+      "command": "scripts/run_s3_final_evidence.sh (lint, fast, slow, negative, demo, e2e)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S3/green.log"
+    },
+    "e2e": {
+      "command": "inboxpilot connect && inboxpilot sync (x2: the incremental pass) via tests/e2e/test_s3_cli.py against the local fake IMAP server, + the S0-S2 regression demo + the A10 browser flows",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S3/e2e.log"
+    },
+    "negative": {
+      "command": "pytest tests/negative + seeded CLI refusals (observed==expected)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S3/negative.log"
+    }
+  },
+  "limitations": [
+    "A12 (the plan's live row: the owner's test mailbox) is NOT_RUN and owner-gated - the committed live checklist is docs/evidence/S3/A12_LIVE_CHECKLIST.md; every deterministic behaviour around it (the A13/A14 contract suites) runs against the local pure-Python fake IMAP test server and the recorded sanitized contracts through the REAL stdlib imaplib client, with no real account ever contacted (G3).",
+    "The Gmail API path (D3's OPTIONAL arm) ships DISABLED: the read adapter exists and passes its recorded sanitized contract fixtures (pagination, historyId gap, token refresh, 429/Retry-After backoff, fail-closed after bounded retries), but `sync --source gmail` refuses visibly until the owner enables it; the gmail drafts.create arm of A11 stays unexercised (IMAP APPEND is the committed default path) and no OAuth token is ever requested.",
+    "The keyring credential store: on a headless host the `keyring` package resolves to its fail backend and `connect` refuses to store the password (visibly, by design); the INBOXPILOT_IMAP_PASSWORD env var is the documented headless/testing path (read-only, never written to git, logs or the store). The unit tests inject an in-memory keyring backend for the roundtrip - the OS-keyring integration itself is part of the owner-gated A12 live run.",
+    "Label/archive execution needs the synced message's IMAP uid (folder + uid from the sync state): a thread imported from an .mbox export carries no uid, so approving/labeling it refuses visibly ('did not come from a connected mailbox') - an .mbox-only store can draft+APPEND (env-configured mailbox) but cannot label/archive; the S2 approval-gating behaviour is unchanged.",
+    "The sync's edit detection covers IMAP flag changes (the observable per-message edit surface); a same-UID body replacement on the server is relearned only after a UIDVALIDITY change or a folder move (the store's Message-ID dedupe holds), and IMAP's UIDVALIDITY contract makes deeper edit semantics server-dependent.",
+    "A message moved between folders reports BOTH the destination's move event and the source's vanish event in one pass (the honest two-sided record); the vanished-at marker only lands when the message does not resurface in another folder of the same pass.",
+    "The 429/Retry-After backoff and the bounded-retry connect honour server-provided delays; the contract tests pin sub-second Retry-After values (the committed fixtures), so the wall-clock backoff envelope is exercised in seconds, not at production timeouts.",
+    "The fake IMAP/Gmail servers speak the recorded contract dialects (the commands the product sends), not full IMAP4rev1/Gmail APIs; new product commands require extending the harness (the tests pin the dialect via the recorded contracts).",
+    "The sync triages arrivals with the manifest's measured default engine (rules, by S0's ship rule); no new model role was introduced in S3, so no re-bench was required - the shipped engines and their published numbers are unchanged."
+  ]
+}

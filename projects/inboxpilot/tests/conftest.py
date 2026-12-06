@@ -91,6 +91,8 @@ def eval_gold() -> dict:
 
 # ---------------------------------------------------------------- S2 (drafts)
 IMAP_CONTRACTS = FIXTURES / "imap_contracts"
+GMAIL_CONTRACTS = FIXTURES / "gmail_contracts"
+SYNC_CORPUS = IMAP_CONTRACTS / "sync_mailbox_corpus.json"
 
 
 @pytest.fixture(scope="session")
@@ -133,3 +135,49 @@ def imap_env(fake_imap, monkeypatch):
                        ("INBOXPILOT_IMAP_SSL", "0")):
         monkeypatch.setenv(key, value)
     return fake_imap
+
+
+# ---------------------------------------------------------------- S3 (mailboxes)
+@pytest.fixture
+def corpus_imap(fake_imap):
+    """The fake IMAP server with the committed sanitized sync corpus loaded
+    (INBOX x10 + Archive x2: the S3 contract's mailbox)."""
+    fake_imap.load_corpus(SYNC_CORPUS)
+    return fake_imap
+
+
+@pytest.fixture
+def imap_conn_factory(corpus_imap):
+    """A factory building REAL imaplib connections to the corpus mailbox."""
+    def _factory():
+        from inboxpilot.imapconn import ImapConn
+
+        return ImapConn("127.0.0.1", corpus_imap.port, corpus_imap.credentials["user"],
+                        corpus_imap.credentials["password"], ssl=False)
+    return _factory
+
+
+@pytest.fixture
+def corpus_env(corpus_imap, monkeypatch):
+    """Env vars pointing the product (CLI subprocesses included) at the corpus
+    mailbox: the synthetic contract pair, G3."""
+    from fake_imap import CONTRACT_CREDENTIALS
+
+    for key, value in (("INBOXPILOT_IMAP_HOST", "127.0.0.1"),
+                       ("INBOXPILOT_IMAP_PORT", str(corpus_imap.port)),
+                       ("INBOXPILOT_IMAP_USER", CONTRACT_CREDENTIALS["user"]),
+                       ("INBOXPILOT_IMAP_PASSWORD", CONTRACT_CREDENTIALS["password"]),
+                       ("INBOXPILOT_IMAP_SSL", "0")):
+        monkeypatch.setenv(key, value)
+    return corpus_imap
+
+
+@pytest.fixture
+def fake_gmail():
+    """The local fake Gmail API HTTP test server (A13's Gmail contract; the
+    synthetic OAuth pair from the committed contract, 127.0.0.1 only)."""
+    from fake_gmail import FakeGmailServer
+
+    server = FakeGmailServer(GMAIL_CONTRACTS).start()
+    yield server
+    server.stop()

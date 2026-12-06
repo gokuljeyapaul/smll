@@ -1,0 +1,31 @@
+== lint: ruff + mypy (fresh caches) == 
+All checks passed!
+Success: no issues found in 40 source files
+ruff=0 mypy=0
+== pytest fast (no model inference; includes the A10/S3 browser flows) == 
+........................................................................ [ 44%]
+........................................................................ [ 89%]
+.................                                                        [100%]
+161 passed, 26 deselected in 110.69s (0:01:50)
+fast exit=0
+== pytest slow (real pinned model, CI subset per D1) == 
+.........                                                                [100%]
+9 passed, 178 deselected in 1156.40s (0:19:16)
+slow exit=0
+== pytest fast+slow (the host JUnit for summary.json) == 
+........................................................................ [ 42%]
+........................................................................ [ 84%]
+..........................                                               [100%]
+170 passed, 17 deselected in 1172.88s (0:19:32)
+host exit=0
+== versions.json (dependency closure + model metadata from the GGUF bytes) == 
+gen_versions: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S3/versions.json
+== summary.json (digest-matched; requires the ledger flip first) == 
+gen_s3_summary: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S3/summary.json
+  A12: NOT_RUN
+  A13: PASS
+  A14: PASS
+== verify: plan lint + evidence integrity == 
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: S3)
+verify exits: plan_lint=0 verify_evidence=0

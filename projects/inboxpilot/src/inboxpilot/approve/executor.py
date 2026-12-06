@@ -1,10 +1,13 @@
 """The approval executor - the ONLY code that touches the mailbox, and only
 after the user's explicit approval (D4; UC08/UC09). Executing twice is refused
 (approved items execute exactly once); a tampered payload (changed after
-approval) is refused and audited (A16's shape, wired early); label/archive
-proposals fail closed with a VISIBLE note until S4 wires the mailbox executor;
-without a connected mailbox nothing is touched and the approval survives.
-Every outcome lands in the store's audit log."""
+approval) is refused and audited (A16's shape, wired early). S3 wires the
+label/archive EXECUTION (S2's deferred work): an approved label runs the exact
+UID STORE +FLAGS and an approved archive the exact UID MOVE against the
+connected mailbox - but ONLY when the proposal carries the synced message's
+mailbox info; a proposal without it (an .mbox-imported thread), a vanished
+message or no connection fails CLOSED with a visible reason, never a silent
+no-op. Every outcome lands in the store's audit log."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -42,11 +45,71 @@ def approve(store: Store, proposal_ids: list[int], note: str = "") -> list[dict[
     return results
 
 
+def _execute_mailbox_effect(store: Store, p: Any, proposal_id: int,
+                             imap_conn: Callable[[], ImapConn | None] | None,
+                             op: str, run: Callable[[ImapConn], tuple[str, list[Any]]],
+                             describe: str) -> dict[str, Any]:
+    """The label/archive execution core: the payload MUST carry the synced
+    message's mailbox info; the connection comes from the factory (env/keyring
+    settings, or the injected test server). Any refusal is visible + audited."""
+    mailbox = p.payload.get("mailbox") or {}
+    if not (mailbox.get("folder") and mailbox.get("uid")):
+        reason = ("refused: this thread's messages did not come from a connected "
+                  "mailbox - there is no IMAP uid to operate on (label/archive "
+                  "execution needs the synced message)")
+        store.record_audit("execute_refused", f"proposal {proposal_id}: {reason}")
+        store.set_proposal_response(proposal_id, reason)
+        return {"id": proposal_id, "status": "refused", "reason": reason}
+    if mailbox.get("vanished_at") or (store.mailbox_info(mailbox.get("message_id", ""))
+                                       or {}).get("vanished_at"):
+        reason = (f"refused: the message {mailbox.get('message_id', '?')} no longer exists "
+                  f"on the server (vanished) - {op} not executed")
+        store.record_audit("execute_refused", f"proposal {proposal_id}: {reason}")
+        store.set_proposal_response(proposal_id, reason)
+        return {"id": proposal_id, "status": "refused", "reason": reason}
+    conn = None
+    try:
+        if imap_conn is None:
+            conn = ImapConn.from_env()
+        else:
+            conn = imap_conn()
+            if conn is None:
+                raise RuntimeError("no mailbox is connected (the IMAP settings are not set)")
+        typ, data = run(conn)
+        if typ != "OK":
+            raise RuntimeError(f"IMAP {op} refused: {data!r}")
+        if op == "STORE" and not any(d for d in (data or []) if d):
+            # a UID STORE on a message the server no longer has is a SILENT
+            # no-op success (RFC 3501 allows it) - surface it: the approval
+            # stays recorded, the effect did NOT happen (never a phantom OK)
+            raise RuntimeError(
+                "IMAP STORE touched nothing: the message no longer exists on the "
+                "server (vanished or moved) - the approval stays recorded")
+    except RuntimeError as err:
+        store.record_audit("execute_error", f"proposal {proposal_id}: {err}")
+        store.set_proposal_response(proposal_id, str(err))
+        return {"id": proposal_id, "status": "error", "reason": str(err)}
+    except Exception as err:  # noqa: BLE001 - any IMAP failure stays visible
+        reason = f"{type(err).__name__}: {err}"
+        store.record_audit("execute_error", f"proposal {proposal_id}: {reason}")
+        store.set_proposal_response(proposal_id, reason)
+        return {"id": proposal_id, "status": "error", "reason": reason}
+    finally:
+        if conn is not None:
+            conn.logout()
+    store.set_proposal_status(proposal_id, "executed", imap_response=f"{describe}: OK")
+    store.record_audit("executed", f"proposal {proposal_id}: {describe} completed on "
+                                   f"{mailbox['folder']} (uid {mailbox['uid']}, never sent)")
+    return {"id": proposal_id, "status": "executed", "reason": "",
+            "imap_response": f"{describe}: OK"}
+
+
 def execute(store: Store, proposal_id: int,
             imap_conn: Callable[[], ImapConn | None] | None = None) -> dict[str, Any]:
     """Execute ONE approved proposal via the IMAP connection factory. Never
     touches the mailbox unless the proposal is approved, untampered and of a
-    kind S2 executes (save_draft). All refusals/errors are visible + audited."""
+    kind this executor owns (save_draft | label | archive - D3's APPEND/STORE/
+    MOVE). All refusals/errors are visible + audited."""
     p = store.proposal(proposal_id)
     if p is None:
         store.record_audit("execute_refused", f"unknown proposal id {proposal_id}")
@@ -55,6 +118,7 @@ def execute(store: Store, proposal_id: int,
     if p.status == "executed":
         reason = "already executed - exactly once"
         store.record_audit("execute_refused", f"proposal {proposal_id}: {reason}")
+        store.set_proposal_response(proposal_id, reason)
         return {"id": proposal_id, "status": "refused", "reason": reason}
     if p.status != "approved":
         reason = (f"not approved yet (status {p.status}) - nothing touches the mailbox "
@@ -64,19 +128,31 @@ def execute(store: Store, proposal_id: int,
     if p.approval_hash and p.approval_hash != payload_digest(p.payload):
         reason = ("tampered proposal: the payload changed after your approval - refusing")
         store.record_audit("execute_refused", f"proposal {proposal_id}: {reason}")
+        store.set_proposal_response(proposal_id, reason)
         return {"id": proposal_id, "status": "refused", "reason": reason}
-    if p.kind in ("label", "archive"):
-        from inboxpilot.approve.proposer import S4_EXECUTION_NOTE
-
-        store.record_audit("execute_refused",
-                           f"proposal {proposal_id} ({p.kind}): {S4_EXECUTION_NOTE}")
-        return {"id": proposal_id, "status": "refused", "reason": S4_EXECUTION_NOTE}
-    if p.kind != "save_draft":
+    if p.kind not in ("save_draft", "label", "archive"):
         store.record_audit("execute_refused", f"proposal {proposal_id}: unknown kind {p.kind}")
         return {"id": proposal_id, "status": "refused",
                 "reason": f"unknown proposal kind {p.kind}"}
 
     payload = p.payload
+    if p.kind == "label":
+        mailbox = payload.get("mailbox") or {}
+        label = payload["label"]
+        return _execute_mailbox_effect(
+            store, p, proposal_id, imap_conn, "STORE",
+            run=lambda c: c.uid_store_flags(mailbox["folder"], mailbox["uid"], [label]),
+            describe=f"UID STORE {mailbox.get('uid')} +FLAGS (\"{label}\") on "
+                     f"{mailbox.get('folder')}")
+    if p.kind == "archive":
+        mailbox = payload.get("mailbox") or {}
+        dest = payload.get("archive_folder", "Archive")
+        return _execute_mailbox_effect(
+            store, p, proposal_id, imap_conn, "MOVE",
+            run=lambda c: c.uid_move(mailbox["folder"], mailbox["uid"], dest),
+            describe=f"UID MOVE {mailbox.get('uid')} to {dest} (from {mailbox.get('folder')})")
+
+    # save_draft (the S2 APPEND path, unchanged)
     conn = None
     try:
         if imap_conn is None:
@@ -91,12 +167,15 @@ def execute(store: Store, proposal_id: int,
             raise RuntimeError(f"IMAP APPEND refused: {data!r}")
     except RuntimeError as err:
         store.record_audit("execute_error", f"proposal {proposal_id}: {err}")
+        store.set_proposal_response(proposal_id, str(err))
         return {"id": proposal_id, "status": "error", "reason": str(err)}
     except Exception as err:  # noqa: BLE001 - any IMAP failure stays visible
+        reason = f"{type(err).__name__}: {err}"
         store.record_audit("execute_error",
-                           f"proposal {proposal_id}: {type(err).__name__}: {err}")
+                           f"proposal {proposal_id}: {reason}")
+        store.set_proposal_response(proposal_id, reason)
         return {"id": proposal_id, "status": "error",
-                "reason": f"{type(err).__name__}: {err}"}
+                "reason": reason}
     finally:
         if conn is not None:
             conn.logout()

@@ -65,3 +65,19 @@ prints each thread's bucket (`needs_reply | action | waiting | fyi | newsletter 
 
 `draft` proposes a reply for each thread the shipped triage labels needs-reply (the measured default engine, [`docs/evidence/S2/model_selection.md`](docs/evidence/S2/model_selection.md)); every mailbox effect is a proposed action ([D4](docs/BUILD_PLAN.md)): `approvals` shows the exact IMAP `APPEND` first, approving saves the draft to the Drafts folder via `IMAP APPEND` (the local fake IMAP test server in tests; no real credentials), executes exactly once, and a tampered payload is refused. There is no send code and no send button anywhere (A09's audit enforces it with seeded violations); label/archive proposals preview exactly and stay fail-closed until the S3/S4 mailbox executor. Invalid model output, a missing model or a timeout falls back to the templates baseline with a visible flag — never silently dropped.
 
+### S3 — connect a mailbox, stay in sync ([A13](docs/BUILD_PLAN.md), [A14](docs/BUILD_PLAN.md); A12 live row owner-gated)
+
+```bash
+# against a test mailbox's IMAP (app password; the local fake IMAP test server in tests):
+export INBOXPILOT_IMAP_HOST=imap.example.com INBOXPILOT_IMAP_PORT=993
+export INBOXPILOT_IMAP_USER=you@example.com
+export INBOXPILOT_IMAP_PASSWORD='…app password…'   # or let `connect` store it in the OS keyring
+.venv/bin/python -m inboxpilot connect --folders INBOX,Archive   # verified (LIST), settings recorded
+.venv/bin/python -m inboxpilot sync --folders INBOX --folders Archive
+#   reads use BODY.PEEK (nothing is ever marked read); arrivals are triaged as they
+#   arrive; a second sync picks up exactly the new mail (moves/vanishes/edits
+#   recorded; a UIDVALIDITY change forces a deduped full resync - A14)
+```
+
+The approved **label** executes the exact `UID STORE +FLAGS` and the approved **archive** the exact `UID MOVE` on the synced message — once, only through the executor; a thread that did not come from a connected mailbox (an `.mbox` import) refuses visibly. The optional Gmail API read adapter ([D3](docs/BUILD_PLAN.md)) is proven against recorded sanitized contracts but ships **disabled** (`config/gmail.yaml`; `sync --source gmail` refuses visibly); the password lives in the OS keyring or the environment, never in git (G3); on a headless host `connect` refuses to store it visibly (`--no-keyring` chooses the env path). A12 (the owner's live test mailbox) is NOT_RUN owner-gated: [`docs/evidence/S3/A12_LIVE_CHECKLIST.md`](docs/evidence/S3/A12_LIVE_CHECKLIST.md).
+

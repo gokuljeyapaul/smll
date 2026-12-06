@@ -1,0 +1,11 @@
+== negative controls (expected refusals; a control passes when observed exit == expected) == 
+-- connect (the fake mailbox; --no-keyring)  EXPECTED exit=0  OBSERVED exit=0
+-- sync (no mailbox configured)  EXPECTED exit=1  OBSERVED exit=1
+error: no mailbox password for 'priya@testmail.example' in the OS keyring or INBOXPILOT_IMAP_PASSWORD (G3: credentials live there, never in git)
+-- sync --source gmail (disabled per D3)  EXPECTED exit=1  OBSERVED exit=1
+error: the Gmail API source is disabled (D3: IMAP is the default path; config/gmail.yaml) - enable it or use the IMAP path
+-- sync (dead server; bounded retries then fail closed)  EXPECTED exit=1  OBSERVED exit=1
+error: the IMAP server at 127.0.0.1:1 is unreachable after 2 attempts (ConnectionRefusedError: [Errno 111] Connection refused) - failing closed, nothing was touched
+......................                                                   [100%]
+22 passed in 9.75s
+negative exit=0 (junit promoted only if all observed==expected)

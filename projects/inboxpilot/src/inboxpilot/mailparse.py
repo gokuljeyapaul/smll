@@ -6,6 +6,7 @@ errors replaced) and truncated only downstream of parsing.
 """
 from __future__ import annotations
 
+import email
 import mailbox
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -65,6 +66,26 @@ def _first_addr(value: str | None) -> str:
     return v.strip("<>").split()[0] if v.startswith("<") else v
 
 
+def _message_fields(msg: mailbox.mboxMessage) -> ParsedMessage:
+    refs_raw = msg.get("References", "")
+    refs = [r for r in refs_raw.split() if r]
+    return ParsedMessage(
+        message_id=str(msg.get("Message-ID", "")).strip(),
+        in_reply_to=str(msg.get("In-Reply-To", "")).strip() or None,
+        refs=refs,
+        subject=str(msg.get("Subject", "")).strip(),
+        sender=str(msg.get("From", "")).strip(),
+        sender_addr=_first_addr(msg.get("From", "")),
+        recipient=str(msg.get("To", "")).strip(),
+        date=str(msg.get("Date", "")).strip(),
+        body=_body_of(msg),
+        has_list_unsubscribe=bool(str(msg.get("List-Unsubscribe", "")).strip()),
+        precedence=(str(msg.get("Precedence", "")).strip() or None),
+        list_id=(str(msg.get("List-Id", "")).strip() or None),
+        size_bytes=len(msg.as_bytes()),
+    )
+
+
 def parse_mbox(path: Path | str) -> list[ParsedMessage]:
     """Parse a unix mbox file. FileNotFoundError if the file is missing."""
     p = Path(path)
@@ -72,21 +93,13 @@ def parse_mbox(path: Path | str) -> list[ParsedMessage]:
         raise FileNotFoundError(f"mbox not found: {p}")
     out: list[ParsedMessage] = []
     for msg in mailbox.mbox(str(p)):
-        refs_raw = msg.get("References", "")
-        refs = [r for r in refs_raw.split() if r]
-        out.append(ParsedMessage(
-            message_id=str(msg.get("Message-ID", "")).strip(),
-            in_reply_to=str(msg.get("In-Reply-To", "")).strip() or None,
-            refs=refs,
-            subject=str(msg.get("Subject", "")).strip(),
-            sender=str(msg.get("From", "")).strip(),
-            sender_addr=_first_addr(msg.get("From", "")),
-            recipient=str(msg.get("To", "")).strip(),
-            date=str(msg.get("Date", "")).strip(),
-            body=_body_of(msg),
-            has_list_unsubscribe=bool(str(msg.get("List-Unsubscribe", "")).strip()),
-            precedence=(str(msg.get("Precedence", "")).strip() or None),
-            list_id=(str(msg.get("List-Id", "")).strip() or None),
-            size_bytes=len(msg.as_bytes()),
-        ))
+        out.append(_message_fields(msg))
     return out
+
+
+def parse_rfc822(data: bytes) -> ParsedMessage:
+    """Parse ONE raw RFC822 message (the IMAP/Gmail fetch path, S3). Same
+    header-normalised shape as parse_mbox; untrusted content, decoded
+    defensively (nothing here executes or follows links)."""
+    msg = mailbox.mboxMessage(email.message_from_bytes(data))
+    return _message_fields(msg)

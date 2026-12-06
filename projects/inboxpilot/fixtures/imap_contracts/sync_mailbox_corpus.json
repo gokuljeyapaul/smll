@@ -1,0 +1,80 @@
+{
+  "protocol_note": "Sanitized, synthetic mailbox corpus (D3/D7): the messages the local IMAP test server pre-loads for the S3 sync/executor contracts. Fictional people and companies only - no real mail, no real account anywhere. The credential pair that reads it is the synthetic contract pair from server_responses.json (tests/fake_imap.py on 127.0.0.1 only).",
+  "owner_addr": "priya@alderfinch.example",
+  "messages": [
+    {
+      "folder": "INBOX",
+      "internaldate": "07-Dec-2026 09:05:00 +0000",
+      "flags": [],
+      "raw": "From: Marcus Webb <marcus.webb@northgate.example>\r\nTo: Priya Nair <priya@alderfinch.example>\r\nSubject: Can you confirm the kick-off time for Monday?\r\nDate: Mon, 07 Dec 2026 09:05:00 +0000\r\nMessage-ID: <s3-kickoff-root@testmail.example>\r\n\r\nHi Priya,\r\n\r\nThe client wants the project kick-off on Monday morning. Can you confirm\r\nwhether 10:00 works for you, or should I push it to the afternoon?\r\n\r\nBest,\r\nMarcus\r\n"
+    },
+    {
+      "folder": "INBOX",
+      "internaldate": "07-Dec-2026 10:12:00 +0000",
+      "flags": [],
+      "raw": "From: Dana Whitfield <dana.whitfield@northgate.example>\r\nTo: Priya Nair <priya@alderfinch.example>\r\nSubject: Re: Can you confirm the kick-off time for Monday?\r\nDate: Mon, 07 Dec 2026 10:12:00 +0000\r\nMessage-ID: <s3-kickoff-reply@testmail.example>\r\nIn-Reply-To: <s3-kickoff-root@testmail.example>\r\nReferences: <s3-kickoff-root@testmail.example>\r\n\r\nMarcus looped me in - the 10:00 slot also clashes with the design review.\r\nCould you reply to Marcus with a time that avoids both, ideally before\r\nFriday so the client can plan travel?\r\n\r\nDana\r\n"
+    },
+    {
+      "folder": "INBOX",
+      "internaldate": "07-Dec-2026 08:40:00 +0000",
+      "flags": [],
+      "raw": "From: Alderfinch Weekly <weekly@alderfinch-news.example>\r\nTo: priya@alderfinch.example\r\nSubject: Alderfinch Weekly: this week in the workshop\r\nDate: Mon, 07 Dec 2026 08:40:00 +0000\r\nMessage-ID: <s3-newsletter-1@testmail.example>\r\nList-Unsubscribe: <https://alderfinch-news.example/unsubscribe>\r\nPrecedence: bulk\r\nList-Id: <alderfinch-weekly.alderfinch-news.example>\r\n\r\nThis week in the workshop: new tools on the shelf, a customer story,\r\nand the season opening hours.\r\n\r\n-- The Alderfinch Weekly team\r\n"
+    },
+    {
+      "folder": "INBOX",
+      "internaldate": "07-Dec-2026 07:55:00 +0000",
+      "flags": [],
+      "raw": "From: BrightHaus Deals <deals@brighthaus-offers.example>\r\nTo: priya@alderfinch.example\r\nSubject: 24 hours only: 40% off storage boxes\r\nDate: Mon, 07 Dec 2026 07:55:00 +0000\r\nMessage-ID: <s3-promo-1@testmail.example>\r\nList-Unsubscribe: <https://brighthaus-offers.example/opt-out>\r\nPrecedence: bulk\r\n\r\nStorage boxes at 40% off for the next 24 hours only. Free shipping over\r\ntwo boxes. Shop now.\r\n"
+    },
+    {
+      "folder": "INBOX",
+      "internaldate": "06-Dec-2026 16:20:00 +0000",
+      "flags": [],
+      "raw": "From: Ledger & Crane Ltd <invoices@ledgercrane.example>\r\nTo: Priya Nair <priya@alderfinch.example>\r\nSubject: Invoice LC-2026-118 for the November retainer\r\nDate: Sun, 06 Dec 2026 16:20:00 +0000\r\nMessage-ID: <s3-invoice-1@testmail.example>\r\n\r\nDear Priya,\r\n\r\nPlease find attached invoice LC-2026-118 for the November retainer,\r\nGBP 1,200.00, due by 20 December 2026.\r\n\r\nAccounts receivable, Ledger & Crane Ltd\r\n"
+    },
+    {
+      "folder": "INBOX",
+      "internaldate": "06-Dec-2026 12:02:00 +0000",
+      "flags": [],
+      "raw": "From: Skyline Air <itinerary@skylineair.example>\r\nTo: priya@alderfinch.example\r\nSubject: Your itinerary for SK447 on 14 December 2026\r\nDate: Sun, 06 Dec 2026 12:02:00 +0000\r\nMessage-ID: <s3-flight-1@testmail.example>\r\n\r\nYour flight SK447 departs 14 December 2026 at 07:45 from Gate 12.\r\nCheck in opens two hours before departure. Your booking reference is\r\nSKY-PQ-7741.\r\n"
+    },
+    {
+      "folder": "INBOX",
+      "internaldate": "06-Dec-2026 09:10:00 +0000",
+      "flags": [],
+      "raw": "From: Office Management <office@alderfinch.example>\r\nTo: all-staff@alderfinch.example\r\nSubject: FYI: the studio is closed 24 December\r\nDate: Sun, 06 Dec 2026 09:10:00 +0000\r\nMessage-ID: <s3-fyi-closure@testmail.example>\r\n\r\nA quick heads-up: the studio is closed on 24 December for the winter\r\nbreak. No action needed - this is just so you can plan around it.\r\n"
+    },
+    {
+      "folder": "INBOX",
+      "internaldate": "05-Dec-2026 15:45:00 +0000",
+      "flags": [],
+      "raw": "From: Rahul Iyer <rahul@meridian-group.example>\r\nTo: Priya Nair <priya@alderfinch.example>\r\nSubject: Need your sign-off on the Q1 budget by Friday\r\nDate: Sat, 05 Dec 2026 15:45:00 +0000\r\nMessage-ID: <s3-budget-ask@testmail.example>\r\n\r\nPriya,\r\n\r\nThe Q1 campaign budget needs your sign-off before the planning call.\r\nCould you review the draft and confirm by Friday? Once you approve it,\r\nI can lock the media slots.\r\n\r\nRahul\r\n"
+    },
+    {
+      "folder": "INBOX",
+      "internaldate": "05-Dec-2026 11:30:00 +0000",
+      "flags": [],
+      "raw": "From: Elena Rossi <elena.rossi@harborlaw.example>\r\nTo: Priya Nair <priya@alderfinch.example>\r\nSubject: Re: Vendor contract - still waiting on your legal team\r\nDate: Sat, 05 Dec 2026 11:30:00 +0000\r\nMessage-ID: <s3-waiting-1@testmail.example>\r\nIn-Reply-To: <s3-vendor-root@testmail.example>\r\nReferences: <s3-vendor-root@testmail.example>\r\n\r\nFollowing up on the vendor contract: we are still waiting on your legal\r\nteam's redlines. They have had the draft for two weeks now - no rush,\r\nbut the client asked for an update.\r\n\r\nElena\r\n"
+    },
+    {
+      "folder": "INBOX",
+      "internaldate": "05-Dec-2026 08:00:00 +0000",
+      "flags": [],
+      "raw": "From: The Toolroom Digest <digest@toolroom-news.example>\r\nTo: priya@alderfinch.example\r\nSubject: The Toolroom Digest: 5 reads for the weekend\r\nDate: Sat, 05 Dec 2026 08:00:00 +0000\r\nMessage-ID: <s3-newsletter-2@testmail.example>\r\nList-Unsubscribe: <https://toolroom-news.example/leave>\r\nPrecedence: bulk\r\nList-Id: <toolroom-digest.toolroom-news.example>\r\n\r\nFive reads for the weekend: joinery jigs, a workshop tour, sharpening,\r\nfinishes, and a reader Q&A.\r\n"
+    },
+    {
+      "folder": "Archive",
+      "internaldate": "20-Nov-2026 09:00:00 +0000",
+      "flags": [],
+      "raw": "From: Alderfinch Weekly <weekly@alderfinch-news.example>\r\nTo: priya@alderfinch.example\r\nSubject: Alderfinch Weekly: November in the workshop\r\nDate: Fri, 20 Nov 2026 09:00:00 +0000\r\nMessage-ID: <s3-archive-newsletter@testmail.example>\r\nList-Unsubscribe: <https://alderfinch-news.example/unsubscribe>\r\nPrecedence: bulk\r\n\r\nNovember in the workshop: the bench rebuild, a repair story, and the\r\ntool auction results.\r\n"
+    },
+    {
+      "folder": "Archive",
+      "internaldate": "18-Nov-2026 14:25:00 +0000",
+      "flags": [],
+      "raw": "From: Office Management <office@alderfinch.example>\r\nTo: all-staff@alderfinch.example\r\nSubject: FYI: the fire drill is on 25 November\r\nDate: Wed, 18 Nov 2026 14:25:00 +0000\r\nMessage-ID: <s3-archive-fyi@testmail.example>\r\n\r\nThe fire drill is on 25 November at 10:00. No action needed.\r\n"
+    }
+  ],
+  "sanitized": true,
+  "recorded_from": "hand-authored synthetic corpus for the S3 sync contracts (A13/A14), committed 2026-12-07; every person and company is fictional (D7)"
+}
