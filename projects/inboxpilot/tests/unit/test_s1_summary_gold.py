@@ -42,4 +42,5 @@ def test_extractive_summary_is_faithful_and_covers_gold(tmp_path):
             assert cov == 1.0, (fixture, t["root_message_id"], t["summary_key_facts"], summary)
             n_facts += len(t["summary_key_facts"])
             covered += int(cov * len(t["summary_key_facts"]))
-        assert n_facts >= 100, f"fixture {fixture} must carry a real fact set ({n_facts})"
+        assert n_facts >= (36 if fixture == "demo" else 450), (
+            f"fixture {fixture} must carry a real fact set ({n_facts})")

@@ -1,10 +1,10 @@
-"""The inboxpilot CLI (S0 surface): import, triage, doctor.
+"""The inboxpilot CLI (S1 surface): import, triage, thread, summary, actions,
+correct, doctor.
 
-The slice's observable result: `inboxpilot import fixtures/mailboxes/demo.mbox &&
-inboxpilot triage` prints each thread's bucket and reason from the
-measured-and-chosen local engine. Exit codes: 0 ok, 1 refusal/error, 2 usage.
-Everything runs offline (tests pin this with a socket guard).
-"""
+The S1 slice's observable result: `inboxpilot thread <id>` shows a faithful
+summary and extracted actions with dates; `inboxpilot correct <id> --bucket <b>`
+changes later triage for that sender/topic. Exit codes: 0 ok, 1 refusal/error,
+2 usage. Everything runs offline (tests pin this with a socket guard)."""
 from __future__ import annotations
 
 import argparse
@@ -14,10 +14,11 @@ from pathlib import Path
 from typing import Any
 
 from inboxpilot import __version__
-from inboxpilot.config import DEFAULT_TIMEOUT_PER_THREAD_S, default_db
+from inboxpilot.config import DEFAULT_TIMEOUT_PER_THREAD_S, OWNER_ADDR, default_db
 from inboxpilot.triage.engine import TriageReport, triage_db
+from inboxpilot.triage.schema import BUCKETS
 
-BUCKET_ORDER = ("needs_reply", "action", "waiting", "fyi", "newsletter", "promotion")
+BUCKET_ORDER = BUCKETS
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -40,6 +41,45 @@ def _build_parser() -> argparse.ArgumentParser:
     p_triage.add_argument("--json", action="store_true", help="emit the report as JSON only")
     p_triage.add_argument("--timeout-per-thread", type=float, default=DEFAULT_TIMEOUT_PER_THREAD_S,
                           help="wall-clock budget per SLM ask in seconds (fallback on timeout)")
+
+    p_thread = sub.add_parser("thread", help="show one thread: summary, actions and dates")
+    p_thread.add_argument("thread_id", type=int, help="the store's thread id (1-based)")
+    p_thread.add_argument("--db", default=None, help="store path (default: the data dir's db)")
+    p_thread.add_argument("--timeout-per-thread", type=float, default=DEFAULT_TIMEOUT_PER_THREAD_S,
+                          help="wall-clock budget per SLM ask in seconds (fallback on timeout)")
+    p_thread.add_argument("--json", action="store_true", help="emit the thread as JSON only")
+
+    p_summary = sub.add_parser("summary", help="summarise threads (default engine: the measured one)")
+    p_summary.add_argument("thread_id", type=int, nargs="?", default=None,
+                           help="only this thread (default: every thread)")
+    p_summary.add_argument("--db", default=None, help="store path (default: the data dir's db)")
+    p_summary.add_argument("--engine", choices=["default", "extractive", "slm"], default="default",
+                           help="summary engine (default: the manifest's measured S1 decision)")
+    p_summary.add_argument("--limit", type=int, default=None, help="only the first N threads")
+    p_summary.add_argument("--timeout-per-thread", type=float, default=DEFAULT_TIMEOUT_PER_THREAD_S,
+                           help="wall-clock budget per SLM ask in seconds (fallback on timeout)")
+    p_summary.add_argument("--json", action="store_true", help="emit the report as JSON only")
+
+    p_actions = sub.add_parser("actions", help="extract open actions/deadlines per thread")
+    p_actions.add_argument("thread_id", type=int, nargs="?", default=None,
+                           help="only this thread (default: every thread)")
+    p_actions.add_argument("--db", default=None, help="store path (default: the data dir's db)")
+    p_actions.add_argument("--engine", choices=["default", "rules", "slm"], default="default",
+                           help="actions engine (default: the manifest's measured S1 decision)")
+    p_actions.add_argument("--limit", type=int, default=None, help="only the first N threads")
+    p_actions.add_argument("--timeout-per-thread", type=float, default=DEFAULT_TIMEOUT_PER_THREAD_S,
+                           help="wall-clock budget per SLM ask in seconds (fallback on timeout)")
+    p_actions.add_argument("--json", action="store_true", help="emit the report as JSON only")
+
+    p_correct = sub.add_parser("correct", help="correct a bucket; later triage for that sender/topic changes")
+    p_correct.add_argument("thread_id", type=int, help="the store's thread id (1-based)")
+    p_correct.add_argument("--bucket", required=True,
+                           help=f"the corrected bucket, one of {', '.join(BUCKETS)}")
+    p_correct.add_argument("--db", default=None, help="store path (default: the data dir's db)")
+    p_correct.add_argument("--key", choices=["sender", "topic"], default="sender",
+                           help="what the correction applies to (default: the thread's sender)")
+    p_correct.add_argument("--value", default=None,
+                           help="the topic substring (required with --key topic)")
 
     p_doctor = sub.add_parser("doctor", help="offline integrity check (store, manifest, models)")
     p_doctor.add_argument("--db", default=None, help="store path (default: the data dir's db)")
@@ -69,6 +109,46 @@ def _report_dict(report: TriageReport) -> dict[str, Any]:
     }
 
 
+def _summary_dict(report: Any) -> dict[str, Any]:
+    return {
+        "engine": report.engine,
+        "n_threads": report.n_threads,
+        "global_flag": report.global_flag,
+        "threads": [
+            {
+                "thread_id": s.thread_id,
+                "root_message_id": s.root_message_id,
+                "subject": s.subject,
+                "summary": s.summary,
+                "engine": s.engine,
+                "flag": s.flag,
+                "latency_s": s.latency_s,
+            }
+            for s in report.threads
+        ],
+    }
+
+
+def _actions_dict(report: Any) -> dict[str, Any]:
+    return {
+        "engine": report.engine,
+        "n_threads": report.n_threads,
+        "global_flag": report.global_flag,
+        "threads": [
+            {
+                "thread_id": a.thread_id,
+                "root_message_id": a.root_message_id,
+                "subject": a.subject,
+                "actions": a.actions,
+                "engine": a.engine,
+                "flag": a.flag,
+                "latency_s": a.latency_s,
+            }
+            for a in report.threads
+        ],
+    }
+
+
 def _print_report(report: TriageReport) -> None:
     for i, t in enumerate(report.threads, start=1):
         flag = f"; {t.flag}" if t.flag else ""
@@ -81,6 +161,10 @@ def _print_report(report: TriageReport) -> None:
     if report.global_flag:
         print(f"WARNING: {report.global_flag} - fell back to rules for every thread (visible, nothing dropped)",
               file=sys.stderr)
+
+
+def _print_flagged(engine: str, flag: str) -> str:
+    return f"({engine}{'; ' + flag if flag else ''})"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -131,6 +215,161 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(_report_dict(report), indent=2))
         else:
             _print_report(report)
+        return 0
+
+    if args.command in ("summary", "actions"):
+        db = Path(args.db) if args.db else default_db()
+        if not Path(db).is_file():
+            print(f"error: no messages to {args.command} (no store at {db}) - "
+                  f"run `inboxpilot import <mbox>` first", file=sys.stderr)
+            return 1
+        from inboxpilot.store import Store
+
+        n, _ = Store(db).counts()
+        if n == 0:
+            print(f"error: no messages to {args.command} - run `inboxpilot import <mbox>` first",
+                  file=sys.stderr)
+            return 1
+        if args.command == "summary":
+            from inboxpilot.summarise.engine import summary_db
+
+            try:
+                srep = summary_db(db, engine=args.engine, thread_id=args.thread_id,
+                                  limit=args.limit, timeout_per_thread=args.timeout_per_thread)
+            except Exception as err:  # noqa: BLE001 - report the exact refusal
+                print(f"error: {err}", file=sys.stderr)
+                return 1
+            if args.json:
+                print(json.dumps(_summary_dict(srep), indent=2))
+                return 0
+            for i, s in enumerate(srep.threads, start=1):
+                first_line = s.summary.splitlines()[0] if s.summary else ""
+                print(f"[{i:>3}] {s.subject} — {first_line} {_print_flagged(s.engine, s.flag)}")
+            print(f"{srep.n_threads} threads summarised; engine={srep.engine}")
+            if srep.global_flag:
+                print(f"WARNING: {srep.global_flag} - fell back to the baseline for every thread "
+                      f"(visible, nothing dropped)", file=sys.stderr)
+            return 0
+        from inboxpilot.actions.engine import actions_db
+
+        try:
+            arep = actions_db(db, engine=args.engine, thread_id=args.thread_id,
+                              limit=args.limit, timeout_per_thread=args.timeout_per_thread)
+        except Exception as err:  # noqa: BLE001 - report the exact refusal
+            print(f"error: {err}", file=sys.stderr)
+            return 1
+        if args.json:
+            print(json.dumps(_actions_dict(arep), indent=2))
+            return 0
+        for i, r in enumerate(arep.threads, start=1):
+            n_actions = len(r.actions)
+            due = next((a["deadline"] for a in r.actions if a.get("deadline")), None)
+            due_note = f", next due {due}" if due else ""
+            print(f"[{i:>3}] {r.subject} — {n_actions} open action"
+                  f"{'s' if n_actions != 1 else ''}{due_note} {_print_flagged(r.engine, r.flag)}")
+        print(f"{arep.n_threads} threads extracted; engine={arep.engine}")
+        if arep.global_flag:
+            print(f"WARNING: {arep.global_flag} - fell back to the baseline for every thread "
+                  f"(visible, nothing dropped)", file=sys.stderr)
+        return 0
+
+    if args.command == "thread":
+        db = Path(args.db) if args.db else default_db()
+        if not Path(db).is_file():
+            print(f"error: no store at {db} - run `inboxpilot import <mbox>` first", file=sys.stderr)
+            return 1
+        from inboxpilot.store import Store
+
+        store = Store(db)
+        store.init_schema()
+        matches = [t for t in store.threads() if t.id == args.thread_id]
+        if not matches:
+            print(f"error: no thread with id {args.thread_id} in the store at {db}", file=sys.stderr)
+            return 1
+        row = matches[0]
+        try:
+            from inboxpilot.actions.engine import actions_db
+            from inboxpilot.summarise.engine import summary_db
+
+            srep = summary_db(db, engine="default", thread_id=row.id,
+                              timeout_per_thread=args.timeout_per_thread)
+            arep = actions_db(db, engine="default", thread_id=row.id,
+                              timeout_per_thread=args.timeout_per_thread)
+        except Exception as err:  # noqa: BLE001 - report the exact refusal
+            print(f"error: {err}", file=sys.stderr)
+            return 1
+        s, a = srep.threads[0], arep.threads[0]
+        if args.json:
+            print(json.dumps({
+                "thread_id": row.id, "root_message_id": row.root_message_id, "subject": row.subject,
+                "n_messages": row.n_messages, "bucket": row.bucket, "reason": row.reason,
+                "triage_engine": row.engine, "triage_flag": row.flag,
+                "summary": s.summary, "summary_engine": s.engine, "summary_flag": s.flag,
+                "actions": a.actions, "actions_engine": a.engine, "actions_flag": a.flag,
+                "summary_global_flag": srep.global_flag, "actions_global_flag": arep.global_flag,
+            }, indent=2))
+            return 0
+        print(f"[{row.id}] {row.subject}")
+        if row.bucket:
+            print(f"Bucket: {row.bucket} — {row.reason} ({row.engine or 'rules'})")
+        print(f"Summary: ({s.engine}{'; ' + s.flag if s.flag else ''})")
+        for line in s.summary.splitlines():
+            print(f"  {line}")
+        print(f"Actions: ({a.engine}{'; ' + a.flag if a.flag else ''})")
+        if not a.actions:
+            print("  (no open actions)")
+        for act in a.actions:
+            due = f" — due {act['deadline']}" if act.get("deadline") else " (no deadline)"
+            print(f"  - [{act['kind']}] {act['task']}{due}")
+        for line in (srep.global_flag, arep.global_flag):
+            if line:
+                print(f"WARNING: {line} - fell back to the baseline (visible, nothing dropped)",
+                      file=sys.stderr)
+        return 0
+
+    if args.command == "correct":
+        db = Path(args.db) if args.db else default_db()
+        if not Path(db).is_file():
+            print(f"error: no store at {db} - run `inboxpilot import <mbox>` first", file=sys.stderr)
+            return 1
+        from inboxpilot.store import Store
+
+        store = Store(db)
+        store.init_schema()
+        matches = [t for t in store.threads() if t.id == args.thread_id]
+        if not matches:
+            print(f"error: no thread with id {args.thread_id} in the store at {db}", file=sys.stderr)
+            return 1
+        if args.bucket not in BUCKETS:
+            print(f"error: bucket {args.bucket!r} is not one of the plan's buckets {list(BUCKETS)}",
+                  file=sys.stderr)
+            return 1
+        crow = matches[0]
+        cmsgs = store.thread_messages(crow.id)
+        if args.key == "sender":
+            # the store keeps 'Name <addr>' in sender_addr (S0 parsing convention):
+            # the owner check is a substring match, the key is the bare address
+            from inboxpilot.textutil import bare_address
+
+            ext = next((m for m in cmsgs if OWNER_ADDR.lower() not in (m.sender_addr or "").lower()),
+                       None)
+            if ext is None:
+                print("error: this thread has no external sender to correct (use --key topic)",
+                      file=sys.stderr)
+                return 1
+            key_value = bare_address(ext.sender_addr)
+        else:
+            if not args.value:
+                print("error: --value <topic substring> is required with --key topic", file=sys.stderr)
+                return 1
+            key_value = args.value
+        store.record_correction(args.key, key_value, args.bucket)
+        from inboxpilot.triage.engine import triage_thread
+
+        out = triage_thread(store, crow, cmsgs, engine="rules", owner_addr=OWNER_ADDR)
+        print(f"Recorded your correction: {args.key} {key_value!r} -> {args.bucket}.")
+        print(f"Thread {crow.id} re-triaged as {out['bucket']} — {out['reason']} ({out['engine']}).")
+        print("Later triage of threads from this sender/topic follows the correction.")
         return 0
 
     if args.command == "doctor":

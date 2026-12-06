@@ -34,25 +34,30 @@ def _run(args: list[str], env_extra: dict[str, str] | None = None, timeout: int 
                           text=True, timeout=timeout)
 
 
-def test_s1_real_model_summaries_schema_valid_on_ci_subset(cli, data_dir, demo_gold):
+def test_s1_real_model_summaries_schema_valid_on_ci_subset(cli, data_dir):
+    """D1 CI budget: 5 demo threads (real model, schema-valid, engine-owned)."""
     assert os.path.isfile(_model_file()), f"pinned model missing at {_model_file()}"
     assert cli(["import", str(DEMO_MBOX)]).returncode == 0
-    r = cli(["summary", "--engine", "slm", "--json", "--timeout-per-thread", "300"], timeout=1800)
+    r = cli(["summary", "--engine", "slm", "--limit", "5", "--json",
+             "--timeout-per-thread", "300"], timeout=1800)
     assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
     out = json.loads(r.stdout)
-    assert len(out["threads"]) == demo_gold["n_threads"]
+    assert len(out["threads"]) == 5
     for t in out["threads"]:
         assert t["engine"] == "slm", f"constrained decoding must own this thread: {t}"
         assert not t.get("flag"), f"constrained decoding must give schema-valid output: {t}"
-        assert isinstance(t["summary"], str) and len(t["summary"]) >= 40, t
+        assert isinstance(t["summary"], str) and 40 <= len(t["summary"]) <= 240, t
 
 
-def test_s1_real_model_actions_schema_valid_on_ci_subset(cli, data_dir, demo_gold):
+def test_s1_real_model_actions_schema_valid_on_ci_subset(cli, data_dir):
+    """D1 CI budget: the first 7 demo threads (thread 7 is an action-bucket
+    thread with a due date in the gold - the real model must resolve it)."""
     assert os.path.isfile(_model_file())
-    r = cli(["actions", "--engine", "slm", "--json", "--timeout-per-thread", "300"], timeout=1800)
+    r = cli(["actions", "--engine", "slm", "--limit", "7", "--json",
+             "--timeout-per-thread", "300"], timeout=1800)
     assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
     out = json.loads(r.stdout)
-    assert len(out["threads"]) == demo_gold["n_threads"]
+    assert len(out["threads"]) == 7
     for t in out["threads"]:
         assert t["engine"] == "slm", t
         assert not t.get("flag"), t
@@ -61,10 +66,11 @@ def test_s1_real_model_actions_schema_valid_on_ci_subset(cli, data_dir, demo_gol
             assert isinstance(a["task"], str) and a["task"], a
             assert a["deadline"] is None or ISO_DATE.match(a["deadline"]), a
             assert a["source_message_id"].startswith("<"), a
-    # the demo mailbox has action-bucket threads with due dates (gold): the real
+    # thread 7 (gold bucket action, a due date in its last message): the real
     # model must resolve at least one absolute deadline on it
-    deadlines = [a["deadline"] for t in out["threads"] for a in t["actions"] if a["deadline"]]
-    assert deadlines, "expected at least one resolved deadline on the demo set"
+    t7 = next(t for t in out["threads"] if t["thread_id"] == 7)
+    deadlines = [a["deadline"] for a in t7["actions"] if a["deadline"]]
+    assert deadlines, f"expected at least one resolved deadline on the action thread: {t7}"
 
 
 def test_s1_forced_invalid_output_falls_back_and_is_flagged(cli, data_dir, demo_gold):

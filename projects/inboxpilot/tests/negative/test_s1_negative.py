@@ -77,10 +77,11 @@ def test_missing_model_fails_closed_to_extractive_flagged(tmp_path):
 def test_summary_schema_rejects_wrong_tool_and_short_summaries():
     from inboxpilot.summarise.schema import validate_summary_output
 
-    assert validate_summary_output('{"tool": "summarise", "summary": "x" * 40}') is not None
+    valid = json.dumps({"tool": "summarise", "summary": "x" * 40})
+    assert validate_summary_output(valid) is not None
     assert validate_summary_output('{"tool": "triage", "bucket": "action", "reason": "nope"}') is None
     assert validate_summary_output('{"tool": "summarise", "summary": "too short"}') is None
-    assert validate_summary_output('not json at all') is None
+    assert validate_summary_output("not json at all") is None
 
 
 def test_actions_schema_rejects_bad_shapes():
@@ -90,7 +91,7 @@ def test_actions_schema_rejects_bad_shapes():
         "tool": "extract_actions",
         "actions": [{"kind": "task", "task": "submit the expense report",
                      "deadline": "2026-07-16", "source_message_id": "<a-0@x.example>"}]}))
-    assert ok is not None and ok[0][0]["kind"] == "task"
+    assert ok is not None and ok[0]["kind"] == "task"
     assert validate_actions_output('{"tool": "summarise", "summary": "x" * 60}') is None
     assert validate_actions_output(json.dumps({
         "tool": "extract_actions",

@@ -86,9 +86,11 @@ def test_correction_changes_later_triage_for_that_sender(cli, data_dir):
     by_sender: dict[str, list[int]] = {}
     for t in store.threads():
         msgs = store.thread_messages(t.id)
-        ext = next((m for m in msgs if m.sender_addr != OWNER_ADDR), None)
+        ext = next((m for m in msgs if OWNER_ADDR.lower() not in (m.sender_addr or "").lower()), None)
         if ext is not None:
-            by_sender.setdefault(ext.sender_addr, []).append(t.id)
+            from inboxpilot.textutil import bare_address
+
+            by_sender.setdefault(bare_address(ext.sender_addr), []).append(t.id)
     pair = next((ids for ids in by_sender.values() if len(ids) >= 2), None)
     assert pair, "the demo mailbox must contain two threads from one sender"
     first, other = pair[0], pair[1]

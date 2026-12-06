@@ -75,6 +75,21 @@ def _timed_ask(model: EngineModel, msgs: Sequence[ParsedMessage] | Sequence[Mess
             return None, f"model_error_fell_back_to_rules({type(err).__name__})"
 
 
+def _thread_sender(msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
+                   owner_addr: str) -> str | None:
+    """The thread's external sender (first non-owner party), as a bare address.
+
+    The store keeps the full 'Name <addr>' header in sender_addr (the S0 parsing
+    convention), so the owner check is a substring match (S0 rules pattern) and
+    the correction key is the clean bare address."""
+    from inboxpilot.textutil import bare_address
+
+    for m in msgs:
+        if owner_addr.lower() not in (m.sender_addr or "").lower():
+            return bare_address(m.sender_addr)
+    return None
+
+
 def triage_thread(store: Store, thread_row: ThreadRow,
                   msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
                   engine: str, model: EngineModel | None = None,
@@ -83,9 +98,19 @@ def triage_thread(store: Store, thread_row: ThreadRow,
     """Triage ONE thread with the named engine and persist the result.
 
     Returns the measured row for the bench: root_id, bucket, reason, engine, flag,
-    valid (schema-valid model output), latency_s, raw_output.
-    """
+    valid (schema-valid model output), latency_s, raw_output. A user's correction
+    for this thread's sender/topic (A07) pre-empts every engine: user ground
+    truth outranks the model, visibly (engine='corrections')."""
     timeout = timeout_per_thread or DEFAULT_TIMEOUT_PER_THREAD_S
+    correction = store.correction_for(_thread_sender(msgs, owner_addr), thread_row.subject)
+    if correction is not None:
+        bucket = correction["bucket"]
+        reason = (f"user correction for {correction['key_type']} '{correction['key_value']}': "
+                  f"bucket {bucket}")
+        store.update_thread_bucket(thread_row.id, bucket, reason, "corrections", "")
+        return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
+                "engine": "corrections", "flag": "", "valid": True, "latency_s": None,
+                "raw_output": ""}
     if engine == "rules":
         bucket, reason = classify_thread(msgs, owner_addr)
         store.update_thread_bucket(thread_row.id, bucket, reason, "rules", "")

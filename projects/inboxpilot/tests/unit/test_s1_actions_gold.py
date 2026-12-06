@@ -59,7 +59,7 @@ def test_gold_carries_s1_labels():
 def test_gold_deadlines_reproduce_with_the_product_resolver(tmp_path):
     """The fixture's gold deadlines and the shipped resolver agree: re-resolve the
     last message of every action thread with src code and compare exactly."""
-    from inboxpilot.actions.dates import resolve_deadline
+    from inboxpilot.actions.dates import chronological, resolve_deadline
 
     for fixture in ("demo", "eval600"):
         gold = _gold(fixture)
@@ -69,7 +69,7 @@ def test_gold_deadlines_reproduce_with_the_product_resolver(tmp_path):
                 if a["kind"] != "task":
                     continue
                 row = next(r for r in store.threads() if r.root_message_id == t["root_message_id"])
-                last = store.thread_messages(row.id)[-1]
+                last = chronological(store.thread_messages(row.id))[-1]  # true sent-time order
                 assert a["source_message_id"] == last.message_id, (t, last.message_id)
                 assert resolve_deadline(last.body, last.date) == a["deadline"], (
                     t["root_message_id"], last.body)

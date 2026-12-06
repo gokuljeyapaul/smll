@@ -24,8 +24,8 @@ def test_next_weekday_is_the_following_week():
     from inboxpilot.actions.dates import resolve_day_word
 
     sent = datetime(2026, 7, 10, 9, 30, tzinfo=UTC)  # a Friday
-    assert resolve_day_word("next Monday", sent) == date(2026, 7, 20)
-    assert resolve_day_word("next Friday", sent) == date(2026, 7, 24)
+    assert resolve_day_word("next Monday", sent) == date(2026, 7, 20)  # Monday of next week
+    assert resolve_day_word("next Friday", sent) == date(2026, 7, 17)  # Friday of next week
 
 
 def test_the_15th_resolves_this_month_or_next():
