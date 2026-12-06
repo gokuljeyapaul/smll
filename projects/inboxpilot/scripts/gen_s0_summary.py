@@ -45,6 +45,22 @@ def load(p: pathlib.Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+def tested_on_block() -> dict:
+    import os
+
+    cpu_max = pathlib.Path("/sys/fs/cgroup/cpu.max")
+    cgroup = cpu_max.read_text(encoding="utf-8").strip() if cpu_max.is_file() else "?"
+    ram_gb = round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9, 1)
+    return {
+        "os": platform.platform(),
+        "python": platform.python_version(),
+        "cpu": f"{os.cpu_count()} logical cores (cgroup cpu.max {cgroup})",
+        "ram_gb": ram_gb,
+        "runner": "Hermes building host (Linux container, local CPU inference; "
+                  "CI re-runs fast+slow on ubuntu-latest)",
+    }
+
+
 def main() -> int:
     eval_dir = EV / "eval"
     acceptance: dict[str, dict] = {}
@@ -110,14 +126,7 @@ def main() -> int:
     summary = {
         "slice": "S0",
         "source_digest": source_digest(ROOT),
-        "tested_on": {
-            "os": platform.platform(),
-            "python": platform.python_version(),
-            "cpu": f"{__import__('os').cpu_count()} logical cores (cgroup cpu.max "
-                   f"{pathlib.Path('/sys/fs/cgroup/cpu.max').read_text().strip() if pathlib.Path('/sys/fs/cgroup/cpu.max').is_file() else '?'})",
-            "ram_gb": round(__import__('os').sysconf('SC_PAGE_SIZE') * __import__('os').sysconf('SC_PHYS_PAGES') / 1e9, 1),
-            "runner": "Hermes building host (Linux container, local CPU inference; CI re-runs fast+slow on ubuntu-latest)",
-        },
+        "tested_on": tested_on_block(),
         "models": {},
         "acceptance": acceptance,
         "commands": {

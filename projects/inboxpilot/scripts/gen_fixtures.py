@@ -137,8 +137,10 @@ def conversation_messages(
             (OWNER, f"Understood - I'll fold in their notes.\n\n{owner_first}"),
             (sender, f"One more thing: can we also get the editable source files? The dev team wants "
                      f"to prototype against them.\n\n{ext}"),
-            (OWNER, f"Sending the source files today. If anything looks off, ping me before Thursday.\n\n{owner_first}"),
-            (sender, f"Got them, thanks. The board wants a status line for Thursday's check-in.\n\n{ext}"),
+            (OWNER, f"Sending the source files today. If anything looks off, ping me "
+                     f"before Thursday.\n\n{owner_first}"),
+            (sender, f"Got them, thanks. The board wants a status line for Thursday's "
+                     f"check-in.\n\n{ext}"),
         ]
         last = (sender, rng.choice([
             f"Great. Quick question before we lock it: can you confirm delivery for {day}? "

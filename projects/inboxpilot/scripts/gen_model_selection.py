@@ -32,7 +32,9 @@ def main() -> int:
     ship = load("ship_rule.json") if (EV / "ship_rule.json").is_file() else {}
     full_rules = load("triage_rules_full.json") if (EV / "triage_rules_full.json").is_file() else None
     winner = ship.get("winning_candidate")
-    winner_full = load(f"triage_{winner}_full.json") if winner and (EV / f"triage_{winner}_full.json").is_file() else None
+    winner_full = None
+    if winner and (EV / f"triage_{winner}_full.json").is_file():
+        winner_full = load(f"triage_{winner}_full.json")
 
     lines: list[str] = []
     a = lines.append

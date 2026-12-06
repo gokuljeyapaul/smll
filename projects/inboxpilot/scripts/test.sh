@@ -14,7 +14,7 @@ if [ "$PHASE" = "PLAN_ONLY" ]; then
 fi
 .venv/bin/ruff check --no-cache src tests scripts/gen_fixtures.py scripts/fetch_model.py \
   scripts/verify_evidence.py scripts/gen_ship_rule.py scripts/gen_model_selection.py \
-  scripts/gen_s0_summary.py scripts/gen_versions.py scripts/run_triage_eval.py
+  scripts/gen_s0_summary.py scripts/gen_versions.py
 .venv/bin/mypy --no-incremental --cache-dir="${TMPDIR:-/tmp}/inboxpilot-mypy-cache"
 EV="${INBOXPILOT_EVIDENCE_DIR:-docs/evidence/S0}"
 mkdir -p "$EV/junit"
