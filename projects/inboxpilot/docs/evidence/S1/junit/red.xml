@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="27" skipped="0" tests="67" time="777.200" timestamp="2026-12-06T12:18:08.894094+00:00" hostname="093d7639f793"><testcase classname="tests.e2e.test_cli" name="test_a01_help_offline" time="0.676" /><testcase classname="tests.e2e.test_cli" name="test_a01_help_inprocess_offline" time="0.378" /><testcase classname="tests.e2e.test_cli" name="test_a01_doctor_detects_tampered_model" time="0.561" /><testcase classname="tests.e2e.test_cli" name="test_triage_rules_prints_every_thread_bucket_and_reason" time="1.281" /><testcase classname="tests.e2e.test_cli" name="test_triage_summary_counts_threads" time="1.371" /><testcase classname="tests.e2e.test_cli" name="test_triage_without_messages_refused" time="0.600" /><testcase classname="tests.e2e.test_cli" name="test_default_engine_matches_manifest" time="0.001" /><testcase classname="tests.e2e.test_s1_cli" name="test_thread_command_shows_summary_and_actions" time="1.230"><failure message="AssertionError: exit 2&#10;  stdout=&#10;  stderr=usage: inboxpilot [-h] [--version] command ...&#10;  inboxpilot: error: argument command: invalid choice: 'thread' (choose from 'import', 'triage', 'doctor')&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'thread', ...mmand ...\ninboxpilot: error: argument command: invalid choice: 'thread' (choose from 'import', 'triage', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7572e4d9b060&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_thread_command_shows_summ0/inboxpilot-data')
+
+    def test_thread_command_shows_summary_and_actions(cli, data_dir):
+        _import_demo(cli)
+        r = cli(["thread", "2", "--json"])
+&gt;       assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
+E       AssertionError: exit 2
+E         stdout=
+E         stderr=usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'thread' (choose from 'import', 'triage', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'thread', ...mmand ...\ninboxpilot: error: argument command: invalid choice: 'thread' (choose from 'import', 'triage', 'doctor')\n").returncode
+
+tests/e2e/test_s1_cli.py:34: AssertionError</failure></testcase><testcase classname="tests.e2e.test_s1_cli" name="test_actions_have_resolved_absolute_dates" time="1.226"><failure message="AssertionError: usage: inboxpilot [-h] [--version] command ...&#10;  inboxpilot: error: argument command: invalid choice: 'actions' (choose from 'import', 'triage', 'doctor')&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'actions',...mand ...\ninboxpilot: error: argument command: invalid choice: 'actions' (choose from 'import', 'triage', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7572e4dc0540&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_actions_have_resolved_abs0/inboxpilot-data')
+
+    def test_actions_have_resolved_absolute_dates(cli, data_dir):
+        """A06: extracted deadlines are absolute ISO dates resolved against the
+        message's sent time and timezone, not 'by Thursday' strings."""
+        _import_demo(cli)
+        r = cli(["actions", "--json"])
+&gt;       assert r.returncode == 0, r.stderr
+E       AssertionError: usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'actions' (choose from 'import', 'triage', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'actions',...mand ...\ninboxpilot: error: argument command: invalid choice: 'actions' (choose from 'import', 'triage', 'doctor')\n").returncode
+
+tests/e2e/test_s1_cli.py:51: AssertionError</failure></testcase><testcase classname="tests.e2e.test_s1_cli" name="test_summary_covers_every_demo_thread" time="1.320"><failure message="AssertionError: usage: inboxpilot [-h] [--version] command ...&#10;  inboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'summary',...mand ...\ninboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7572e4dc0900&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_summary_covers_every_demo0/inboxpilot-data')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],... Larkspur packaging style guide', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_summary_covers_every_demo_thread(cli, data_dir, demo_gold):
+        _import_demo(cli)
+        r = cli(["summary", "--json"])
+&gt;       assert r.returncode == 0, r.stderr
+E       AssertionError: usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'summary',...mand ...\ninboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')\n").returncode
+
+tests/e2e/test_s1_cli.py:68: AssertionError</failure></testcase><testcase classname="tests.e2e.test_s1_cli" name="test_thread_rejects_unknown_id" time="1.332"><failure message="assert 2 == 1&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'thread', ...mmand ...\ninboxpilot: error: argument command: invalid choice: 'thread' (choose from 'import', 'triage', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7572e4dc0d60&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_thread_rejects_unknown_id0/inboxpilot-data')
+
+    def test_thread_rejects_unknown_id(cli, data_dir):
+        _import_demo(cli)
+        r = cli(["thread", "999"])
+&gt;       assert r.returncode == 1
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'thread', ...mmand ...\ninboxpilot: error: argument command: invalid choice: 'thread' (choose from 'import', 'triage', 'doctor')\n").returncode
+
+tests/e2e/test_s1_cli.py:77: AssertionError</failure></testcase><testcase classname="tests.e2e.test_s1_cli" name="test_correction_changes_later_triage_for_that_sender" time="2.178"><failure message="AssertionError: exit 2&#10;  stdout=&#10;  stderr=usage: inboxpilot [-h] [--version] command ...&#10;  inboxpilot: error: argument command: invalid choice: 'correct' (choose from 'import', 'triage', 'doctor')&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'correct',...mand ...\ninboxpilot: error: argument command: invalid choice: 'correct' (choose from 'import', 'triage', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7572e4dc0e00&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_correction_changes_later_0/inboxpilot-data')
+
+    def test_correction_changes_later_triage_for_that_sender(cli, data_dir):
+        """A07: correcting one thread's bucket for its sender changes later triage
+        for every thread of that same sender, visibly (engine + reason)."""
+        _import_demo(cli)
+        store = _store()
+        by_sender: dict[str, list[int]] = {}
+        for t in store.threads():
+            msgs = store.thread_messages(t.id)
+            ext = next((m for m in msgs if m.sender_addr != OWNER_ADDR), None)
+            if ext is not None:
+                by_sender.setdefault(ext.sender_addr, []).append(t.id)
+        pair = next((ids for ids in by_sender.values() if len(ids) &gt;= 2), None)
+        assert pair, "the demo mailbox must contain two threads from one sender"
+        first, other = pair[0], pair[1]
+    
+        r = cli(["triage", "--json"])
+        assert r.returncode == 0, r.stderr
+        before = {t["thread_id"]: t for t in json.loads(r.stdout)["threads"]}
+        target = next(b for b in ("needs_reply", "action", "waiting", "fyi", "newsletter", "promotion")
+                     if b not in {before[first]["bucket"], before[other]["bucket"]})
+    
+        r = cli(["correct", str(first), "--bucket", target])
+&gt;       assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
+E       AssertionError: exit 2
+E         stdout=
+E         stderr=usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'correct' (choose from 'import', 'triage', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'correct',...mand ...\ninboxpilot: error: argument command: invalid choice: 'correct' (choose from 'import', 'triage', 'doctor')\n").returncode
+
+tests/e2e/test_s1_cli.py:103: AssertionError</failure></testcase><testcase classname="tests.e2e.test_s1_cli" name="test_correction_refuses_unknown_bucket_and_thread" time="1.267"><failure message="assert 2 == 1&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'correct',...mand ...\ninboxpilot: error: argument command: invalid choice: 'correct' (choose from 'import', 'triage', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7572e4d9a3e0&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_correction_refuses_unknow0/inboxpilot-data')
+
+    def test_correction_refuses_unknown_bucket_and_thread(cli, data_dir):
+        _import_demo(cli)
+        r = cli(["correct", "1", "--bucket", "not-a-bucket"])
+&gt;       assert r.returncode == 1
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'correct',...mand ...\ninboxpilot: error: argument command: invalid choice: 'correct' (choose from 'import', 'triage', 'doctor')\n").returncode
+
+tests/e2e/test_s1_cli.py:118: AssertionError</failure></testcase><testcase classname="tests.integration.test_import_cli" name="test_a02_import_demo_mbox_counts_match_gold" time="0.760" /><testcase classname="tests.integration.test_import_cli" name="test_a02_import_then_store_counts_match_gold" time="0.690" /><testcase classname="tests.integration.test_import_cli" name="test_import_missing_mbox_is_refused" time="0.624" /><testcase classname="tests.integration.test_import_cli" name="test_import_explicit_db_flag" time="0.696" /><testcase classname="tests.negative.test_negative" name="test_forced_invalid_output_falls_back_to_rules_with_flag" time="0.100" /><testcase classname="tests.negative.test_negative" name="test_missing_model_fails_closed_to_rules_with_visible_flag" time="0.090" /><testcase classname="tests.negative.test_negative" name="test_bad_bucket_in_db_is_never_silently_kept" time="0.037" /><testcase classname="tests.negative.test_s1_negative" name="test_invalid_summary_output_falls_back_to_extractive_flagged" time="0.046"><failure message="ModuleNotFoundError: No module named 'inboxpilot.summarise'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_invalid_summary_output_fa0')
+
+    def test_invalid_summary_output_falls_back_to_extractive_flagged(tmp_path):
+        store = _imported_store(tmp_path)
+&gt;       from inboxpilot.summarise.engine import summarize_thread
+E       ModuleNotFoundError: No module named 'inboxpilot.summarise'
+
+tests/negative/test_s1_negative.py:41: ModuleNotFoundError</failure></testcase><testcase classname="tests.negative.test_s1_negative" name="test_invalid_actions_output_falls_back_to_rules_flagged" time="0.054"><failure message="ModuleNotFoundError: No module named 'inboxpilot.actions'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_invalid_actions_output_fa0')
+
+    def test_invalid_actions_output_falls_back_to_rules_flagged(tmp_path):
+        store = _imported_store(tmp_path)
+&gt;       from inboxpilot.actions.engine import actions_thread
+E       ModuleNotFoundError: No module named 'inboxpilot.actions'
+
+tests/negative/test_s1_negative.py:53: ModuleNotFoundError</failure></testcase><testcase classname="tests.negative.test_s1_negative" name="test_missing_model_fails_closed_to_extractive_flagged" time="0.049"><failure message="ModuleNotFoundError: No module named 'inboxpilot.actions'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_missing_model_fails_close1')
+
+    def test_missing_model_fails_closed_to_extractive_flagged(tmp_path):
+        store = _imported_store(tmp_path)
+&gt;       from inboxpilot.actions.engine import actions_thread
+E       ModuleNotFoundError: No module named 'inboxpilot.actions'
+
+tests/negative/test_s1_negative.py:65: ModuleNotFoundError</failure></testcase><testcase classname="tests.negative.test_s1_negative" name="test_summary_schema_rejects_wrong_tool_and_short_summaries" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot.summarise'">def test_summary_schema_rejects_wrong_tool_and_short_summaries():
+&gt;       from inboxpilot.summarise.schema import validate_summary_output
+E       ModuleNotFoundError: No module named 'inboxpilot.summarise'
+
+tests/negative/test_s1_negative.py:78: ModuleNotFoundError</failure></testcase><testcase classname="tests.negative.test_s1_negative" name="test_actions_schema_rejects_bad_shapes" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot.actions'">def test_actions_schema_rejects_bad_shapes():
+&gt;       from inboxpilot.actions.schema import validate_actions_output
+E       ModuleNotFoundError: No module named 'inboxpilot.actions'
+
+tests/negative/test_s1_negative.py:87: ModuleNotFoundError</failure></testcase><testcase classname="tests.negative.test_s1_negative" name="test_cli_summary_with_missing_model_dir_fails_closed_visible" time="1.333"><failure message="AssertionError: usage: inboxpilot [-h] [--version] command ...&#10;  inboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'summary',...mand ...\ninboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7572e4dc13a0&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_cli_summary_with_missing_0/inboxpilot-data')
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_cli_summary_with_missing_0')
+
+    def test_cli_summary_with_missing_model_dir_fails_closed_visible(cli, data_dir, tmp_path):
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        env = dict(os.environ)
+        env["INBOXPILOT_DATA_DIR"] = str(data_dir)
+        env["INBOXPILOT_MODEL_DIR"] = str(tmp_path / "no-models-here")
+        r = subprocess.run([sys.executable, "-m", "inboxpilot", "summary", "--engine", "slm", "--json"],
+                           cwd=str(PROJECT_ROOT), env=env, capture_output=True, text=True, timeout=300)
+&gt;       assert r.returncode == 0, r.stderr
+E       AssertionError: usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'summary',...mand ...\ninboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')\n").returncode
+
+tests/negative/test_s1_negative.py:112: AssertionError</failure></testcase><testcase classname="tests.slow.test_real_model" name="test_a04_real_model_outputs_schema_valid_on_ci_subset" time="497.718" /><testcase classname="tests.slow.test_real_model" name="test_a04_forced_invalid_output_falls_back_to_rules_and_is_flagged" time="254.747" /><testcase classname="tests.slow.test_real_model" name="test_a01_doctor_offline_real_model" time="2.492" /><testcase classname="tests.slow.test_s1_real_model" name="test_s1_real_model_summaries_schema_valid_on_ci_subset" time="1.331"><failure message="AssertionError: exit 2&#10;  stdout=&#10;  stderr=usage: inboxpilot [-h] [--version] command ...&#10;  inboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'summary',...mand ...\ninboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7572e4dd59e0&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_s1_real_model_summaries_s0/inboxpilot-data')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],... Larkspur packaging style guide', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_s1_real_model_summaries_schema_valid_on_ci_subset(cli, data_dir, demo_gold):
+        assert os.path.isfile(_model_file()), f"pinned model missing at {_model_file()}"
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        r = cli(["summary", "--engine", "slm", "--json", "--timeout-per-thread", "300"], timeout=1800)
+&gt;       assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
+E       AssertionError: exit 2
+E         stdout=
+E         stderr=usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'summary',...mand ...\ninboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')\n").returncode
+
+tests/slow/test_s1_real_model.py:41: AssertionError</failure></testcase><testcase classname="tests.slow.test_s1_real_model" name="test_s1_real_model_actions_schema_valid_on_ci_subset" time="0.633"><failure message="AssertionError: exit 2&#10;  stdout=&#10;  stderr=usage: inboxpilot [-h] [--version] command ...&#10;  inboxpilot: error: argument command: invalid choice: 'actions' (choose from 'import', 'triage', 'doctor')&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'actions',...mand ...\ninboxpilot: error: argument command: invalid choice: 'actions' (choose from 'import', 'triage', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7572e4dd51c0&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_s1_real_model_actions_sch0/inboxpilot-data')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],... Larkspur packaging style guide', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_s1_real_model_actions_schema_valid_on_ci_subset(cli, data_dir, demo_gold):
+        assert os.path.isfile(_model_file())
+        r = cli(["actions", "--engine", "slm", "--json", "--timeout-per-thread", "300"], timeout=1800)
+&gt;       assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
+E       AssertionError: exit 2
+E         stdout=
+E         stderr=usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'actions' (choose from 'import', 'triage', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'actions',...mand ...\ninboxpilot: error: argument command: invalid choice: 'actions' (choose from 'import', 'triage', 'doctor')\n").returncode
+
+tests/slow/test_s1_real_model.py:53: AssertionError</failure></testcase><testcase classname="tests.slow.test_s1_real_model" name="test_s1_forced_invalid_output_falls_back_and_is_flagged" time="1.393"><failure message="AssertionError: usage: inboxpilot [-h] [--version] command ...&#10;  inboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')&#10;  &#10;assert 2 == 0&#10; +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'summary',...mand ...\ninboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')\n&quot;).returncode">cli = &lt;function cli.&lt;locals&gt;._cli at 0x7572e4dd6660&gt;
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_s1_forced_invalid_output_0/inboxpilot-data')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],... Larkspur packaging style guide', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_s1_forced_invalid_output_falls_back_and_is_flagged(cli, data_dir, demo_gold):
+        """A04's discipline on the S1 surfaces: real generation, corrupted after, must
+        fall back to the extractive baseline for that thread, visibly flagged."""
+        assert os.path.isfile(_model_file())
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        r = _run(["summary", "--engine", "slm", "--json", "--limit", "1"],
+                 env_extra={"INBOXPILOT_FORCE_INVALID_OUTPUT": "1"})
+&gt;       assert r.returncode == 0, r.stderr
+E       AssertionError: usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'summary',...mand ...\ninboxpilot: error: argument command: invalid choice: 'summary' (choose from 'import', 'triage', 'doctor')\n").returncode
+
+tests/slow/test_s1_real_model.py:77: AssertionError</failure></testcase><testcase classname="tests.unit.test_rules" name="test_rules_newsletter_by_bulk_headers" time="0.000" /><testcase classname="tests.unit.test_rules" name="test_rules_promotion_by_unsubscribe_plus_promo_keywords" time="0.000" /><testcase classname="tests.unit.test_rules" name="test_rules_needs_reply_when_last_message_is_a_direct_question" time="0.000" /><testcase classname="tests.unit.test_rules" name="test_rules_action_when_last_message_sets_a_task_with_a_due_date" time="0.000" /><testcase classname="tests.unit.test_rules" name="test_rules_waiting_when_owner_last_message_defers" time="0.000" /><testcase classname="tests.unit.test_rules" name="test_rules_fyi_when_informational_only" time="0.000" /><testcase classname="tests.unit.test_rules" name="test_rules_every_demo_thread_gets_a_valid_bucket_and_reason" time="0.059" /><testcase classname="tests.unit.test_s1_actions_gold" name="test_gold_carries_s1_labels" time="0.001"><failure message="AssertionError: {'root_message_id': '&lt;af0001-0@bluepeak.example&gt;', 'subject': 'FYI: the Quill &amp; Press annual report final numbers', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}&#10;assert ('summary_key_facts' in {'root_message_id': '&lt;af0001-0@bluepeak.example&gt;', 'subject': 'FYI: the Quill &amp; Press annual report final numbers', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...})">def test_gold_carries_s1_labels():
+        for fixture in ("demo", "eval600"):
+            gold = _gold(fixture)
+            for t in gold["threads"]:
+&gt;               assert "summary_key_facts" in t and t["summary_key_facts"], t
+E               AssertionError: {'root_message_id': '&lt;af0001-0@bluepeak.example&gt;', 'subject': 'FYI: the Quill &amp; Press annual report final numbers', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}
+E               assert ('summary_key_facts' in {'root_message_id': '&lt;af0001-0@bluepeak.example&gt;', 'subject': 'FYI: the Quill &amp; Press annual report final numbers', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...})
+
+tests/unit/test_s1_actions_gold.py:35: AssertionError</failure></testcase><testcase classname="tests.unit.test_s1_actions_gold" name="test_gold_deadlines_reproduce_with_the_product_resolver" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot.actions'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_gold_deadlines_reproduce_0')
+
+    def test_gold_deadlines_reproduce_with_the_product_resolver(tmp_path):
+        """The fixture's gold deadlines and the shipped resolver agree: re-resolve the
+        last message of every action thread with src code and compare exactly."""
+&gt;       from inboxpilot.actions.dates import resolve_deadline
+E       ModuleNotFoundError: No module named 'inboxpilot.actions'
+
+tests/unit/test_s1_actions_gold.py:62: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_s1_actions_gold" name="test_rules_extractor_matches_gold_exactly" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot.actions'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_rules_extractor_matches_g0')
+
+    def test_rules_extractor_matches_gold_exactly(tmp_path):
+&gt;       from inboxpilot.actions.rules import extract_actions
+E       ModuleNotFoundError: No module named 'inboxpilot.actions'
+
+tests/unit/test_s1_actions_gold.py:79: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_s1_corrections" name="test_correction_roundtrip_and_lookup" time="0.039"><failure message="AttributeError: 'Store' object has no attribute 'record_correction'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_correction_roundtrip_and_0')
+
+    def test_correction_roundtrip_and_lookup(tmp_path):
+        store = _store_with_two_threads(tmp_path)
+&gt;       store.record_correction("sender", "x@client.example", "newsletter")
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Store' object has no attribute 'record_correction'
+
+tests/unit/test_s1_corrections.py:39: AttributeError</failure></testcase><testcase classname="tests.unit.test_s1_corrections" name="test_correction_preempts_triage_for_that_sender" time="0.046"><failure message="AttributeError: 'Store' object has no attribute 'record_correction'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_correction_preempts_triag0')
+
+    def test_correction_preempts_triage_for_that_sender(tmp_path):
+        store = _store_with_two_threads(tmp_path)
+&gt;       store.record_correction("sender", "x@client.example", "newsletter")
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Store' object has no attribute 'record_correction'
+
+tests/unit/test_s1_corrections.py:50: AttributeError</failure></testcase><testcase classname="tests.unit.test_s1_corrections" name="test_correction_bucket_is_enum_validated" time="0.044"><failure message="AttributeError: 'Store' object has no attribute 'record_correction'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_correction_bucket_is_enum0')
+
+    def test_correction_bucket_is_enum_validated(tmp_path):
+        store = _store_with_two_threads(tmp_path)
+        with pytest.raises(ValueError):
+&gt;           store.record_correction("sender", "x@client.example", "not-a-bucket")
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Store' object has no attribute 'record_correction'
+
+tests/unit/test_s1_corrections.py:65: AttributeError</failure></testcase><testcase classname="tests.unit.test_s1_corrections" name="test_uncorrected_triage_is_unchanged" time="0.038" /><testcase classname="tests.unit.test_s1_dates" name="test_plain_weekday_is_the_next_occurrence_strictly_after" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot.actions'">def test_plain_weekday_is_the_next_occurrence_strictly_after():
+&gt;       from inboxpilot.actions.dates import resolve_day_word
+E       ModuleNotFoundError: No module named 'inboxpilot.actions'
+
+tests/unit/test_s1_dates.py:14: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_s1_dates" name="test_next_weekday_is_the_following_week" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot.actions'">def test_next_weekday_is_the_following_week():
+&gt;       from inboxpilot.actions.dates import resolve_day_word
+E       ModuleNotFoundError: No module named 'inboxpilot.actions'
+
+tests/unit/test_s1_dates.py:24: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_s1_dates" name="test_the_15th_resolves_this_month_or_next" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot.actions'">def test_the_15th_resolves_this_month_or_next():
+&gt;       from inboxpilot.actions.dates import resolve_day_word
+E       ModuleNotFoundError: No module named 'inboxpilot.actions'
+
+tests/unit/test_s1_dates.py:32: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_s1_dates" name="test_resolve_deadline_from_text_and_rfc2822_header" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot.actions'">def test_resolve_deadline_from_text_and_rfc2822_header():
+&gt;       from inboxpilot.actions.dates import resolve_deadline
+E       ModuleNotFoundError: No module named 'inboxpilot.actions'
+
+tests/unit/test_s1_dates.py:39: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_s1_dates" name="test_unknown_day_word_resolves_to_none" time="0.000"><failure message="ModuleNotFoundError: No module named 'inboxpilot.actions'">def test_unknown_day_word_resolves_to_none():
+&gt;       from inboxpilot.actions.dates import resolve_day_word
+E       ModuleNotFoundError: No module named 'inboxpilot.actions'
+
+tests/unit/test_s1_dates.py:52: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_s1_summary_gold" name="test_extractive_summary_is_faithful_and_covers_gold" time="0.001"><failure message="ModuleNotFoundError: No module named 'inboxpilot.summarise'">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-107/test_extractive_summary_is_fai0')
+
+    def test_extractive_summary_is_faithful_and_covers_gold(tmp_path):
+&gt;       from inboxpilot.summarise.extractive import extractive_summary
+E       ModuleNotFoundError: No module named 'inboxpilot.summarise'
+
+tests/unit/test_s1_summary_gold.py:30: ModuleNotFoundError</failure></testcase><testcase classname="tests.unit.test_schema" name="test_schema_accepts_a_valid_triage_call" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_accepts_every_bucket_of_the_plan" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_rejects_unknown_bucket" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_rejects_wrong_tool" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_rejects_missing_reason" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_rejects_short_reason" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_rejects_extra_properties" time="0.000" /><testcase classname="tests.unit.test_schema" name="test_schema_rejects_non_json_strings" time="0.000" /><testcase classname="tests.unit.test_store" name="test_store_schema_has_messages_threads_and_fts5" time="0.029" /><testcase classname="tests.unit.test_store" name="test_fts5_search_finds_imported_body" time="0.034" /><testcase classname="tests.unit.test_store" name="test_import_demo_mbox_counts_match_gold" time="0.064" /><testcase classname="tests.unit.test_store" name="test_import_dedupes_repeated_message_ids" time="0.045" /><testcase classname="tests.unit.test_store" name="test_thread_roots_and_counts_match_gold" time="0.045" /><testcase classname="tests.unit.test_store" name="test_thread_bucket_roundtrip" time="0.044" /><testcase classname="tests.unit.test_store" name="test_parsed_message_shape" time="0.012" /></testsuite></testsuites>
