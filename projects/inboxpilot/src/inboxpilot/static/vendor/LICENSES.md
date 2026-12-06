@@ -1,11 +1,11 @@
 # Vendored third-party files
 
-## htmx.min.js
+| File | Source | License |
+|---|---|---|
+| htmx.min.js | https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js | Zero-Clause BSD (htmx.org) |
 
-- Project: htmx (https://htmx.org)
-- Version: 2.0.6 (minified build vendored from the folderchat project's identical
-  vendored copy, the same version in CI use there)
-- License: BSD 2-Clause (https://github.com/bigskysoftware/htmx/blob/master/LICENSE)
-- Why vendored: the UI is HTMX (D2) with ZERO remote resources at runtime - no CDN
-  fetch, fully offline (UC12). The license permits redistribution; the notice is
-  retained here.
+htmx.min.js (version 2.0.4) is the unmodified upstream distribution, copied from
+the folderchat project's identically vendored file (the same pinned build already
+proven in this monorepo's CI). Vendored so the shipped UI (D2: HTMX) runs fully
+offline after setup - zero remote resources at runtime (UC12). The Zero-Clause
+BSD license permits unconditional use and redistribution.
