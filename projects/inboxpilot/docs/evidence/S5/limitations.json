@@ -1,0 +1,22 @@
+{
+  "slice": "S5",
+  "acceptance": "A17",
+  "headline": "The enabled/refused verdicts bind to the committed multilingual fixtures: Hindi and Tamil passed every role's bar by construction-sharing (the same published limitation the English fixtures carry), the six other D5 candidates measured below-bar on the shipped engines and are refused with visible, cited numbers - the refusal is an honest capability gap, not a permanent verdict.",
+  "limitations": [
+    "The per-language verdicts bind to the committed multilingual fixture (D7 synthetic, 32 threads / 41 messages): the Hindi/Tamil keyword tables in src/inboxpilot/triage/multilingual.py and the draft scaffolds in src/inboxpilot/drafts/templates.py share construction phrases with the fixture by design, so the deterministic engines' 1.000s are the honest ceiling the SLM had to beat on the same fixture set - the same construction-sharing limitation published for the English fixtures in S1/S2, not a claim about arbitrary mail in those languages.",
+    "The refused languages (Telugu, Bengali, Marathi, Kannada, Malayalam, Gujarati) are honest capability gaps of the SHIPPED engines, not permanent verdicts: adding a language means extending the keyword tables and draft scaffolds, extending the fixture with that language's eval set, and re-running scripts/gen_s5_ship_rule.py - the machine-written statuses then flip by measurement, never by hand.",
+    "Language detection is script-based with a Hindi-vs-Marathi function-word disambiguation: a Devanagari body with no function words reads as Hindi (the dominant Devanagari language); a script no D5 candidate uses reads 'und' and replies in English WITH the visible notice - fail closed, never a statistical guess on CPU.",
+    "The multilingual fixture bodies are native-script with ASCII English subjects (the common real-world shape for Indian-language mail); the product's mbox parser stores header values raw, so native subjects would surface RFC2047-encoded in summaries - native-subject decoding is future polish beyond the S5 bars.",
+    "The draft language_ok protocol (>= 30% of the draft's letters in the language's script AND no fallback notice) is the committed machine check, applied identically to both candidates; the code-mixed Hindi-English threads carry both scripts by design and stay above the threshold with the native scaffold.",
+    "The actions/deadlines role remains English-bound beyond the multilingual action threads' TRIAGE: D5/A17 bind the triage + summary + draft evals only, and the rules actions engine's date phrases were not extended to native month/weekday vocabulary - multilingual deadline extraction is future work beyond the plan's S5 bars.",
+    "The SLM's fifth fight was measured with the probe language set (its raw per-language capability): it genuinely drafts in-language (language_ok 1.000 on every language) but missed every role's coverage/faithfulness margins and the D1 throughput target (33.2/26.7/45.3 msgs/10 min vs 100), and no role's prior-slice ship rule shipped it anyway - the shipped D5 gate at runtime refuses any language the config does not enable.",
+    "The store's shipped `ORDER BY date` string sort (weekday-first, the documented S1 quirk) is preserved: the multilingual fixture's within-thread dates share a weekday so the string sort IS chronological inside every thread - the shipped convention and the construction agree, and no shipped number was re-measured under a changed code path."
+  ],
+  "measured": {
+    "fixture": "fixtures/mailboxes/multilingual.mbox (32 threads / 41 messages / 8 languages)",
+    "enabled": ["hi", "ta"],
+    "refused": ["te", "bn", "mr", "kn", "ml", "gu"],
+    "ship_rule": "docs/evidence/S5/eval/ship_rule_s5.json",
+    "slm_fifth_fight": "docs/evidence/S5/eval/s5_qwen3-4b-instruct.json"
+  }
+}

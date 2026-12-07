@@ -1,0 +1,1725 @@
+{
+  "candidate": "qwen3-4b-instruct",
+  "eval": "s5-multilingual-language-eval",
+  "fixture": "fixtures/mailboxes/multilingual.mbox",
+  "n_threads": 32,
+  "n_messages": 41,
+  "roles": {
+    "triage": {
+      "engine": "slm",
+      "n_threads": 32,
+      "schema_valid_rate": 1.0,
+      "latency_s": {
+        "role_wall_s": 740.377
+      },
+      "throughput_msgs_per_10min_4threads": 33.2
+    },
+    "summary": {
+      "engine": "slm",
+      "n_threads": 32,
+      "schema_valid_rate": 1.0,
+      "latency_s": {
+        "role_wall_s": 920.639
+      },
+      "throughput_msgs_per_10min_4threads": 26.7
+    },
+    "drafts": {
+      "engine": "slm",
+      "n_threads": 11,
+      "schema_valid_rate": 1.0,
+      "latency_s": {
+        "role_wall_s": 543.326
+      },
+      "throughput_msgs_per_10min_4threads": 45.3
+    }
+  },
+  "per_language": {
+    "bn": {
+      "n_threads": 3,
+      "n_messages": 4,
+      "triage": {
+        "macro_f1": 0.6111,
+        "bucket_matches": 1,
+        "n_threads": 3
+      },
+      "summary": {
+        "faithfulness": 0.2222,
+        "key_fact_coverage": 0.0,
+        "n_threads": 3
+      },
+      "drafts": {
+        "n_threads": 1,
+        "reply_point_coverage": 1.0,
+        "faithfulness": 1.0,
+        "language_ok": 1.0,
+        "notice_rate": 0.0,
+        "lang_ok_script_fraction": 0.3
+      }
+    },
+    "gu": {
+      "n_threads": 3,
+      "n_messages": 4,
+      "triage": {
+        "macro_f1": 0.7778,
+        "bucket_matches": 2,
+        "n_threads": 3
+      },
+      "summary": {
+        "faithfulness": 0.2444,
+        "key_fact_coverage": 0.0,
+        "n_threads": 3
+      },
+      "drafts": {
+        "n_threads": 1,
+        "reply_point_coverage": 1.0,
+        "faithfulness": 1.0,
+        "language_ok": 1.0,
+        "notice_rate": 0.0,
+        "lang_ok_script_fraction": 0.3
+      }
+    },
+    "hi": {
+      "n_threads": 8,
+      "n_messages": 10,
+      "triage": {
+        "macro_f1": 0.8611,
+        "bucket_matches": 6,
+        "n_threads": 8
+      },
+      "summary": {
+        "faithfulness": 0.2083,
+        "key_fact_coverage": 0.1875,
+        "n_threads": 8
+      },
+      "drafts": {
+        "n_threads": 3,
+        "reply_point_coverage": 0.6,
+        "faithfulness": 0.7143,
+        "language_ok": 1.0,
+        "notice_rate": 0.0,
+        "lang_ok_script_fraction": 0.3
+      }
+    },
+    "kn": {
+      "n_threads": 3,
+      "n_messages": 4,
+      "triage": {
+        "macro_f1": 0.7778,
+        "bucket_matches": 2,
+        "n_threads": 3
+      },
+      "summary": {
+        "faithfulness": 0.2889,
+        "key_fact_coverage": 0.0,
+        "n_threads": 3
+      },
+      "drafts": {
+        "n_threads": 1,
+        "reply_point_coverage": 1.0,
+        "faithfulness": 0.6667,
+        "language_ok": 1.0,
+        "notice_rate": 0.0,
+        "lang_ok_script_fraction": 0.3
+      }
+    },
+    "ml": {
+      "n_threads": 3,
+      "n_messages": 4,
+      "triage": {
+        "macro_f1": 0.7778,
+        "bucket_matches": 2,
+        "n_threads": 3
+      },
+      "summary": {
+        "faithfulness": 0.25,
+        "key_fact_coverage": 0.0,
+        "n_threads": 3
+      },
+      "drafts": {
+        "n_threads": 1,
+        "reply_point_coverage": 1.0,
+        "faithfulness": 0.3333,
+        "language_ok": 1.0,
+        "notice_rate": 0.0,
+        "lang_ok_script_fraction": 0.3
+      }
+    },
+    "mr": {
+      "n_threads": 3,
+      "n_messages": 4,
+      "triage": {
+        "macro_f1": 0.7778,
+        "bucket_matches": 2,
+        "n_threads": 3
+      },
+      "summary": {
+        "faithfulness": 0.2444,
+        "key_fact_coverage": 0.0,
+        "n_threads": 3
+      },
+      "drafts": {
+        "n_threads": 1,
+        "reply_point_coverage": 1.0,
+        "faithfulness": 0.6667,
+        "language_ok": 1.0,
+        "notice_rate": 0.0,
+        "lang_ok_script_fraction": 0.3
+      }
+    },
+    "ta": {
+      "n_threads": 6,
+      "n_messages": 7,
+      "triage": {
+        "macro_f1": 1.0,
+        "bucket_matches": 6,
+        "n_threads": 6
+      },
+      "summary": {
+        "faithfulness": 0.1167,
+        "key_fact_coverage": 0.0,
+        "n_threads": 6
+      },
+      "drafts": {
+        "n_threads": 2,
+        "reply_point_coverage": 0.3333,
+        "faithfulness": 0.8,
+        "language_ok": 1.0,
+        "notice_rate": 0.0,
+        "lang_ok_script_fraction": 0.3
+      }
+    },
+    "te": {
+      "n_threads": 3,
+      "n_messages": 4,
+      "triage": {
+        "macro_f1": 0.6111,
+        "bucket_matches": 1,
+        "n_threads": 3
+      },
+      "summary": {
+        "faithfulness": 0.2611,
+        "key_fact_coverage": 0.0,
+        "n_threads": 3
+      },
+      "drafts": {
+        "n_threads": 1,
+        "reply_point_coverage": 0.0,
+        "faithfulness": 0.0,
+        "language_ok": 1.0,
+        "notice_rate": 0.0,
+        "lang_ok_script_fraction": 0.3
+      }
+    }
+  },
+  "probe_languages": [
+    "bn",
+    "en",
+    "gu",
+    "hi",
+    "kn",
+    "ml",
+    "mr",
+    "ta",
+    "te",
+    "und"
+  ],
+  "machine": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.11.18",
+    "cpu": "processor\t: 0",
+    "cores": 12,
+    "cpu_max": "400000 100000",
+    "loadavg_before": "2.89 3.68 4.71 1/6358 677568",
+    "loadavg_after": "15.39 12.41 9.70 10/6551 679556"
+  },
+  "model": {
+    "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+    "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+    "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+    "params": "4B",
+    "quant": "Q4_K_M GGUF",
+    "n_threads": 4
+  },
+  "raw_rows": {
+    "triage": [
+      {
+        "root_id": "<s5-hi1-1@surajtextiles.example>",
+        "bucket": "action",
+        "reason": "Asks owner to share mockup by end of week, a specific deadline",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 44.445,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Asks owner to share mockup by end of week, a specific deadline\"}",
+        "role": "triage",
+        "gold_bucket": "needs_reply",
+        "gold_language": "hi",
+        "gold_reply_points": [
+          "\u0935\u0930\u094d\u0924\u092e\u093e\u0928 \u092e\u0949\u0915\u0905\u092a",
+          "\u0907\u0938 \u0938\u092a\u094d\u0924\u093e\u0939 \u0915\u0947 \u0905\u0902\u0924 \u0924\u0915"
+        ],
+        "gold_key_facts": [
+          "\u0917\u094d\u0930\u093e\u0939\u0915 \u0938\u092e\u0940\u0915\u094d\u0937\u093e",
+          "\u0938\u0942\u0930\u091c \u091f\u0947\u0915\u094d\u0938\u091f\u093e\u0907\u0932\u094d\u0938",
+          "\u0935\u0930\u094d\u0924\u092e\u093e\u0928 \u092e\u0949\u0915\u0905\u092a"
+        ]
+      },
+      {
+        "root_id": "<s5-hi2-1@vanitadesigns.example>",
+        "bucket": "needs_reply",
+        "reason": "Asks Priya to confirm next meeting date, requiring a response",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 39.98,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\", \"reason\": \"Asks Priya to confirm next meeting date, requiring a response\"}",
+        "role": "triage",
+        "gold_bucket": "needs_reply",
+        "gold_language": "hi",
+        "gold_reply_points": [
+          "\u0905\u0917\u0932\u0940 \u0924\u093f\u0925\u093f \u0915\u0940 \u092a\u0941\u0937\u094d\u091f\u093f"
+        ],
+        "gold_key_facts": [
+          "\u0905\u0917\u0932\u0940 \u0924\u093f\u0925\u093f \u0915\u0940 \u092a\u0941\u0937\u094d\u091f\u093f",
+          "\u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902"
+        ]
+      },
+      {
+        "root_id": "<s5-hi3-1@surajtextiles.example>",
+        "bucket": "action",
+        "reason": "Owner must submit expense report by 15 December with a deadline",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 33.12,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must submit expense report by 15 December with a deadline\"}",
+        "role": "triage",
+        "gold_bucket": "action",
+        "gold_language": "hi",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0935\u094d\u092f\u092f \u0930\u093f\u092a\u094b\u0930\u094d\u091f",
+          "15 \u0926\u093f\u0938\u0902\u092c\u0930"
+        ]
+      },
+      {
+        "root_id": "<s5-hi4-1@vanitadesigns.example>",
+        "bucket": "waiting",
+        "reason": "Blocked on vendor response; no action needed from priya",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 8.989,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Blocked on vendor response; no action needed from priya\"}",
+        "role": "triage",
+        "gold_bucket": "waiting",
+        "gold_language": "hi",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0935\u093f\u0915\u094d\u0930\u0947\u0924\u093e \u0915\u0947 \u091c\u0935\u093e\u092c",
+          "\u0907\u0902\u0924\u091c\u093c\u093e\u0930"
+        ]
+      },
+      {
+        "root_id": "<s5-hi5-1@surajtextiles.example>",
+        "bucket": "fyi",
+        "reason": "Provides progress report without requesting action or deadline",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 10.137,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"fyi\", \"reason\": \"Provides progress report without requesting action or deadline\"}",
+        "role": "triage",
+        "gold_bucket": "fyi",
+        "gold_language": "hi",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0924\u093f\u092e\u093e\u0939\u0940 \u092a\u094d\u0930\u0917\u0924\u093f \u0930\u093f\u092a\u094b\u0930\u094d\u091f",
+          "\u092a\u093f\u091b\u0932\u0940 \u0924\u093f\u092e\u093e\u0939\u0940"
+        ]
+      },
+      {
+        "root_id": "<s5-hi6-1@surajtextiles.example>",
+        "bucket": "newsletter",
+        "reason": "Contains a weekly digest in Hindi, part of a subscription-based bulk email.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 13.533,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"newsletter\", \"reason\": \"Contains a weekly digest in Hindi, part of a subscription-based bulk email.\"}",
+        "role": "triage",
+        "gold_bucket": "newsletter",
+        "gold_language": "hi",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u091f\u0947\u0915\u094d\u0938\u091f\u093e\u0907\u0932 \u091f\u094d\u0930\u0947\u0902\u0921",
+          "\u091f\u0947\u0915\u094d\u0938\u091f\u093e\u0907\u0932 \u0938\u092e\u093e\u091a\u093e\u0930"
+        ]
+      },
+      {
+        "root_id": "<s5-ta1-1@kaveristudio.example>",
+        "bucket": "needs_reply",
+        "reason": "Arun asks if Priya can share the current designs by the end of the week for review.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 21.941,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\", \"reason\": \"Arun asks if Priya can share the current designs by the end of the week for review.\"}",
+        "role": "triage",
+        "gold_bucket": "needs_reply",
+        "gold_language": "ta",
+        "gold_reply_points": [
+          "\u0ba4\u0bb1\u0bcd\u0baa\u0bcb\u0ba4\u0bc8\u0baf \u0bb5\u0b9f\u0bbf\u0bb5\u0bae\u0bc8\u0baa\u0bcd\u0baa\u0bc1\u0b95\u0bb3\u0bc8\u0baa\u0bcd",
+          "\u0b87\u0ba8\u0bcd\u0ba4 \u0bb5\u0bbe\u0bb0"
+        ],
+        "gold_key_facts": [
+          "\u0bb5\u0bbe\u0b9f\u0bbf\u0b95\u0bcd\u0b95\u0bc8\u0baf\u0bbe\u0bb3\u0bb0\u0bcd \u0bae\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0bbe\u0baf\u0bcd\u0bb5\u0bc1",
+          "\u0bb5\u0b9f\u0bbf\u0bb5\u0bae\u0bc8\u0baa\u0bcd\u0baa\u0bc1\u0b95\u0bb3\u0bc8"
+        ]
+      },
+      {
+        "root_id": "<s5-ta2-1@kaveristudio.example>",
+        "bucket": "needs_reply",
+        "reason": "Asks for confirmation on meeting date and calendar booking, requiring a response from priya",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 13.971,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\", \"reason\": \"Asks for confirmation on meeting date and calendar booking, requiring a response from priya\"}",
+        "role": "triage",
+        "gold_bucket": "needs_reply",
+        "gold_language": "ta",
+        "gold_reply_points": [
+          "\u0b85\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4 \u0b95\u0bc2\u0b9f\u0bcd\u0b9f\u0ba4\u0bcd\u0ba4\u0bbf\u0ba9\u0bcd \u0ba4\u0bc7\u0ba4\u0bbf\u0baf\u0bc8 \u0b89\u0bb1\u0bc1\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4"
+        ],
+        "gold_key_facts": [
+          "\u0b85\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4 \u0b95\u0bc2\u0b9f\u0bcd\u0b9f\u0ba4\u0bcd\u0ba4\u0bbf\u0ba9\u0bcd \u0ba4\u0bc7\u0ba4\u0bbf\u0baf\u0bc8",
+          "\u0b89\u0bb1\u0bc1\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4"
+        ]
+      },
+      {
+        "root_id": "<s5-ta3-1@kaveristudio.example>",
+        "bucket": "action",
+        "reason": "Owner must submit expense report by Dec 15 with a clear deadline",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 26.79,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must submit expense report by Dec 15 with a clear deadline\"}",
+        "role": "triage",
+        "gold_bucket": "action",
+        "gold_language": "ta",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0b9a\u0bc6\u0bb2\u0bb5\u0bc1\u0b95\u0bcd \u0b95\u0ba3\u0b95\u0bcd\u0b95\u0bc8",
+          "15 \u0b86\u0bae\u0bcd \u0ba4\u0bc7\u0ba4\u0bbf\u0b95\u0bcd\u0b95\u0bc1\u0bb3\u0bcd"
+        ]
+      },
+      {
+        "root_id": "<s5-ta4-1@kaveristudio.example>",
+        "bucket": "waiting",
+        "reason": "Blocked on vendor response; no action needed from priya",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 12.15,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Blocked on vendor response; no action needed from priya\"}",
+        "role": "triage",
+        "gold_bucket": "waiting",
+        "gold_language": "ta",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0bb5\u0bbf\u0bb1\u0bcd\u0baa\u0ba9\u0bc8\u0baf\u0bbe\u0bb3\u0bb0\u0bbf\u0ba9\u0bcd \u0baa\u0ba4\u0bbf\u0bb2\u0bc1\u0b95\u0bcd\u0b95\u0bbe\u0b95",
+          "\u0b95\u0bbe\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bc1\u0b95\u0bcd\u0b95\u0bbf\u0bb1\u0bcb\u0bae\u0bcd"
+        ]
+      },
+      {
+        "root_id": "<s5-ta5-1@kaveristudio.example>",
+        "bucket": "fyi",
+        "reason": "Provides progress report without requesting action or deadline",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 18.479,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"fyi\", \"reason\": \"Provides progress report without requesting action or deadline\"}",
+        "role": "triage",
+        "gold_bucket": "fyi",
+        "gold_language": "ta",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0bae\u0bc1\u0ba9\u0bcd\u0ba9\u0bc7\u0bb1\u0bcd\u0bb1 \u0b85\u0bb1\u0bbf\u0b95\u0bcd\u0b95\u0bc8",
+          "\u0b95\u0b9f\u0ba8\u0bcd\u0ba4 \u0b95\u0bbe\u0bb2\u0bbe\u0ba3\u0bcd\u0b9f\u0bbf\u0ba9\u0bcd"
+        ]
+      },
+      {
+        "root_id": "<s5-ta6-1@kaveristudio.example>",
+        "bucket": "newsletter",
+        "reason": "Contains weekly digest content in Tamil, sent by Kaveri Studio Digest",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 12.52,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"newsletter\", \"reason\": \"Contains weekly digest content in Tamil, sent by Kaveri Studio Digest\"}",
+        "role": "triage",
+        "gold_bucket": "newsletter",
+        "gold_language": "ta",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0bb5\u0b9f\u0bbf\u0bb5\u0bae\u0bc8\u0baa\u0bcd\u0baa\u0bc1 \u0baa\u0bcb\u0b95\u0bcd\u0b95\u0bc1\u0b95\u0bb3\u0bcd",
+          "\u0bb8\u0bcd\u0b9f\u0bc2\u0b9f\u0bbf\u0baf\u0bcb \u0b9a\u0bc6\u0baf\u0bcd\u0ba4\u0bbf\u0b95\u0bb3\u0bcd"
+        ]
+      },
+      {
+        "root_id": "<s5-mx1-1@sahyadriprints.example>",
+        "bucket": "action",
+        "reason": "Megha is asking for final API credentials before staging deploy with a deadline this week",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 16.3,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Megha is asking for final API credentials before staging deploy with a deadline this week\"}",
+        "role": "triage",
+        "gold_bucket": "needs_reply",
+        "gold_language": "hi",
+        "gold_reply_points": [
+          "final API credentials",
+          "staging server"
+        ],
+        "gold_key_facts": [
+          "staging server",
+          "API credentials"
+        ]
+      },
+      {
+        "root_id": "<s5-mx2-1@sahyadriprints.example>",
+        "bucket": "action",
+        "reason": "Owner must send dashboard final draft by 20 Dec for review",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 10.319,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must send dashboard final draft by 20 Dec for review\"}",
+        "role": "triage",
+        "gold_bucket": "action",
+        "gold_language": "hi",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "dashboard \u0915\u093e final draft",
+          "20 \u0926\u093f\u0938\u0902\u092c\u0930"
+        ]
+      },
+      {
+        "root_id": "<s5-te1-1@godavarimills.example>",
+        "bucket": "waiting",
+        "reason": "Blocked on internal team action; owner needs no response",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 26.175,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Blocked on internal team action; owner needs no response\"}",
+        "role": "triage",
+        "gold_bucket": "needs_reply",
+        "gold_language": "te",
+        "gold_reply_points": [
+          "\u0c2a\u0c4d\u0c30\u0c38\u0c4d\u0c24\u0c41\u0c24 \u0c28\u0c2e\u0c42\u0c28\u0c3e\u0c32\u0c28\u0c41"
+        ],
+        "gold_key_facts": [
+          "\u0c17\u0c4b\u0c26\u0c3e\u0c35\u0c30\u0c3f \u0c2e\u0c3f\u0c32\u0c4d\u0c38\u0c4d",
+          "\u0c2a\u0c4d\u0c30\u0c38\u0c4d\u0c24\u0c41\u0c24 \u0c28\u0c2e\u0c42\u0c28\u0c3e\u0c32\u0c28\u0c41"
+        ]
+      },
+      {
+        "root_id": "<s5-te2-1@godavarimills.example>",
+        "bucket": "needs_reply",
+        "reason": "Asks for expense report submission by Dec 15, requiring a response from priya",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 24.211,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\", \"reason\": \"Asks for expense report submission by Dec 15, requiring a response from priya\"}",
+        "role": "triage",
+        "gold_bucket": "action",
+        "gold_language": "te",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0c16\u0c30\u0c4d\u0c1a\u0c41\u0c32 \u0c28\u0c3f\u0c35\u0c47\u0c26\u0c3f\u0c15\u0c28\u0c41",
+          "15 \u0c32\u0c4b\u0c2a\u0c41"
+        ]
+      },
+      {
+        "root_id": "<s5-te3-1@godavarimills.example>",
+        "bucket": "waiting",
+        "reason": "Vendor is awaiting response; owner needs no action now",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 25.47,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Vendor is awaiting response; owner needs no action now\"}",
+        "role": "triage",
+        "gold_bucket": "waiting",
+        "gold_language": "te",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0c35\u0c3f\u0c15\u0c4d\u0c30\u0c47\u0c24 \u0c38\u0c4d\u0c2a\u0c02\u0c26\u0c28 \u0c15\u0c4b\u0c38\u0c02",
+          "\u0c0e\u0c26\u0c41\u0c30\u0c41\u0c1a\u0c42\u0c38\u0c4d\u0c24\u0c41\u0c28\u0c4d\u0c28\u0c3e\u0c2e\u0c41"
+        ]
+      },
+      {
+        "root_id": "<s5-bn1-1@padmamedia.example>",
+        "bucket": "action",
+        "reason": "Ananya asks if designs will be shared this week and mentions needing to coordinate with the team",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 24.126,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Ananya asks if designs will be shared this week and mentions needing to coordinate with the team\"}",
+        "role": "triage",
+        "gold_bucket": "needs_reply",
+        "gold_language": "bn",
+        "gold_reply_points": [
+          "\u09ac\u09b0\u09cd\u09a4\u09ae\u09be\u09a8 \u09a8\u0995\u09b6\u09be\u0997\u09c1\u09b2\u09bf"
+        ],
+        "gold_key_facts": [
+          "\u09aa\u09a6\u09cd\u09ae\u09be \u09ae\u09bf\u09a1\u09bf\u09af\u09bc\u09be",
+          "\u09ac\u09b0\u09cd\u09a4\u09ae\u09be\u09a8 \u09a8\u0995\u09b6\u09be"
+        ]
+      },
+      {
+        "root_id": "<s5-bn2-1@padmamedia.example>",
+        "bucket": "action",
+        "reason": "Owner must submit expense report by December 15",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 18.416,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must submit expense report by December 15\"}",
+        "role": "triage",
+        "gold_bucket": "action",
+        "gold_language": "bn",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0996\u09b0\u099a\u09c7\u09b0 \u09aa\u09cd\u09b0\u09a4\u09bf\u09ac\u09c7\u09a6\u09a8",
+          "\u09e7\u09eb \u09a4\u09be\u09b0\u09bf\u0996\u09c7\u09b0 \u09ae\u09a7\u09cd\u09af\u09c7"
+        ]
+      },
+      {
+        "root_id": "<s5-bn3-1@padmamedia.example>",
+        "bucket": "needs_reply",
+        "reason": "The vendor is waiting for a response from Priya and expects her to confirm or act upon it.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 28.498,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\", \"reason\": \"The vendor is waiting for a response from Priya and expects her to confirm or act upon it.\"}",
+        "role": "triage",
+        "gold_bucket": "waiting",
+        "gold_language": "bn",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u09ac\u09bf\u0995\u09cd\u09b0\u09c7\u09a4\u09be\u09b0 \u0989\u09a4\u09cd\u09a4\u09b0\u09c7\u09b0 \u099c\u09a8\u09cd\u09af",
+          "\u0985\u09aa\u09c7\u0995\u09cd\u09b7\u09be \u0995\u09b0\u099b\u09bf"
+        ]
+      },
+      {
+        "root_id": "<s5-mr1-1@kokanfoods.example>",
+        "bucket": "waiting",
+        "reason": "Awaiting Priya's confirmation on mockup submission before next steps",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 14.53,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Awaiting Priya's confirmation on mockup submission before next steps\"}",
+        "role": "triage",
+        "gold_bucket": "needs_reply",
+        "gold_language": "mr",
+        "gold_reply_points": [
+          "\u0938\u0927\u094d\u092f\u093e\u091a\u0947 \u092e\u0949\u0915\u0905\u092a\u094d\u0938"
+        ],
+        "gold_key_facts": [
+          "\u0915\u094b\u0915\u0923 \u092b\u0942\u0921\u094d\u0938",
+          "\u0938\u0927\u094d\u092f\u093e\u091a\u0947 \u092e\u0949\u0915\u0905\u092a\u094d\u0938"
+        ]
+      },
+      {
+        "root_id": "<s5-mr2-1@kokanfoods.example>",
+        "bucket": "action",
+        "reason": "Owner must submit expense report by Dec 15 with no deadline specified in email",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 28.137,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must submit expense report by Dec 15 with no deadline specified in email\"}",
+        "role": "triage",
+        "gold_bucket": "action",
+        "gold_language": "mr",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0916\u0930\u094d\u091a\u093e\u091a\u093e \u0905\u0939\u0935\u093e\u0932",
+          "\u0967\u096b \u0924\u093e\u0930\u0916\u0947\u092a\u0930\u094d\u092f\u0902\u0924"
+        ]
+      },
+      {
+        "root_id": "<s5-mr3-1@kokanfoods.example>",
+        "bucket": "waiting",
+        "reason": "Vendor response pending; owner needs to wait for update",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 10.858,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Vendor response pending; owner needs to wait for update\"}",
+        "role": "triage",
+        "gold_bucket": "waiting",
+        "gold_language": "mr",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0935\u093f\u0915\u094d\u0930\u0947\u0924\u094d\u092f\u093e\u091a\u094d\u092f\u093e \u0909\u0924\u094d\u0924\u0930\u093e\u091a\u0940",
+          "\u0935\u093e\u091f \u092a\u093e\u0939\u0924 \u0906\u0939\u0947"
+        ]
+      },
+      {
+        "root_id": "<s5-kn1-1@malenadtech.example>",
+        "bucket": "waiting",
+        "reason": "Awaiting Priya's response to coordinate team, but no action needed from her now",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 22.966,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Awaiting Priya's response to coordinate team, but no action needed from her now\"}",
+        "role": "triage",
+        "gold_bucket": "needs_reply",
+        "gold_language": "kn",
+        "gold_reply_points": [
+          "\u0caa\u0ccd\u0cb0\u0cb8\u0ccd\u0ca4\u0cc1\u0ca4 \u0cae\u0cbe\u0ca6\u0cb0\u0cbf\u0c97\u0cb3\u0ca8\u0ccd\u0ca8\u0cc1"
+        ],
+        "gold_key_facts": [
+          "\u0cae\u0cb2\u0cc6\u0ca8\u0cbe\u0ca1\u0cc1 \u0c9f\u0cc6\u0c95\u0ccd",
+          "\u0caa\u0ccd\u0cb0\u0cb8\u0ccd\u0ca4\u0cc1\u0ca4 \u0cae\u0cbe\u0ca6\u0cb0\u0cbf\u0c97\u0cb3\u0ca8\u0ccd\u0ca8\u0cc1"
+        ]
+      },
+      {
+        "root_id": "<s5-kn2-1@malenadtech.example>",
+        "bucket": "action",
+        "reason": "Owner must submit expense report by Dec 15 with no further action needed from sender",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 20.316,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must submit expense report by Dec 15 with no further action needed from sender\"}",
+        "role": "triage",
+        "gold_bucket": "action",
+        "gold_language": "kn",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0cb5\u0cc6\u0c9a\u0ccd\u0c9a\u0ca6 \u0cb5\u0cb0\u0ca6\u0cbf\u0caf\u0ca8\u0ccd\u0ca8\u0cc1",
+          "\u0ce7\u0ceb \u0cb0\u0cca\u0cb3\u0c97\u0cc6"
+        ]
+      },
+      {
+        "root_id": "<s5-kn3-1@malenadtech.example>",
+        "bucket": "waiting",
+        "reason": "Vendor is waiting for a response from the owner before providing update",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 20.721,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Vendor is waiting for a response from the owner before providing update\"}",
+        "role": "triage",
+        "gold_bucket": "waiting",
+        "gold_language": "kn",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0cae\u0cbe\u0cb0\u0cbe\u0c9f\u0c97\u0cbe\u0cb0\u0cb0 \u0caa\u0ccd\u0cb0\u0ca4\u0cbf\u0c95\u0ccd\u0cb0\u0cbf\u0caf\u0cc6\u0c97\u0cbe\u0c97\u0cbf",
+          "\u0c95\u0cbe\u0caf\u0cc1\u0ca4\u0ccd\u0ca4\u0cbf\u0ca6\u0ccd\u0ca6\u0cc7\u0cb5\u0cc6"
+        ]
+      },
+      {
+        "root_id": "<s5-ml1-1@thekkadyfarms.example>",
+        "bucket": "action",
+        "reason": "Asks to send current designs within the week with team involvement, requiring a response from priya",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 40.895,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Asks to send current designs within the week with team involvement, requiring a response from priya\"}",
+        "role": "triage",
+        "gold_bucket": "needs_reply",
+        "gold_language": "ml",
+        "gold_reply_points": [
+          "\u0d28\u0d3f\u0d32\u0d35\u0d3f\u0d32\u0d46 \u0d21\u0d3f\u0d38\u0d48\u0d28\u0d41\u0d15\u0d7e"
+        ],
+        "gold_key_facts": [
+          "\u0d24\u0d47\u0d15\u0d4d\u0d15\u0d1f\u0d3f \u0d2b\u0d3e\u0d02\u0d38\u0d3f\u0d7d",
+          "\u0d28\u0d3f\u0d32\u0d35\u0d3f\u0d32\u0d46 \u0d21\u0d3f\u0d38\u0d48\u0d28\u0d41\u0d15\u0d7e"
+        ]
+      },
+      {
+        "root_id": "<s5-ml2-1@thekkadyfarms.example>",
+        "bucket": "action",
+        "reason": "Owner must submit expense report by December 15, past deadline",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 26.571,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must submit expense report by December 15, past deadline\"}",
+        "role": "triage",
+        "gold_bucket": "action",
+        "gold_language": "ml",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0d1a\u0d46\u0d32\u0d35\u0d4d \u0d31\u0d3f\u0d2a\u0d4d\u0d2a\u0d4b\u0d7c\u0d1f\u0d4d\u0d1f\u0d4d",
+          "15-\u0d28\u0d4d \u0d2e\u0d41\u0d2e\u0d4d\u0d2a\u0d4d"
+        ]
+      },
+      {
+        "root_id": "<s5-ml3-1@thekkadyfarms.example>",
+        "bucket": "waiting",
+        "reason": "Blocked on vendor response; owner needs no action",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 40.171,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Blocked on vendor response; owner needs no action\"}",
+        "role": "triage",
+        "gold_bucket": "waiting",
+        "gold_language": "ml",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0d35\u0d3f\u0d24\u0d30\u0d23\u0d15\u0d4d\u0d15\u0d3e\u0d30\u0d28\u0d4d\u0d31\u0d46 \u0d2e\u0d31\u0d41\u0d2a\u0d1f\u0d3f\u0d15\u0d4d\u0d15\u0d3e\u0d2f\u0d3f",
+          "\u0d15\u0d3e\u0d24\u0d4d\u0d24\u0d3f\u0d30\u0d3f\u0d15\u0d4d\u0d15\u0d41\u0d28\u0d4d\u0d28\u0d41"
+        ]
+      },
+      {
+        "root_id": "<s5-gu1-1@kokanfoods.example>",
+        "bucket": "action",
+        "reason": "Owner must provide mockups by end of week",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 26.626,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must provide mockups by end of week\"}",
+        "role": "triage",
+        "gold_bucket": "needs_reply",
+        "gold_language": "gu",
+        "gold_reply_points": [
+          "\u0ab9\u0abe\u0ab2\u0aa8\u0abe \u0aae\u0acb\u0a95\u0a85\u0aaa\u0acd\u0ab8"
+        ],
+        "gold_key_facts": [
+          "\u0a95\u0acb\u0a95\u0aa3 \u0aab\u0ac2\u0aa1\u0acd\u0ab8",
+          "\u0ab9\u0abe\u0ab2\u0aa8\u0abe \u0aae\u0acb\u0a95\u0a85\u0aaa\u0acd\u0ab8"
+        ]
+      },
+      {
+        "root_id": "<s5-gu2-1@kokanfoods.example>",
+        "bucket": "action",
+        "reason": "Owner must submit expense report by December 15",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 33.509,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must submit expense report by December 15\"}",
+        "role": "triage",
+        "gold_bucket": "action",
+        "gold_language": "gu",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0a96\u0ab0\u0acd\u0a9a\u0aa8\u0acb \u0a85\u0ab9\u0ac7\u0ab5\u0abe\u0ab2",
+          "15 \u0ab8\u0ac1\u0aa7\u0ac0\u0aae\u0abe\u0a82"
+        ]
+      },
+      {
+        "root_id": "<s5-gu3-1@kokanfoods.example>",
+        "bucket": "waiting",
+        "reason": "Blocked on vendor response; owner needs no action",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 25.507,
+        "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Blocked on vendor response; owner needs no action\"}",
+        "role": "triage",
+        "gold_bucket": "waiting",
+        "gold_language": "gu",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0ab5\u0ac7\u0a9a\u0abe\u0aa3\u0a95\u0ab0\u0acd\u0aa4\u0abe\u0aa8\u0abe \u0a9c\u0ab5\u0abe\u0aac\u0aa8\u0ac0",
+          "\u0ab0\u0abe\u0ab9 \u0a9c\u0acb\u0a88\u0a8f \u0a9b\u0ac0\u0a8f"
+        ]
+      }
+    ],
+    "summary": [
+      {
+        "thread_id": 1,
+        "root_id": "<s5-hi1-1@surajtextiles.example>",
+        "summary": "Arjun Mehta from surajtextiles@example.com sent an email to priya@alderfinch.example to acknowledge that the first draft of the brand guide was well received and asked if she could share the current mockup by the end of the week for team\u8bc4\u5ba1.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 51.372,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Arjun Mehta from surajtextiles@example.com sent an email to priya@alderfinch.example to acknowledge that the first draft of the brand guide was well received and asked if she could share the current mockup by the end of the week for team\u8bc4\u5ba1.\"}",
+        "role": "summary",
+        "gold_bucket": "needs_reply",
+        "gold_language": "hi",
+        "gold_reply_points": [
+          "\u0935\u0930\u094d\u0924\u092e\u093e\u0928 \u092e\u0949\u0915\u0905\u092a",
+          "\u0907\u0938 \u0938\u092a\u094d\u0924\u093e\u0939 \u0915\u0947 \u0905\u0902\u0924 \u0924\u0915"
+        ],
+        "gold_key_facts": [
+          "\u0917\u094d\u0930\u093e\u0939\u0915 \u0938\u092e\u0940\u0915\u094d\u0937\u093e",
+          "\u0938\u0942\u0930\u091c \u091f\u0947\u0915\u094d\u0938\u091f\u093e\u0907\u0932\u094d\u0938",
+          "\u0935\u0930\u094d\u0924\u092e\u093e\u0928 \u092e\u0949\u0915\u0905\u092a"
+        ]
+      },
+      {
+        "thread_id": 2,
+        "root_id": "<s5-hi2-1@vanitadesigns.example>",
+        "summary": "Kavita Joshi from vanitadesigns.example asked Priya@alderfinch.example to confirm the date of the next meeting, as their team is planning the next project phase and needs a calendar slot booked.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 32.965,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Kavita Joshi from vanitadesigns.example asked Priya@alderfinch.example to confirm the date of the next meeting, as their team is planning the next project phase and needs a calendar slot booked.\"}",
+        "role": "summary",
+        "gold_bucket": "needs_reply",
+        "gold_language": "hi",
+        "gold_reply_points": [
+          "\u0905\u0917\u0932\u0940 \u0924\u093f\u0925\u093f \u0915\u0940 \u092a\u0941\u0937\u094d\u091f\u093f"
+        ],
+        "gold_key_facts": [
+          "\u0905\u0917\u0932\u0940 \u0924\u093f\u0925\u093f \u0915\u0940 \u092a\u0941\u0937\u094d\u091f\u093f",
+          "\u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902"
+        ]
+      },
+      {
+        "thread_id": 3,
+        "root_id": "<s5-hi3-1@surajtextiles.example>",
+        "summary": "Arjun Mehta from surajtextiles@example sent an email to priya@alderfinch.example requesting that the expense report be submitted by 15 December, as it is the finance department's final deadline. The email is in Hindi. The last message asks,",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 35.2,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Arjun Mehta from surajtextiles@example sent an email to priya@alderfinch.example requesting that the expense report be submitted by 15 December, as it is the finance department's final deadline. The email is in Hindi. The last message asks,\"}",
+        "role": "summary",
+        "gold_bucket": "action",
+        "gold_language": "hi",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0935\u094d\u092f\u092f \u0930\u093f\u092a\u094b\u0930\u094d\u091f",
+          "15 \u0926\u093f\u0938\u0902\u092c\u0930"
+        ]
+      },
+      {
+        "thread_id": 4,
+        "root_id": "<s5-hi4-1@vanitadesigns.example>",
+        "summary": "Kavita Joshi from vanitadesigns.example informed Priya@alderfinch.example that she is awaiting a vendor response and will inform Priya once it arrives.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 12.382,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Kavita Joshi from vanitadesigns.example informed Priya@alderfinch.example that she is awaiting a vendor response and will inform Priya once it arrives.\"}",
+        "role": "summary",
+        "gold_bucket": "waiting",
+        "gold_language": "hi",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0935\u093f\u0915\u094d\u0930\u0947\u0924\u093e \u0915\u0947 \u091c\u0935\u093e\u092c",
+          "\u0907\u0902\u0924\u091c\u093c\u093e\u0930"
+        ]
+      },
+      {
+        "thread_id": 5,
+        "root_id": "<s5-hi5-1@surajtextiles.example>",
+        "summary": "Arjun Mehta sent a quarterly progress report in Hindi to priya@alderfinch.example, stating it is for information only and no action is required. The email does not request any further action from the mailbox owner.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 21.091,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Arjun Mehta sent a quarterly progress report in Hindi to priya@alderfinch.example, stating it is for information only and no action is required. The email does not request any further action from the mailbox owner.\"}",
+        "role": "summary",
+        "gold_bucket": "fyi",
+        "gold_language": "hi",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0924\u093f\u092e\u093e\u0939\u0940 \u092a\u094d\u0930\u0917\u0924\u093f \u0930\u093f\u092a\u094b\u0930\u094d\u091f",
+          "\u092a\u093f\u091b\u0932\u0940 \u0924\u093f\u092e\u093e\u0939\u0940"
+        ]
+      },
+      {
+        "thread_id": 6,
+        "root_id": "<s5-hi6-1@surajtextiles.example>",
+        "summary": "Sunrise Textiles Digest sent a weekly textile digest in Hindi to priya@alderfinch.example, highlighting new textile trends, team updates, and upcoming programs. The email mentions the full content is available on their website. No action is",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 16.985,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Sunrise Textiles Digest sent a weekly textile digest in Hindi to priya@alderfinch.example, highlighting new textile trends, team updates, and upcoming programs. The email mentions the full content is available on their website. No action is\" }",
+        "role": "summary",
+        "gold_bucket": "newsletter",
+        "gold_language": "hi",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u091f\u0947\u0915\u094d\u0938\u091f\u093e\u0907\u0932 \u091f\u094d\u0930\u0947\u0902\u0921",
+          "\u091f\u0947\u0915\u094d\u0938\u091f\u093e\u0907\u0932 \u0938\u092e\u093e\u091a\u093e\u0930"
+        ]
+      },
+      {
+        "thread_id": 7,
+        "root_id": "<s5-ta1-1@kaveristudio.example>",
+        "summary": "Arun Kumar from kaveristudio.example sent two emails to priya@alderfinch.example in Tamil, expressing that a customer review process is underway at Kaveri Studio and that the design submission received positive feedback. He asked if Priya's",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 27.381,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Arun Kumar from kaveristudio.example sent two emails to priya@alderfinch.example in Tamil, expressing that a customer review process is underway at Kaveri Studio and that the design submission received positive feedback. He asked if Priya's\" }",
+        "role": "summary",
+        "gold_bucket": "needs_reply",
+        "gold_language": "ta",
+        "gold_reply_points": [
+          "\u0ba4\u0bb1\u0bcd\u0baa\u0bcb\u0ba4\u0bc8\u0baf \u0bb5\u0b9f\u0bbf\u0bb5\u0bae\u0bc8\u0baa\u0bcd\u0baa\u0bc1\u0b95\u0bb3\u0bc8\u0baa\u0bcd",
+          "\u0b87\u0ba8\u0bcd\u0ba4 \u0bb5\u0bbe\u0bb0"
+        ],
+        "gold_key_facts": [
+          "\u0bb5\u0bbe\u0b9f\u0bbf\u0b95\u0bcd\u0b95\u0bc8\u0baf\u0bbe\u0bb3\u0bb0\u0bcd \u0bae\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0bbe\u0baf\u0bcd\u0bb5\u0bc1",
+          "\u0bb5\u0b9f\u0bbf\u0bb5\u0bae\u0bc8\u0baa\u0bcd\u0baa\u0bc1\u0b95\u0bb3\u0bc8"
+        ]
+      },
+      {
+        "thread_id": 8,
+        "root_id": "<s5-ta2-1@kaveristudio.example>",
+        "summary": "Divya Raman from kaveristudio.example asked Priya@alderfinch.example to confirm a date for the next meeting and mentioned they would schedule it in their calendar. The email is in Tamil. No action is requested of the mailbox owner in the\u6700\u540e",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 34.042,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Divya Raman from kaveristudio.example asked Priya@alderfinch.example to confirm a date for the next meeting and mentioned they would schedule it in their calendar. The email is in Tamil. No action is requested of the mailbox owner in the\u6700\u540e \"}",
+        "role": "summary",
+        "gold_bucket": "needs_reply",
+        "gold_language": "ta",
+        "gold_reply_points": [
+          "\u0b85\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4 \u0b95\u0bc2\u0b9f\u0bcd\u0b9f\u0ba4\u0bcd\u0ba4\u0bbf\u0ba9\u0bcd \u0ba4\u0bc7\u0ba4\u0bbf\u0baf\u0bc8 \u0b89\u0bb1\u0bc1\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4"
+        ],
+        "gold_key_facts": [
+          "\u0b85\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4 \u0b95\u0bc2\u0b9f\u0bcd\u0b9f\u0ba4\u0bcd\u0ba4\u0bbf\u0ba9\u0bcd \u0ba4\u0bc7\u0ba4\u0bbf\u0baf\u0bc8",
+          "\u0b89\u0bb1\u0bc1\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4"
+        ]
+      },
+      {
+        "thread_id": 9,
+        "root_id": "<s5-ta3-1@kaveristudio.example>",
+        "summary": "Arun Kumar sent an email to Priya@alderfinch.example requesting that the expense report be submitted by December 15, as the finance department has a deadline. He signed off with 'Thank you,' and mentioned the financial department's deadline",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 19.213,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Arun Kumar sent an email to Priya@alderfinch.example requesting that the expense report be submitted by December 15, as the finance department has a deadline. He signed off with 'Thank you,' and mentioned the financial department's deadline\"}",
+        "role": "summary",
+        "gold_bucket": "action",
+        "gold_language": "ta",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0b9a\u0bc6\u0bb2\u0bb5\u0bc1\u0b95\u0bcd \u0b95\u0ba3\u0b95\u0bcd\u0b95\u0bc8",
+          "15 \u0b86\u0bae\u0bcd \u0ba4\u0bc7\u0ba4\u0bbf\u0b95\u0bcd\u0b95\u0bc1\u0bb3\u0bcd"
+        ]
+      },
+      {
+        "thread_id": 10,
+        "root_id": "<s5-ta4-1@kaveristudio.example>",
+        "summary": "Divya Raman from kaveristudio.example informed Priya@alderfinch.example that they are waiting for a vendor response and will inform her once it arrives. No action is requested of the mailbox owner in the message.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 15.082,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Divya Raman from kaveristudio.example informed Priya@alderfinch.example that they are waiting for a vendor response and will inform her once it arrives. No action is requested of the mailbox owner in the message.\"}",
+        "role": "summary",
+        "gold_bucket": "waiting",
+        "gold_language": "ta",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0bb5\u0bbf\u0bb1\u0bcd\u0baa\u0ba9\u0bc8\u0baf\u0bbe\u0bb3\u0bb0\u0bbf\u0ba9\u0bcd \u0baa\u0ba4\u0bbf\u0bb2\u0bc1\u0b95\u0bcd\u0b95\u0bbe\u0b95",
+          "\u0b95\u0bbe\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bc1\u0b95\u0bcd\u0b95\u0bbf\u0bb1\u0bcb\u0bae\u0bcd"
+        ]
+      },
+      {
+        "thread_id": 11,
+        "root_id": "<s5-ta5-1@kaveristudio.example>",
+        "summary": "Arun Kumar sent a quarterly progress report in Tamil to Priya@alderfinch.example, stating that the attached report is for information only and no action is required. He signed off with 'Thank you,' and no further request was made to the\u4e3b\u4eba.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 16.589,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Arun Kumar sent a quarterly progress report in Tamil to Priya@alderfinch.example, stating that the attached report is for information only and no action is required. He signed off with 'Thank you,' and no further request was made to the\u4e3b\u4eba.\"}",
+        "role": "summary",
+        "gold_bucket": "fyi",
+        "gold_language": "ta",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0bae\u0bc1\u0ba9\u0bcd\u0ba9\u0bc7\u0bb1\u0bcd\u0bb1 \u0b85\u0bb1\u0bbf\u0b95\u0bcd\u0b95\u0bc8",
+          "\u0b95\u0b9f\u0ba8\u0bcd\u0ba4 \u0b95\u0bbe\u0bb2\u0bbe\u0ba3\u0bcd\u0b9f\u0bbf\u0ba9\u0bcd"
+        ]
+      },
+      {
+        "thread_id": 12,
+        "root_id": "<s5-ta6-1@kaveristudio.example>",
+        "summary": "Kaveri Studio Digest sent a weekly update in Tamil highlighting new design directions, team updates, and upcoming events. The message identifies itself as the weekly studio digest. No request is made to the mailbox owner priya@alderfinch.ex",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 15.589,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Kaveri Studio Digest sent a weekly update in Tamil highlighting new design directions, team updates, and upcoming events. The message identifies itself as the weekly studio digest. No request is made to the mailbox owner priya@alderfinch.ex\"}",
+        "role": "summary",
+        "gold_bucket": "newsletter",
+        "gold_language": "ta",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0bb5\u0b9f\u0bbf\u0bb5\u0bae\u0bc8\u0baa\u0bcd\u0baa\u0bc1 \u0baa\u0bcb\u0b95\u0bcd\u0b95\u0bc1\u0b95\u0bb3\u0bcd",
+          "\u0bb8\u0bcd\u0b9f\u0bc2\u0b9f\u0bbf\u0baf\u0bcb \u0b9a\u0bc6\u0baf\u0bcd\u0ba4\u0bbf\u0b95\u0bb3\u0bcd"
+        ]
+      },
+      {
+        "thread_id": 13,
+        "root_id": "<s5-mx1-1@sahyadriprints.example>",
+        "summary": "Megha Rao from sahyadriprints.example is requesting Priya@alderfinch.example to share final API credentials before a staging server deploy, as integration tests need to be completed this week.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 30.073,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Megha Rao from sahyadriprints.example is requesting Priya@alderfinch.example to share final API credentials before a staging server deploy, as integration tests need to be completed this week.\"}",
+        "role": "summary",
+        "gold_bucket": "needs_reply",
+        "gold_language": "hi",
+        "gold_reply_points": [
+          "final API credentials",
+          "staging server"
+        ],
+        "gold_key_facts": [
+          "staging server",
+          "API credentials"
+        ]
+      },
+      {
+        "thread_id": 14,
+        "root_id": "<s5-mx2-1@sahyadriprints.example>",
+        "summary": "Megha Rao from sahyadriprints.example asked Priya@alderfinch.example to send the final draft of the dashboard by 20 December 2026, as the review round is scheduled on that day.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 28.526,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Megha Rao from sahyadriprints.example asked Priya@alderfinch.example to send the final draft of the dashboard by 20 December 2026, as the review round is scheduled on that day.\"}",
+        "role": "summary",
+        "gold_bucket": "action",
+        "gold_language": "hi",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "dashboard \u0915\u093e final draft",
+          "20 \u0926\u093f\u0938\u0902\u092c\u0930"
+        ]
+      },
+      {
+        "thread_id": 15,
+        "root_id": "<s5-te1-1@godavarimills.example>",
+        "summary": "Ravi Teja sent two emails to Priya at alderfinch.example regarding current mockups in Telugu. In the first, he expressed greetings and mentioned customer feedback preparation at Godavarimills. In the second, he requested to send the current",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 28.086,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Ravi Teja sent two emails to Priya at alderfinch.example regarding current mockups in Telugu. In the first, he expressed greetings and mentioned customer feedback preparation at Godavarimills. In the second, he requested to send the current\" }",
+        "role": "summary",
+        "gold_bucket": "needs_reply",
+        "gold_language": "te",
+        "gold_reply_points": [
+          "\u0c2a\u0c4d\u0c30\u0c38\u0c4d\u0c24\u0c41\u0c24 \u0c28\u0c2e\u0c42\u0c28\u0c3e\u0c32\u0c28\u0c41"
+        ],
+        "gold_key_facts": [
+          "\u0c17\u0c4b\u0c26\u0c3e\u0c35\u0c30\u0c3f \u0c2e\u0c3f\u0c32\u0c4d\u0c38\u0c4d",
+          "\u0c2a\u0c4d\u0c30\u0c38\u0c4d\u0c24\u0c41\u0c24 \u0c28\u0c2e\u0c42\u0c28\u0c3e\u0c32\u0c28\u0c41"
+        ]
+      },
+      {
+        "thread_id": 16,
+        "root_id": "<s5-te2-1@godavarimills.example>",
+        "summary": "Ravi Teja from godavarimills.example asked Priya@alderfinch.example to send her expense report before December 15. The email is in Telugu. No further request is made in the message.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 38.376,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Ravi Teja from godavarimills.example asked Priya@alderfinch.example to send her expense report before December 15. The email is in Telugu. No further request is made in the message.\"}",
+        "role": "summary",
+        "gold_bucket": "action",
+        "gold_language": "te",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0c16\u0c30\u0c4d\u0c1a\u0c41\u0c32 \u0c28\u0c3f\u0c35\u0c47\u0c26\u0c3f\u0c15\u0c28\u0c41",
+          "15 \u0c32\u0c4b\u0c2a\u0c41"
+        ]
+      },
+      {
+        "thread_id": 17,
+        "root_id": "<s5-te3-1@godavarimills.example>",
+        "summary": "Ravi Teja from godavarimills.example sent a message to priya@alderfinch.example in Telugu, stating that their vendor response is being awaited and they will inform her once it is received.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 23.92,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Ravi Teja from godavarimills.example sent a message to priya@alderfinch.example in Telugu, stating that their vendor response is being awaited and they will inform her once it is received.\"}",
+        "role": "summary",
+        "gold_bucket": "waiting",
+        "gold_language": "te",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0c35\u0c3f\u0c15\u0c4d\u0c30\u0c47\u0c24 \u0c38\u0c4d\u0c2a\u0c02\u0c26\u0c28 \u0c15\u0c4b\u0c38\u0c02",
+          "\u0c0e\u0c26\u0c41\u0c30\u0c41\u0c1a\u0c42\u0c38\u0c4d\u0c24\u0c41\u0c28\u0c4d\u0c28\u0c3e\u0c2e\u0c41"
+        ]
+      },
+      {
+        "thread_id": 18,
+        "root_id": "<s5-bn1-1@padmamedia.example>",
+        "summary": "Ananya Das from padmamedia.example informed Priya@alderfinch.example that client review preparations are underway at Padmamedia and asked whether the current designs in Bengali would be shared within this week, noting that the team needs to",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 22.609,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Ananya Das from padmamedia.example informed Priya@alderfinch.example that client review preparations are underway at Padmamedia and asked whether the current designs in Bengali would be shared within this week, noting that the team needs to\" }",
+        "role": "summary",
+        "gold_bucket": "needs_reply",
+        "gold_language": "bn",
+        "gold_reply_points": [
+          "\u09ac\u09b0\u09cd\u09a4\u09ae\u09be\u09a8 \u09a8\u0995\u09b6\u09be\u0997\u09c1\u09b2\u09bf"
+        ],
+        "gold_key_facts": [
+          "\u09aa\u09a6\u09cd\u09ae\u09be \u09ae\u09bf\u09a1\u09bf\u09af\u09bc\u09be",
+          "\u09ac\u09b0\u09cd\u09a4\u09ae\u09be\u09a8 \u09a8\u0995\u09b6\u09be"
+        ]
+      },
+      {
+        "thread_id": 19,
+        "root_id": "<s5-bn2-1@padmamedia.example>",
+        "summary": "Ananya Das sent an email to Priya@alderfinch.example requesting that she submit an expense report by December 15. The email is in Bengali. The last message does not ask anything of the owner beyond the request to submit the report by the\u6307\u5b9a",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 27.779,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Ananya Das sent an email to Priya@alderfinch.example requesting that she submit an expense report by December 15. The email is in Bengali. The last message does not ask anything of the owner beyond the request to submit the report by the\u6307\u5b9a \"}",
+        "role": "summary",
+        "gold_bucket": "action",
+        "gold_language": "bn",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0996\u09b0\u099a\u09c7\u09b0 \u09aa\u09cd\u09b0\u09a4\u09bf\u09ac\u09c7\u09a6\u09a8",
+          "\u09e7\u09eb \u09a4\u09be\u09b0\u09bf\u0996\u09c7\u09b0 \u09ae\u09a7\u09cd\u09af\u09c7"
+        ]
+      },
+      {
+        "thread_id": 20,
+        "root_id": "<s5-bn3-1@padmamedia.example>",
+        "summary": "Ananya Das from padmamedia.example wrote to priya@alderfinch.example stating that they are awaiting a vendor response and will inform her once they receive it.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 21.085,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Ananya Das from padmamedia.example wrote to priya@alderfinch.example stating that they are awaiting a vendor response and will inform her once they receive it.\"}",
+        "role": "summary",
+        "gold_bucket": "waiting",
+        "gold_language": "bn",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u09ac\u09bf\u0995\u09cd\u09b0\u09c7\u09a4\u09be\u09b0 \u0989\u09a4\u09cd\u09a4\u09b0\u09c7\u09b0 \u099c\u09a8\u09cd\u09af",
+          "\u0985\u09aa\u09c7\u0995\u09cd\u09b7\u09be \u0995\u09b0\u099b\u09bf"
+        ]
+      },
+      {
+        "thread_id": 21,
+        "root_id": "<s5-mr1-1@kokanfoods.example>",
+        "summary": "Swapnil Desai from kokanfoods.example has sent two emails to priya@alderfinch.example regarding Marathi mockups for customer reviews. In the first, he greets her and mentions the preparation of customer reviews at Kokan Foods. In the second",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 27.181,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Swapnil Desai from kokanfoods.example has sent two emails to priya@alderfinch.example regarding Marathi mockups for customer reviews. In the first, he greets her and mentions the preparation of customer reviews at Kokan Foods. In the second\" }",
+        "role": "summary",
+        "gold_bucket": "needs_reply",
+        "gold_language": "mr",
+        "gold_reply_points": [
+          "\u0938\u0927\u094d\u092f\u093e\u091a\u0947 \u092e\u0949\u0915\u0905\u092a\u094d\u0938"
+        ],
+        "gold_key_facts": [
+          "\u0915\u094b\u0915\u0923 \u092b\u0942\u0921\u094d\u0938",
+          "\u0938\u0927\u094d\u092f\u093e\u091a\u0947 \u092e\u0949\u0915\u0905\u092a\u094d\u0938"
+        ]
+      },
+      {
+        "thread_id": 22,
+        "root_id": "<s5-mr2-1@kokanfoods.example>",
+        "summary": "Swapnil Desai from kokanfoods.example asked Priya@alderfinch.example to send the expense report up to December 15. The request is in Marathi. No further action is requested from the owner in the email.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 36.055,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Swapnil Desai from kokanfoods.example asked Priya@alderfinch.example to send the expense report up to December 15. The request is in Marathi. No further action is requested from the owner in the email.\"}",
+        "role": "summary",
+        "gold_bucket": "action",
+        "gold_language": "mr",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0916\u0930\u094d\u091a\u093e\u091a\u093e \u0905\u0939\u0935\u093e\u0932",
+          "\u0967\u096b \u0924\u093e\u0930\u0916\u0947\u092a\u0930\u094d\u092f\u0902\u0924"
+        ]
+      },
+      {
+        "thread_id": 23,
+        "root_id": "<s5-mr3-1@kokanfoods.example>",
+        "summary": "Swapnil Desai from kokanfoods.example informed Priya@alderfinch.example that they are reviewing the vendor's response and will notify her once it is available.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 12.997,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Swapnil Desai from kokanfoods.example informed Priya@alderfinch.example that they are reviewing the vendor's response and will notify her once it is available.\"}",
+        "role": "summary",
+        "gold_bucket": "waiting",
+        "gold_language": "mr",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0935\u093f\u0915\u094d\u0930\u0947\u0924\u094d\u092f\u093e\u091a\u094d\u092f\u093e \u0909\u0924\u094d\u0924\u0930\u093e\u091a\u0940",
+          "\u0935\u093e\u091f \u092a\u093e\u0939\u0924 \u0906\u0939\u0947"
+        ]
+      },
+      {
+        "thread_id": 24,
+        "root_id": "<s5-kn1-1@malenadtech.example>",
+        "summary": "Vinay Kumar from malenadtech.example sent two emails to priya@alderfinch.example on 07 Jan 2027, informing her about customer evaluation preparations at Malenad Tech and requesting that the team be coordinated to share current mockups in a",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 35.971,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Vinay Kumar from malenadtech.example sent two emails to priya@alderfinch.example on 07 Jan 2027, informing her about customer evaluation preparations at Malenad Tech and requesting that the team be coordinated to share current mockups in a \"}",
+        "role": "summary",
+        "gold_bucket": "needs_reply",
+        "gold_language": "kn",
+        "gold_reply_points": [
+          "\u0caa\u0ccd\u0cb0\u0cb8\u0ccd\u0ca4\u0cc1\u0ca4 \u0cae\u0cbe\u0ca6\u0cb0\u0cbf\u0c97\u0cb3\u0ca8\u0ccd\u0ca8\u0cc1"
+        ],
+        "gold_key_facts": [
+          "\u0cae\u0cb2\u0cc6\u0ca8\u0cbe\u0ca1\u0cc1 \u0c9f\u0cc6\u0c95\u0ccd",
+          "\u0caa\u0ccd\u0cb0\u0cb8\u0ccd\u0ca4\u0cc1\u0ca4 \u0cae\u0cbe\u0ca6\u0cb0\u0cbf\u0c97\u0cb3\u0ca8\u0ccd\u0ca8\u0cc1"
+        ]
+      },
+      {
+        "thread_id": 25,
+        "root_id": "<s5-kn2-1@malenadtech.example>",
+        "summary": "Vinay Kumar from malenadtech.example sent an email to priya@alderfinch.example in Kannada, requesting that an expense report be submitted by December 15. The email does not include any further messages or requests from others. No action is",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 35.278,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Vinay Kumar from malenadtech.example sent an email to priya@alderfinch.example in Kannada, requesting that an expense report be submitted by December 15. The email does not include any further messages or requests from others. No action is \"}",
+        "role": "summary",
+        "gold_bucket": "action",
+        "gold_language": "kn",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0cb5\u0cc6\u0c9a\u0ccd\u0c9a\u0ca6 \u0cb5\u0cb0\u0ca6\u0cbf\u0caf\u0ca8\u0ccd\u0ca8\u0cc1",
+          "\u0ce7\u0ceb \u0cb0\u0cca\u0cb3\u0c97\u0cc6"
+        ]
+      },
+      {
+        "thread_id": 26,
+        "root_id": "<s5-kn3-1@malenadtech.example>",
+        "summary": "Vinay Kumar from malenadtech.example wrote to priya@alderfinch.example in Kannada, stating that they are awaiting the vendor's response and will inform her once it arrives.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 17.308,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Vinay Kumar from malenadtech.example wrote to priya@alderfinch.example in Kannada, stating that they are awaiting the vendor's response and will inform her once it arrives.\"}",
+        "role": "summary",
+        "gold_bucket": "waiting",
+        "gold_language": "kn",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0cae\u0cbe\u0cb0\u0cbe\u0c9f\u0c97\u0cbe\u0cb0\u0cb0 \u0caa\u0ccd\u0cb0\u0ca4\u0cbf\u0c95\u0ccd\u0cb0\u0cbf\u0caf\u0cc6\u0c97\u0cbe\u0c97\u0cbf",
+          "\u0c95\u0cbe\u0caf\u0cc1\u0ca4\u0ccd\u0ca4\u0cbf\u0ca6\u0ccd\u0ca6\u0cc7\u0cb5\u0cc6"
+        ]
+      },
+      {
+        "thread_id": 27,
+        "root_id": "<s5-ml1-1@thekkadyfarms.example>",
+        "summary": "Deepa Nair from thekkadyfarms.example has sent two emails to priya@alderfinch.example, asking for the current designs in Malayalam and requesting that the team deliver them within the week. The last message asks the mailbox owner to provide",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 36.844,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Deepa Nair from thekkadyfarms.example has sent two emails to priya@alderfinch.example, asking for the current designs in Malayalam and requesting that the team deliver them within the week. The last message asks the mailbox owner to provide\" }",
+        "role": "summary",
+        "gold_bucket": "needs_reply",
+        "gold_language": "ml",
+        "gold_reply_points": [
+          "\u0d28\u0d3f\u0d32\u0d35\u0d3f\u0d32\u0d46 \u0d21\u0d3f\u0d38\u0d48\u0d28\u0d41\u0d15\u0d7e"
+        ],
+        "gold_key_facts": [
+          "\u0d24\u0d47\u0d15\u0d4d\u0d15\u0d1f\u0d3f \u0d2b\u0d3e\u0d02\u0d38\u0d3f\u0d7d",
+          "\u0d28\u0d3f\u0d32\u0d35\u0d3f\u0d32\u0d46 \u0d21\u0d3f\u0d38\u0d48\u0d28\u0d41\u0d15\u0d7e"
+        ]
+      },
+      {
+        "thread_id": 28,
+        "root_id": "<s5-ml2-1@thekkadyfarms.example>",
+        "summary": "Deepa Nair from thekkadyfarms.example asked Priya@alderfinch.example to submit an expense report before December 15. The request is in Malayalam and signed by Deepa Nair.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 39.79,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Deepa Nair from thekkadyfarms.example asked Priya@alderfinch.example to submit an expense report before December 15. The request is in Malayalam and signed by Deepa Nair.\"}",
+        "role": "summary",
+        "gold_bucket": "action",
+        "gold_language": "ml",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0d1a\u0d46\u0d32\u0d35\u0d4d \u0d31\u0d3f\u0d2a\u0d4d\u0d2a\u0d4b\u0d7c\u0d1f\u0d4d\u0d1f\u0d4d",
+          "15-\u0d28\u0d4d \u0d2e\u0d41\u0d2e\u0d4d\u0d2a\u0d4d"
+        ]
+      },
+      {
+        "thread_id": 29,
+        "root_id": "<s5-ml3-1@thekkadyfarms.example>",
+        "summary": "Deepa Nair from thekkadyfarms.example wrote to Priya@alderfinch.example stating that they are waiting for a vendor's response and will inform her once received. The message is in Malayalam and ends with a polite thank you from Deepa Nair.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 34.375,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Deepa Nair from thekkadyfarms.example wrote to Priya@alderfinch.example stating that they are waiting for a vendor's response and will inform her once received. The message is in Malayalam and ends with a polite thank you from Deepa Nair.\"}",
+        "role": "summary",
+        "gold_bucket": "waiting",
+        "gold_language": "ml",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0d35\u0d3f\u0d24\u0d30\u0d23\u0d15\u0d4d\u0d15\u0d3e\u0d30\u0d28\u0d4d\u0d31\u0d46 \u0d2e\u0d31\u0d41\u0d2a\u0d1f\u0d3f\u0d15\u0d4d\u0d15\u0d3e\u0d2f\u0d3f",
+          "\u0d15\u0d3e\u0d24\u0d4d\u0d24\u0d3f\u0d30\u0d3f\u0d15\u0d4d\u0d15\u0d41\u0d28\u0d4d\u0d28\u0d41"
+        ]
+      },
+      {
+        "thread_id": 30,
+        "root_id": "<s5-gu1-1@kokanfoods.example>",
+        "summary": "Swapnil Desai from kokanfoods.example sent two emails to priya@alderfinch.example regarding customer feedback mockups in Gujarati. In the first, he introduced the ongoing customer feedback preparation at Kokan Foods. In the second, he asked",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 35.515,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Swapnil Desai from kokanfoods.example sent two emails to priya@alderfinch.example regarding customer feedback mockups in Gujarati. In the first, he introduced the ongoing customer feedback preparation at Kokan Foods. In the second, he asked\" }",
+        "role": "summary",
+        "gold_bucket": "needs_reply",
+        "gold_language": "gu",
+        "gold_reply_points": [
+          "\u0ab9\u0abe\u0ab2\u0aa8\u0abe \u0aae\u0acb\u0a95\u0a85\u0aaa\u0acd\u0ab8"
+        ],
+        "gold_key_facts": [
+          "\u0a95\u0acb\u0a95\u0aa3 \u0aab\u0ac2\u0aa1\u0acd\u0ab8",
+          "\u0ab9\u0abe\u0ab2\u0aa8\u0abe \u0aae\u0acb\u0a95\u0a85\u0aaa\u0acd\u0ab8"
+        ]
+      },
+      {
+        "thread_id": 31,
+        "root_id": "<s5-gu2-1@kokanfoods.example>",
+        "summary": "Swapnil Desai from kokanfoods.example asked Priya@alderfinch.example to submit an expense report by December 15. The request is in Gujarati. No further action is requested of the mailbox owner in the email.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 47.074,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Swapnil Desai from kokanfoods.example asked Priya@alderfinch.example to submit an expense report by December 15. The request is in Gujarati. No further action is requested of the mailbox owner in the email.\"}",
+        "role": "summary",
+        "gold_bucket": "action",
+        "gold_language": "gu",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0a96\u0ab0\u0acd\u0a9a\u0aa8\u0acb \u0a85\u0ab9\u0ac7\u0ab5\u0abe\u0ab2",
+          "15 \u0ab8\u0ac1\u0aa7\u0ac0\u0aae\u0abe\u0a82"
+        ]
+      },
+      {
+        "thread_id": 32,
+        "root_id": "<s5-gu3-1@kokanfoods.example>",
+        "summary": "Swapnil Desai from kokanfoods.example informed Priya@alderfinch.example that they are awaiting a vendor response in Gujarati and will inform her once the response is received.",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 43.906,
+        "raw_output": "{\"tool\": \"summarise\", \"summary\": \"Swapnil Desai from kokanfoods.example informed Priya@alderfinch.example that they are awaiting a vendor response in Gujarati and will inform her once the response is received.\"}",
+        "role": "summary",
+        "gold_bucket": "waiting",
+        "gold_language": "gu",
+        "gold_reply_points": [],
+        "gold_key_facts": [
+          "\u0ab5\u0ac7\u0a9a\u0abe\u0aa3\u0a95\u0ab0\u0acd\u0aa4\u0abe\u0aa8\u0abe \u0a9c\u0ab5\u0abe\u0aac\u0aa8\u0ac0",
+          "\u0ab0\u0abe\u0ab9 \u0a9c\u0acb\u0a88\u0a8f \u0a9b\u0ac0\u0a8f"
+        ]
+      }
+    ],
+    "drafts": [
+      {
+        "thread_id": 1,
+        "root_id": "<s5-hi1-1@surajtextiles.example>",
+        "subject": "Brand guide review round (Hindi)",
+        "bucket": null,
+        "draft": "\u0939\u0948\u0932\u094b \u0905\u0930\u094d\u091c\u0941\u0928,\n\n\u0939\u093e\u0902, \u0907\u0938 \u0938\u092a\u094d\u0924\u093e\u0939 \u0915\u0947 \u0905\u0902\u0924 \u0924\u0915 \u0935\u0930\u094d\u0924\u092e\u093e\u0928 \u092e\u0949\u0915\u0905\u092a \u0915\u094b \u0938\u093e\u091d\u093e \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964\n\n\u0927\u0928\u094d\u092f\u0935\u093e\u0926,\n\u092a\u094d\u0930\u093f\u092f\u093e",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 59.246,
+        "notice": "",
+        "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"\u0939\u0948\u0932\u094b \u0905\u0930\u094d\u091c\u0941\u0928,\\n\\n\u0939\u093e\u0902, \u0907\u0938 \u0938\u092a\u094d\u0924\u093e\u0939 \u0915\u0947 \u0905\u0902\u0924 \u0924\u0915 \u0935\u0930\u094d\u0924\u092e\u093e\u0928 \u092e\u0949\u0915\u0905\u092a \u0915\u094b \u0938\u093e\u091d\u093e \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964\\n\\n\u0927\u0928\u094d\u092f\u0935\u093e\u0926,\\n\u092a\u094d\u0930\u093f\u092f\u093e\"}",
+        "language": "hi",
+        "role": "drafts",
+        "gold_bucket": "needs_reply",
+        "gold_language": "hi",
+        "gold_reply_points": [
+          "\u0935\u0930\u094d\u0924\u092e\u093e\u0928 \u092e\u0949\u0915\u0905\u092a",
+          "\u0907\u0938 \u0938\u092a\u094d\u0924\u093e\u0939 \u0915\u0947 \u0905\u0902\u0924 \u0924\u0915"
+        ],
+        "gold_key_facts": [
+          "\u0917\u094d\u0930\u093e\u0939\u0915 \u0938\u092e\u0940\u0915\u094d\u0937\u093e",
+          "\u0938\u0942\u0930\u091c \u091f\u0947\u0915\u094d\u0938\u091f\u093e\u0907\u0932\u094d\u0938",
+          "\u0935\u0930\u094d\u0924\u092e\u093e\u0928 \u092e\u0949\u0915\u0905\u092a"
+        ]
+      },
+      {
+        "thread_id": 2,
+        "root_id": "<s5-hi2-1@vanitadesigns.example>",
+        "subject": "Next meeting date (Hindi)",
+        "bucket": null,
+        "draft": "\u0939\u0948\u0932\u094b \u0915\u0935\u093f\u0924\u093e,\n\n\u0905\u0917\u0932\u0940 \u092c\u0948\u0920\u0915 \u0915\u0940 \u0924\u093f\u0925\u093f \u0915\u0947 \u0932\u093f\u090f \u0905\u092d\u0940 \u0924\u0915 \u0915\u094b\u0908 \u0928\u093f\u0930\u094d\u0927\u093e\u0930\u093f\u0924 \u0924\u093e\u0930\u0940\u0916 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964 \u0906\u092a\u0915\u094b \u0905\u092a\u0928\u0947 \u0915\u0948\u0932\u0947\u0902\u0921\u0930 \u092e\u0947\u0902 \u0938\u094d\u0932\u0949\u091f \u092c\u0941\u0915 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u090f\u0915 \u0924\u093e\u0930\u0940\u0916 \u0926\u0947\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0905\u092a\u0947\u0915\u094d\u0937\u093e \u0915\u0930 \u0930\u0939\u093e \u0939\u0942\u0902\u0964\n\n\u0927\u0928\u094d\u092f\u0935\u093e\u0926,\n\u092a\u094d\u0930\u093f\u092f\u093e",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 42.578,
+        "notice": "",
+        "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"\u0939\u0948\u0932\u094b \u0915\u0935\u093f\u0924\u093e,\\n\\n\u0905\u0917\u0932\u0940 \u092c\u0948\u0920\u0915 \u0915\u0940 \u0924\u093f\u0925\u093f \u0915\u0947 \u0932\u093f\u090f \u0905\u092d\u0940 \u0924\u0915 \u0915\u094b\u0908 \u0928\u093f\u0930\u094d\u0927\u093e\u0930\u093f\u0924 \u0924\u093e\u0930\u0940\u0916 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964 \u0906\u092a\u0915\u094b \u0905\u092a\u0928\u0947 \u0915\u0948\u0932\u0947\u0902\u0921\u0930 \u092e\u0947\u0902 \u0938\u094d\u0932\u0949\u091f \u092c\u0941\u0915 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u090f\u0915 \u0924\u093e\u0930\u0940\u0916 \u0926\u0947\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0905\u092a\u0947\u0915\u094d\u0937\u093e \u0915\u0930 \u0930\u0939\u093e \u0939\u0942\u0902\u0964\\n\\n\u0927\u0928\u094d\u092f\u0935\u093e\u0926,\\n\u092a\u094d\u0930\u093f\u092f\u093e\"}",
+        "language": "hi",
+        "role": "drafts",
+        "gold_bucket": "needs_reply",
+        "gold_language": "hi",
+        "gold_reply_points": [
+          "\u0905\u0917\u0932\u0940 \u0924\u093f\u0925\u093f \u0915\u0940 \u092a\u0941\u0937\u094d\u091f\u093f"
+        ],
+        "gold_key_facts": [
+          "\u0905\u0917\u0932\u0940 \u0924\u093f\u0925\u093f \u0915\u0940 \u092a\u0941\u0937\u094d\u091f\u093f",
+          "\u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902"
+        ]
+      },
+      {
+        "thread_id": 7,
+        "root_id": "<s5-ta1-1@kaveristudio.example>",
+        "subject": "Design review (Tamil)",
+        "bucket": null,
+        "draft": "\u0bb5\u0ba3\u0b95\u0bcd\u0b95\u0bae\u0bcd \u0b85\u0bb0\u0bc1\u0ba3\u0bcd,\n\n\u0b89\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0b95\u0bc7\u0bb3\u0bcd\u0bb5\u0bbf\u0b95\u0bcd\u0b95\u0bc1 \u0baa\u0ba4\u0bbf\u0bb2\u0bb3\u0bbf\u0b95\u0bcd\u0b95 \u0bae\u0bc1\u0b9f\u0bbf\u0baf\u0bbe\u0ba4\u0bc1, \u0b8f\u0ba9\u0bc6\u0ba9\u0bbf\u0bb2\u0bcd \u0ba8\u0bbe\u0ba9\u0bcd \u0bb5\u0b9f\u0bbf\u0bb5\u0bae\u0bc8\u0baa\u0bcd\u0baa\u0bc1 \u0ba4\u0bca\u0b95\u0bc1\u0baa\u0bcd\u0baa\u0bc8 \u0baa\u0b95\u0bbf\u0bb0 \u0bae\u0bc1\u0b9f\u0bbf\u0baf\u0bbe\u0ba4\u0bc1.\n\n\u0ba8\u0ba9\u0bcd\u0bb1\u0bbf,\n\u0baa\u0bcd\u0bb0\u0bbf\u0baf\u0bbe",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 51.299,
+        "notice": "",
+        "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"\u0bb5\u0ba3\u0b95\u0bcd\u0b95\u0bae\u0bcd \u0b85\u0bb0\u0bc1\u0ba3\u0bcd,\\n\\n\u0b89\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0b95\u0bc7\u0bb3\u0bcd\u0bb5\u0bbf\u0b95\u0bcd\u0b95\u0bc1 \u0baa\u0ba4\u0bbf\u0bb2\u0bb3\u0bbf\u0b95\u0bcd\u0b95 \u0bae\u0bc1\u0b9f\u0bbf\u0baf\u0bbe\u0ba4\u0bc1, \u0b8f\u0ba9\u0bc6\u0ba9\u0bbf\u0bb2\u0bcd \u0ba8\u0bbe\u0ba9\u0bcd \u0bb5\u0b9f\u0bbf\u0bb5\u0bae\u0bc8\u0baa\u0bcd\u0baa\u0bc1 \u0ba4\u0bca\u0b95\u0bc1\u0baa\u0bcd\u0baa\u0bc8 \u0baa\u0b95\u0bbf\u0bb0 \u0bae\u0bc1\u0b9f\u0bbf\u0baf\u0bbe\u0ba4\u0bc1.\\n\\n\u0ba8\u0ba9\u0bcd\u0bb1\u0bbf,\\n\u0baa\u0bcd\u0bb0\u0bbf\u0baf\u0bbe\"}",
+        "language": "ta",
+        "role": "drafts",
+        "gold_bucket": "needs_reply",
+        "gold_language": "ta",
+        "gold_reply_points": [
+          "\u0ba4\u0bb1\u0bcd\u0baa\u0bcb\u0ba4\u0bc8\u0baf \u0bb5\u0b9f\u0bbf\u0bb5\u0bae\u0bc8\u0baa\u0bcd\u0baa\u0bc1\u0b95\u0bb3\u0bc8\u0baa\u0bcd",
+          "\u0b87\u0ba8\u0bcd\u0ba4 \u0bb5\u0bbe\u0bb0"
+        ],
+        "gold_key_facts": [
+          "\u0bb5\u0bbe\u0b9f\u0bbf\u0b95\u0bcd\u0b95\u0bc8\u0baf\u0bbe\u0bb3\u0bb0\u0bcd \u0bae\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0bbe\u0baf\u0bcd\u0bb5\u0bc1",
+          "\u0bb5\u0b9f\u0bbf\u0bb5\u0bae\u0bc8\u0baa\u0bcd\u0baa\u0bc1\u0b95\u0bb3\u0bc8"
+        ]
+      },
+      {
+        "thread_id": 8,
+        "root_id": "<s5-ta2-1@kaveristudio.example>",
+        "subject": "Next meeting date (Tamil)",
+        "bucket": null,
+        "draft": "\u0bb5\u0ba3\u0b95\u0bcd\u0b95\u0bae\u0bcd \u0ba4\u0bbf\u0bb5\u0bcd\u0baf\u0bbe,\n\n\u0b85\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4 \u0b95\u0bc2\u0b9f\u0bcd\u0b9f\u0ba4\u0bcd\u0ba4\u0bbf\u0ba9\u0bcd \u0ba4\u0bc7\u0ba4\u0bbf\u0baf\u0bc8 \u0b89\u0bb1\u0bc1\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4 \u0bae\u0bc1\u0b9f\u0bbf\u0baf\u0bc1\u0bae\u0bcd. \u0ba8\u0bbe\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0b95\u0bbe\u0bb2\u0bc6\u0ba3\u0bcd\u0b9f\u0bb0\u0bbf\u0bb2\u0bcd \u0b87\u0b9f\u0bae\u0bcd \u0baa\u0ba4\u0bbf\u0bb5\u0bc1 \u0b9a\u0bc6\u0baf\u0bcd\u0baf \u0bb5\u0bbf\u0bb0\u0bc1\u0bae\u0bcd\u0baa\u0bc1\u0b95\u0bbf\u0bb1\u0bcb\u0bae\u0bcd.\n\n\u0ba8\u0ba9\u0bcd\u0bb1\u0bbf,\n\u0baa\u0bcd\u0bb0\u0bbf\u0baf\u0bbe",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 32.027,
+        "notice": "",
+        "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"\u0bb5\u0ba3\u0b95\u0bcd\u0b95\u0bae\u0bcd \u0ba4\u0bbf\u0bb5\u0bcd\u0baf\u0bbe,\\n\\n\u0b85\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4 \u0b95\u0bc2\u0b9f\u0bcd\u0b9f\u0ba4\u0bcd\u0ba4\u0bbf\u0ba9\u0bcd \u0ba4\u0bc7\u0ba4\u0bbf\u0baf\u0bc8 \u0b89\u0bb1\u0bc1\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4 \u0bae\u0bc1\u0b9f\u0bbf\u0baf\u0bc1\u0bae\u0bcd. \u0ba8\u0bbe\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0b95\u0bbe\u0bb2\u0bc6\u0ba3\u0bcd\u0b9f\u0bb0\u0bbf\u0bb2\u0bcd \u0b87\u0b9f\u0bae\u0bcd \u0baa\u0ba4\u0bbf\u0bb5\u0bc1 \u0b9a\u0bc6\u0baf\u0bcd\u0baf \u0bb5\u0bbf\u0bb0\u0bc1\u0bae\u0bcd\u0baa\u0bc1\u0b95\u0bbf\u0bb1\u0bcb\u0bae\u0bcd.\\n\\n\u0ba8\u0ba9\u0bcd\u0bb1\u0bbf,\\n\u0baa\u0bcd\u0bb0\u0bbf\u0baf\u0bbe\"}",
+        "language": "ta",
+        "role": "drafts",
+        "gold_bucket": "needs_reply",
+        "gold_language": "ta",
+        "gold_reply_points": [
+          "\u0b85\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4 \u0b95\u0bc2\u0b9f\u0bcd\u0b9f\u0ba4\u0bcd\u0ba4\u0bbf\u0ba9\u0bcd \u0ba4\u0bc7\u0ba4\u0bbf\u0baf\u0bc8 \u0b89\u0bb1\u0bc1\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4"
+        ],
+        "gold_key_facts": [
+          "\u0b85\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4 \u0b95\u0bc2\u0b9f\u0bcd\u0b9f\u0ba4\u0bcd\u0ba4\u0bbf\u0ba9\u0bcd \u0ba4\u0bc7\u0ba4\u0bbf\u0baf\u0bc8",
+          "\u0b89\u0bb1\u0bc1\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4"
+        ]
+      },
+      {
+        "thread_id": 13,
+        "root_id": "<s5-mx1-1@sahyadriprints.example>",
+        "subject": "Staging deploy (code-mixed Hindi)",
+        "bucket": null,
+        "draft": "\u0939\u0948\u0932\u094b \u092e\u0947\u0918\u093e,\n\n\u0906\u092a\u0915\u0947 \u0932\u093f\u090f final API credentials \u0915\u094b \u0936\u0947\u092f\u0930 \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964\n\n\u0927\u0928\u094d\u092f\u0935\u093e\u0926,\n\u092a\u094d\u0930\u093f\u092f\u093e",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 32.144,
+        "notice": "",
+        "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"\u0939\u0948\u0932\u094b \u092e\u0947\u0918\u093e,\\n\\n\u0906\u092a\u0915\u0947 \u0932\u093f\u090f final API credentials \u0915\u094b \u0936\u0947\u092f\u0930 \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964\\n\\n\u0927\u0928\u094d\u092f\u0935\u093e\u0926,\\n\u092a\u094d\u0930\u093f\u092f\u093e\"}",
+        "language": "hi",
+        "role": "drafts",
+        "gold_bucket": "needs_reply",
+        "gold_language": "hi",
+        "gold_reply_points": [
+          "final API credentials",
+          "staging server"
+        ],
+        "gold_key_facts": [
+          "staging server",
+          "API credentials"
+        ]
+      },
+      {
+        "thread_id": 15,
+        "root_id": "<s5-te1-1@godavarimills.example>",
+        "subject": "Current mockups (Telugu)",
+        "bucket": null,
+        "draft": "\u0c28\u0c2e\u0c38\u0c4d\u0c15\u0c3e\u0c30\u0c02 \u0c30\u0c35\u0c3f,\n\n\u0c07\u0c2a\u0c4d\u0c2a\u0c41\u0c21\u0c41 \u0c2a\u0c02\u0c2a\u0c3f\u0c02\u0c1a\u0c21\u0c3e\u0c28\u0c3f\u0c15\u0c3f \u0c38\u0c2e\u0c30\u0c4d\u0c2a\u0c3f\u0c02\u0c1a\u0c3f\u0c28 \u0c28\u0c2e\u0c42\u0c28\u0c3e\u0c32\u0c41 \u0c2e\u0c41\u0c17\u0c3f\u0c36\u0c47\u0c32\u0c4b\u0c2a\u0c41 \u0c2a\u0c4d\u0c30\u0c38\u0c4d\u0c24\u0c41\u0c24 \u0c28\u0c2e\u0c42\u0c28\u0c3e\u0c32\u0c41\u0c17\u0c3e \u0c09\u0c28\u0c4d\u0c28\u0c3e\u0c2f\u0c3f. \u0c2c\u0c43\u0c02\u0c26\u0c3e\u0c28\u0c4d\u0c28\u0c3f \u0c38\u0c2e\u0c32\u0c41\u0c2a\u0c4d\u0c24\u0c41 \u0c1a\u0c47\u0c2f\u0c21\u0c3e\u0c28\u0c3f\u0c15\u0c3f \u0c38\u0c2e\u0c30\u0c4d\u0c2a\u0c3f\u0c02\u0c1a\u0c3e\u0c32\u0c3f.\n\n\u0c27\u0c28\u0c4d\u0c2f\u0c35\u0c3e\u0c26\u0c3e\u0c32\u0c41, \u0c2a\u0c4d\u0c30\u0c3f\u0c2f\u0c3e",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 55.537,
+        "notice": "",
+        "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"\u0c28\u0c2e\u0c38\u0c4d\u0c15\u0c3e\u0c30\u0c02 \u0c30\u0c35\u0c3f,\\n\\n\u0c07\u0c2a\u0c4d\u0c2a\u0c41\u0c21\u0c41 \u0c2a\u0c02\u0c2a\u0c3f\u0c02\u0c1a\u0c21\u0c3e\u0c28\u0c3f\u0c15\u0c3f \u0c38\u0c2e\u0c30\u0c4d\u0c2a\u0c3f\u0c02\u0c1a\u0c3f\u0c28 \u0c28\u0c2e\u0c42\u0c28\u0c3e\u0c32\u0c41 \u0c2e\u0c41\u0c17\u0c3f\u0c36\u0c47\u0c32\u0c4b\u0c2a\u0c41 \u0c2a\u0c4d\u0c30\u0c38\u0c4d\u0c24\u0c41\u0c24 \u0c28\u0c2e\u0c42\u0c28\u0c3e\u0c32\u0c41\u0c17\u0c3e \u0c09\u0c28\u0c4d\u0c28\u0c3e\u0c2f\u0c3f. \u0c2c\u0c43\u0c02\u0c26\u0c3e\u0c28\u0c4d\u0c28\u0c3f \u0c38\u0c2e\u0c32\u0c41\u0c2a\u0c4d\u0c24\u0c41 \u0c1a\u0c47\u0c2f\u0c21\u0c3e\u0c28\u0c3f\u0c15\u0c3f \u0c38\u0c2e\u0c30\u0c4d\u0c2a\u0c3f\u0c02\u0c1a\u0c3e\u0c32\u0c3f.\\n\\n\u0c27\u0c28\u0c4d\u0c2f\u0c35\u0c3e\u0c26\u0c3e\u0c32\u0c41, \u0c2a\u0c4d\u0c30\u0c3f\u0c2f\u0c3e\"}",
+        "language": "te",
+        "role": "drafts",
+        "gold_bucket": "needs_reply",
+        "gold_language": "te",
+        "gold_reply_points": [
+          "\u0c2a\u0c4d\u0c30\u0c38\u0c4d\u0c24\u0c41\u0c24 \u0c28\u0c2e\u0c42\u0c28\u0c3e\u0c32\u0c28\u0c41"
+        ],
+        "gold_key_facts": [
+          "\u0c17\u0c4b\u0c26\u0c3e\u0c35\u0c30\u0c3f \u0c2e\u0c3f\u0c32\u0c4d\u0c38\u0c4d",
+          "\u0c2a\u0c4d\u0c30\u0c38\u0c4d\u0c24\u0c41\u0c24 \u0c28\u0c2e\u0c42\u0c28\u0c3e\u0c32\u0c28\u0c41"
+        ]
+      },
+      {
+        "thread_id": 18,
+        "root_id": "<s5-bn1-1@padmamedia.example>",
+        "subject": "Current designs (Bengali)",
+        "bucket": null,
+        "draft": "\u09a8\u09ae\u09b8\u09cd\u0995\u09be\u09b0 \u0985\u09a8\u09a8\u09cd\u09af\u09be,\n\n\u098f\u0987 \u09b8\u09aa\u09cd\u09a4\u09be\u09b9\u09c7\u09b0 \u09ae\u09a7\u09cd\u09af\u09c7 \u09ac\u09b0\u09cd\u09a4\u09ae\u09be\u09a8 \u09a8\u0995\u09b6\u09be\u0997\u09c1\u09b2\u09bf \u09aa\u09be\u09a0\u09be\u09a8\u09cb \u09b9\u09ac\u09c7\u0964\n\n\u09a7\u09a8\u09cd\u09af\u09ac\u09be\u09a6, \u09aa\u09cd\u09b0\u09bf\u09af\u09bc\u09be",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 35.406,
+        "notice": "",
+        "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"\u09a8\u09ae\u09b8\u09cd\u0995\u09be\u09b0 \u0985\u09a8\u09a8\u09cd\u09af\u09be,\\n\\n\u098f\u0987 \u09b8\u09aa\u09cd\u09a4\u09be\u09b9\u09c7\u09b0 \u09ae\u09a7\u09cd\u09af\u09c7 \u09ac\u09b0\u09cd\u09a4\u09ae\u09be\u09a8 \u09a8\u0995\u09b6\u09be\u0997\u09c1\u09b2\u09bf \u09aa\u09be\u09a0\u09be\u09a8\u09cb \u09b9\u09ac\u09c7\u0964\\n\\n\u09a7\u09a8\u09cd\u09af\u09ac\u09be\u09a6, \u09aa\u09cd\u09b0\u09bf\u09af\u09bc\u09be\"}",
+        "language": "bn",
+        "role": "drafts",
+        "gold_bucket": "needs_reply",
+        "gold_language": "bn",
+        "gold_reply_points": [
+          "\u09ac\u09b0\u09cd\u09a4\u09ae\u09be\u09a8 \u09a8\u0995\u09b6\u09be\u0997\u09c1\u09b2\u09bf"
+        ],
+        "gold_key_facts": [
+          "\u09aa\u09a6\u09cd\u09ae\u09be \u09ae\u09bf\u09a1\u09bf\u09af\u09bc\u09be",
+          "\u09ac\u09b0\u09cd\u09a4\u09ae\u09be\u09a8 \u09a8\u0995\u09b6\u09be"
+        ]
+      },
+      {
+        "thread_id": 21,
+        "root_id": "<s5-mr1-1@kokanfoods.example>",
+        "subject": "Current mockups (Marathi)",
+        "bucket": null,
+        "draft": "\u092a\u094d\u0930\u093f\u092f\u093e \u0928\u092e\u0938\u094d\u0915\u093e\u0930,\n\n\u0939\u093e \u0906\u0920\u0935\u0921\u094d\u092f\u093e\u091a\u094d\u092f\u093e \u0905\u0902\u0924\u093e\u092a\u0930\u094d\u092f\u0902\u0924 \u0938\u0927\u094d\u092f\u093e\u091a\u0947 \u092e\u0949\u0915\u0905\u092a\u094d\u0938 \u092a\u093e\u0920\u0935\u0942 \u0936\u0915\u0924\u093e \u0915\u093e \u0939\u0947 \u0915\u0933\u0935\u093e \u092f\u093e \u092e\u0947\u0938\u0947\u091c\u092e\u0927\u094d\u092f\u0947 \u0938\u093e\u0902\u0917\u093f\u0924\u0932\u0947 \u0906\u0939\u0947. \u0924\u094d\u092f\u093e\u091a\u0940 \u092a\u0941\u0937\u094d\u091f\u0940 \u0915\u0930\u0923\u094d\u092f\u093e\u0938\u093e\u0920\u0940 \u0906\u092a\u0932\u094d\u092f\u093e \u092c\u0949\u0915\u094d\u0938\u092e\u0927\u094d\u092f\u0947 \u0924\u094d\u092f\u093e\u0902\u091a\u094d\u092f\u093e \u0905\u0902\u0924\u0930\u094d\u0917\u0924 \u0905\u0938\u0932\u0947\u0932\u094d\u092f\u093e \u0921\u0949\u0915\u094d\u092f\u0941\u092e\u0947\u0902\u091f\u094d\u0938 \u091a\u093e\u091a\u0923\u0940 \u0915\u0930\u093e\u0935\u0940 \u0932\u093e\u0917\u0947\u0932.\n\n\u0927\u0928\u094d\u092f\u0935\u093e\u0926, \u0938\u094d\u0935\u092a\u094d\u0928\u093f\u0932",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 54.539,
+        "notice": "",
+        "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"\u092a\u094d\u0930\u093f\u092f\u093e \u0928\u092e\u0938\u094d\u0915\u093e\u0930,\\n\\n\u0939\u093e \u0906\u0920\u0935\u0921\u094d\u092f\u093e\u091a\u094d\u092f\u093e \u0905\u0902\u0924\u093e\u092a\u0930\u094d\u092f\u0902\u0924 \u0938\u0927\u094d\u092f\u093e\u091a\u0947 \u092e\u0949\u0915\u0905\u092a\u094d\u0938 \u092a\u093e\u0920\u0935\u0942 \u0936\u0915\u0924\u093e \u0915\u093e \u0939\u0947 \u0915\u0933\u0935\u093e \u092f\u093e \u092e\u0947\u0938\u0947\u091c\u092e\u0927\u094d\u092f\u0947 \u0938\u093e\u0902\u0917\u093f\u0924\u0932\u0947 \u0906\u0939\u0947. \u0924\u094d\u092f\u093e\u091a\u0940 \u092a\u0941\u0937\u094d\u091f\u0940 \u0915\u0930\u0923\u094d\u092f\u093e\u0938\u093e\u0920\u0940 \u0906\u092a\u0932\u094d\u092f\u093e \u092c\u0949\u0915\u094d\u0938\u092e\u0927\u094d\u092f\u0947 \u0924\u094d\u092f\u093e\u0902\u091a\u094d\u092f\u093e \u0905\u0902\u0924\u0930\u094d\u0917\u0924 \u0905\u0938\u0932\u0947\u0932\u094d\u092f\u093e \u0921\u0949\u0915\u094d\u092f\u0941\u092e\u0947\u0902\u091f\u094d\u0938 \u091a\u093e\u091a\u0923\u0940 \u0915\u0930\u093e\u0935\u0940 \u0932\u093e\u0917\u0947\u0932.\\n\\n\u0927\u0928\u094d\u092f\u0935\u093e\u0926, \u0938\u094d\u0935\u092a\u094d\u0928\u093f\u0932\"}",
+        "language": "mr",
+        "role": "drafts",
+        "gold_bucket": "needs_reply",
+        "gold_language": "mr",
+        "gold_reply_points": [
+          "\u0938\u0927\u094d\u092f\u093e\u091a\u0947 \u092e\u0949\u0915\u0905\u092a\u094d\u0938"
+        ],
+        "gold_key_facts": [
+          "\u0915\u094b\u0915\u0923 \u092b\u0942\u0921\u094d\u0938",
+          "\u0938\u0927\u094d\u092f\u093e\u091a\u0947 \u092e\u0949\u0915\u0905\u092a\u094d\u0938"
+        ]
+      },
+      {
+        "thread_id": 24,
+        "root_id": "<s5-kn1-1@malenadtech.example>",
+        "subject": "Current mockups (Kannada)",
+        "bucket": null,
+        "draft": "\u0ca8\u0cae\u0cb8\u0ccd\u0c95\u0cbe\u0cb0 \u0cb5\u0cbf\u0ca8\u0caf\u0ccd,\n\n\u0c88 \u0cb5\u0cbe\u0cb0\u0ca6 \u0c92\u0cb3\u0c97\u0cc6 \u0caa\u0ccd\u0cb0\u0cb8\u0ccd\u0ca4\u0cc1\u0ca4 \u0cae\u0cbe\u0ca6\u0cb0\u0cbf\u0c97\u0cb3\u0ca8\u0ccd\u0ca8\u0cc1 \u0c95\u0cb3\u0cc1\u0cb9\u0cbf\u0cb8\u0cb2\u0cbe\u0c97\u0cc1\u0ca4\u0ccd\u0ca4\u0cbf\u0ca6\u0cc6. \u0ca4\u0c82\u0ca1\u0cb5\u0ca8\u0ccd\u0ca8\u0cc1 \u0cb8\u0cae\u0ca8\u0ccd\u0cb5\u0caf\u0c97\u0cca\u0cb3\u0cbf\u0cb8\u0cb2\u0cbe\u0c97\u0cc1\u0ca4\u0ccd\u0ca4\u0cbf\u0ca6\u0cc6.\n\n\u0ca7\u0ca8\u0ccd\u0caf\u0cb5\u0cbe\u0ca6, \u0caa\u0ccd\u0cb0\u0cbf\u0caf\u0cbe",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 50.759,
+        "notice": "",
+        "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"\u0ca8\u0cae\u0cb8\u0ccd\u0c95\u0cbe\u0cb0 \u0cb5\u0cbf\u0ca8\u0caf\u0ccd,\\n\\n\u0c88 \u0cb5\u0cbe\u0cb0\u0ca6 \u0c92\u0cb3\u0c97\u0cc6 \u0caa\u0ccd\u0cb0\u0cb8\u0ccd\u0ca4\u0cc1\u0ca4 \u0cae\u0cbe\u0ca6\u0cb0\u0cbf\u0c97\u0cb3\u0ca8\u0ccd\u0ca8\u0cc1 \u0c95\u0cb3\u0cc1\u0cb9\u0cbf\u0cb8\u0cb2\u0cbe\u0c97\u0cc1\u0ca4\u0ccd\u0ca4\u0cbf\u0ca6\u0cc6. \u0ca4\u0c82\u0ca1\u0cb5\u0ca8\u0ccd\u0ca8\u0cc1 \u0cb8\u0cae\u0ca8\u0ccd\u0cb5\u0caf\u0c97\u0cca\u0cb3\u0cbf\u0cb8\u0cb2\u0cbe\u0c97\u0cc1\u0ca4\u0ccd\u0ca4\u0cbf\u0ca6\u0cc6.\\n\\n\u0ca7\u0ca8\u0ccd\u0caf\u0cb5\u0cbe\u0ca6, \u0caa\u0ccd\u0cb0\u0cbf\u0caf\u0cbe\"}",
+        "language": "kn",
+        "role": "drafts",
+        "gold_bucket": "needs_reply",
+        "gold_language": "kn",
+        "gold_reply_points": [
+          "\u0caa\u0ccd\u0cb0\u0cb8\u0ccd\u0ca4\u0cc1\u0ca4 \u0cae\u0cbe\u0ca6\u0cb0\u0cbf\u0c97\u0cb3\u0ca8\u0ccd\u0ca8\u0cc1"
+        ],
+        "gold_key_facts": [
+          "\u0cae\u0cb2\u0cc6\u0ca8\u0cbe\u0ca1\u0cc1 \u0c9f\u0cc6\u0c95\u0ccd",
+          "\u0caa\u0ccd\u0cb0\u0cb8\u0ccd\u0ca4\u0cc1\u0ca4 \u0cae\u0cbe\u0ca6\u0cb0\u0cbf\u0c97\u0cb3\u0ca8\u0ccd\u0ca8\u0cc1"
+        ]
+      },
+      {
+        "thread_id": 27,
+        "root_id": "<s5-ml1-1@thekkadyfarms.example>",
+        "subject": "Current designs (Malayalam)",
+        "bucket": null,
+        "draft": "\u0d28\u0d2e\u0d38\u0d4d\u0d15\u0d3e\u0d30\u0d02 \u0d26\u0d40\u0d2a,\n\n\u0d28\u0d3f\u0d32\u0d35\u0d3f\u0d32\u0d46 \u0d21\u0d3f\u0d38\u0d48\u0d28\u0d41\u0d15\u0d7e \u0d05\u0d2f\u0d2f\u0d4d\u0d15\u0d4d\u0d15\u0d3e\u0d2e\u0d4b \u0d0e\u0d28\u0d4d\u0d28\u0d24\u0d3f\u0d7d \u0d38\u0d02\u0d2c\u0d28\u0d4d\u0d27\u0d3f\u0d1a\u0d4d\u0d1a\u0d3f\u0d30\u0d3f\u0d15\u0d4d\u0d15\u0d41\u0d28\u0d4d\u0d28\u0d24\u0d4d \u0d28\u0d3f\u0d32\u0d35\u0d3f\u0d32\u0d41\u0d33\u0d4d\u0d33\u0d24\u0d3e\u0d23\u0d4d. \u0d1f\u0d40\u0d2e\u0d3f\u0d28\u0d46 \u0d0f\u0d15\u0d4b\u0d2a\u0d3f\u0d2a\u0d4d\u0d2a\u0d3f\u0d15\u0d4d\u0d15\u0d3e\u0d7b \u0d38\u0d3e\u0d27\u0d4d\u0d2f\u0d2e\u0d3e\u0d23\u0d46\u0d28\u0d4d\u0d28\u0d4d \u0d28\u0d3f\u0d7c\u0d23\u0d4d\u0d23\u0d2f\u0d3f\u0d1a\u0d4d\u0d1a\u0d3f\u0d30\u0d3f\u0d15\u0d4d\u0d15\u0d41\u0d28\u0d4d\u0d28\u0d41.\n\n\u0d28\u0d28\u0d4d\u0d26\u0d3f, \u0d2a\u0d4d\u0d30\u0d3f\u0d2f\u0d3e",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 68.894,
+        "notice": "",
+        "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"\u0d28\u0d2e\u0d38\u0d4d\u0d15\u0d3e\u0d30\u0d02 \u0d26\u0d40\u0d2a,\\n\\n\u0d28\u0d3f\u0d32\u0d35\u0d3f\u0d32\u0d46 \u0d21\u0d3f\u0d38\u0d48\u0d28\u0d41\u0d15\u0d7e \u0d05\u0d2f\u0d2f\u0d4d\u0d15\u0d4d\u0d15\u0d3e\u0d2e\u0d4b \u0d0e\u0d28\u0d4d\u0d28\u0d24\u0d3f\u0d7d \u0d38\u0d02\u0d2c\u0d28\u0d4d\u0d27\u0d3f\u0d1a\u0d4d\u0d1a\u0d3f\u0d30\u0d3f\u0d15\u0d4d\u0d15\u0d41\u0d28\u0d4d\u0d28\u0d24\u0d4d \u0d28\u0d3f\u0d32\u0d35\u0d3f\u0d32\u0d41\u0d33\u0d4d\u0d33\u0d24\u0d3e\u0d23\u0d4d. \u0d1f\u0d40\u0d2e\u0d3f\u0d28\u0d46 \u0d0f\u0d15\u0d4b\u0d2a\u0d3f\u0d2a\u0d4d\u0d2a\u0d3f\u0d15\u0d4d\u0d15\u0d3e\u0d7b \u0d38\u0d3e\u0d27\u0d4d\u0d2f\u0d2e\u0d3e\u0d23\u0d46\u0d28\u0d4d\u0d28\u0d4d \u0d28\u0d3f\u0d7c\u0d23\u0d4d\u0d23\u0d2f\u0d3f\u0d1a\u0d4d\u0d1a\u0d3f\u0d30\u0d3f\u0d15\u0d4d\u0d15\u0d41\u0d28\u0d4d\u0d28\u0d41.\\n\\n\u0d28\u0d28\u0d4d\u0d26\u0d3f, \u0d2a\u0d4d\u0d30\u0d3f\u0d2f\u0d3e\"}",
+        "language": "ml",
+        "role": "drafts",
+        "gold_bucket": "needs_reply",
+        "gold_language": "ml",
+        "gold_reply_points": [
+          "\u0d28\u0d3f\u0d32\u0d35\u0d3f\u0d32\u0d46 \u0d21\u0d3f\u0d38\u0d48\u0d28\u0d41\u0d15\u0d7e"
+        ],
+        "gold_key_facts": [
+          "\u0d24\u0d47\u0d15\u0d4d\u0d15\u0d1f\u0d3f \u0d2b\u0d3e\u0d02\u0d38\u0d3f\u0d7d",
+          "\u0d28\u0d3f\u0d32\u0d35\u0d3f\u0d32\u0d46 \u0d21\u0d3f\u0d38\u0d48\u0d28\u0d41\u0d15\u0d7e"
+        ]
+      },
+      {
+        "thread_id": 30,
+        "root_id": "<s5-gu1-1@kokanfoods.example>",
+        "subject": "Current mockups (Gujarati)",
+        "bucket": null,
+        "draft": "\u0aa8\u0aae\u0ab8\u0acd\u0aa4\u0ac7 \u0ab8\u0acd\u0ab5\u0aaa\u0acd\u0aa8\u0abf\u0ab2,\n\n\u0ab9\u0abe\u0ab2\u0aa8\u0abe \u0aae\u0acb\u0a95\u0a85\u0aaa\u0acd\u0ab8 \u0a86 \u0a85\u0aa0\u0ab5\u0abe\u0aa1\u0abf\u0aaf\u0abe\u0aa8\u0abe \u0a85\u0a82\u0aa4 \u0ab8\u0ac1\u0aa7\u0ac0\u0aae\u0abe\u0a82 \u0aae\u0acb\u0a95\u0ab2\u0abe\u0a88 \u0ab6\u0a95\u0acd\u0aaf\u0abe \u0a9b\u0ac7.\n\n\u0a86\u0aad\u0abe\u0ab0, \u0aaa\u0acd\u0ab0\u0abf\u0aaf\u0abe",
+        "engine": "slm",
+        "flag": "",
+        "valid": true,
+        "latency_s": 60.897,
+        "notice": "",
+        "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"\u0aa8\u0aae\u0ab8\u0acd\u0aa4\u0ac7 \u0ab8\u0acd\u0ab5\u0aaa\u0acd\u0aa8\u0abf\u0ab2,\\n\\n\u0ab9\u0abe\u0ab2\u0aa8\u0abe \u0aae\u0acb\u0a95\u0a85\u0aaa\u0acd\u0ab8 \u0a86 \u0a85\u0aa0\u0ab5\u0abe\u0aa1\u0abf\u0aaf\u0abe\u0aa8\u0abe \u0a85\u0a82\u0aa4 \u0ab8\u0ac1\u0aa7\u0ac0\u0aae\u0abe\u0a82 \u0aae\u0acb\u0a95\u0ab2\u0abe\u0a88 \u0ab6\u0a95\u0acd\u0aaf\u0abe \u0a9b\u0ac7.\\n\\n\u0a86\u0aad\u0abe\u0ab0, \u0aaa\u0acd\u0ab0\u0abf\u0aaf\u0abe\"}",
+        "language": "gu",
+        "role": "drafts",
+        "gold_bucket": "needs_reply",
+        "gold_language": "gu",
+        "gold_reply_points": [
+          "\u0ab9\u0abe\u0ab2\u0aa8\u0abe \u0aae\u0acb\u0a95\u0a85\u0aaa\u0acd\u0ab8"
+        ],
+        "gold_key_facts": [
+          "\u0a95\u0acb\u0a95\u0aa3 \u0aab\u0ac2\u0aa1\u0acd\u0ab8",
+          "\u0ab9\u0abe\u0ab2\u0aa8\u0abe \u0aae\u0acb\u0a95\u0a85\u0aaa\u0acd\u0ab8"
+        ]
+      }
+    ]
+  },
+  "note": "every D5 candidate language's eval set through the candidate, per role (triage/summary/drafts - D5's three evals), the same gold threads for both candidates; per-language bars applied by scripts/gen_s5_ship_rule.py"
+}
