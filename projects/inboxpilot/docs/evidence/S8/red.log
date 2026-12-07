@@ -1,0 +1,53 @@
+# S8 RED evidence — real commands, real output, 2026-12-07T18:28:10Z tree=9c28a4f
+
+## $ .venv/bin/python -m pytest tests -m fast --ignore-glob="**/test_conformance.py" -q
+## (the S0..S7 regression must stay green while the S8 accounting is still missing)
+........................................................................ [ 25%]
+........................................................................ [ 50%]
+........................................................................ [ 76%]
+...................................................................      [100%]
+283 passed, 37 deselected in 231.44s (0:03:51)
+regression-fast exit: 0 (expected 0: S0..S7 stay intact at S8 RED)
+
+## $ .venv/bin/python -m pytest tests/unit/test_conformance.py -q
+tests/unit/test_conformance.py:112: Failed
+_______________ test_s8_known_limits_record_the_honest_boundary ________________
+
+    def test_s8_known_limits_record_the_honest_boundary():
+        if not KNOWN_LIMITS.is_file():
+>           pytest.fail("docs/KNOWN_LIMITS.md is not committed — the final honest boundary "
+                        "is an S8 deliverable")
+E           Failed: docs/KNOWN_LIMITS.md is not committed — the final honest boundary is an S8 deliverable
+
+tests/unit/test_conformance.py:151: Failed
+___________ test_a21_demo_video_committed_under_budget_with_manifest ___________
+
+    def test_a21_demo_video_committed_under_budget_with_manifest():
+        if not DEMO_MP4.is_file():
+>           pytest.fail("docs/demo/inboxpilot-demo.mp4 is not committed — the A21 demo "
+                        "video is a deliverable (<= 15 MB, 720p; the plan's O04 path)")
+E           Failed: docs/demo/inboxpilot-demo.mp4 is not committed — the A21 demo video is a deliverable (<= 15 MB, 720p; the plan's O04 path)
+
+tests/unit/test_conformance.py:173: Failed
+____________ test_a21_demo_video_structural_verification_committed _____________
+
+    def test_a21_demo_video_structural_verification_committed():
+        """The not-eyes verification receipts: the structural log (frame math,
+        luminance, caption-band presence, null decode, manifest agreement) with
+        its NOT-human-watched caveat stated, plus the committed boundary frames."""
+        if not STRUCTURAL_LOG.is_file():
+>           pytest.fail("docs/evidence/S8/video-structural-verify.log is not committed — the "
+                        "demo video's structural verification is an A21 receipt")
+E           Failed: docs/evidence/S8/video-structural-verify.log is not committed — the demo video's structural verification is an A21 receipt
+
+tests/unit/test_conformance.py:225: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_conformance.py::test_a20_audit_clean_on_the_real_tree
+FAILED tests/unit/test_conformance.py::test_a20_license_inventory_committed_and_complete
+FAILED tests/unit/test_conformance.py::test_a20_seeded_violation_negative_control_trips
+FAILED tests/unit/test_conformance.py::test_s8_conformance_report_accounts_for_every_acceptance_id
+FAILED tests/unit/test_conformance.py::test_s8_known_limits_record_the_honest_boundary
+FAILED tests/unit/test_conformance.py::test_a21_demo_video_committed_under_budget_with_manifest
+FAILED tests/unit/test_conformance.py::test_a21_demo_video_structural_verification_committed
+7 failed in 0.12s
+S8 conformance-gate exit: 1 (expected non-zero: no report, no KNOWN_LIMITS, no video, no inventory, no audit)

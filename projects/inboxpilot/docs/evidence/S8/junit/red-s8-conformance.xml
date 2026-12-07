@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="7" time="0.122" timestamp="2026-12-07T18:32:04.095853+00:00" hostname="093d7639f793"><testcase classname="tests.unit.test_conformance" name="test_a20_audit_clean_on_the_real_tree" time="0.000"><failure message="Failed: the A20 audit gate is not delivered: scripts/audit_deps.py is missing">def test_a20_audit_clean_on_the_real_tree():
+&gt;       proc = _run_audit()
+               ^^^^^^^^^^^^
+
+tests/unit/test_conformance.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ()
+
+    def _run_audit(*args: str) -&gt; subprocess.CompletedProcess:
+        if not AUDIT.is_file():
+&gt;           pytest.fail("the A20 audit gate is not delivered: scripts/audit_deps.py is missing")
+E           Failed: the A20 audit gate is not delivered: scripts/audit_deps.py is missing
+
+tests/unit/test_conformance.py:46: Failed</failure></testcase><testcase classname="tests.unit.test_conformance" name="test_a20_license_inventory_committed_and_complete" time="0.000"><failure message="Failed: docs/evidence/S8/license_inventory.json is not committed — the A20 license inventory is a deliverable">def test_a20_license_inventory_committed_and_complete():
+        if not INVENTORY.is_file():
+&gt;           pytest.fail("docs/evidence/S8/license_inventory.json is not committed — the A20 "
+                        "license inventory is a deliverable")
+E           Failed: docs/evidence/S8/license_inventory.json is not committed — the A20 license inventory is a deliverable
+
+tests/unit/test_conformance.py:62: Failed</failure></testcase><testcase classname="tests.unit.test_conformance" name="test_a20_seeded_violation_negative_control_trips" time="0.000"><failure message="Failed: the A20 audit gate is not delivered: scripts/audit_deps.py is missing">def test_a20_seeded_violation_negative_control_trips():
+        """The seeded control: exit 1 == every detector class tripped (expected);
+        exit 2 == a detector failed to trip (broken audit); exit 0 in seeded mode
+        would mean the audit is blind."""
+&gt;       proc = _run_audit("--seed-violation")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_conformance.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('--seed-violation',)
+
+    def _run_audit(*args: str) -&gt; subprocess.CompletedProcess:
+        if not AUDIT.is_file():
+&gt;           pytest.fail("the A20 audit gate is not delivered: scripts/audit_deps.py is missing")
+E           Failed: the A20 audit gate is not delivered: scripts/audit_deps.py is missing
+
+tests/unit/test_conformance.py:46: Failed</failure></testcase><testcase classname="tests.unit.test_conformance" name="test_s8_conformance_report_accounts_for_every_acceptance_id" time="0.000"><failure message="Failed: docs/evidence/S8/conformance_report.md is not committed — the S8 observable result (a conformance report for every ID A01-A23) is not delivered">def test_s8_conformance_report_accounts_for_every_acceptance_id():
+        if not REPORT.is_file():
+&gt;           pytest.fail("docs/evidence/S8/conformance_report.md is not committed — the S8 "
+                        "observable result (a conformance report for every ID A01-A23) is not delivered")
+E           Failed: docs/evidence/S8/conformance_report.md is not committed — the S8 observable result (a conformance report for every ID A01-A23) is not delivered
+
+tests/unit/test_conformance.py:112: Failed</failure></testcase><testcase classname="tests.unit.test_conformance" name="test_s8_known_limits_record_the_honest_boundary" time="0.000"><failure message="Failed: docs/KNOWN_LIMITS.md is not committed — the final honest boundary is an S8 deliverable">def test_s8_known_limits_record_the_honest_boundary():
+        if not KNOWN_LIMITS.is_file():
+&gt;           pytest.fail("docs/KNOWN_LIMITS.md is not committed — the final honest boundary "
+                        "is an S8 deliverable")
+E           Failed: docs/KNOWN_LIMITS.md is not committed — the final honest boundary is an S8 deliverable
+
+tests/unit/test_conformance.py:151: Failed</failure></testcase><testcase classname="tests.unit.test_conformance" name="test_a21_demo_video_committed_under_budget_with_manifest" time="0.000"><failure message="Failed: docs/demo/inboxpilot-demo.mp4 is not committed — the A21 demo video is a deliverable (&lt;= 15 MB, 720p; the plan's O04 path)">def test_a21_demo_video_committed_under_budget_with_manifest():
+        if not DEMO_MP4.is_file():
+&gt;           pytest.fail("docs/demo/inboxpilot-demo.mp4 is not committed — the A21 demo "
+                        "video is a deliverable (&lt;= 15 MB, 720p; the plan's O04 path)")
+E           Failed: docs/demo/inboxpilot-demo.mp4 is not committed — the A21 demo video is a deliverable (&lt;= 15 MB, 720p; the plan's O04 path)
+
+tests/unit/test_conformance.py:173: Failed</failure></testcase><testcase classname="tests.unit.test_conformance" name="test_a21_demo_video_structural_verification_committed" time="0.000"><failure message="Failed: docs/evidence/S8/video-structural-verify.log is not committed — the demo video's structural verification is an A21 receipt">def test_a21_demo_video_structural_verification_committed():
+        """The not-eyes verification receipts: the structural log (frame math,
+        luminance, caption-band presence, null decode, manifest agreement) with
+        its NOT-human-watched caveat stated, plus the committed boundary frames."""
+        if not STRUCTURAL_LOG.is_file():
+&gt;           pytest.fail("docs/evidence/S8/video-structural-verify.log is not committed — the "
+                        "demo video's structural verification is an A21 receipt")
+E           Failed: docs/evidence/S8/video-structural-verify.log is not committed — the demo video's structural verification is an A21 receipt
+
+tests/unit/test_conformance.py:225: Failed</failure></testcase></testsuite></testsuites>
