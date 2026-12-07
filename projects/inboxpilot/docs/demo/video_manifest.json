@@ -1,0 +1,196 @@
+{
+  "file": "docs/demo/inboxpilot-demo.mp4",
+  "sha256": "5b014e64e0af052b6e6f0554aabf694c25b59262829075552e5f6053980a2e15",
+  "size_bytes": 1001655,
+  "size_budget_bytes": 15728640,
+  "budget_check": "PASS (\u2264 15 MB)",
+  "duration_s": 51.4,
+  "resolution": "1280x720",
+  "fps": 15,
+  "codec": "H.264 Constrained Baseline, yuv420p, no audio",
+  "encode": "CRF 30 one-pass (under budget directly)",
+  "records": {
+    "product": "inboxpilot \u2014 the finished S7 personality UI (every visible string from static/copy.json; internals behind closed disclosures; the one primary action per screen), the shipped measured engines (rules triage, extractive summaries, templates drafts)",
+    "recorded_on_commit": "7aebb3add3132d84cc20875ece8b978a18d446e5",
+    "branch": "feature/inboxpilot/S8-conformance"
+  },
+  "segments": [
+    {
+      "label": "terminal-import-demo",
+      "source": "terminal (real pty session, rendered)",
+      "real_duration_s": 0.7,
+      "shown_duration_s": 1.6,
+      "compression_factor": 1,
+      "caption": "$ inboxpilot import fixtures/mailboxes/demo.mbox \u2014 natural pace"
+    },
+    {
+      "label": "terminal-import-multilingual",
+      "source": "terminal (real pty session, rendered)",
+      "real_duration_s": 0.61,
+      "shown_duration_s": 1.6,
+      "compression_factor": 1,
+      "caption": "$ inboxpilot import fixtures/mailboxes/multilingual.mbox \u2014 natural pace"
+    },
+    {
+      "label": "terminal-triage",
+      "source": "terminal (real pty session, rendered)",
+      "real_duration_s": 0.95,
+      "shown_duration_s": 1.6,
+      "compression_factor": 1,
+      "caption": "$ inboxpilot triage \u2014 natural pace"
+    },
+    {
+      "label": "terminal-summary",
+      "source": "terminal (real pty session, rendered)",
+      "real_duration_s": 0.81,
+      "shown_duration_s": 1.6,
+      "compression_factor": 1,
+      "caption": "$ inboxpilot summary \u2014 natural pace"
+    },
+    {
+      "label": "terminal-actions",
+      "source": "terminal (real pty session, rendered)",
+      "real_duration_s": 0.7,
+      "shown_duration_s": 1.6,
+      "compression_factor": 1,
+      "caption": "$ inboxpilot actions \u2014 natural pace"
+    },
+    {
+      "label": "terminal-connect",
+      "source": "terminal (real pty session, rendered)",
+      "real_duration_s": 0.98,
+      "shown_duration_s": 2.53,
+      "compression_factor": 1,
+      "caption": "$ inboxpilot connect --no-keyring \u2014 natural pace"
+    },
+    {
+      "label": "terminal-sync",
+      "source": "terminal (real pty session, rendered)",
+      "real_duration_s": 1.33,
+      "shown_duration_s": 1.6,
+      "compression_factor": 1,
+      "caption": "$ inboxpilot sync --folders INBOX --folders Archive \u2014 natural pace"
+    },
+    {
+      "label": "terminal-sync-incremental",
+      "source": "terminal (real pty session, rendered)",
+      "real_duration_s": 0.99,
+      "shown_duration_s": 1.6,
+      "compression_factor": 1,
+      "caption": "$ inboxpilot sync --folders INBOX   # a new message arrived \u2014 natural pace"
+    },
+    {
+      "label": "connect",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 3.23,
+      "shown_duration_s": 3.23,
+      "compression_factor": 1,
+      "caption": "Connect \u2014 one mailbox at a time; the password lives in the keyring or env, never in the app"
+    },
+    {
+      "label": "inbox",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 2.97,
+      "shown_duration_s": 2.97,
+      "compression_factor": 1,
+      "caption": "The inbox \u2014 needs-reply first; Sync now the one primary; the model choice behind 'How this works'"
+    },
+    {
+      "label": "briefing",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 3.1,
+      "shown_duration_s": 3.1,
+      "compression_factor": 1,
+      "caption": "The daily briefing \u2014 the three sections, every entry a real thread link; Share copies the plain text"
+    },
+    {
+      "label": "thread-draft",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 9.99,
+      "shown_duration_s": 9.99,
+      "compression_factor": 1,
+      "caption": "A thread \u2014 the summary quotes, the actions with dates, and the EXACT operation approval will run"
+    },
+    {
+      "label": "draft-approved",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 1.63,
+      "shown_duration_s": 1.63,
+      "compression_factor": 1,
+      "caption": "Approved \u2014 the draft lands in the Drafts folder; nothing sends"
+    },
+    {
+      "label": "draft-exactly-once",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 1.54,
+      "shown_duration_s": 1.54,
+      "compression_factor": 1,
+      "caption": "Exactly once \u2014 the second approval is refused; the mailbox is untouched"
+    },
+    {
+      "label": "language-notice",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 2.85,
+      "shown_duration_s": 2.85,
+      "compression_factor": 1,
+      "caption": "A below-bar language \u2014 the human notice on screen; the code stays behind the disclosure"
+    },
+    {
+      "label": "offline-banner",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 3.07,
+      "shown_duration_s": 3.07,
+      "compression_factor": 1,
+      "caption": "Offline \u2014 the banner shows the exact copy; summaries and drafts still work"
+    },
+    {
+      "label": "back-online",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 1.57,
+      "shown_duration_s": 1.57,
+      "compression_factor": 1,
+      "caption": "Back online \u2014 the banner clears itself"
+    }
+  ],
+  "capture": {
+    "terminal": "real pty sessions of the CLI import/triage/summary/actions and the S3 connect/sync flow against the local fake IMAP test server, rendered with their real chunk timing",
+    "browser": "Playwright Chromium 1280x720 recordVideo of the live personality UI (localhost server): the connect screen, the inbox, the briefing with Share (clipboard read back), a thread with its summary/actions/why-disclosure, the draft edit + the exact APPEND preview, approval (exactly one APPEND to the fake server's Drafts folder; the second click refused), the below-bar language notice, the offline banner",
+    "driver_junit": "docs/evidence/S8/junit/web-demo.xml::test_a21_real_end_to_end_demo_recorded",
+    "driver_assertions": "in-run assertions at every stage (the video records a PASSING run; exit 0 junit committed as web-demo.xml)",
+    "personality_copy_asserted": [
+      "One mailbox at a time.",
+      "inboxpilot runs on this machine. Replies are drafts until you approve them. Nothing is ever sent.",
+      "Needs your reply",
+      "Sync now",
+      "inboxpilot reads your mail on this machine. Sorting, summaries and drafts use measured rules and templates here. The measured comparisons live in the plan's records.",
+      "Deadlines",
+      "Waiting on others",
+      "No drafts wait for approval. Nothing sends or executes without you.",
+      "Copied. Paste it anywhere.",
+      "Summary",
+      "Actions",
+      "A draft for you to edit. It only reaches your Drafts folder when you approve it.",
+      "Exactly what approving will do",
+      "Approved. Your draft is in the Drafts folder.",
+      "Refused. Nothing new touched the mailbox.",
+      "You're offline",
+      "Summaries and drafts still work. New mail arrives when you're back."
+    ],
+    "closed_disclosures": "the password home, 'How this works' (the model choice), 'Why this bucket' and the language detail all ship CLOSED (PERSONALITY \u00a78/\u00a79); the video opens them on camera and closes them again",
+    "raw_markers": ".cache/demo-video/s8/markers.json (gitignored raw capture)",
+    "terminal_transcript": "committed in docs/evidence/S8/demo-video-terminal-transcript.txt",
+    "structural_verification": "docs/evidence/S8/video-structural-verify.log (frame math, luminance, caption-band and null-decode checks; NOT human-watched \u2014 see the log's caveat)"
+  },
+  "compression_disclosure": "the shipped default path is deterministic and fast: every terminal stage ran under its target shown time, so NO segment needed time-compression \u2014 factor 1 (natural pace) everywhere, captioned as such on screen per segment and recorded here; had any stage exceeded its target, the computed factor would be printed on screen and recorded here (the demo-video-capture discipline)",
+  "gif_comparison": {
+    "file": ".cache/demo-video/s8/build/inboxpilot-demo.gif (raw build dir, not committed)",
+    "size_bytes": 1426066,
+    "smaller": "mp4",
+    "note": "the plan's committed artifact is the mp4 (docs/demo/inboxpilot-demo.mp4); both sizes are recorded here for the comparison"
+  },
+  "retirement": {
+    "prior_records": "none \u2014 this is the first committed demo record; the owner's keep-the-latest rule retires any future re-record's predecessor when one is committed",
+    "supersedes": null
+  },
+  "generated": "2026-12-07T18:44:45Z"
+}

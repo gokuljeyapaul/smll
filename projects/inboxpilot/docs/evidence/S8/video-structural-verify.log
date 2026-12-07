@@ -1,0 +1,21 @@
+verify_s8_demo_video — structural verification of docs/demo/inboxpilot-demo.mp4
+PASS: full-file null decode exits 0
+PASS: null decode produced no error lines
+PASS: 720p — 1280x720
+PASS: 1280 wide — 1280
+PASS: yuv420p — yuv420p
+PASS: fps ~15 — 15/1
+PASS: no audio stream
+PASS: frame count ~= fps x duration (5%) — 771 frames vs 771 expected over 51.40s
+PASS: manifest sha256 matches the bytes — 5b014e64e0af052b…
+PASS: manifest size matches — 1001655 bytes
+PASS: size <= 15 MB budget — 1001655 <= 15728640
+PASS: manifest duration matches probe (<= 2s) — manifest 51.4s vs probe 51.40s
+PASS: every time-compressed segment discloses its factor — []
+PASS: no segment claims compression it did not apply — []
+PASS: one boundary frame per segment extracted (evidence PNGs) — 18/18 in /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S8/boundary-frames
+PASS: every sampled frame carries content (YMAX > 40)
+PASS: every content segment shows its caption band (YAVG > 15)
+
+verify_s8_demo_video: 17/17 checks passed
+CAVEAT (honesty): this video was NOT watched by a human end to end; the checks above are structural (decode, geometry, frame math, luminance, caption-band presence, manifest agreement) plus the driver's in-run assertions and the committed boundary-frame PNGs — the sample frames are in docs/evidence/S8/boundary-frames/. The owner's O04 confirmation is the authoritative visual review.

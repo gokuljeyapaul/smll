@@ -353,7 +353,7 @@ def test_a21_real_end_to_end_demo_recorded(tmp_path):
                                           "els => els.map(e => e.getAttribute('href'))")
         assert links and all(h.startswith("/thread/") for h in links), \
             f"the briefing entries are real thread links: {links}"
-        copy_on_screen(COPY["briefing"]["nothing_sends"], page.locator("main").inner_text())
+        copy_on_screen(COPY["briefing"]["no_open_drafts"], page.locator("main").inner_text())
         share_btn = page.locator("#share")
         share_btn.scroll_into_view_if_needed()
         pace(400)
@@ -369,6 +369,9 @@ def test_a21_real_end_to_end_demo_recorded(tmp_path):
 
         # 12. a needs-reply thread: the summary quotes, the actions with
         # dates, the bucket behind its disclosure, the exact APPEND preview
+        # (the browser stage's mailbox control: the sync traffic above is the
+        # terminal stage's own; NOTHING the browser did may add to it)
+        cmds_before = len(fake_imap.commands)
         tid = _needs_reply_thread_id(demo_db)
         page.goto(f"{server.base}/thread/{tid}")
         page.wait_for_selector("#draft-box")
@@ -381,8 +384,8 @@ def test_a21_real_end_to_end_demo_recorded(tmp_path):
         preview = page.locator("#imap-preview").inner_text()
         assert preview.startswith('APPEND "Drafts"'), \
             f"the exact IMAP operation is previewed before any approval: {preview!r}"
-        assert fake_imap.appends == [] and fake_imap.commands == [], \
-            "nothing has touched the mailbox yet (the fake server log is the control)"
+        assert fake_imap.appends == [] and len(fake_imap.commands) == cmds_before, \
+            "nothing the browser did has touched the mailbox yet (the fake server log is the control)"
         why = page.locator("#why-bucketed")
         assert not why.get_attribute("open"), "the bucket reason ships behind its disclosure"
         page.click("#why-bucketed summary")

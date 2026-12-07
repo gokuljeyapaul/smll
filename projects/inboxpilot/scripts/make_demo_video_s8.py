@@ -273,8 +273,7 @@ def main() -> int:
         ("back-online", ms["offline-banner"], min(ms["back-online"] + 1.2, browser_dur),
          "Back online — the banner clears itself"),
     ]
-    for label, a, b in flow:
-        caption = dict((f[0], f[3]) for f in flow)[label]
+    for label, a, b, caption in flow:
         if b <= a:
             continue
         seg, meta = browser_segment(build, webm, a, b, label, caption)

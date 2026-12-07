@@ -446,7 +446,7 @@ def run_audit(site_dirs: list[pathlib.Path], requirements: pathlib.Path,
                     continue
                 problems.append(f"D3a: installed package {d.name}=={d.version} matches "
                                 f"telemetry blocklist /{pattern}/")
-    for exc, note in TELEMETRY_DEP_EXCEPTIONS.items():
+    for exc, _note in TELEMETRY_DEP_EXCEPTIONS.items():
         ds = by_name.get(exc, [])
         if not ds:
             continue  # not installed here: nothing to except

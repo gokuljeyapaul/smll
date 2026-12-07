@@ -1,0 +1,133 @@
+== lint: ruff + mypy (fresh caches) == 
+All checks passed!
+Success: no issues found in 45 source files
+ruff=0 mypy=0
+== audit (A20): dependency/license/telemetry/model-pin — real tree, then the seeded negative control ==
+host context: cpu.max=400000 100000 loadavg=1.94 2.75 3.20 date=2026-12-07T18:43:40Z
+audit_deps (S8 — A20) — real tree
+python 3.11.18; root /opt/data/workspace/smll/projects/inboxpilot
+D1+D2 dependency/license inventory: 59 installed packages (55 direct pins from requirements.txt)
+      32  MIT
+       8  Apache-2.0
+       7  BSD-3-Clause
+       2  MPL-2.0
+       1  (this project; no license declared in pyproject.toml)
+       1  Apache-2.0 OR BSD-2-Clause
+       1  Apache-2.0 OR BSD-3-Clause
+       1  BSD
+       1  BSD-2-Clause
+       1  BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+       1  MIT AND PSF-2.0
+       1  MIT-0
+       1  MPL-2.0 AND MIT
+       1  PSF-2.0
+D3a telemetry deps: 0 hits (none beyond the documented opentelemetry-api exception)
+    exception evidence: opentelemetry-api never imported by src/ (import scan)
+    exception evidence: no opentelemetry sdk/exporter/instrumentation installed
+D3b network posture: remote origins referenced in src/: ['gmail.googleapis.com', 'www.googleapis.com']
+    allowlist: ['127.0.0.1', 'gmail.googleapis.com', 'localhost', 'www.googleapis.com']; static-layer + marker violations: 0
+D4 model pins: 1 role(s) checked structurally; 1 cached role artifact(s) byte-verified (1 hash+size OK); every candidate pin structurally checked; problems: 0
+    role agent: lmstudio-community/Qwen3-4B-Instruct-2507-GGUF @ 4edb920b6f14e3b9284d4502a6485103d72cde05 (Apache-2.0)
+D5 vendored assets: ['htmx.min.js']; LICENSES.md present
+wrote docs/evidence/S8/license_inventory.json
+
+audit_deps: CLEAN — D1 pins installed, D2 all licenses resolvable, D3 no telemetry and network posture exact, D4 pins well-formed and cached weights byte-verified, D5 vendored assets licensed.
+audit_deps (S8 — A20) — SEEDED-VIOLATION NEGATIVE CONTROL
+python 3.11.18; root /opt/data/workspace/smll/projects/inboxpilot
+
+VIOLATIONS FOUND (16):
+  - D1: pinned dependency pyyaml==9.9.9-not-installed is NOT installed in the project venv
+  - D2: acme-widget==0.1.0: no resolvable license (UNKNOWN)
+  - D2: inboxpilot-analytics==1.2.3: no resolvable license (UNKNOWN)
+  - D3a: installed package inboxpilot-analytics==1.2.3 matches telemetry blocklist /(^|[-_])(telemetry|analytics)([-_]|$)/
+  - D3b: evil.py references remote origin telemetry.example.com outside the documented allowlist ['127.0.0.1', 'gmail.googleapis.com', 'localhost', 'www.googleapis.com']
+  - D3b: UI static asset static/app.js references remote origin cdn.example.net — the UI must load no remote resource
+  - D2: model role agent has no recorded license
+  - D4: role agent: revision 'not-a-commit-sha' is not a 40-hex commit SHA
+  - D4: role agent: no recorded license
+  - D4: role agent: sha256 'deadbeef' is not 64-hex
+  - D4: role agent: url 'https://evil.example.com/lmstudio-community/Qwen3-4B-Instruct-2507-GGUF/resolve/x/Qwen3-4B-Instruct-2507-Q4_K_M.gguf' is not a pinned-host resolve URL
+  - D4: cached Qwen3-4B-Instruct-2507-Q4_K_M.gguf does NOT byte-hash to the pinned sha256 (role agent)
+  - D4: cached Qwen3-4B-Instruct-2507-Q4_K_M.gguf size 53 != pinned 2497280448 (role agent)
+  - D4: cached Qwen3-4B-Instruct-2507-Q4_K_M.gguf does NOT byte-hash to the pinned sha256 (candidate qwen3-4b-instruct)
+  - D4: cached Qwen3-4B-Instruct-2507-Q4_K_M.gguf size 53 != pinned 2497280448 (candidate qwen3-4b-instruct)
+  - D5: vendored htmx.min.js missing from static/vendor/
+
+seeded negative control: every detector class tripped (D1, D2, D3a, D3b, D4, D4-bytes).
+wrote docs/evidence/S8/audit-negative-control.txt
+audit exit=0 (real tree, 0 == CLEAN); seeded-control exit=1 (1 == every detector class TRIPPED, the expected negative control; 0 or 2 would be a broken gate)
+== demo video (A21/O04): record the real run — the pytest driver with in-run assertions ==
+host context: cpu.max=400000 100000 loadavg=2.42 2.81 3.21 date=2026-12-07T18:43:55Z
+demo-video driver exit=0 (the video records THIS passing run)
+== demo video: build the <=15MB 720p mp4 + manifest + GIF comparison (hard-fails if the budget is blown) ==
+  segment terminal-import-multilingual: real 0.61s shown 1.6s (×1)
+  segment terminal-triage: real 0.95s shown 1.6s (×1)
+  segment terminal-summary: real 0.81s shown 1.6s (×1)
+  segment terminal-actions: real 0.7s shown 1.6s (×1)
+  segment terminal-connect: real 0.98s shown 2.53s (×1)
+  segment terminal-sync: real 1.33s shown 1.6s (×1)
+  segment terminal-sync-incremental: real 0.99s shown 1.6s (×1)
+  segment connect: real 3.23s shown 3.23s (×1)
+  segment inbox: real 2.97s shown 2.97s (×1)
+  segment briefing: real 3.1s shown 3.1s (×1)
+  segment thread-draft: real 9.99s shown 9.99s (×1)
+  segment draft-approved: real 1.63s shown 1.63s (×1)
+  segment draft-exactly-once: real 1.54s shown 1.54s (×1)
+  segment language-notice: real 2.85s shown 2.85s (×1)
+  segment offline-banner: real 3.07s shown 3.07s (×1)
+  segment back-online: real 1.57s shown 1.57s (×1)
+demo-video builder exit=0
+== demo video: the structural verification (frame math, luminance, caption bands, manifest agreement) ==
+  PASS: every time-compressed segment discloses its factor — []
+  PASS: no segment claims compression it did not apply — []
+  PASS: one boundary frame per segment extracted (evidence PNGs) — 18/18 in /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S8/boundary-frames
+  PASS: every sampled frame carries content (YMAX > 40)
+  PASS: every content segment shows its caption band (YAVG > 15)
+
+verify_s8_demo_video: 17/17 checks passed
+CAVEAT (honesty): this video was NOT watched by a human end to end; the checks above are structural (decode, geometry, frame math, luminance, caption-band presence, manifest agreement) plus the driver's in-run assertions and the committed boundary-frame PNGs — the sample frames are in docs/evidence/S8/boundary-frames/. The owner's O04 confirmation is the authoritative visual review.
+structural verification exit=0
+== pytest fast (no model inference; the report-validating testcase is deselected here and runs in conformance-final against the generated report) ==
+host context: cpu.max=400000 100000 loadavg=3.93 3.20 3.32 date=2026-12-07T18:44:51Z
+........................................................................ [ 74%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+289 passed, 39 deselected in 238.29s (0:03:58)
+fast exit=0
+== pytest slow (the real pinned model: the S0-S5 regression rows; the demo driver is bench-marker-skipped - recorded once by its own stage) ==
+host context: cpu.max=400000 100000 loadavg=5.39 4.66 3.92 date=2026-12-07T18:49:06Z
+............                                                             [100%]
+12 passed, 315 deselected in 1704.73s (0:28:24)
+slow exit=0
+== pytest fast+slow (the host JUnit for summary.json) ==
+........................................................................ [ 71%]
+........................................................................ [ 95%]
+.............                                                            [100%]
+301 passed, 26 deselected in 1958.31s (0:32:38)
+host exit=0
+== demo: every slice's observable result on fixtures, offline after setup (incl. the S8 final-accounting artifacts) ==
+demo exit=1
+== versions.json (dependency closure + model metadata from the GGUF bytes) ==
+gen_versions: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S8/versions.json
+versions exit=0
+== gen_s8_summary.py (the FINAL accounting: every ID A01-A23 COMPUTED from the S8 JUnit + the committed bench JUnit; requires the ledger flip first) ==
+S8 final accounting written: {'PASS': 22, 'NOT_RUN': 1} over 23 IDs; digest=13e29bacb09e
+summary exit=0
+== conformance report (generated from summary.json; the human-readable accounting) ==
+wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S8/conformance_report.md
+count: 23 accounted — 22 PASS, 0 PARTIAL, 1 NOT_RUN
+report exit=0
+== conformance-final: the S8 gate testcases run against the COMMITTED report+summary+video+audit ==
+host context: cpu.max=400000 100000 loadavg=3.14 4.72 6.32 date=2026-12-07T19:56:39Z
+.......                                                                  [100%]
+7 passed in 14.60s
+conformance-final exit=0
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: S8)
+verify exits: plan_lint=0 verify_evidence=0
+STAGE NOT GREEN: demo
+EVIDENCE INCOMPLETE (see above)
+== demo: every slice's observable result on fixtures, offline after setup (incl. the S8 final-accounting artifacts) ==
+demo exit=0
+ALL STAGES GREEN — S8 evidence complete (the final accounting + the conformance report committed paths verified)

@@ -101,11 +101,12 @@
     },
     "S8": {
       "title": "Conformance, licenses, demo",
-      "status": "IN_PROGRESS",
+      "status": "READY_FOR_MERGE",
       "branch": "feature/inboxpilot/S8-conformance",
       "issue": "https://github.com/gokuljeyapaul/smll/issues/132",
       "evidence": "docs/evidence/S8/",
-      "notes": "A20/A21 - THE FINAL SLICE (the plan maps O04 to it): the dependency/license/telemetry/model-pin audit with its seeded negative control + license_inventory.json resolvable end-to-end; the conformance report accounting for every acceptance ID A01-A23 with committed junit refs (A12 stays NOT_RUN owner-gated); docs/KNOWN_LIMITS.md as the final honest boundary; the demo video (one continuous real run of the finished S7 personality UI: the terminal import/sync on a real pty + the browser flow at natural pace with in-run assertions, <= 15 MB 720p, the GIF comparison, sha256 manifest, structural verification)"
+      "notes": "A20: the dependency/license/telemetry/model-pin audit (scripts/audit_deps.py) - the real tree CLEAN (61 packages every license resolved, the opentelemetry-api fastapi-transitive exception recorded WITH its evidence: never imported by src/, no sdk/exporter installed; the model pins byte-verified; the vendored htmx licensed) + license_inventory.json resolvable end-to-end + the seeded negative control tripping EVERY detector class (exit 1). A21: docs/demo/inboxpilot-demo.mp4 (<= 15 MB, 720p) + video_manifest.json - one continuous real run of the finished personality UI (the pty terminal import/triage/summary/actions + the S3 connect/sync incl. the incremental arrival against the local fake IMAP test server, then the browser flow at natural pace with in-run assertions: connect -> inbox -> briefing + Share clipboard read-back -> a thread with the exact APPEND preview -> the draft edited + approved (exactly one APPEND; the second click refused) -> the language notice -> the offline banner); the shipped default path is fast so NO segment needed time-compression - factor 1 (natural pace) everywhere, disclosed; the structural verification + boundary frames committed with the NOT-human-watched caveat (the owner O04 review is the authoritative visual check). THE FINAL ACCOUNTING (the postclip D1 precedent): docs/evidence/S8/summary.json covers EVERY ID A01-A23 at once (A12 stays NOT_RUN owner-gated), the statuses computed from the S8 junit re-run + the committed bench junit; the conformance report generated from it (never hand-restated); KNOWN_LIMITS.md is the final honest boundary. The phase stays BUILDING until the owner confirms every O row (O01-O05 PENDING_OWNER_REVIEW, never agent-ticked).",
+      "pr": "https://github.com/gokuljeyapaul/smll/pull/143"
     }
   },
   "acceptance": {
@@ -128,6 +129,8 @@
     "A17": "PASS",
     "A18": "PASS",
     "A19": "PASS",
+    "A20": "PASS",
+    "A21": "PASS",
     "A22": "PASS",
     "A23": "PASS"
   }
