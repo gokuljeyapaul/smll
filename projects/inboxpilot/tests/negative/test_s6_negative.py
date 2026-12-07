@@ -6,7 +6,6 @@ exist; the seeded-control asserts are behavioural, never import errors."""
 from __future__ import annotations
 
 import importlib.util
-import json
 import pathlib
 import socket
 

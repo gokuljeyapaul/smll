@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ copy.briefing.title }}</h1>
+<p class="muted">{{ b.generated }}</p>
+{% if b.notice %}<div class="panel" id="briefing-flag"><p>{{ b.notice }}</p></div>{% endif %}
+<div id="briefing">
+  <section class="bucket" id="needs-reply">
+    <h2>{{ copy.briefing.needs_reply_title }} <span class="muted">({{ b.counts.needs_reply }})</span></h2>
+    <ul class="threads">
+      {% for e in b.needs_reply %}
+      <li><a class="thread-link" href="/thread/{{ e.thread_id }}">
+        <span>{{ e.subject }}{% if e.flag and e.flag.startswith("injection") %} <span class="hostile-marker">⚠ {{ copy.inbox.hostile }}</span>{% endif %}{% if e.language_unsupported %} <span class="language-notice">{{ e.language_notice }}</span>{% endif %}</span>
+        <span class="meta">{{ e.n_messages }} {% if e.n_messages == 1 %}message{% else %}messages{% endif %} - {{ e.sender }}</span>
+      </a></li>
+      {% endfor %}
+      {% if not b.needs_reply %}<li class="muted">{{ copy.briefing.none_today }}</li>{% endif %}
+    </ul>
+  </section>
+  <section class="bucket" id="deadlines">
+    <h2>{{ copy.briefing.deadlines_title }} <span class="muted">({{ b.counts.deadlines }})</span></h2>
+    <ul class="threads">
+      {% for e in b.deadlines %}
+      <li><a class="thread-link" href="/thread/{{ e.thread_id }}">
+        <span><strong>{{ e.deadline }}</strong> - {{ e.subject }}{% if e.flag and e.flag.startswith("injection") %} <span class="hostile-marker">⚠ {{ copy.inbox.hostile }}</span>{% endif %}{% if e.language_unsupported %} <span class="language-notice">{{ e.language_notice }}</span>{% endif %}</span>
+        <span class="meta">{{ e.task }}</span>
+      </a></li>
+      {% endfor %}
+      {% if not b.deadlines %}<li class="muted">{{ copy.briefing.no_deadlines }}</li>{% endif %}
+    </ul>
+  </section>
+  <section class="bucket" id="waiting">
+    <h2>{{ copy.briefing.waiting_title }} <span class="muted">({{ b.counts.waiting }})</span></h2>
+    <ul class="threads">
+      {% for e in b.waiting %}
+      <li><a class="thread-link" href="/thread/{{ e.thread_id }}">
+        <span>{{ e.subject }}{% if e.flag and e.flag.startswith("injection") %} <span class="hostile-marker">⚠ {{ copy.inbox.hostile }}</span>{% endif %}{% if e.language_unsupported %} <span class="language-notice">{{ e.language_notice }}</span>{% endif %}</span>
+        <span class="meta">{{ e.n_messages }} {% if e.n_messages == 1 %}message{% else %}messages{% endif %} - {{ e.sender }}</span>
+      </a></li>
+      {% endfor %}
+      {% if not b.waiting %}<li class="muted">{{ copy.briefing.none_today }}</li>{% endif %}
+    </ul>
+  </section>
+</div>
+<div class="panel" id="approval-note">
+  {% if b.counts.open_proposals %}
+  <p>{{ b.counts.open_proposals }} {% if b.counts.open_proposals == 1 %}draft waits{% else %}drafts wait{% endif %} for your approval on the <a href="/approvals">{{ copy.chrome.nav_approvals }}</a> page - nothing sends or executes until you approve.</p>
+  {% else %}
+  <p>{{ copy.briefing.no_open_drafts }}</p>
+  {% endif %}
+</div>
+<button id="share" class="btn" type="button">{{ copy.briefing.share }}</button>
+<span id="share-done" hidden>{{ copy.briefing.shared }}</span>
+<pre id="briefing-plain" hidden>{{ plain }}</pre>
+<script>
+  (function () {
+    var btn = document.getElementById('share');
+    if (!btn) { return; }
+    btn.addEventListener('click', function () {
+      var text = document.getElementById('briefing-plain').textContent;
+      navigator.clipboard.writeText(text.trim()).then(function () {
+        document.getElementById('share-done').hidden = false;
+      });
+    });
+  })();
+</script>
+{% endblock %}

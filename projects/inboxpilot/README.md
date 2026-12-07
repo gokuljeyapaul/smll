@@ -51,6 +51,18 @@ prints each thread's bucket (`needs_reply | action | waiting | fyi | newsletter 
 
 `thread <id>` shows the summary and extracted actions of one thread; relative deadlines ("by Thursday") resolve to absolute dates against the message's sent time and timezone; a bucket correction for a sender/topic pre-empts both triage engines, visibly. The engines are the ones the S1 bench measured ([`docs/evidence/S1/model_selection.md`](docs/evidence/S1/model_selection.md)) — invalid model output, a missing model or a timeout falls back to the extractive/rules baseline with a visible flag, never silently dropped.
 
+## The S6 observable result
+
+```bash
+.venv/bin/python -m inboxpilot import fixtures/mailboxes/demo.mbox
+.venv/bin/python -m inboxpilot triage
+.venv/bin/python -m inboxpilot actions
+.venv/bin/python -m inboxpilot briefing   # the daily briefing: needs-reply, deadlines, waiting-on (read-only)
+.venv/bin/python -m inboxpilot serve --port 8765   # then open /briefing: every entry links to its thread; Share copies the plain text
+```
+
+`briefing` is the morning read ([UC13](docs/BUILD_PLAN.md), A18): the three sections (Needs your reply, Deadlines sorted by resolved date, Waiting on others), each entry linked to its thread (`inboxpilot thread <id>`; `/thread/<id>` in the UI), every visible flag carried (hostile threads, `UNSUPPORTED_LANGUAGE` notices, the untriaged-threads notice), and the corrections feeding the buckets — a corrected thread moves sections with its reason citing the correction. It proposes and executes nothing ([D4](docs/BUILD_PLAN.md)): open drafts surface only as "waiting for your approval", and the UI's Share button copies the plain text (read back from the clipboard in the tests). Processing after `sync` runs with the network fully cut — the offline proof is a socket guard that fails on ANY connection attempt, in-process and at the CLI level, plus the log audit: no mail content in the store's audit table, stderr or the doctor's lines, and no telemetry anywhere in the tree (A19).
+
 ## The S2 observable result
 
 ```bash

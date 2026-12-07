@@ -80,11 +80,11 @@
     },
     "S6": {
       "title": "Daily briefing and offline",
-      "status": "IN_PROGRESS",
+      "status": "READY_FOR_MERGE",
       "branch": "feature/inboxpilot/S6-briefing",
       "issue": "https://github.com/gokuljeyapaul/smll/issues/130",
       "evidence": "docs/evidence/S6/",
-      "notes": "S5 MERGED at 6f6991705088500229f02d1673a01adaade96af5 (PR #140, main verify green run 47818596273) recorded per the S3/S4 handoff pattern; delivering A18 (the daily briefing: needs-reply, deadlines, waiting-on with links to threads, Share copies plain text) + A19 (after sync, triage/summary/draft run with network denied; no mail content in logs)"
+      "notes": "A18/UC13: the read-only daily briefing over the stored, triaged mail (the synced store included) - the three sections (Needs your reply, Deadlines sorted by resolved date, Waiting on others) in the CLI text (the shareable plain text), the CLI --json (thread ids as the links, senders, counts, flags) and the UI screen /briefing (every entry a real /thread/<id> link, Share copying the plain text - read back from the real clipboard under granted permissions); every visible flag surfaces everywhere (hostile threads verbatim, UNSUPPORTED_LANGUAGE notices, the untriaged_threads flag); the corrections feed the buckets (a correction moves the thread between sections, the reason citing the correction); D4 stands (the briefing proposes/executes/sends nothing - open drafts only ever wait for approval; no approve or send control on the screen). A19/UC12: after the sync (the fetch), the FULL processing path (triage/summary/actions/draft/briefing/doctor) runs with the network FULLY CUT - provably ZERO socket creations, proven in-process (a guard raising on any socket creation/connection/DNS/bind) AND at the CLI subprocess level (a guard module patching socket before inboxpilot loads); the pinned SLM's own asks run offline (local llama.cpp, zero requests, junit/host-slow.xml); no mail content in the logs (the corpus's subjects and body sentences absent from the store's audit table, every command's stderr and the doctor's lines - stdout/screens are the display by design); no telemetry (zero telemetry patterns; the AST outbound-import audit confines socket-capable libraries to the approved fetch/UI modules; seeded violations of every audit caught, observed==expected)"
     }
   },
   "acceptance": {
@@ -105,7 +105,7 @@
     "A15": "PASS",
     "A16": "PASS",
     "A17": "PASS",
-    "A18": "NOT_RUN",
-    "A19": "NOT_RUN"
+    "A18": "PASS",
+    "A19": "PASS"
   }
 }

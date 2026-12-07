@@ -1,5 +1,6 @@
 """The inboxpilot CLI (S1 surface): import, triage, thread, summary, actions,
-correct, doctor.
+correct, draft, briefing, approvals, label, archive, approve, connect, sync,
+serve, doctor.
 
 The S1 slice's observable result: `inboxpilot thread <id>` shows a faithful
 summary and extracted actions with dates; `inboxpilot correct <id> --bucket <b>`
@@ -113,6 +114,13 @@ def _build_parser() -> argparse.ArgumentParser:
     p_archive.add_argument("--folder", default="Archive", help="the archive folder")
     p_archive.add_argument("--db", default=None, help="store path (default: the data dir's db)")
     p_archive.add_argument("--json", action="store_true", help="emit the proposal as JSON only")
+
+
+    p_briefing = sub.add_parser(
+        "briefing", help="the daily briefing: needs-reply, deadlines, waiting-on "
+                         "(read-only; never sends)")
+    p_briefing.add_argument("--db", default=None, help="store path (default: the data dir's db)")
+    p_briefing.add_argument("--json", action="store_true", help="emit the briefing as JSON only")
 
 
     p_approve = sub.add_parser("approve", help="approve proposed actions (individually or --all) and "
@@ -599,6 +607,27 @@ def main(argv: list[str] | None = None) -> int:
             print(proposal.preview)
             print(f"nothing executes without your approval: `inboxpilot approve {proposal.id}` "
                   f"(or --dry-run to only look)")
+        return 0
+
+    if args.command == "briefing":
+        # UC13/A18: the daily briefing over the stored, triaged mail - a
+        # READ-ONLY surface (it proposes nothing, executes nothing, sends
+        # nothing; D4 stands - open drafts only ever WAIT for approval).
+        db = Path(args.db) if args.db else default_db()
+        if not Path(db).is_file():
+            print(f"error: no store at {db} - run `inboxpilot import <mbox>` or "
+                  f"`inboxpilot sync` first", file=sys.stderr)
+            return 1
+        from inboxpilot.briefing import briefing_data, briefing_text
+
+        try:
+            if args.json:
+                print(json.dumps(briefing_data(db), indent=2))
+            else:
+                print(briefing_text(db), end="")
+        except Exception as err:  # noqa: BLE001 - report the exact refusal
+            print(f"error: {err}", file=sys.stderr)
+            return 1
         return 0
 
     if args.command == "approve":

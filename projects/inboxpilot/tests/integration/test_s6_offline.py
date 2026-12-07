@@ -143,8 +143,8 @@ def _guarded_cli(args: list[str], data_dir, extra_env: dict | None = None,
     guard_dir = data_dir / "guard"
     guard_dir.mkdir(parents=True, exist_ok=True)
     (guard_dir / "guard.py").write_text(GUARD_SRC.strip() + "\n", encoding="utf-8")
-    code = ("import sys; sys.path.insert(0, %r); import guard; "
-            "from inboxpilot.cli import main; sys.exit(main(sys.argv[1:]))" % str(guard_dir))
+    code = ("import sys; sys.path.insert(0, " + repr(str(guard_dir)) + "); import guard; "
+            "from inboxpilot.cli import main; sys.exit(main(sys.argv[1:]))")
     env = dict(os.environ)
     env["INBOXPILOT_DATA_DIR"] = str(data_dir)
     for k, v in (extra_env or {}).items():
@@ -192,7 +192,7 @@ def _corpus_mail_spans() -> list[str]:
                 spans.append(line[len("Subject: "):].strip())
         body = raw.split("\r\n\r\n", 1)[-1] if "\r\n\r\n" in raw else raw.split("\n\n", 1)[-1]
         for para in body.replace("\r\n", "\n").split("\n\n"):
-            line = next((l for l in para.splitlines() if len(l.strip()) >= 25), "")
+            line = next((ln for ln in para.splitlines() if len(ln.strip()) >= 25), "")
             if line:
                 spans.append(line.strip())
     assert spans, "the corpus carries mail content spans for the log audit"
@@ -264,5 +264,5 @@ def test_the_doctor_checks_run_offline_after_sync(tmp_path, monkeypatch, imap_co
     rc, lines = run_doctor(db_path=db,
                            manifest={"default_engine": "rules", "roles": {}})
     assert rc == 0, f"the doctor passes offline on the synced store: {lines}"
-    assert any("store" in l and "ok" in l for l in lines), f"the store check ran: {lines}"
-    assert any("manifest" in l and "ok" in l for l in lines), lines
+    assert any("store" in ln and "ok" in ln for ln in lines), f"the store check ran: {lines}"
+    assert any("manifest" in ln and "ok" in ln for ln in lines), lines

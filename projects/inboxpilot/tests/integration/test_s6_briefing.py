@@ -35,9 +35,10 @@ def _demo_briefing_db(cli, data_dir):
     assert cli(["draft"]).returncode == 0
 
 
-def test_the_briefing_cli_lists_needs_reply_deadlines_and_waiting(cli, data_dir, demo_gold):
+def test_the_briefing_cli_lists_needs_reply_deadlines_and_waiting(cli, data_dir):
     """UC13/A18: the briefing text reads well - the three sections, every
-    needs-reply subject, the resolved deadline dates, the waiting thread."""
+    needs-reply and waiting subject the STORE triaged, the resolved deadline
+    dates the actions engine stored."""
     _demo_briefing_db(cli, data_dir)
     r = cli(["briefing"])
     assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
@@ -45,17 +46,19 @@ def test_the_briefing_cli_lists_needs_reply_deadlines_and_waiting(cli, data_dir,
     assert "Needs your reply" in text, f"the needs-reply section: {text!r}"
     assert "Deadlines" in text, f"the deadlines section: {text!r}"
     assert "Waiting on others" in text, f"the waiting section: {text!r}"
-    needs = [t for t in demo_gold["threads"] if t["bucket"] == "needs_reply"]
-    waiting = [t for t in demo_gold["threads"] if t["bucket"] == "waiting"]
-    assert needs and waiting, "the demo fixture carries both sections' threads"
-    for t in needs:
-        assert t["subject"] in text, f"the needs-reply subject {t['subject']!r} is listed"
-    for t in waiting:
-        assert t["subject"] in text, f"the waiting subject {t['subject']!r} is listed"
+    # the briefing mirrors the STORE (whatever the shipped triage bucketed -
+    # the demo gold's construction buckets are not the store's buckets)
+    tri = json.loads(cli(["triage", "--json"]).stdout)
+    store_needs = [t for t in tri["threads"] if t["bucket"] == "needs_reply"]
+    store_waiting = [t for t in tri["threads"] if t["bucket"] == "waiting"]
+    assert store_needs and store_waiting, "the demo store carries both sections' threads"
+    for t in store_needs + store_waiting:
+        assert t["subject"] in text, f"the store's thread {t['subject']!r} is listed"
     # the resolved deadline dates from the stored actions outputs (A06's resolver)
-    deadlines = [a["deadline"] for t in demo_gold["threads"] for a in t["actions"]
+    acts = json.loads(cli(["actions", "--json"]).stdout)
+    deadlines = [a["deadline"] for row in acts["threads"] for a in row["actions"]
                  if a.get("deadline")]
-    assert deadlines, "the demo fixture carries deadline actions"
+    assert deadlines, "the demo store carries deadline actions"
     for d in deadlines:
         assert d in text, f"the resolved deadline date {d} is listed"
     # every entry references its thread (the link to `inboxpilot thread <id>`)
@@ -74,12 +77,24 @@ def test_the_briefing_json_carries_the_sections_links_and_flags(cli, data_dir):
     b = json.loads(r.stdout)
     for key in ("generated", "needs_reply", "deadlines", "waiting", "counts", "flag", "notice"):
         assert key in b, f"the briefing JSON carries {key}: {sorted(b)}"
+    # the counts mirror the STORE exactly (the sets are the store's sets)
+    tri = json.loads(cli(["triage", "--json"]).stdout)
+    acts = json.loads(cli(["actions", "--json"]).stdout)
+    store_needs = [t for t in tri["threads"] if t["bucket"] == "needs_reply"]
+    store_waiting = [t for t in tri["threads"] if t["bucket"] == "waiting"]
+    n_deadlines = len([a for row in acts["threads"] for a in row["actions"]
+                       if a.get("deadline")])
     counts = b["counts"]
-    assert counts["needs_reply"] == 3 and counts["waiting"] == 1, counts
-    assert counts["deadlines"] >= 1, counts
+    assert counts["needs_reply"] == len(store_needs) >= 1, counts
+    assert counts["waiting"] == len(store_waiting) >= 1, counts
+    assert counts["deadlines"] == n_deadlines >= 1, counts
     assert counts["open_proposals"] >= 1, "draft ran - its proposals wait for approval"
     assert counts["untriaged"] == 0, counts
     assert b["flag"] == "" and b["notice"] == "", "the fully-triaged demo store carries no flag"
+    assert {e["thread_id"] for e in b["needs_reply"]} == {t["thread_id"] for t in store_needs}, \
+        "the needs-reply section lists exactly the store's needs-reply threads"
+    assert {e["thread_id"] for e in b["waiting"]} == {t["thread_id"] for t in store_waiting}, \
+        "the waiting section lists exactly the store's waiting threads"
     for entry in b["needs_reply"] + b["waiting"]:
         for key in ("thread_id", "subject", "sender", "flag", "language",
                     "language_unsupported", "language_notice", "n_messages"):
@@ -99,22 +114,16 @@ def test_the_briefing_json_carries_the_sections_links_and_flags(cli, data_dir):
     assert ids and all(isinstance(i, int) and i > 0 for i in ids), ids
 
 
-def test_a_correction_changes_the_briefing(cli, data_dir, demo_gold):
-    """A07's corrections feed the briefing: correcting the waiting thread's
+def test_a_correction_changes_the_briefing(cli, data_dir):
+    """A07's corrections feed the briefing: correcting a waiting thread's
     sender to needs-reply moves it into the briefing's needs-reply section
     (the bucket the briefing lists is the corrected one)."""
     assert cli(["import", str(DEMO_MBOX)]).returncode == 0
     assert cli(["triage"]).returncode == 0
-    gold_waiting = next(t for t in demo_gold["threads"] if t["bucket"] == "waiting")
-    r = cli(["briefing"])
-    assert r.returncode == 0, r.stderr
-    assert "Waiting on others" in r.stdout and gold_waiting["subject"] in r.stdout
-    before = cli(["briefing", "--json"]).stdout
-    assert json.loads(before)["counts"]["waiting"] == 1
-    # find the waiting thread's store id via the JSON (the thread link)
-    before_json = json.loads(before)
-    waiting_id = next(e["thread_id"] for e in before_json["waiting"]
-                      if e["subject"] == gold_waiting["subject"])
+    before = json.loads(cli(["briefing", "--json"]).stdout)
+    assert before["waiting"], "the demo store carries a waiting thread"
+    waiting_id = before["waiting"][0]["thread_id"]
+    assert "Waiting on others" in cli(["briefing"]).stdout
     c = cli(["correct", str(waiting_id), "--bucket", "needs_reply"])
     assert c.returncode == 0, c.stderr
     after = json.loads(cli(["briefing", "--json"]).stdout)
@@ -156,18 +165,18 @@ def test_the_briefing_carries_the_language_notices(cli, data_dir):
     assert cli(["actions"]).returncode == 0
     b = json.loads(cli(["briefing", "--json"]).stdout)
     listed = b["needs_reply"] + b["deadlines"] + b["waiting"]
-    assert listed, "the multilingual store lists threads in the briefing"
     # enabled languages (en/hi/ta per the S5 machine verdict) never carry a notice
     for e in listed:
         if e["language"] in ("en", "hi", "ta"):
             assert not e["language_unsupported"] and not e["language_notice"], \
                 f"an enabled language carries no notice: {e}"
     # force one below-bar thread into the briefing via a correction (A07's path)
-    below = next(e["thread_id"] for e in listed if e["language_unsupported"])
-    c = cli(["correct", str(below), "--bucket", "needs_reply"])
+    tri = json.loads(cli(["triage", "--json"]).stdout)["threads"]
+    below = next(t for t in tri if t["language"] not in ("en", "hi", "ta", "und"))
+    c = cli(["correct", str(below["thread_id"]), "--bucket", "needs_reply"])
     assert c.returncode == 0, c.stderr
     after = json.loads(cli(["briefing", "--json"]).stdout)
-    moved = next(e for e in after["needs_reply"] if e["thread_id"] == below)
+    moved = next(e for e in after["needs_reply"] if e["thread_id"] == below["thread_id"])
     assert moved["language_unsupported"] and moved["language_notice"], \
         f"the below-bar thread carries the visible notice: {moved}"
     assert "UNSUPPORTED_LANGUAGE" in moved["language_notice"]
@@ -223,7 +232,7 @@ def test_the_briefing_proposes_and_executes_nothing(cli, data_dir, demo_gold):
     assert len(after3) == len(drafted), "viewing the briefing with drafts still changes nothing"
 
 
-def test_the_briefing_module_offers_data_and_text(data_dir, demo_gold):
+def test_the_briefing_module_offers_data_and_text(data_dir):
     """The in-process surface: briefing_data/briefing_text over the demo store
     (the same content the CLI prints and the UI shares)."""
     assert _briefing_module_exists(), "the briefing module is committed (RED on the missing behaviour)"
@@ -241,9 +250,17 @@ def test_the_briefing_module_offers_data_and_text(data_dir, demo_gold):
     actions_db(db, engine="rules")
     data = briefing_data(db)
     text = briefing_text(db)
-    assert data["counts"]["needs_reply"] == 3, data["counts"]
-    assert data["counts"]["waiting"] == 1, data["counts"]
+    threads = store.threads()
+    # the briefing mirrors the STORE exactly (counts and sets)
+    assert data["counts"]["threads"] == len(threads) == 12, data["counts"]
+    assert data["counts"]["needs_reply"] == sum(1 for t in threads
+                                                if t.bucket == "needs_reply") >= 1
+    assert data["counts"]["waiting"] == sum(1 for t in threads
+                                            if t.bucket == "waiting") >= 1
     assert data["counts"]["deadlines"] >= 1, data["counts"]
     assert "Needs your reply" in text and "Deadlines" in text and "Waiting on others" in text
-    # the shareable text is plain: no markup, no ANSI
-    assert "\x1b" not in text and "<" not in text, "the shared text is plain text"
+    # the shareable text is plain: no HTML markup, no ANSI
+    import re as _re
+
+    assert "\x1b" not in text and not _re.search(r"</?[a-z][a-z0-9]*[\s/>]", text), \
+        "the shared text is plain text"

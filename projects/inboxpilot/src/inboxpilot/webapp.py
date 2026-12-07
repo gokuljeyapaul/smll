@@ -194,4 +194,20 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
         execute(store, pid, imap_conn=conn_factory)
         return approvals(request)
 
+    @app.get("/briefing", response_class=HTMLResponse)
+    def briefing_view(request: Request) -> HTMLResponse:
+        """The daily briefing (UC13/A18): needs-reply, deadlines, waiting-on,
+        every entry linked to its thread, Share copying the plain text.
+        READ-ONLY by construction: no proposal is created here, nothing is
+        drafted, nothing executes (D4 - open drafts only ever wait for
+        approval)."""
+        from inboxpilot.briefing import briefing_data, briefing_text
+
+        store = _store()
+        store.init_schema()
+        data = briefing_data(str(state["db_path"]))
+        plain = briefing_text(str(state["db_path"]))
+        return templates.TemplateResponse(request, "briefing.html", {
+            "copy": COPY, "b": data, "plain": plain, "imap": state["imap_configured"]})
+
     return app

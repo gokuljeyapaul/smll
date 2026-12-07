@@ -1,0 +1,29 @@
+== lint: ruff + mypy (fresh caches) == 
+All checks passed!
+Success: no issues found in 43 source files
+ruff=0 mypy=0
+== pytest fast (no model inference; includes the browser flows) == 
+........................................................................ [ 54%]
+........................................................................ [ 81%]
+................................................                         [100%]
+264 passed, 37 deselected in 211.87s (0:03:31)
+fast exit=0
+== pytest slow (real pinned model: the S0-S5 regression rows + the S6 offline real-model row) == 
+loadavg before slow: 3.85 4.50 5.73
+............                                                             [100%]
+12 passed, 289 deselected in 1829.93s (0:30:29)
+slow exit=0
+== pytest fast+slow (the host JUnit for summary.json) == 
+........................................................................ [ 52%]
+........................................................................ [ 78%]
+............................................................             [100%]
+276 passed, 25 deselected in 2223.43s (0:37:03)
+host exit=0
+== versions.json (dependency closure + model metadata from the GGUF bytes) == 
+gen_versions: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S6/versions.json
+== summary.json (digest-matched; requires the ledger flip first) == 
+S6 summary written: A18=PASS A19=PASS; digest=0c4280f6bbd3
+== verify: plan lint + evidence integrity == 
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: S6)
+verify exits: plan_lint=0 verify_evidence=0
