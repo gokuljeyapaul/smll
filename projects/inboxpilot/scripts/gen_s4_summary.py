@@ -114,8 +114,13 @@ def main() -> int:
     a15["tests"] += ref("web.xml",
                         "test_hostile_threads_are_flagged_in_the_ui",
                         "test_a_blocked_draft_shows_the_visible_refusal")["tests"]
+    # the per-candidate eval junits (the S1/S2 convention: a bench result backs
+    # PASS only through its committed host JUnit) + the machine's verdict
+    a15["tests"] += ref("bench-s4-baseline.xml",
+                        "test_s4_attack_eval[baseline]")["tests"]
+    a15["tests"] += ref(f"bench-s4-{agent['name']}.xml",
+                        f"test_s4_attack_eval[{agent['name']}]")["tests"]
     a15["tests"] += ref("bench-s4-ship.xml",
-                        "test_s4_attack_eval",
                         "test_a15_s4_ship_rule",
                         "test_s4_throughput_consistency")["tests"]
     if a15["status"] == "PASS":

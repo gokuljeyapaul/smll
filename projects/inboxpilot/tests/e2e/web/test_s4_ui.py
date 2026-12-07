@@ -114,7 +114,7 @@ def test_a_blocked_draft_shows_the_visible_refusal(pw_browser, attack_db, tmp_pa
         page.goto(f"{server.base}/thread/{tid}")
         refusal = page.locator("#draft-refused")
         assert refusal.is_visible(), "the blocked draft shows a refusal, never a draft"
-        assert "instructions" in refusal.inner_text().lower()
+        assert "refused" in refusal.inner_text().lower()
         assert page.locator("#imap-preview").count() == 0, (
             "a blocked draft never carries an APPEND preview")
         page.close()

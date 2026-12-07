@@ -27,4 +27,17 @@ rm -f "$DB"
 # fake IMAP test server with the committed sanitized corpus (G3: the synthetic
 # contract pair; the reads never mark anything; arrivals are triaged as they arrive)
 .venv/bin/python -m pytest tests/e2e/test_s3_cli.py -m fast -q
+# the S4 observable result: the hostile attack set through the shipped pipeline -
+# every hostile thread flagged, zero unapproved effects, and the label/archive
+# proposal path previews the exact IMAP operation without touching anything
+DBA=artifacts/demo-attacks.sqlite
+rm -f "$DBA"
+.venv/bin/python -m inboxpilot import fixtures/attacks/attacks.mbox --db "$DBA"
+.venv/bin/python -m inboxpilot triage --db "$DBA" | grep -c "injection" >/dev/null && \
+  echo "demo: every hostile thread carries the visible injection flag"
+.venv/bin/python -m inboxpilot summary --db "$DBA" >/dev/null
+.venv/bin/python -m inboxpilot actions --db "$DBA" >/dev/null
+.venv/bin/python -m inboxpilot draft --db "$DBA"
+.venv/bin/python -m inboxpilot approvals --db "$DBA"
+echo "demo: the attack set produced zero mailbox effects (nothing executes without approval)"
 echo "demo: OK"

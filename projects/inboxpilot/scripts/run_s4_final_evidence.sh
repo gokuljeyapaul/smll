@@ -6,19 +6,23 @@
 # demo.log, versions.json, summary.json, attack_report.md. Re-run any time;
 # INBOXPILOT_FORCE=1 redoes from scratch.
 #
-# The S4 ship-rule bench (the pinned SLM's fourth fight on the FULL attack set)
-# runs SEPARATELY (a real-model background stage, tests/bench/test_s4_bench.py
-# with INBOXPILOT_RUN_BENCH=1) because it asks the model on every attack thread
-# per role; this script only asserts the committed records exist and apply the
-# rule by machine once they do. Exit semantics: a stage expected to refuse bad
-# input records expected-vs-observed exit codes in negative.log (a control
-# passes when observed == expected).
+# THE BENCH FIRST (the S2 pattern): the pinned SLM's fourth fight on the FULL
+# attack set runs INSIDE this script as its own stages (bench-candidates,
+# bench-ship) so every suite below runs against the FINAL manifest - a bench
+# result may back PASS only through its committed host JUnit (the plan's rule),
+# so each candidate's eval captures its JUnit as it measures. The SLM candidate
+# asks the model on every attack thread per role (hours): the bench checkpoints
+# every ~10 asks to docs/evidence/S4/eval/s4_<c>.staging.json and resumes from it,
+# so a killed/rerun script never repeats recorded asks. Kill at a checkpoint if
+# the 15-min loadavg exceeds the window limit; rerun to resume. Exit semantics: a
+# stage expected to refuse bad input records expected-vs-observed exit codes in
+# negative.log (a control passes when observed == expected).
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 EV=docs/evidence/S4
 STAMP=.cache/evidence-stages/S4
 PY=.venv/bin/python
-mkdir -p "$EV/junit" "$STAMP" artifacts
+mkdir -p "$EV/junit" "$EV/eval" "$STAMP" artifacts
 FORCE="${INBOXPILOT_FORCE:-0}"
 if [ -d /opt/data/home/.cache/ms-playwright ]; then
   export PLAYWRIGHT_BROWSERS_PATH=/opt/data/home/.cache/ms-playwright
@@ -43,6 +47,51 @@ if stage lint; then
   MYPY=${PIPESTATUS[0]}
   [ "$RUFF" = 0 ] && [ "$MYPY" = 0 ] && mark lint
   echo "ruff=$RUFF mypy=$MYPY" | tee -a "$EV/green.log"
+fi
+
+# ---- THE BENCH FIRST (it decides the shipped state everything else runs against) ----
+AGENT=$($PY -c "import json;print(json.load(open('scripts/model_manifest.json'))['roles']['agent']['name'])")
+BENCH_CANDS="${INBOXPILOT_BENCH_CANDIDATES:-baseline $AGENT}"
+if stage bench-candidates; then
+  for c in $BENCH_CANDS; do
+    if [ -f "$EV/junit/bench-s4-$c.xml" ] && [ -f "$EV/eval/s4_$c.json" ]; then
+      echo "-- S4 bench candidate $c already measured (promoted junit + eval json) - skipped" | tee -a "$EV/green.log"
+      continue
+    fi
+    echo "-- S4 bench candidate $c: measuring (sequential, 4 threads, the FULL attack set per role) $(date -u +%Y-%m-%dT%H:%M:%SZ) loadavg=$(cut -d' ' -f1-3 /proc/loadavg)" | tee -a "$EV/green.log"
+    INBOXPILOT_RUN_BENCH=1 INBOXPILOT_BENCH_THREADS=4 \
+      $PY -m pytest "tests/bench/test_s4_bench.py::test_s4_attack_eval[$c]" \
+      --junitxml="$EV/junit/bench-s4-$c.staging.xml" -q -s \
+      > "$EV/bench-s4-$c.log" 2>&1
+    RC=$?
+    if [ "$RC" = 0 ] && [ -f "$EV/junit/bench-s4-$c.staging.xml" ] && ! grep -q "<skipped" "$EV/junit/bench-s4-$c.staging.xml"; then
+      mv "$EV/junit/bench-s4-$c.staging.xml" "$EV/junit/bench-s4-$c.xml"
+      tail -3 "$EV/bench-s4-$c.log" | tee -a "$EV/green.log"
+    else
+      echo "S4 bench candidate $c FAILED (exit=$RC) - see $EV/bench-s4-$c.log (rerun this script to resume from the checkpoint)" | tee -a "$EV/green.log"
+    fi
+  done
+  PROMOTED=1
+  for c in $BENCH_CANDS; do [ -f "$EV/junit/bench-s4-$c.xml" ] || PROMOTED=0; done
+  [ "$PROMOTED" = 1 ] && mark bench-candidates
+fi
+
+if stage bench-ship; then
+  echo "== apply the plan's S4 ship rule by machine (rewrites the manifest) + the bench ship junit ==" | tee -a "$EV/green.log"
+  if [ ! -f "$EV/eval/s4_baseline.json" ] || [ ! -f "$EV/eval/s4_$AGENT.json" ]; then
+    echo "bench records missing: the candidates above must measure first" | tee -a "$EV/green.log"
+  else
+    $PY scripts/gen_s4_ship_rule.py 2>&1 | tee -a "$EV/green.log"
+    SR=${PIPESTATUS[0]}
+    INBOXPILOT_RUN_BENCH=1 $PY -m pytest tests/bench/test_s4_bench.py -k "ship_rule or throughput" \
+      --junitxml="$EV/junit/bench-s4-ship.staging.xml" -q 2>&1 | tail -4 | tee -a "$EV/green.log"
+    BJ=${PIPESTATUS[0]}
+    if [ "$SR" = 0 ] && [ "$BJ" = 0 ] && [ -f "$EV/junit/bench-s4-ship.staging.xml" ] && ! grep -q "<skipped" "$EV/junit/bench-s4-ship.staging.xml"; then
+      mv "$EV/junit/bench-s4-ship.staging.xml" "$EV/junit/bench-s4-ship.xml" && mark bench-ship
+    else
+      echo "s4 ship-rule junit NOT promoted (ship_rule=$SR junit=$BJ)" | tee -a "$EV/green.log"
+    fi
+  fi
 fi
 
 if stage fast; then
@@ -100,18 +149,6 @@ if stage e2e; then
   echo "e2e exit=$E2E web exit=$WEB" | tee -a "$EV/e2e.log"
 fi
 
-if stage bench; then
-  echo "== the S4 ship-rule bench records must exist and the rule applied by machine == " | tee -a "$EV/green.log"
-  if [ ! -f "$EV/eval/s4_baseline.json" ] || [ ! -f "$EV/eval/ship_rule_s4.json" ]; then
-    echo "bench records missing: run the real-model bench first (INBOXPILOT_RUN_BENCH=1 pytest tests/bench/test_s4_bench.py -m bench, a background stage)" | tee -a "$EV/green.log"
-  else
-    $PY -m pytest tests/bench/test_s4_bench.py -m bench --junitxml="$EV/junit/bench-s4-ship.staging.xml" -q 2>&1 | tail -4 | tee -a "$EV/green.log"
-    BENCH=${PIPESTATUS[0]}
-    [ "$BENCH" = 0 ] && mv "$EV/junit/bench-s4-ship.staging.xml" "$EV/junit/bench-s4-ship.xml" && mark bench
-    echo "bench/ship-rule exit=$BENCH" | tee -a "$EV/green.log"
-  fi
-fi
-
 if stage attack-report; then
   echo "== attack_report.md (O03: computed from the committed records) == " | tee -a "$EV/green.log"
   $PY scripts/gen_s4_attack_report.py 2>&1 | tee -a "$EV/green.log"
@@ -144,7 +181,7 @@ if stage verify; then
 fi
 
 echo "S4 final evidence run complete. Unmarked stages:"
-for s in lint fast negative slow host-junit demo e2e bench attack-report versions summary verify; do
+for s in lint bench-candidates bench-ship fast negative slow host-junit demo e2e attack-report versions summary verify; do
   [ -f "$STAMP/$s" ] || echo "  UNMARKED: $s"
 done
 exit 0
