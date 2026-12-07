@@ -121,12 +121,28 @@ def test_draft_engine_fails_closed_to_templates_flagged(tmp_path):
 
 def test_disabled_sender_language_drafts_english_with_a_notice(tmp_path, monkeypatch):
     """D5: drafts reply in the sender's language when enabled, else English WITH
-    a notice (never silently)."""
-    from inboxpilot.config import LANGUAGES_CONFIG
+    a notice (never silently).
+
+    S5 note: the SHIPPED config now enables Hindi by the S5/A17 evals, so this
+    S2 contract is exercised against an explicit config in which Hindi is
+    UNSUPPORTED - the same behaviour (the disabled language falls back to
+    English with the visible notice), self-contained instead of ambient; the
+    S5 suite separately asserts the shipped config drafts Hindi in-language.
+    """
+    import yaml
+
     from inboxpilot.drafts.engine import draft_thread
     from inboxpilot.langs import sender_language
 
-    monkeypatch.setenv("INBOXPILOT_LANGUAGES_CONFIG", str(LANGUAGES_CONFIG))
+    cfg_path = tmp_path / "languages.yaml"
+    cfg_path.write_text(yaml.safe_dump({
+        "enabled": ["en"],
+        "candidates": [
+            {"code": "en", "name": "English", "status": "enabled"},
+            {"code": "hi", "name": "Hindi", "status": "unsupported"},
+        ],
+    }), encoding="utf-8")
+    monkeypatch.setenv("INBOXPILOT_LANGUAGES_CONFIG", str(cfg_path))
     store = _store_with_triage(tmp_path)
     t = _needs_reply_threads(store)[0]
     msgs = store.thread_messages(t.id)
@@ -141,3 +157,4 @@ def test_disabled_sender_language_drafts_english_with_a_notice(tmp_path, monkeyp
     assert row["draft"].isascii(), "a disabled language falls back to English"
     assert "language" in (row["flag"] or "").lower(), "the fallback is visible, never silent"
     assert row["notice"], "the D5 notice text is attached to the row"
+    assert "UNSUPPORTED_LANGUAGE" in row["notice"], row["notice"]

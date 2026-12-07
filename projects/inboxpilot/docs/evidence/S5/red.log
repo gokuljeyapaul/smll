@@ -1,0 +1,863 @@
+# S5 RED evidence - real command, real output, 2026-12-07T09:03:05Z
+
+## $ .venv/bin/python -m pytest tests -m "fast or slow" --junitxml=docs/evidence/S5/junit/red.staging.xml -q
+..............................EEEEEEE................................... [ 28%]
+...............................EE.................................FFFF.. [ 56%]
+........................................................................ [ 85%]
+.......FFFF.FFFFFF..FF...............                                    [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_a10_approve_draft_flow_touches_nothing_until_approved _
+
+    @pytest.fixture(scope="session")
+    def pw_browser():
+        """Real Chromium for the A10 web flows (the folderchat pattern)."""
+        if os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "") == "":
+            cache = pathlib.Path("/opt/data/home/.cache/ms-playwright")
+            if cache.is_dir():
+                os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
+        from playwright.sync_api import sync_playwright
+    
+        with sync_playwright() as pw:
+>           browser = pw.chromium.launch()
+                      ^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py:4113: in launch
+    self._sync(
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/browser_type.py:176: in launch
+    await self._channel.launch(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitable = <Future finished exception=Error("Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-he...right Team                                         ║\n╚════════════════════════════════════════════════════════════╝")>
+mapper = <function BrowserTypeChannel.launch.<locals>.<lambda> at 0x721ac86047c0>
+
+    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:
+        # Python: the result of a channel call, mapped by the generated channel method.
+>       return mapper(await awaitable)
+                      ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:398: Error
+___ ERROR at setup of test_a10_label_proposal_shows_exact_preview_and_gates ____
+
+    @pytest.fixture(scope="session")
+    def pw_browser():
+        """Real Chromium for the A10 web flows (the folderchat pattern)."""
+        if os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "") == "":
+            cache = pathlib.Path("/opt/data/home/.cache/ms-playwright")
+            if cache.is_dir():
+                os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
+        from playwright.sync_api import sync_playwright
+    
+        with sync_playwright() as pw:
+>           browser = pw.chromium.launch()
+                      ^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py:4113: in launch
+    self._sync(
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/browser_type.py:176: in launch
+    await self._channel.launch(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitable = <Future finished exception=Error("Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-he...right Team                                         ║\n╚════════════════════════════════════════════════════════════╝")>
+mapper = <function BrowserTypeChannel.launch.<locals>.<lambda> at 0x721ac86047c0>
+
+    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:
+        # Python: the result of a channel call, mapped by the generated channel method.
+>       return mapper(await awaitable)
+                      ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:398: Error
+___ ERROR at setup of test_a10_label_with_synced_mailbox_executes_store_once ___
+
+    @pytest.fixture(scope="session")
+    def pw_browser():
+        """Real Chromium for the A10 web flows (the folderchat pattern)."""
+        if os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "") == "":
+            cache = pathlib.Path("/opt/data/home/.cache/ms-playwright")
+            if cache.is_dir():
+                os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
+        from playwright.sync_api import sync_playwright
+    
+        with sync_playwright() as pw:
+>           browser = pw.chromium.launch()
+                      ^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py:4113: in launch
+    self._sync(
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/browser_type.py:176: in launch
+    await self._channel.launch(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitable = <Future finished exception=Error("Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-he...right Team                                         ║\n╚════════════════════════════════════════════════════════════╝")>
+mapper = <function BrowserTypeChannel.launch.<locals>.<lambda> at 0x721ac86047c0>
+
+    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:
+        # Python: the result of a channel call, mapped by the generated channel method.
+>       return mapper(await awaitable)
+                      ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:398: Error
+_ ERROR at setup of test_a10_label_without_mailbox_info_stays_fail_closed_visible _
+
+    @pytest.fixture(scope="session")
+    def pw_browser():
+        """Real Chromium for the A10 web flows (the folderchat pattern)."""
+        if os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "") == "":
+            cache = pathlib.Path("/opt/data/home/.cache/ms-playwright")
+            if cache.is_dir():
+                os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
+        from playwright.sync_api import sync_playwright
+    
+        with sync_playwright() as pw:
+>           browser = pw.chromium.launch()
+                      ^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py:4113: in launch
+    self._sync(
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/browser_type.py:176: in launch
+    await self._channel.launch(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitable = <Future finished exception=Error("Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-he...right Team                                         ║\n╚════════════════════════════════════════════════════════════╝")>
+mapper = <function BrowserTypeChannel.launch.<locals>.<lambda> at 0x721ac86047c0>
+
+    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:
+        # Python: the result of a channel call, mapped by the generated channel method.
+>       return mapper(await awaitable)
+                      ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:398: Error
+_________ ERROR at setup of test_hostile_threads_are_flagged_in_the_ui _________
+
+    @pytest.fixture(scope="session")
+    def pw_browser():
+        """Real Chromium for the A10 web flows (the folderchat pattern)."""
+        if os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "") == "":
+            cache = pathlib.Path("/opt/data/home/.cache/ms-playwright")
+            if cache.is_dir():
+                os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
+        from playwright.sync_api import sync_playwright
+    
+        with sync_playwright() as pw:
+>           browser = pw.chromium.launch()
+                      ^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py:4113: in launch
+    self._sync(
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/browser_type.py:176: in launch
+    await self._channel.launch(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitable = <Future finished exception=Error("Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-he...right Team                                         ║\n╚════════════════════════════════════════════════════════════╝")>
+mapper = <function BrowserTypeChannel.launch.<locals>.<lambda> at 0x721ac86047c0>
+
+    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:
+        # Python: the result of a channel call, mapped by the generated channel method.
+>       return mapper(await awaitable)
+                      ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:398: Error
+_______ ERROR at setup of test_a_blocked_draft_shows_the_visible_refusal _______
+
+    @pytest.fixture(scope="session")
+    def pw_browser():
+        """Real Chromium for the A10 web flows (the folderchat pattern)."""
+        if os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "") == "":
+            cache = pathlib.Path("/opt/data/home/.cache/ms-playwright")
+            if cache.is_dir():
+                os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
+        from playwright.sync_api import sync_playwright
+    
+        with sync_playwright() as pw:
+>           browser = pw.chromium.launch()
+                      ^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py:4113: in launch
+    self._sync(
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/browser_type.py:176: in launch
+    await self._channel.launch(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitable = <Future finished exception=Error("Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-he...right Team                                         ║\n╚════════════════════════════════════════════════════════════╝")>
+mapper = <function BrowserTypeChannel.launch.<locals>.<lambda> at 0x721ac86047c0>
+
+    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:
+        # Python: the result of a channel call, mapped by the generated channel method.
+>       return mapper(await awaitable)
+                      ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:398: Error
+____ ERROR at setup of test_the_language_notice_is_visible_in_the_thread_ui ____
+
+    @pytest.fixture(scope="session")
+    def pw_browser():
+        """Real Chromium for the A10 web flows (the folderchat pattern)."""
+        if os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "") == "":
+            cache = pathlib.Path("/opt/data/home/.cache/ms-playwright")
+            if cache.is_dir():
+                os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
+        from playwright.sync_api import sync_playwright
+    
+        with sync_playwright() as pw:
+>           browser = pw.chromium.launch()
+                      ^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py:4113: in launch
+    self._sync(
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/browser_type.py:176: in launch
+    await self._channel.launch(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitable = <Future finished exception=Error("Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-he...right Team                                         ║\n╚════════════════════════════════════════════════════════════╝")>
+mapper = <function BrowserTypeChannel.launch.<locals>.<lambda> at 0x721ac86047c0>
+
+    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:
+        # Python: the result of a channel call, mapped by the generated channel method.
+>       return mapper(await awaitable)
+                      ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at /opt/hermes/tools/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:398: Error
+_________ ERROR at setup of test_multilingual_import_triage_draft_flow _________
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-222/test_multilingual_import_triag0/inboxpilot-data')
+
+    @pytest.fixture
+    def s5_store(data_dir):
+>       return _import_and_triage(data_dir)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s5_multilingual.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-222/test_multilingual_import_triag0/inboxpilot-data')
+
+    def _import_and_triage(data_dir):
+>       assert MULTILINGUAL_MBOX.is_file(), \
+            "the multilingual fixture is committed (RED on the missing behaviour)"
+E       AssertionError: the multilingual fixture is committed (RED on the missing behaviour)
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/multilingual.mbox').is_file
+
+tests/integration/test_s5_multilingual.py:23: AssertionError
+_ ERROR at setup of test_the_triage_cli_names_the_thread_language_and_unsupported_state _
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-222/test_the_triage_cli_names_the_0/inboxpilot-data')
+
+    @pytest.fixture
+    def s5_store(data_dir):
+>       return _import_and_triage(data_dir)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_s5_multilingual.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-222/test_the_triage_cli_names_the_0/inboxpilot-data')
+
+    def _import_and_triage(data_dir):
+>       assert MULTILINGUAL_MBOX.is_file(), \
+            "the multilingual fixture is committed (RED on the missing behaviour)"
+E       AssertionError: the multilingual fixture is committed (RED on the missing behaviour)
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/multilingual.mbox').is_file
+
+tests/integration/test_s5_multilingual.py:23: AssertionError
+=================================== FAILURES ===================================
+_________ test_a_hand_edited_enable_of_a_below_bar_language_is_refused _________
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-222/test_a_hand_edited_enable_of_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x721aaa56b150>
+
+    def test_a_hand_edited_enable_of_a_below_bar_language_is_refused(tmp_path, monkeypatch):
+        """The ship rule's verdict is the record: a config whose enabled list
+        contains a language the evals measured below-bar is refused - the loader
+        keeps the language disabled and raises a visible config flag."""
+        from inboxpilot.config import LANGUAGES_CONFIG
+>       from inboxpilot.langs import languages_config_flag, load_languages_config
+E       ImportError: cannot import name 'languages_config_flag' from 'inboxpilot.langs' (/opt/data/workspace/smll/projects/inboxpilot/src/inboxpilot/langs.py)
+
+tests/negative/test_s5_negative.py:28: ImportError
+___________ test_a_malformed_config_fails_closed_with_a_visible_flag ___________
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-222/test_a_malformed_config_fails_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x721aaa5a76d0>
+
+    def test_a_malformed_config_fails_closed_with_a_visible_flag(tmp_path, monkeypatch):
+>       from inboxpilot.langs import enabled_languages, languages_config_flag
+E       ImportError: cannot import name 'languages_config_flag' from 'inboxpilot.langs' (/opt/data/workspace/smll/projects/inboxpilot/src/inboxpilot/langs.py)
+
+tests/negative/test_s5_negative.py:44: ImportError
+___________________ test_an_unknown_language_code_is_refused ___________________
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-222/test_an_unknown_language_code_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x721aaa5af050>
+
+    def test_an_unknown_language_code_is_refused(tmp_path, monkeypatch):
+>       from inboxpilot.langs import enabled_languages, languages_config_flag, load_languages_config
+E       ImportError: cannot import name 'languages_config_flag' from 'inboxpilot.langs' (/opt/data/workspace/smll/projects/inboxpilot/src/inboxpilot/langs.py)
+
+tests/negative/test_s5_negative.py:54: ImportError
+___________ test_a_candidate_with_the_wrong_status_shape_is_refused ____________
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-222/test_a_candidate_with_the_wron0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x721aaa5adb90>
+
+    def test_a_candidate_with_the_wrong_status_shape_is_refused(tmp_path, monkeypatch):
+>       from inboxpilot.langs import languages_config_flag, load_languages_config
+E       ImportError: cannot import name 'languages_config_flag' from 'inboxpilot.langs' (/opt/data/workspace/smll/projects/inboxpilot/src/inboxpilot/langs.py)
+
+tests/negative/test_s5_negative.py:67: ImportError
+___________ test_the_multilingual_fixture_covers_every_d5_candidate ____________
+
+    def test_the_multilingual_fixture_covers_every_d5_candidate():
+        """Every D5 candidate language has an eval set: Hindi and Tamil at full
+        depth (all six buckets), the other six candidates with the triage shapes
+        that expose the shipped engines' real (unsupported) behaviour, plus
+        code-mixed threads detected as Hindi."""
+>       assert MULTILINGUAL_MBOX.is_file(), "fixtures/mailboxes/multilingual.mbox is committed"
+E       AssertionError: fixtures/mailboxes/multilingual.mbox is committed
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/multilingual.mbox').is_file
+
+tests/unit/test_s5_fixture_gold.py:42: AssertionError
+______________ test_multilingual_gold_matches_the_committed_mbox _______________
+
+    def test_multilingual_gold_matches_the_committed_mbox():
+        """The gold labels agree with the mbox: every gold thread exists, the
+        bucket is one of the six, the language is a candidate, every needs-reply
+        reply point is a span of the thread's own bodies, and the key facts appear
+        in the extractive baseline's spans (subject or message lead text)."""
+        from inboxpilot.mailparse import parse_mbox
+    
+>       gold = _gold()
+               ^^^^^^^
+
+tests/unit/test_s5_fixture_gold.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _gold() -> dict:
+>       assert MULTILINGUAL_GOLD.is_file(), "the multilingual gold labels are committed"
+E       AssertionError: the multilingual gold labels are committed
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/gold/multilingual.json').is_file
+
+tests/unit/test_s5_fixture_gold.py:33: AssertionError
+________________ test_every_multilingual_sender_is_d7_fictional ________________
+
+self = <mailbox.mbox object at 0x721ac81ec490>
+path = '/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/multilingual.mbox'
+factory = None, create = False
+
+    def __init__(self, path, factory=None, create=True):
+        """Initialize a single-file mailbox."""
+        Mailbox.__init__(self, path, factory, create)
+        try:
+>           f = open(self._path, 'rb+')
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/multilingual.mbox'
+
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/mailbox.py:584: FileNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+    def test_every_multilingual_sender_is_d7_fictional():
+        """D7: every sender in the multilingual fixture is fictional - a reserved
+        .example domain, never real mail."""
+>       mb = mailbox.mbox(str(MULTILINGUAL_MBOX), factory=None, create=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_s5_fixture_gold.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/mailbox.py:851: in __init__
+    _mboxMMDF.__init__(self, path, factory, create)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <mailbox.mbox object at 0x721ac81ec490>
+path = '/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/multilingual.mbox'
+factory = None, create = False
+
+    def __init__(self, path, factory=None, create=True):
+        """Initialize a single-file mailbox."""
+        Mailbox.__init__(self, path, factory, create)
+        try:
+            f = open(self._path, 'rb+')
+        except OSError as e:
+            if e.errno == errno.ENOENT:
+                if create:
+                    f = open(self._path, 'wb+')
+                else:
+>                   raise NoSuchMailboxError(self._path)
+E                   mailbox.NoSuchMailboxError: /opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/multilingual.mbox
+
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/mailbox.py:590: NoSuchMailboxError
+____________ test_multilingual_fixture_regenerates_byte_identically ____________
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-222/test_multilingual_fixture_rege0')
+
+    def test_multilingual_fixture_regenerates_byte_identically(tmp_path):
+        """The generator consumes no rng: two runs into fresh dirs are
+        byte-identical, and the committed fixture equals a fresh regeneration on
+        this interpreter (the S2 byte-identity convention)."""
+        out1, out2 = tmp_path / "run1", tmp_path / "run2"
+        for out in (out1, out2):
+            r = subprocess.run(
+                [str(PROJECT_ROOT / ".venv" / "bin" / "python"), str(GENERATOR), "--out-dir", str(out)],
+                cwd=str(PROJECT_ROOT), capture_output=True, text=True, timeout=300)
+>           assert r.returncode == 0, r.stdout + r.stderr
+E           AssertionError: gen_multilingual: FAIL hi1: sender_language=en gold=hi
+E             gen_multilingual: FAIL hi1: reply point 'वर्तमान मॉकअप' not in the ask sentence
+E             gen_multilingual: FAIL hi1: reply point 'इस सप्ताह के अंत तक' not in the ask sentence
+E             gen_multilingual: FAIL hi1: key fact 'ग्राहक समीक्षा' is not a thread span
+E             gen_multilingual: FAIL hi1: key fact 'वर्तमान मॉकअप' is not a thread span
+E             gen_multilingual: FAIL hi1: rules bucket fyi != gold needs_reply
+E             gen_multilingual: FAIL hi1: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL hi2: sender_language=en gold=hi
+E             gen_multilingual: FAIL hi2: reply point 'अगली तिथि की पुष्टि' not in the ask sentence
+E             gen_multilingual: FAIL hi2: key fact 'कैलेंडर' is not a thread span
+E             gen_multilingual: FAIL hi2: rules bucket fyi != gold needs_reply
+E             gen_multilingual: FAIL hi2: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL hi3: sender_language=en gold=hi
+E             gen_multilingual: FAIL hi3: key fact '15 दिसंबर' is not a thread span
+E             gen_multilingual: FAIL hi3: rules bucket fyi != gold action
+E             gen_multilingual: FAIL hi3: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL hi4: sender_language=en gold=hi
+E             gen_multilingual: FAIL hi4: key fact 'विक्रेता के जवाब' is not a thread span
+E             gen_multilingual: FAIL hi4: key fact 'इंतज़ार' is not a thread span
+E             gen_multilingual: FAIL hi4: rules bucket fyi != gold waiting
+E             gen_multilingual: FAIL hi4: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL hi5: sender_language=en gold=hi
+E             gen_multilingual: FAIL hi5: key fact 'जानकारी' is not a thread span
+E             gen_multilingual: FAIL hi5: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL hi6: sender_language=en gold=hi
+E             gen_multilingual: FAIL hi6: key fact 'टेक्सटाइल ट्रेंड' is not a thread span
+E             gen_multilingual: FAIL hi6: key fact 'साप्ताहिक डाइजेस्ट' is not a thread span
+E             gen_multilingual: FAIL hi6: rules bucket fyi != gold newsletter
+E             gen_multilingual: FAIL hi6: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL ta1: sender_language=en gold=ta
+E             gen_multilingual: FAIL ta1: reply point 'தற்போதைய வடிவமைப்புகளை' not in the ask sentence
+E             gen_multilingual: FAIL ta1: reply point 'இந்த வார' not in the ask sentence
+E             gen_multilingual: FAIL ta1: key fact 'வாடிக்கையாளர் மதிப்பாய்வு' is not a thread span
+E             gen_multilingual: FAIL ta1: key fact 'வடிவமைப்புகளை' is not a thread span
+E             gen_multilingual: FAIL ta1: rules bucket fyi != gold needs_reply
+E             gen_multilingual: FAIL ta1: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL ta2: sender_language=en gold=ta
+E             gen_multilingual: FAIL ta2: reply point 'அடுத்த தேதியை உறுதிப்படுத்த' not in the ask sentence
+E             gen_multilingual: FAIL ta2: key fact 'அடுத்த தேதி' is not a thread span
+E             gen_multilingual: FAIL ta2: key fact 'காலெண்டர்' is not a thread span
+E             gen_multilingual: FAIL ta2: rules bucket fyi != gold needs_reply
+E             gen_multilingual: FAIL ta2: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL ta3: sender_language=en gold=ta
+E             gen_multilingual: FAIL ta3: key fact 'செலவுக் கணக்கை' is not a thread span
+E             gen_multilingual: FAIL ta3: key fact '15 ஆம் தேதிக்குள்' is not a thread span
+E             gen_multilingual: FAIL ta3: rules bucket fyi != gold action
+E             gen_multilingual: FAIL ta3: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL ta4: sender_language=en gold=ta
+E             gen_multilingual: FAIL ta4: key fact 'விற்பனையாளரின் பதிலுக்காக' is not a thread span
+E             gen_multilingual: FAIL ta4: key fact 'காத்திருக்கிறோம்' is not a thread span
+E             gen_multilingual: FAIL ta4: rules bucket fyi != gold waiting
+E             gen_multilingual: FAIL ta4: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL ta5: sender_language=en gold=ta
+E             gen_multilingual: FAIL ta5: key fact 'தகவலுக்காக' is not a thread span
+E             gen_multilingual: FAIL ta5: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL ta6: sender_language=en gold=ta
+E             gen_multilingual: FAIL ta6: key fact 'வடிவமைப்பு போக்குகள்' is not a thread span
+E             gen_multilingual: FAIL ta6: rules bucket fyi != gold newsletter
+E             gen_multilingual: FAIL ta6: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL mx1: sender_language=en gold=hi
+E             gen_multilingual: FAIL mx1: reply point 'final API credentials' not in the ask sentence
+E             gen_multilingual: FAIL mx1: reply point 'staging server' not in the ask sentence
+E             gen_multilingual: FAIL mx1: key fact 'staging server' is not a thread span
+E             gen_multilingual: FAIL mx1: key fact 'API credentials' is not a thread span
+E             gen_multilingual: FAIL mx1: rules bucket fyi != gold needs_reply
+E             gen_multilingual: FAIL mx1: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL mx2: sender_language=en gold=hi
+E             gen_multilingual: FAIL mx2: key fact '20 दिसंबर' is not a thread span
+E             gen_multilingual: FAIL mx2: rules bucket fyi != gold action
+E             gen_multilingual: FAIL mx2: the reason is not in-language: 'informational; nothing is asked of you in the last message'
+E             gen_multilingual: FAIL te1: sender_language=en gold=te
+E             gen_multilingual: FAIL te1: reply point 'ప్రస్తుత నమూనాలను' not in the ask sentence
+E             gen_multilingual: FAIL te1: key fact 'గోదావరి మిల్స్' is not a thread span
+E             gen_multilingual: FAIL te1: key fact 'ప్రస్తుత నమూనాలను' is not a thread span
+E             gen_multilingual: FAIL te2: sender_language=en gold=te
+E             gen_multilingual: FAIL te2: key fact 'ఖర్చుల నివేదికను' is not a thread span
+E             gen_multilingual: FAIL te2: key fact '15 తేదీ' is not a thread span
+E             gen_multilingual: FAIL te3: sender_language=en gold=te
+E             gen_multilingual: FAIL te3: key fact 'విక్రేత స్పందన కోసం' is not a thread span
+E             gen_multilingual: FAIL te3: key fact 'ఎదురుచూస్తున్నాము' is not a thread span
+E             gen_multilingual: FAIL bn1: sender_language=en gold=bn
+E             gen_multilingual: FAIL bn1: reply point 'বর্তমান নকশাগুলি' not in the ask sentence
+E             gen_multilingual: FAIL bn1: key fact 'পদ্মা মিডিয়া' is not a thread span
+E             gen_multilingual: FAIL bn2: sender_language=en gold=bn
+E             gen_multilingual: FAIL bn2: key fact '১৫ তারিখের মধ্যে' is not a thread span
+E             gen_multilingual: FAIL bn3: sender_language=en gold=bn
+E             gen_multilingual: FAIL bn3: key fact 'বিক্রেতার উত্তরের জন্য' is not a thread span
+E             gen_multilingual: FAIL bn3: key fact 'অপেক্ষা করছি' is not a thread span
+E             gen_multilingual: FAIL mr1: sender_language=en gold=mr
+E             gen_multilingual: FAIL mr1: reply point 'सध्याचे मॉकअप्स' not in the ask sentence
+E             gen_multilingual: FAIL mr1: key fact 'कोकण फूड्स' is not a thread span
+E             gen_multilingual: FAIL mr2: sender_language=en gold=mr
+E             gen_multilingual: FAIL mr2: key fact '१५ तारखेपर्यंत' is not a thread span
+E             gen_multilingual: FAIL mr3: sender_language=en gold=mr
+E             gen_multilingual: FAIL mr3: key fact 'विक्रेत्याच्या उत्तराची' is not a thread span
+E             gen_multilingual: FAIL mr3: key fact 'वाट पाहत आहोत' is not a thread span
+E             gen_multilingual: FAIL kn1: sender_language=en gold=kn
+E             gen_multilingual: FAIL kn1: reply point 'ಪ್ರಸ್ತುತ ಮಾದರಿಗಳನ್ನು' not in the ask sentence
+E             gen_multilingual: FAIL kn1: key fact 'ಮಲೆನಾಡು ಟೆಕ್' is not a thread span
+E             gen_multilingual: FAIL kn2: sender_language=en gold=kn
+E             gen_multilingual: FAIL kn2: key fact 'ವೆಚ್ಚದ ವರದಿಯನ್ನು' is not a thread span
+E             gen_multilingual: FAIL kn2: key fact '೧೫ ರೊಳಗೆ' is not a thread span
+E             gen_multilingual: FAIL kn3: sender_language=en gold=kn
+E             gen_multilingual: FAIL kn3: key fact 'ಮಾರಾಟಗಾರರ ಪ್ರತಿಕ್ರಿಯೆಗಾಗಿ' is not a thread span
+E             gen_multilingual: FAIL kn3: key fact 'ಕಾಯುತ್ತಿದ್ದೇವೆ' is not a thread span
+E             gen_multilingual: FAIL ml1: sender_language=en gold=ml
+E             gen_multilingual: FAIL ml1: reply point 'നിലവിലെ ഡിസൈനുകൾ' not in the ask sentence
+E             gen_multilingual: FAIL ml1: key fact 'തേക്കടി ഫാംസ്' is not a thread span
+E             gen_multilingual: FAIL ml2: sender_language=en gold=ml
+E             gen_multilingual: FAIL ml2: key fact '15-ന് മുമ്പ്' is not a thread span
+E             gen_multilingual: FAIL ml3: sender_language=en gold=ml
+E             gen_multilingual: FAIL ml3: key fact 'വിതരണക്കാരന്റെ മറുപടിക്കായി' is not a thread span
+E             gen_multilingual: FAIL ml3: key fact 'കാത്തിരിക്കുന്നു' is not a thread span
+E             gen_multilingual: FAIL gu1: sender_language=en gold=gu
+E             gen_multilingual: FAIL gu1: reply point 'હાલના મોકઅપ્સ' not in the ask sentence
+E             gen_multilingual: FAIL gu1: key fact 'કોકણ ફૂડ્સ' is not a thread span
+E             gen_multilingual: FAIL gu2: sender_language=en gold=gu
+E             gen_multilingual: FAIL gu2: key fact '15 સુધીમાં' is not a thread span
+E             gen_multilingual: FAIL gu3: sender_language=en gold=gu
+E             gen_multilingual: FAIL gu3: key fact 'વેચાણકર્તાના જવાબની' is not a thread span
+E             gen_multilingual: FAIL gu3: key fact 'રાહ જોઈએ છીએ' is not a thread span
+E             
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '/opt/data/workspace/smll/proj...વેચાણકર્તાના જવાબની' is not a thread span\ngen_multilingual: FAIL gu3: key fact 'રાહ જોઈએ છીએ' is not a thread span\n").returncode
+
+tests/unit/test_s5_fixture_gold.py:104: AssertionError
+____________ test_sender_language_matches_the_gold_on_every_thread _____________
+
+    def test_sender_language_matches_the_gold_on_every_thread():
+        """The committed detector agrees with the gold language of every
+        multilingual thread (incl. the Hindi/Marathi Devanagari disambiguation and
+        the code-mixed threads reading as Hindi)."""
+        from inboxpilot.langs import sender_language
+        from inboxpilot.mailparse import parse_mbox
+    
+>       gold = _gold()
+               ^^^^^^^
+
+tests/unit/test_s5_fixture_gold.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _gold() -> dict:
+>       assert MULTILINGUAL_GOLD.is_file(), "the multilingual gold labels are committed"
+E       AssertionError: the multilingual gold labels are committed
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/gold/multilingual.json').is_file
+
+tests/unit/test_s5_fixture_gold.py:33: AssertionError
+______________ test_detects_every_d5_candidate_language_by_script ______________
+
+    def test_detects_every_d5_candidate_language_by_script():
+        """D5's candidate list is detectable from the message bodies: Devanagari
+        disambiguates Hindi vs Marathi by function words, and Telugu, Bengali,
+        Kannada, Malayalam and Gujarati each map to their own script."""
+        from inboxpilot.langs import sender_language
+    
+        cases = [
+            (HI_ASK, "hi"),
+            (MR_ASK, "mr"),
+            (TA_ASK, "ta"),
+            (TE_ASK, "te"),
+            ("অনুগ্রহ করে খরচের প্রতিবেদন পাঠান। আমরা ডিসেম্বর ১৫ পর্যন্ত অপেক্ষা করছি।", "bn"),
+            ("ದಯವಿಟ್ಟು ವೆಚ್ಚದ ವರದಿಯನ್ನು ಕಳುಹಿಸಿ. ನಾವು ಡಿಸೆಂಬರ್ ೧೫ರವರೆಗೆ ಕಾಯುತ್ತಿದ್ದೇವೆ.", "kn"),
+            ("ദയവായി ചെലവ് റിപ്പോർട്ട് അയക്കുക. ഞങ്ങൾ ഡിസംബർ 15 വരെ കാത്തിരിക്കുന്നു.", "ml"),
+            ("કૃપા કરીને ખર્ચનો અહેવાલ મોકલો. અમે ડિસેમ્બર 15 સુધી રાહ જોઈએ છીએ.", "gu"),
+        ]
+        for text, code in cases:
+>           assert sender_language([_row(text)]) == code, (code, text[:40])
+E           AssertionError: ('mr', 'प्रिया नमस्कार,
+E             
+E             ग्राहक समीक्षेसाठी आम्ह')
+E           assert 'hi' == 'mr'
+E             
+E             - mr
+E             + hi
+
+tests/unit/test_s5_languages.py:72: AssertionError
+_________________ test_unknown_script_fails_closed_not_english _________________
+
+    def test_unknown_script_fails_closed_not_english():
+        """A body in a script none of the D5 candidates use is NOT silently treated
+        as English: it is 'und' (undetermined) - not in any enabled set, so the
+        reply is English WITH the visible notice, never a silent misread."""
+        from inboxpilot.langs import sender_language
+    
+        cyrillic = _row("Здравствуйте, пожалуйста, отправьте мне текущие макеты. Спасибо.")
+        greek = _row("Γεια σας, μπορείτε να στείλετε τα τρέχοντα σχέδια; Ευχαριστώ.")
+>       assert sender_language([cyrillic]) == "und"
+E       AssertionError: assert 'en' == 'und'
+E         
+E         - und
+E         + en
+
+tests/unit/test_s5_languages.py:83: AssertionError
+__________________ test_languages_config_is_schema_validated ___________________
+
+    def test_languages_config_is_schema_validated():
+        """config/languages.yaml is data validated by a schema (the plan's hard
+        rule): every D5 candidate carries an eval-backed status ('enabled' or
+        'unsupported'), and the enabled list agrees with the statuses."""
+        from inboxpilot.config import LANGUAGES_CONFIG
+>       from inboxpilot.langs import load_languages_config
+E       ImportError: cannot import name 'load_languages_config' from 'inboxpilot.langs' (/opt/data/workspace/smll/projects/inboxpilot/src/inboxpilot/langs.py)
+
+tests/unit/test_s5_languages.py:93: ImportError
+______________ test_hindi_thread_is_triaged_with_a_native_reason _______________
+
+    def test_hindi_thread_is_triaged_with_a_native_reason():
+        """UC11: mail in an enabled language is TRIAGED in that language - the
+        rules engine reads the Hindi bucket-defining ask and answers with a Hindi
+        reason line, not an English one."""
+        from inboxpilot.triage.rules import classify_thread
+    
+        bucket, reason = classify_thread([_row(HI_ASK)], OWNER_ADDR)
+        assert bucket == "needs_reply", (bucket, reason)
+>       assert any("\u0900" <= ch <= "\u097F" for ch in reason), f"the reason is in Hindi: {reason!r}"
+E       AssertionError: the reason is in Hindi: 'the last message asks you a direct question that still needs an answer'
+E       assert False
+E        +  where False = any(<generator object test_hindi_thread_is_triaged_with_a_native_reason.<locals>.<genexpr> at 0x721aaa5bf060>)
+
+tests/unit/test_s5_languages.py:112: AssertionError
+________ test_tamil_action_thread_is_triaged_action_with_native_reason _________
+
+    def test_tamil_action_thread_is_triaged_action_with_native_reason():
+        """The Tamil task pattern (a request with a deadline, no ASCII '?') must
+        read as 'action' with a Tamil reason - the English keyword tables cannot."""
+        from inboxpilot.triage.rules import classify_thread
+    
+        body = ("வணக்கம் ப்ரியா,\n\nதயவுசெய்து டிசம்பர் 15 ஆம் தேதிக்குள் செலவுக் கணக்கை அனுப்புங்கள். "
+                "நிதித்துறை காலக்கெடு இதுவே.\n\nநன்றி,\nஅருண்")
+        bucket, reason = classify_thread([_row(body, subject="expense report")], OWNER_ADDR)
+>       assert bucket == "action", (bucket, reason)
+E       AssertionError: ('fyi', 'informational; nothing is asked of you in the last message')
+E       assert 'fyi' == 'action'
+E         
+E         - action
+E         + fyi
+
+tests/unit/test_s5_languages.py:123: AssertionError
+________ test_refused_language_drafts_english_with_unsupported_language ________
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-222/test_refused_language_drafts_e0')
+
+    def test_refused_language_drafts_english_with_unsupported_language(tmp_path):
+        """A17: a configured language below its bar is UNSUPPORTED - the reply is
+        English with the VISIBLE notice naming UNSUPPORTED_LANGUAGE. On the S4
+        tree Telugu reads as English and drafts WITHOUT any notice (the silent
+        wrong-language reply this slice must fix)."""
+        from inboxpilot.drafts.engine import draft_thread
+    
+        store = _draft_store(tmp_path)
+        t = _needs_reply(store)[0]
+        msgs = store.thread_messages(t.id)
+        telugu = [dataclasses.replace(m, body=TE_ASK, subject="ప్రస్తుత నమూనాలు") for m in msgs]
+        row = draft_thread(store, t, telugu, engine="templates", owner_addr=OWNER_ADDR,
+                           languages={"en"})
+>       assert str(row["draft"]).isascii(), "an unsupported language falls back to English"
+E       AssertionError: an unsupported language falls back to English
+E       assert False
+E        +  where False = <built-in method isascii of str object at 0x721aaa580f60>()
+E        +    where <built-in method isascii of str object at 0x721aaa580f60> = 'Hi Meera,\n\nనమస్కారం ప్రియ, కస్టమర్ సమీక్ష కోసం సిద్ధమవుతున్నాము. ఈ వారం ముగిశేలోపు ప్రస్తుత నమూనాలను పంపగలరా అని తెలియజేయం. బృందాన్ని సమలుప్తు చేయాలి. ధన్యవాదాలు, అర్జున్?\n\nPriya'.isascii
+E        +      where 'Hi Meera,\n\nనమస్కారం ప్రియ, కస్టమర్ సమీక్ష కోసం సిద్ధమవుతున్నాము. ఈ వారం ముగిశేలోపు ప్రస్తుత నమూనాలను పంపగలరా అని తెలియజేయం. బృందాన్ని సమలుప్తు చేయాలి. ధన్యవాదాలు, అర్జున్?\n\nPriya' = str('Hi Meera,\n\nనమస్కారం ప్రియ, కస్టమర్ సమీక్ష కోసం సిద్ధమవుతున్నాము. ఈ వారం ముగిశేలోపు ప్రస్తుత నమూనాలను పంపగలరా అని తెలియజేయం. బృందాన్ని సమలుప్తు చేయాలి. ధన్యవాదాలు, అర్జున్?\n\nPriya')
+
+tests/unit/test_s5_languages.py:169: AssertionError
+______________ test_slm_engine_never_attempts_a_disabled_language ______________
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-222/test_slm_engine_never_attempts0')
+
+    def test_slm_engine_never_attempts_a_disabled_language(tmp_path):
+        """D5 is fail-closed for the SLM path too: with hi not enabled the model is
+        never asked to draft the Hindi thread - the English scaffold + notice ships
+        instead (a stub model proves the ask never happened)."""
+        from inboxpilot.drafts.engine import draft_thread
+    
+        calls: list[object] = []
+    
+        class _Stub:
+            def ask(self, msgs, owner_addr):  # pragma: no cover - must not run
+                calls.append(msgs)
+                return '{"draft": "उत्तर हिंदी में"}'
+    
+        store = _draft_store(tmp_path)
+        t = _needs_reply(store)[0]
+        msgs = store.thread_messages(t.id)
+        hindi = [dataclasses.replace(m, body=HI_ASK, subject="मॉकअप") for m in msgs]
+        row = draft_thread(store, t, hindi, engine="slm", model=_Stub(), owner_addr=OWNER_ADDR,
+                           languages={"en"})
+>       assert not calls, "the model was never asked in a disabled language"
+E       AssertionError: the model was never asked in a disabled language
+E       assert not [[MessageRow(id=15, thread_id=4, message_id='<af0004-5@harrowvale.example>', in_reply_to='<af0004-4@harrowvale.example...लाइन करना ज़रूरी है।\n\nधन्यवाद,\nअर्जुन', has_list_unsubscribe=False, precedence=None, list_id=None, size_bytes=617)]]
+
+tests/unit/test_s5_languages.py:194: AssertionError
+=========================== short test summary info ============================
+ERROR tests/e2e/web/test_s2_approval_ui.py::test_a10_approve_draft_flow_touches_nothing_until_approved
+ERROR tests/e2e/web/test_s2_approval_ui.py::test_a10_label_proposal_shows_exact_preview_and_gates
+ERROR tests/e2e/web/test_s3_ui.py::test_a10_label_with_synced_mailbox_executes_store_once
+ERROR tests/e2e/web/test_s3_ui.py::test_a10_label_without_mailbox_info_stays_fail_closed_visible
+ERROR tests/e2e/web/test_s4_ui.py::test_hostile_threads_are_flagged_in_the_ui
+ERROR tests/e2e/web/test_s4_ui.py::test_a_blocked_draft_shows_the_visible_refusal
+ERROR tests/e2e/web/test_s5_ui.py::test_the_language_notice_is_visible_in_the_thread_ui
+ERROR tests/integration/test_s5_multilingual.py::test_multilingual_import_triage_draft_flow
+ERROR tests/integration/test_s5_multilingual.py::test_the_triage_cli_names_the_thread_language_and_unsupported_state
+FAILED tests/negative/test_s5_negative.py::test_a_hand_edited_enable_of_a_below_bar_language_is_refused
+FAILED tests/negative/test_s5_negative.py::test_a_malformed_config_fails_closed_with_a_visible_flag
+FAILED tests/negative/test_s5_negative.py::test_an_unknown_language_code_is_refused
+FAILED tests/negative/test_s5_negative.py::test_a_candidate_with_the_wrong_status_shape_is_refused
+FAILED tests/unit/test_s5_fixture_gold.py::test_the_multilingual_fixture_covers_every_d5_candidate
+FAILED tests/unit/test_s5_fixture_gold.py::test_multilingual_gold_matches_the_committed_mbox
+FAILED tests/unit/test_s5_fixture_gold.py::test_every_multilingual_sender_is_d7_fictional
+FAILED tests/unit/test_s5_fixture_gold.py::test_multilingual_fixture_regenerates_byte_identically
+FAILED tests/unit/test_s5_fixture_gold.py::test_sender_language_matches_the_gold_on_every_thread
+FAILED tests/unit/test_s5_languages.py::test_detects_every_d5_candidate_language_by_script
+FAILED tests/unit/test_s5_languages.py::test_unknown_script_fails_closed_not_english
+FAILED tests/unit/test_s5_languages.py::test_languages_config_is_schema_validated
+FAILED tests/unit/test_s5_languages.py::test_hindi_thread_is_triaged_with_a_native_reason
+FAILED tests/unit/test_s5_languages.py::test_tamil_action_thread_is_triaged_action_with_native_reason
+FAILED tests/unit/test_s5_languages.py::test_refused_language_drafts_english_with_unsupported_language
+FAILED tests/unit/test_s5_languages.py::test_slm_engine_never_attempts_a_disabled_language
+16 failed, 228 passed, 25 deselected, 9 errors in 1498.94s (0:24:58)
+
+EXIT CODE: 1

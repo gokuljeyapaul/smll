@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-_SENTENCE_RE = re.compile(r"[^.!?]+[.!?]?")
+_SENTENCE_RE = re.compile(r"[^.!?।]+[.!?।]?")  # । = the danda (Hindi/Marathi/Bengali full stop; S5)
 
 
 def first_sentence(body: str, min_words: int = 5, max_chars: int = 240) -> str:

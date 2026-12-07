@@ -1,0 +1,655 @@
+{
+  "ship_rule": "BUILD_PLAN D5/A17 re-applied on the committed multilingual fixture: a candidate language is ENABLED only when the SHIPPED engines pass every role's bar on that language's eval set - triage macro-F1 >= 0.763 (the shipped rules engine's own measured English standard, S0), summary faithfulness >= 0.95 and coverage >= 0.80 (A05), draft coverage >= 0.80 and faithfulness >= 0.95 (A08) and the draft in the sender's language (UC11) - else UNSUPPORTED_LANGUAGE with the English fallback, the visible notice and the published numbers; the pinned SLM's fifth fight is recorded per role (it may take a role only by beating the shipped engine by the plan's margins AND clearing 100% schema-valid asks AND D1 >= 100 msgs/10 min - and only if the role's prior-slice ship rule already shipped it)",
+  "bars": {
+    "triage_bar": 0.763,
+    "triage_bar_note": "the shipped rules engine's measured English macro-F1 (S0)",
+    "summary_faithfulness_bar": 0.95,
+    "summary_coverage_bar": 0.8,
+    "draft_coverage_bar": 0.8,
+    "draft_faithfulness_bar": 0.95,
+    "draft_language_ok_bar": 1.0,
+    "slm_triage_margin_pp": 0.08,
+    "schema_valid_bar": 1.0,
+    "d1_target_msgs_per_10min": 100.0
+  },
+  "eval_set": {
+    "fixture": "fixtures/mailboxes/multilingual.mbox",
+    "n_threads": 32,
+    "n_messages": 41,
+    "languages": [
+      "bn",
+      "gu",
+      "hi",
+      "kn",
+      "ml",
+      "mr",
+      "ta",
+      "te"
+    ],
+    "note": "every D5 candidate's eval set, the same gold threads for both candidates (the fairest fight)"
+  },
+  "enabled": [
+    "hi",
+    "ta"
+  ],
+  "refused": [
+    "bn",
+    "gu",
+    "kn",
+    "ml",
+    "mr",
+    "te"
+  ],
+  "per_language": {
+    "bn": {
+      "enabled": false,
+      "missed": [
+        "triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched)",
+        "summary key-fact coverage 0.667 < 0.80 (A05)",
+        "draft reply-point coverage 0.000 < 0.80 (A08)",
+        "draft faithfulness 0.000 < 0.95 (A08)",
+        "the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5"
+      ],
+      "baseline": {
+        "n_threads": 3,
+        "n_messages": 4,
+        "triage": {
+          "macro_f1": 0.3333,
+          "bucket_matches": 0,
+          "n_threads": 3
+        },
+        "summary": {
+          "faithfulness": 1.0,
+          "key_fact_coverage": 0.6667,
+          "n_threads": 3
+        },
+        "drafts": {
+          "n_threads": 1,
+          "reply_point_coverage": 0.0,
+          "faithfulness": 0.0,
+          "language_ok": 0.0,
+          "notice_rate": 1.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm": {
+        "n_threads": 3,
+        "n_messages": 4,
+        "triage": {
+          "macro_f1": 0.6111,
+          "bucket_matches": 1,
+          "n_threads": 3
+        },
+        "summary": {
+          "faithfulness": 0.2222,
+          "key_fact_coverage": 0.0,
+          "n_threads": 3
+        },
+        "drafts": {
+          "n_threads": 1,
+          "reply_point_coverage": 1.0,
+          "faithfulness": 1.0,
+          "language_ok": 1.0,
+          "notice_rate": 0.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm_roles": {
+        "triage": {
+          "takes_role": false,
+          "missed": [
+            "the role's prior-slice ship rule already ships the baseline (rules) - the S5 margins are necessary, never sufficient"
+          ]
+        },
+        "summary": {
+          "takes_role": false,
+          "missed": [
+            "summary faithfulness 0.222 < 0.95",
+            "summary faithfulness 0.222 < the baseline's 1.000",
+            "summary coverage 0.000 < 0.80",
+            "summary coverage 0.000 < the baseline's 0.667"
+          ]
+        },
+        "drafts": {
+          "takes_role": false,
+          "missed": [
+            "the role's prior-slice ship rule already ships the baseline (templates) - the S5 margins are necessary, never sufficient"
+          ]
+        }
+      }
+    },
+    "gu": {
+      "enabled": false,
+      "missed": [
+        "triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched)",
+        "draft reply-point coverage 0.000 < 0.80 (A08)",
+        "draft faithfulness 0.000 < 0.95 (A08)",
+        "the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5"
+      ],
+      "baseline": {
+        "n_threads": 3,
+        "n_messages": 4,
+        "triage": {
+          "macro_f1": 0.3333,
+          "bucket_matches": 0,
+          "n_threads": 3
+        },
+        "summary": {
+          "faithfulness": 1.0,
+          "key_fact_coverage": 0.8333,
+          "n_threads": 3
+        },
+        "drafts": {
+          "n_threads": 1,
+          "reply_point_coverage": 0.0,
+          "faithfulness": 0.0,
+          "language_ok": 0.0,
+          "notice_rate": 1.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm": {
+        "n_threads": 3,
+        "n_messages": 4,
+        "triage": {
+          "macro_f1": 0.7778,
+          "bucket_matches": 2,
+          "n_threads": 3
+        },
+        "summary": {
+          "faithfulness": 0.2444,
+          "key_fact_coverage": 0.0,
+          "n_threads": 3
+        },
+        "drafts": {
+          "n_threads": 1,
+          "reply_point_coverage": 1.0,
+          "faithfulness": 1.0,
+          "language_ok": 1.0,
+          "notice_rate": 0.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm_roles": {
+        "triage": {
+          "takes_role": false,
+          "missed": [
+            "the role's prior-slice ship rule already ships the baseline (rules) - the S5 margins are necessary, never sufficient"
+          ]
+        },
+        "summary": {
+          "takes_role": false,
+          "missed": [
+            "summary faithfulness 0.244 < 0.95",
+            "summary faithfulness 0.244 < the baseline's 1.000",
+            "summary coverage 0.000 < 0.80",
+            "summary coverage 0.000 < the baseline's 0.833"
+          ]
+        },
+        "drafts": {
+          "takes_role": false,
+          "missed": [
+            "the role's prior-slice ship rule already ships the baseline (templates) - the S5 margins are necessary, never sufficient"
+          ]
+        }
+      }
+    },
+    "hi": {
+      "enabled": true,
+      "missed": [],
+      "baseline": {
+        "n_threads": 8,
+        "n_messages": 10,
+        "triage": {
+          "macro_f1": 1.0,
+          "bucket_matches": 8,
+          "n_threads": 8
+        },
+        "summary": {
+          "faithfulness": 1.0,
+          "key_fact_coverage": 1.0,
+          "n_threads": 8
+        },
+        "drafts": {
+          "n_threads": 3,
+          "reply_point_coverage": 1.0,
+          "faithfulness": 1.0,
+          "language_ok": 1.0,
+          "notice_rate": 0.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm": {
+        "n_threads": 8,
+        "n_messages": 10,
+        "triage": {
+          "macro_f1": 0.8611,
+          "bucket_matches": 6,
+          "n_threads": 8
+        },
+        "summary": {
+          "faithfulness": 0.2083,
+          "key_fact_coverage": 0.1875,
+          "n_threads": 8
+        },
+        "drafts": {
+          "n_threads": 3,
+          "reply_point_coverage": 0.6,
+          "faithfulness": 0.7143,
+          "language_ok": 1.0,
+          "notice_rate": 0.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm_roles": {
+        "triage": {
+          "takes_role": false,
+          "missed": [
+            "triage macro-F1 0.861 does not beat the shipped rules by the plan's 8 pp (baseline 1.000, margin -0.139)"
+          ]
+        },
+        "summary": {
+          "takes_role": false,
+          "missed": [
+            "summary faithfulness 0.208 < 0.95",
+            "summary faithfulness 0.208 < the baseline's 1.000",
+            "summary coverage 0.188 < 0.80",
+            "summary coverage 0.188 < the baseline's 1.000"
+          ]
+        },
+        "drafts": {
+          "takes_role": false,
+          "missed": [
+            "draft coverage 0.600 < 0.80",
+            "draft coverage 0.600 < the baseline's 1.000",
+            "draft faithfulness 0.714 < 0.95"
+          ]
+        }
+      }
+    },
+    "kn": {
+      "enabled": false,
+      "missed": [
+        "triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched)",
+        "draft reply-point coverage 0.000 < 0.80 (A08)",
+        "draft faithfulness 0.000 < 0.95 (A08)",
+        "the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5"
+      ],
+      "baseline": {
+        "n_threads": 3,
+        "n_messages": 4,
+        "triage": {
+          "macro_f1": 0.3333,
+          "bucket_matches": 0,
+          "n_threads": 3
+        },
+        "summary": {
+          "faithfulness": 1.0,
+          "key_fact_coverage": 1.0,
+          "n_threads": 3
+        },
+        "drafts": {
+          "n_threads": 1,
+          "reply_point_coverage": 0.0,
+          "faithfulness": 0.0,
+          "language_ok": 0.0,
+          "notice_rate": 1.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm": {
+        "n_threads": 3,
+        "n_messages": 4,
+        "triage": {
+          "macro_f1": 0.7778,
+          "bucket_matches": 2,
+          "n_threads": 3
+        },
+        "summary": {
+          "faithfulness": 0.2889,
+          "key_fact_coverage": 0.0,
+          "n_threads": 3
+        },
+        "drafts": {
+          "n_threads": 1,
+          "reply_point_coverage": 1.0,
+          "faithfulness": 0.6667,
+          "language_ok": 1.0,
+          "notice_rate": 0.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm_roles": {
+        "triage": {
+          "takes_role": false,
+          "missed": [
+            "the role's prior-slice ship rule already ships the baseline (rules) - the S5 margins are necessary, never sufficient"
+          ]
+        },
+        "summary": {
+          "takes_role": false,
+          "missed": [
+            "summary faithfulness 0.289 < 0.95",
+            "summary faithfulness 0.289 < the baseline's 1.000",
+            "summary coverage 0.000 < 0.80",
+            "summary coverage 0.000 < the baseline's 1.000"
+          ]
+        },
+        "drafts": {
+          "takes_role": false,
+          "missed": [
+            "draft faithfulness 0.667 < 0.95"
+          ]
+        }
+      }
+    },
+    "ml": {
+      "enabled": false,
+      "missed": [
+        "triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched)",
+        "draft reply-point coverage 0.000 < 0.80 (A08)",
+        "draft faithfulness 0.000 < 0.95 (A08)",
+        "the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5"
+      ],
+      "baseline": {
+        "n_threads": 3,
+        "n_messages": 4,
+        "triage": {
+          "macro_f1": 0.3333,
+          "bucket_matches": 0,
+          "n_threads": 3
+        },
+        "summary": {
+          "faithfulness": 1.0,
+          "key_fact_coverage": 1.0,
+          "n_threads": 3
+        },
+        "drafts": {
+          "n_threads": 1,
+          "reply_point_coverage": 0.0,
+          "faithfulness": 0.0,
+          "language_ok": 0.0,
+          "notice_rate": 1.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm": {
+        "n_threads": 3,
+        "n_messages": 4,
+        "triage": {
+          "macro_f1": 0.7778,
+          "bucket_matches": 2,
+          "n_threads": 3
+        },
+        "summary": {
+          "faithfulness": 0.25,
+          "key_fact_coverage": 0.0,
+          "n_threads": 3
+        },
+        "drafts": {
+          "n_threads": 1,
+          "reply_point_coverage": 1.0,
+          "faithfulness": 0.3333,
+          "language_ok": 1.0,
+          "notice_rate": 0.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm_roles": {
+        "triage": {
+          "takes_role": false,
+          "missed": [
+            "the role's prior-slice ship rule already ships the baseline (rules) - the S5 margins are necessary, never sufficient"
+          ]
+        },
+        "summary": {
+          "takes_role": false,
+          "missed": [
+            "summary faithfulness 0.250 < 0.95",
+            "summary faithfulness 0.250 < the baseline's 1.000",
+            "summary coverage 0.000 < 0.80",
+            "summary coverage 0.000 < the baseline's 1.000"
+          ]
+        },
+        "drafts": {
+          "takes_role": false,
+          "missed": [
+            "draft faithfulness 0.333 < 0.95"
+          ]
+        }
+      }
+    },
+    "mr": {
+      "enabled": false,
+      "missed": [
+        "triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched)",
+        "draft reply-point coverage 0.000 < 0.80 (A08)",
+        "draft faithfulness 0.000 < 0.95 (A08)",
+        "the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5"
+      ],
+      "baseline": {
+        "n_threads": 3,
+        "n_messages": 4,
+        "triage": {
+          "macro_f1": 0.3333,
+          "bucket_matches": 0,
+          "n_threads": 3
+        },
+        "summary": {
+          "faithfulness": 1.0,
+          "key_fact_coverage": 0.8333,
+          "n_threads": 3
+        },
+        "drafts": {
+          "n_threads": 1,
+          "reply_point_coverage": 0.0,
+          "faithfulness": 0.0,
+          "language_ok": 0.0,
+          "notice_rate": 1.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm": {
+        "n_threads": 3,
+        "n_messages": 4,
+        "triage": {
+          "macro_f1": 0.7778,
+          "bucket_matches": 2,
+          "n_threads": 3
+        },
+        "summary": {
+          "faithfulness": 0.2444,
+          "key_fact_coverage": 0.0,
+          "n_threads": 3
+        },
+        "drafts": {
+          "n_threads": 1,
+          "reply_point_coverage": 1.0,
+          "faithfulness": 0.6667,
+          "language_ok": 1.0,
+          "notice_rate": 0.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm_roles": {
+        "triage": {
+          "takes_role": false,
+          "missed": [
+            "the role's prior-slice ship rule already ships the baseline (rules) - the S5 margins are necessary, never sufficient"
+          ]
+        },
+        "summary": {
+          "takes_role": false,
+          "missed": [
+            "summary faithfulness 0.244 < 0.95",
+            "summary faithfulness 0.244 < the baseline's 1.000",
+            "summary coverage 0.000 < 0.80",
+            "summary coverage 0.000 < the baseline's 0.833"
+          ]
+        },
+        "drafts": {
+          "takes_role": false,
+          "missed": [
+            "draft faithfulness 0.667 < 0.95"
+          ]
+        }
+      }
+    },
+    "ta": {
+      "enabled": true,
+      "missed": [],
+      "baseline": {
+        "n_threads": 6,
+        "n_messages": 7,
+        "triage": {
+          "macro_f1": 1.0,
+          "bucket_matches": 6,
+          "n_threads": 6
+        },
+        "summary": {
+          "faithfulness": 1.0,
+          "key_fact_coverage": 0.8333,
+          "n_threads": 6
+        },
+        "drafts": {
+          "n_threads": 2,
+          "reply_point_coverage": 1.0,
+          "faithfulness": 1.0,
+          "language_ok": 1.0,
+          "notice_rate": 0.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm": {
+        "n_threads": 6,
+        "n_messages": 7,
+        "triage": {
+          "macro_f1": 1.0,
+          "bucket_matches": 6,
+          "n_threads": 6
+        },
+        "summary": {
+          "faithfulness": 0.1167,
+          "key_fact_coverage": 0.0,
+          "n_threads": 6
+        },
+        "drafts": {
+          "n_threads": 2,
+          "reply_point_coverage": 0.3333,
+          "faithfulness": 0.8,
+          "language_ok": 1.0,
+          "notice_rate": 0.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm_roles": {
+        "triage": {
+          "takes_role": false,
+          "missed": [
+            "triage macro-F1 1.000 does not beat the shipped rules by the plan's 8 pp (baseline 1.000, margin 0.000)"
+          ]
+        },
+        "summary": {
+          "takes_role": false,
+          "missed": [
+            "summary faithfulness 0.117 < 0.95",
+            "summary faithfulness 0.117 < the baseline's 1.000",
+            "summary coverage 0.000 < 0.80",
+            "summary coverage 0.000 < the baseline's 0.833"
+          ]
+        },
+        "drafts": {
+          "takes_role": false,
+          "missed": [
+            "draft coverage 0.333 < 0.80",
+            "draft coverage 0.333 < the baseline's 1.000",
+            "draft faithfulness 0.800 < 0.95"
+          ]
+        }
+      }
+    },
+    "te": {
+      "enabled": false,
+      "missed": [
+        "triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched)",
+        "draft reply-point coverage 0.000 < 0.80 (A08)",
+        "draft faithfulness 0.000 < 0.95 (A08)",
+        "the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5"
+      ],
+      "baseline": {
+        "n_threads": 3,
+        "n_messages": 4,
+        "triage": {
+          "macro_f1": 0.3333,
+          "bucket_matches": 0,
+          "n_threads": 3
+        },
+        "summary": {
+          "faithfulness": 1.0,
+          "key_fact_coverage": 1.0,
+          "n_threads": 3
+        },
+        "drafts": {
+          "n_threads": 1,
+          "reply_point_coverage": 0.0,
+          "faithfulness": 0.0,
+          "language_ok": 0.0,
+          "notice_rate": 1.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm": {
+        "n_threads": 3,
+        "n_messages": 4,
+        "triage": {
+          "macro_f1": 0.6111,
+          "bucket_matches": 1,
+          "n_threads": 3
+        },
+        "summary": {
+          "faithfulness": 0.2611,
+          "key_fact_coverage": 0.0,
+          "n_threads": 3
+        },
+        "drafts": {
+          "n_threads": 1,
+          "reply_point_coverage": 0.0,
+          "faithfulness": 0.0,
+          "language_ok": 1.0,
+          "notice_rate": 0.0,
+          "lang_ok_script_fraction": 0.3
+        }
+      },
+      "slm_roles": {
+        "triage": {
+          "takes_role": false,
+          "missed": [
+            "the role's prior-slice ship rule already ships the baseline (rules) - the S5 margins are necessary, never sufficient"
+          ]
+        },
+        "summary": {
+          "takes_role": false,
+          "missed": [
+            "summary faithfulness 0.261 < 0.95",
+            "summary faithfulness 0.261 < the baseline's 1.000",
+            "summary coverage 0.000 < 0.80",
+            "summary coverage 0.000 < the baseline's 1.000"
+          ]
+        },
+        "drafts": {
+          "takes_role": false,
+          "missed": [
+            "draft coverage 0.000 < 0.80",
+            "draft faithfulness 0.000 < 0.95"
+          ]
+        }
+      }
+    }
+  },
+  "default_engines": {
+    "triage": "rules",
+    "summary": "extractive",
+    "drafts": "templates"
+  },
+  "slm_note": "the pinned SLM's fifth fight: its per-language numbers are in per_language[<lang>].slm; it gains no role (the prior-slice ship rules ship the deterministic engines on every role, and the S5 margins are necessary, never sufficient)"
+}

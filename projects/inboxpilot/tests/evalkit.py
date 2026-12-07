@@ -13,7 +13,13 @@ Deterministic, committed, applied IDENTICALLY to every engine on the same gold:
   * actions F1 - exact set match over (kind, resolved-deadline) pairs (A06).
 
 The stopword list and the 0.70 support threshold are FIXED protocol, never tuned
-per engine (that would be weakening a test - G2)."""
+per engine (that would be weakening a test - G2).
+
+S5 (A17): the tokeniser covers the D5 candidate languages' scripts (Devanagari,
+Bengali, Gujarati, Tamil, Telugu, Kannada, Malayalam) so the SAME metrics apply
+identically to multilingual summaries and drafts; ASCII text tokenises exactly
+as before (the English records cannot shift), and the danda (U+0964, the
+Hindi/Marathi/Bengali sentence terminator) splits sentences like '.' does."""
 from __future__ import annotations
 
 import re
@@ -29,8 +35,16 @@ STOPWORDS = frozenset(
     then there these they this those through to too under until up very was we
     were what when where which while who whom why will with would you your""".split())
 
-TOKEN_RE = re.compile(r"[a-z0-9]+")
-SENTENCE_RE = re.compile(r"[^.!?]+[.!?]?")
+TOKEN_RE = re.compile(
+    r"[a-z0-9]+"                                  # ASCII exactly as the S0-S2 records tokenised
+    r"|[\u0900-\u0963\u0966-\u097F]+"             # Devanagari minus the danda
+    r"|[\u0980-\u09FF]+"                          # Bengali
+    r"|[\u0A80-\u0AFF]+"                          # Gujarati
+    r"|[\u0B80-\u0BFF]+"                          # Tamil
+    r"|[\u0C00-\u0C7F]+"                          # Telugu
+    r"|[\u0C80-\u0CFF]+"                          # Kannada
+    r"|[\u0D00-\u0D7F]+")                         # Malayalam
+SENTENCE_RE = re.compile(r"[^.!?।]+[.!?।]?")     # danda = a sentence terminator (S5)
 
 
 def tokens(text: str) -> set[str]:

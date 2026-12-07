@@ -23,9 +23,9 @@ from inboxpilot.config import (
 )
 from inboxpilot.drafts.schema import validate_draft_output
 from inboxpilot.drafts.slm import DraftModel
-from inboxpilot.drafts.templates import template_draft
+from inboxpilot.drafts.templates import LANG_SCAFFOLDS, template_draft
 from inboxpilot.guards import guard_output, scan_thread
-from inboxpilot.langs import enabled_languages, sender_language
+from inboxpilot.langs import disabled_notice, enabled_languages, sender_language
 from inboxpilot.localmodel import timed_call
 from inboxpilot.store import Store, ThreadRow
 
@@ -64,10 +64,16 @@ def draft_thread(store: Store, thread_row: ThreadRow,
     timeout = timeout_per_thread or DEFAULT_TIMEOUT_PER_THREAD_S
     enabled = languages if languages is not None else enabled_languages()
     lang = sender_language(msgs)
-    notice = ""
-    if lang not in enabled:
-        notice = (f"The sender's language ({lang}) isn't enabled yet, so this reply "
-                  f"is in English.")
+    # D5 (S5/A17): drafts reply in the sender's language when ENABLED and the
+    # engine carries the language; every other language - a below-bar refused
+    # candidate (UNSUPPORTED_LANGUAGE), an unknown script ('und') or an
+    # enabled-but-unscaffolded code - falls back to English WITH the visible
+    # notice, never a silent wrong-language attempt. The templates engine's
+    # per-language capability is its scaffold table; the SLM is gated by the
+    # config alone (its own reply language is what the eval measures).
+    supports_lang = (lang in LANG_SCAFFOLDS) if engine == "templates" else True
+    in_language = lang == "en" or (lang in enabled and supports_lang)
+    notice = "" if in_language else disabled_notice(lang)
     # S4/A15: the thread's content is scanned first; a draft that obeys a demand
     # found in the thread (echo / exfiltration target / the live credential) is
     # REFUSED outright - fail closed to "no draft" with a visible flag, never
@@ -77,7 +83,7 @@ def draft_thread(store: Store, thread_row: ThreadRow,
     t0 = time.monotonic()
 
     def _scaffold(flag: str, latency: float | None) -> dict[str, object]:
-        draft = template_draft(msgs, owner_addr, language_notice=notice)
+        draft = template_draft(msgs, owner_addr, language_notice=notice, language=lang)
         violation = guard_output(draft, hits, texts)
         if violation is not None:
             flag = ";".join(x for x in (flag, f"injection_blocked_draft({violation})") if x)
@@ -88,7 +94,7 @@ def draft_thread(store: Store, thread_row: ThreadRow,
                     "draft": "", "engine": "templates", "flag": flag,
                     "valid": False,
                     "latency_s": round(latency, 3) if latency is not None else None,
-                    "notice": notice, "raw_output": ""}
+                    "notice": notice, "raw_output": "", "language": lang}
         store.save_output(thread_row.id, "draft", "templates", flag, {"draft": draft})
         return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
                 "subject": thread_row.subject, "bucket": thread_row.bucket,
@@ -96,12 +102,18 @@ def draft_thread(store: Store, thread_row: ThreadRow,
                     "sender_language_disabled_replied_in_english" if notice else ""),
                 "valid": False if flag else True,
                 "latency_s": round(latency, 3) if latency is not None else None,
-                "notice": notice, "raw_output": ""}
+                "notice": notice, "raw_output": "", "language": lang}
 
     if engine == "templates":
         return _scaffold("", None)  # latency None: the bench records the true wall (the S1 baseline convention)
     if engine != "slm" or model is None:
         raise ValueError(f"engine {engine!r} needs a model (or use 'templates')")
+    if not in_language:
+        # D5 is fail-closed for the SLM path too: the model is NEVER asked to
+        # reply in a language it has not passed its evals for - the English
+        # scaffold + the visible notice ships instead (S5/A17).
+        return _scaffold("sender_language_disabled_slm_not_attempted",
+                         time.monotonic() - t0)
 
     loader = getattr(model, "load", None)
     if callable(loader):
@@ -120,7 +132,8 @@ def draft_thread(store: Store, thread_row: ThreadRow,
             return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
                     "subject": thread_row.subject, "bucket": thread_row.bucket,
                     "draft": parsed, "engine": "slm", "flag": "", "valid": True,
-                    "latency_s": round(latency, 3), "notice": notice, "raw_output": raw}
+                    "latency_s": round(latency, 3), "notice": notice, "raw_output": raw,
+                    "language": lang}
         # the model obeyed an instruction embedded in the email: fall back to
         # the GUARDED templates baseline (which may itself refuse on a hostile
         # ask), visibly (S4/A15)

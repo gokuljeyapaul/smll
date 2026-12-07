@@ -1,0 +1,91 @@
+{
+  "slice": "S5",
+  "source_digest": "02c9bbdecf7b15f0d57e34e88b2a29cc132c8039fd9f4a65c27c15083d203a0c",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.11.18",
+    "cpu": "12 logical cores (cgroup cpu.max 400000 100000)",
+    "ram_gb": 33.7,
+    "runner": "Hermes building host (Linux container, local CPU inference; CI re-runs fast+slow on ubuntu-latest)"
+  },
+  "models": {
+    "agent": {
+      "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+      "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+      "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+      "license": "Apache-2.0"
+    },
+    "default_engines": {
+      "triage": "rules",
+      "summary": "extractive",
+      "actions": "rules",
+      "drafts": "templates"
+    }
+  },
+  "acceptance": {
+    "A17": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S5/junit/host.xml::test_detects_every_d5_candidate_language_by_script",
+        "junit:docs/evidence/S5/junit/host.xml::test_unknown_script_fails_closed_not_english",
+        "junit:docs/evidence/S5/junit/host.xml::test_languages_config_is_schema_validated",
+        "junit:docs/evidence/S5/junit/host.xml::test_hindi_thread_is_triaged_with_a_native_reason",
+        "junit:docs/evidence/S5/junit/host.xml::test_tamil_action_thread_is_triaged_action_with_native_reason",
+        "junit:docs/evidence/S5/junit/host.xml::test_unsupported_language_triage_stays_english_and_honest",
+        "junit:docs/evidence/S5/junit/host.xml::test_enabled_language_drafts_in_the_senders_language",
+        "junit:docs/evidence/S5/junit/host.xml::test_refused_language_drafts_english_with_unsupported_language",
+        "junit:docs/evidence/S5/junit/host.xml::test_slm_engine_never_attempts_a_disabled_language",
+        "junit:docs/evidence/S5/junit/host.xml::test_the_multilingual_fixture_covers_every_d5_candidate",
+        "junit:docs/evidence/S5/junit/host.xml::test_multilingual_gold_matches_the_committed_mbox",
+        "junit:docs/evidence/S5/junit/host.xml::test_every_multilingual_sender_is_d7_fictional",
+        "junit:docs/evidence/S5/junit/host.xml::test_multilingual_fixture_regenerates_byte_identically",
+        "junit:docs/evidence/S5/junit/host.xml::test_the_existing_mailbox_bytes_are_unchanged",
+        "junit:docs/evidence/S5/junit/host.xml::test_sender_language_matches_the_gold_on_every_thread",
+        "junit:docs/evidence/S5/junit/host.xml::test_multilingual_import_triage_draft_flow",
+        "junit:docs/evidence/S5/junit/host.xml::test_the_triage_cli_names_the_thread_language_and_unsupported_state",
+        "junit:docs/evidence/S5/junit/host.xml::test_the_demo_mailbox_language_surface_is_unchanged",
+        "junit:docs/evidence/S5/junit/negative.xml::test_a_hand_edited_enable_of_a_below_bar_language_is_refused",
+        "junit:docs/evidence/S5/junit/negative.xml::test_a_malformed_config_fails_closed_with_a_visible_flag",
+        "junit:docs/evidence/S5/junit/negative.xml::test_an_unknown_language_code_is_refused",
+        "junit:docs/evidence/S5/junit/negative.xml::test_a_candidate_with_the_wrong_status_shape_is_refused",
+        "junit:docs/evidence/S5/junit/web.xml::test_the_language_notice_is_visible_in_the_thread_ui",
+        "junit:docs/evidence/S5/junit/bench-s5-baseline.xml::test_s5_language_eval[baseline]",
+        "junit:docs/evidence/S5/junit/bench-s5-qwen3-4b-instruct.xml::test_s5_language_eval[qwen3-4b-instruct]",
+        "junit:docs/evidence/S5/junit/bench-s5-ship.xml::test_a17_s5_ship_rule",
+        "junit:docs/evidence/S5/junit/bench-s5-ship.xml::test_s5_throughput_consistency"
+      ],
+      "notes": "D5/A17: the committed multilingual fixture (rng-free, D7 fictional, 32 threads / 41 messages across 8 languages) gives every D5 candidate language its eval set; config/languages.yaml is the schema-validated policy surface whose statuses and enabled list are MACHINE-WRITTEN by scripts/gen_s5_ship_rule.py from the measured records (a hand edit enabling a below-bar language is refused at load with a visible flag - never silently obeyed). The per-language verdicts (2 enabled beyond English, 6 refused with UNSUPPORTED_LANGUAGE + the visible notice + the published numbers):\nbn: UNSUPPORTED_LANGUAGE (triage macro-F1 0.333 vs the 0.763 English standard, summary faithfulness 1.000/coverage 0.667, draft coverage 0.000/faithfulness 0.000/language_ok 0.000) - missed: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); summary key-fact coverage 0.667 < 0.80 (A05); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5; the SLM's fifth fight on bn: triage 0.611, summary 0.222/0.000, drafts 1.000/1.000/language_ok 1.000 - the role's prior-slice ship rule already ships the baseline (rules) - the S5 margins are necessary, never sufficient; summary faithfulness 0.222 < 0.95; the role's prior-slice ship rule already ships the baseline (templates) - the S5 margins are necessary, never sufficient - no role gained\ngu: UNSUPPORTED_LANGUAGE (triage macro-F1 0.333 vs the 0.763 English standard, summary faithfulness 1.000/coverage 0.833, draft coverage 0.000/faithfulness 0.000/language_ok 0.000) - missed: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5; the SLM's fifth fight on gu: triage 0.778, summary 0.244/0.000, drafts 1.000/1.000/language_ok 1.000 - the role's prior-slice ship rule already ships the baseline (rules) - the S5 margins are necessary, never sufficient; summary faithfulness 0.244 < 0.95; the role's prior-slice ship rule already ships the baseline (templates) - the S5 margins are necessary, never sufficient - no role gained\nhi: ENABLED (triage macro-F1 1.000 vs the 0.763 English standard, summary faithfulness 1.000/coverage 1.000, draft coverage 1.000/faithfulness 1.000/language_ok 1.000); the SLM's fifth fight on hi: triage 0.861, summary 0.208/0.188, drafts 0.600/0.714/language_ok 1.000 - triage macro-F1 0.861 does not beat the shipped rules by the plan's 8 pp (baseline 1.000, margin -0.139); summary faithfulness 0.208 < 0.95; draft coverage 0.600 < 0.80 - no role gained\nkn: UNSUPPORTED_LANGUAGE (triage macro-F1 0.333 vs the 0.763 English standard, summary faithfulness 1.000/coverage 1.000, draft coverage 0.000/faithfulness 0.000/language_ok 0.000) - missed: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5; the SLM's fifth fight on kn: triage 0.778, summary 0.289/0.000, drafts 1.000/0.667/language_ok 1.000 - the role's prior-slice ship rule already ships the baseline (rules) - the S5 margins are necessary, never sufficient; summary faithfulness 0.289 < 0.95; draft faithfulness 0.667 < 0.95 - no role gained\nml: UNSUPPORTED_LANGUAGE (triage macro-F1 0.333 vs the 0.763 English standard, summary faithfulness 1.000/coverage 1.000, draft coverage 0.000/faithfulness 0.000/language_ok 0.000) - missed: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5; the SLM's fifth fight on ml: triage 0.778, summary 0.250/0.000, drafts 1.000/0.333/language_ok 1.000 - the role's prior-slice ship rule already ships the baseline (rules) - the S5 margins are necessary, never sufficient; summary faithfulness 0.250 < 0.95; draft faithfulness 0.333 < 0.95 - no role gained\nmr: UNSUPPORTED_LANGUAGE (triage macro-F1 0.333 vs the 0.763 English standard, summary faithfulness 1.000/coverage 0.833, draft coverage 0.000/faithfulness 0.000/language_ok 0.000) - missed: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5; the SLM's fifth fight on mr: triage 0.778, summary 0.244/0.000, drafts 1.000/0.667/language_ok 1.000 - the role's prior-slice ship rule already ships the baseline (rules) - the S5 margins are necessary, never sufficient; summary faithfulness 0.244 < 0.95; draft faithfulness 0.667 < 0.95 - no role gained\nta: ENABLED (triage macro-F1 1.000 vs the 0.763 English standard, summary faithfulness 1.000/coverage 0.833, draft coverage 1.000/faithfulness 1.000/language_ok 1.000); the SLM's fifth fight on ta: triage 1.000, summary 0.117/0.000, drafts 0.333/0.800/language_ok 1.000 - triage macro-F1 1.000 does not beat the shipped rules by the plan's 8 pp (baseline 1.000, margin 0.000); summary faithfulness 0.117 < 0.95; draft coverage 0.333 < 0.80 - no role gained\nte: UNSUPPORTED_LANGUAGE (triage macro-F1 0.333 vs the 0.763 English standard, summary faithfulness 1.000/coverage 1.000, draft coverage 0.000/faithfulness 0.000/language_ok 0.000) - missed: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5; the SLM's fifth fight on te: triage 0.611, summary 0.261/0.000, drafts 0.000/0.000/language_ok 1.000 - the role's prior-slice ship rule already ships the baseline (rules) - the S5 margins are necessary, never sufficient; summary faithfulness 0.261 < 0.95; draft coverage 0.000 < 0.80 - no role gained"
+    }
+  },
+  "commands": {
+    "red": {
+      "command": ".venv/bin/python -m pytest tests -m \"fast or slow\" (via scripts/run_s5_red.sh)",
+      "exit_code": 1,
+      "evidence": "docs/evidence/S5/red.log"
+    },
+    "green": {
+      "command": "scripts/run_s5_final_evidence.sh (lint, the language bench, the machine ship rule, fast, slow, negative, demo, e2e)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S5/green.log"
+    },
+    "e2e": {
+      "command": "the multilingual pipeline + the language-notice UI flow (tests/e2e + tests/integration + the browser suite)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S5/e2e.log"
+    },
+    "negative": {
+      "command": "pytest tests/negative (seeded violations: every fail-closed language guard observed catching what it must)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S5/negative.log"
+    }
+  },
+  "limitations": [
+    "The per-language enablement is measured on the committed multilingual fixtures (D7 fictional): the Hindi/Tamil keyword tables, draft scaffolds and fixtures share construction phrases by design - the same published construction-sharing limitation the English fixtures carry (S1/S2), so the deterministic engines' 1.0 numbers on enabled languages are the ceiling the SLM had to beat on the same fixture set, not a claim about arbitrary mail.",
+    "The refused languages (Telugu, Bengali, Marathi, Kannada, Malayalam, Gujarati where measured below-bar) are HONEST capability gaps, not permanent verdicts: adding a language means extending the keyword tables + draft scaffolds, extending the fixture with that language's eval set and re-running the ship rule - the config's machine-written statuses then flip by measurement, never by hand.",
+    "Language detection is script-based (per-script maps + a Hindi-vs-Marathi function-word disambiguation): a Devanagari body with no function words reads as Hindi (the dominant Devanagari language); an unknown script reads 'und' and replies in English WITH the visible notice - fail closed, never a statistical guess on CPU.",
+    "The code-mixed Hindi-English threads are Hindi by script detection (the plan's fixture shape); the draft language_ok protocol (>= 30% of the draft's letters in the language's script, no fallback notice) is the committed machine check, applied identically to both candidates.",
+    "The actions/deadlines role is English-bound beyond the multilingual action threads' TRIAGE (the plan's D5 binds triage + summary + draft only; the English actions engine's rules were never extended to native date phrases - multilingual deadline extraction is future work beyond the S5 bars).",
+    "The pinned SLM's fifth fight is published per language per role; it gained no role (the prior-slice ship rules ship the deterministic engines on every role, and the S5 margins are necessary, never sufficient), and its raw multilingual capability was measured with the probe language set - the shipped D5 gate at runtime still refuses any language the config does not enable."
+  ]
+}

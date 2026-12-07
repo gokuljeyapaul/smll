@@ -22,6 +22,7 @@ from inboxpilot.config import (
     model_dir,
 )
 from inboxpilot.guards import guard_output, hostile_flag, scan_thread
+from inboxpilot.langs import disabled_notice, enabled_languages, sender_language
 from inboxpilot.mailparse import ParsedMessage
 from inboxpilot.store import MessageRow, Store, ThreadRow
 from inboxpilot.triage.llm import TriageModel
@@ -41,6 +42,9 @@ class ThreadTriage:
     valid: bool
     latency_s: float
     raw_output: str
+    language: str = "en"
+    language_unsupported: bool = False
+    language_notice: str = ""
 
 
 @dataclass(frozen=True)
@@ -196,6 +200,11 @@ def triage_db(db_path: Path | str, engine: str = "default", model: EngineModel |
     out: list[ThreadTriage] = []
     for t in threads:
         msgs = store.thread_messages(t.id)
+        # S5/A17: the thread's detected language surfaces on every triage row -
+        # a below-bar or unknown language is visibly flagged with its notice
+        lang = sender_language(msgs)
+        unsupported = lang != "en" and lang not in enabled_languages()
+        notice = disabled_notice(lang) if unsupported else ""
         unusable = resolved == "slm" and bool(global_flag)
         if unusable:
             bucket, reason = classify_thread(msgs, owner_addr)
@@ -206,7 +215,8 @@ def triage_db(db_path: Path | str, engine: str = "default", model: EngineModel |
                 thread_id=t.id, root_message_id=t.root_message_id, subject=t.subject,
                 bucket=bucket, reason=reason, engine="rules",
                 flag=flag, valid=False,
-                latency_s=0.0, raw_output=""))
+                latency_s=0.0, raw_output="", language=lang,
+                language_unsupported=unsupported, language_notice=notice))
             continue
         row = triage_thread(store, t, msgs, resolved, model=model, owner_addr=owner_addr,
                             timeout_per_thread=timeout_per_thread)
@@ -215,6 +225,7 @@ def triage_db(db_path: Path | str, engine: str = "default", model: EngineModel |
             bucket=cast(str, row["bucket"]), reason=cast(str, row["reason"]),
             engine=cast(str, row["engine"]), flag=cast(str, row["flag"]),
             valid=cast(bool, row["valid"]), latency_s=cast(float, row["latency_s"] or 0.0),
-            raw_output=cast(str, row["raw_output"])))
+            raw_output=cast(str, row["raw_output"]), language=lang,
+            language_unsupported=unsupported, language_notice=notice))
     return TriageReport(engine=resolved, n_threads=len(out), threads=out,
                         global_flag=global_flag)

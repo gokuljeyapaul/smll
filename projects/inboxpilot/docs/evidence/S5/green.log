@@ -1,0 +1,56 @@
+== lint: ruff + mypy (fresh caches) == 
+All checks passed!
+Success: no issues found in 42 source files
+ruff=0 mypy=0
+-- S5 bench candidate baseline already measured (promoted junit + eval json) - skipped
+-- S5 bench candidate qwen3-4b-instruct already measured (promoted junit + eval json) - skipped
+== apply the plan's per-language ship rule by machine (rewrites config/languages.yaml) + the bench ship junit == 
+gen_s5_ship_rule: enabled en, hi, ta
+gen_s5_ship_rule: refused bn, gu, kn, ml, mr, te
+gen_s5_ship_rule[bn]: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); summary key-fact coverage 0.667 < 0.80 (A05); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5
+gen_s5_ship_rule[gu]: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5
+gen_s5_ship_rule[kn]: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5
+gen_s5_ship_rule[ml]: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5
+gen_s5_ship_rule[mr]: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5
+gen_s5_ship_rule[te]: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5
+..                                                                       [100%]
+2 passed, 2 deselected in 0.16s
+== pytest fast (no model inference; includes the browser flows) == 
+........................................................................ [ 59%]
+........................................................................ [ 89%]
+..........................                                               [100%]
+242 passed, 36 deselected in 129.91s (0:02:09)
+fast exit=0
+== pytest slow (real pinned model: the S0-S4 regression rows) == 
+...........                                                              [100%]
+11 passed, 267 deselected in 1717.80s (0:28:37)
+slow exit=0
+== pytest fast+slow (the host JUnit for summary.json) == 
+........................................................................ [ 56%]
+........................................................................ [ 85%]
+.....................................                                    [100%]
+253 passed, 25 deselected in 1765.70s (0:29:25)
+host exit=0
+== versions.json (dependency closure + model metadata from the GGUF bytes) == 
+gen_versions: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S5/versions.json
+== summary.json (digest-matched; requires the ledger flip first) == 
+Traceback (most recent call last):
+  File "/opt/data/workspace/smll/projects/inboxpilot/scripts/gen_s5_summary.py", line 242, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/opt/data/workspace/smll/projects/inboxpilot/scripts/gen_s5_summary.py", line 151, in main
+    + _lang_receipts(ship))
+      ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/data/workspace/smll/projects/inboxpilot/scripts/gen_s5_summary.py", line 92, in _lang_receipts
+    f"{'; '.join(r['missed'][0] if r['missed'] else 'all margins held' for r in s['slm_roles'].values())}"
+                                                                                ~^^^^^^^^^^^^^
+KeyError: 'slm_roles'
+== verify: plan lint + evidence integrity == 
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: S5)
+verify exits: plan_lint=0 verify_evidence=0
+== summary.json regenerated (the _lang_receipts key fix; digest-matched) ==
+A17: PASS
+source_digest: 02c9bbdecf7b15f0…
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: S5)

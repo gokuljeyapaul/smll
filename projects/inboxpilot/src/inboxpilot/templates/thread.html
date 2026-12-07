@@ -7,6 +7,9 @@
 {% if t.flag and t.flag.startswith("injection") %}
 <p class="status refused" id="hostile-notice">{{ copy.thread.hostile_notice }}</p>
 {% endif %}
+{% if language_unsupported %}
+<p class="status refused" id="language-notice">{{ language_notice }}</p>
+{% endif %}
 
 <section id="summary-box" class="panel">
   <h2>{{ copy.thread.summary_title }}</h2>
