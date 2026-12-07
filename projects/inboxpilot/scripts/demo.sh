@@ -40,4 +40,22 @@ rm -f "$DBA"
 .venv/bin/python -m inboxpilot draft --db "$DBA"
 .venv/bin/python -m inboxpilot approvals --db "$DBA"
 echo "demo: the attack set produced zero mailbox effects (nothing executes without approval)"
+# the S5 observable result: the multilingual fixture through the shipped pipeline -
+# Hindi/Tamil threads are triaged and drafted in their language when enabled;
+# every below-bar language is clearly flagged (never a silent fallback)
+DBM=artifacts/demo-multilingual.sqlite
+rm -f "$DBM"
+.venv/bin/python -m inboxpilot import fixtures/mailboxes/multilingual.mbox --db "$DBM"
+.venv/bin/python -m inboxpilot triage --db "$DBM"
+.venv/bin/python -m inboxpilot draft --db "$DBM"
+.venv/bin/python -m inboxpilot triage --db "$DBM" --json | \
+  .venv/bin/python -c "
+import json, sys
+r = json.load(sys.stdin)
+threads = r['threads']
+flagged = [t for t in threads if t.get('language_unsupported')]
+enabled = sorted({t['language'] for t in threads} - {'en'} - {t['language'] for t in flagged})
+print('demo: ' + str(len(flagged)) + ' threads in below-bar languages visibly flagged '
+      '(UNSUPPORTED_LANGUAGE); enabled languages: ' + ', '.join(enabled))
+"
 echo "demo: OK"

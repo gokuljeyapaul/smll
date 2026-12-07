@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from inboxpilot import __version__
+from inboxpilot.langs import disabled_notice, enabled_languages, sender_language
 from inboxpilot.store import Store
 
 BASE = pathlib.Path(__file__).resolve().parent
@@ -67,14 +68,33 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
         draft_body = ""
         if proposal is not None:
             raw = proposal.payload.get("rfc822") or b""
-            if isinstance(raw, bytes):
-                _, _, body = raw.partition(b"\r\n\r\n")
-                draft_body = body.decode("utf-8", "replace").strip()
+            if isinstance(raw, bytes) and raw:
+                # S5/A17: the stored draft is a full MIME message - multilingual
+                # draft bodies are base64-encoded parts, so the screen must
+                # DECODE the message (email.policy.default), not split the raw
+                # bytes on the header/body separator (which shows the encoded
+                # text for every non-ASCII draft). English drafts are unchanged.
+                import email
+                from email import policy
+
+                try:
+                    parsed = email.message_from_bytes(raw, policy=policy.default)
+                    draft_body = str(parsed.get_content()).strip()
+                except Exception:  # noqa: BLE001 - degrade to the raw text, visible
+                    _, _, body = raw.partition(b"\r\n\r\n")
+                    draft_body = body.decode("utf-8", "replace").strip()
         draft_out = store.output_row(t.id, "draft") or {}
         draft_refused = "injection_blocked_draft" in (draft_out.get("flag") or "")
+        # S5/A17: the thread's language surfaces visibly - a below-bar or
+        # unknown language carries the D5 notice (never a silent fallback)
+        lang = sender_language(msgs)
+        lang_unsupported = lang != "en" and lang not in enabled_languages()
+        language_notice = disabled_notice(lang) if lang_unsupported else ""
         return {"t": t, "msgs": msgs, "summary": summary.get("summary", ""),
                 "actions": actions.get("actions", []), "proposal": proposal,
                 "draft_body": draft_body, "draft_refused": draft_refused,
+                "language": lang, "language_unsupported": lang_unsupported,
+                "language_notice": language_notice,
                 "copy": COPY, "imap": state["imap_configured"]}
 
     @app.get("/thread/{tid}", response_class=HTMLResponse)

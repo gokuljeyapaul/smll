@@ -280,7 +280,7 @@ def main() -> int:
 
     # the shipped config carries the machine's verdicts (never hand-edited)
     lines = [CONFIG_HEADER, "schema_version: \"1.0\"", "default: en", "candidates:"]
-    ordered = ["en"] + [l for l in langs if l != "en"]
+    ordered = ["en"] + [code for code in langs if code != "en"]
     for code in ordered:
         status = "enabled" if code == "en" or per_language[code]["enabled"] else "unsupported"
         lines.append(f"  - code: {code}")
@@ -308,14 +308,14 @@ def main() -> int:
     changed_roles = [r for r in ROLES
                      if any(v["slm_roles"][r]["takes_role"] for v in per_language.values())]
     if changed_roles:
-        print(f"gen_s5_ship_rule: FAIL the SLM may not take roles the prior ship rules "
-              f"did not ship: {changed_roles}", file=sys.stderr)
+        print("gen_s5_ship_rule: FAIL the SLM may not take roles the prior "
+              f"ship rules did not ship: {changed_roles}", file=sys.stderr)
         return 1
     manifest["s5_languages_decision"] = (
         f"set by the S5 language ship rule (docs/evidence/S5/eval/ship_rule_s5.json): "
         f"enabled {', '.join(enabled_langs) or 'none beyond English'}; refused "
         f"{', '.join(refused) or 'none'} "
-        f"({'; '.join(f'{l}: ' + '; '.join(per_language[l]['missed']) for l in refused)}). "
+        f"({'; '.join(f'{c}: ' + '; '.join(per_language[c]['missed']) for c in refused)}). "
         f"Applied by scripts/gen_s5_ship_rule.py - never hand-edited; "
         f"tests/bench/test_s5_bench.py::test_a17_s5_ship_rule asserts verdict, manifest "
         f"and config agree")

@@ -83,13 +83,15 @@ def _lang_receipts(ship: dict) -> str:
         if not verdict["enabled"]:
             head += " - missed: " + "; ".join(verdict["missed"])
         s = verdict["slm"]
+        role_notes = "; ".join(
+            r["missed"][0] if r["missed"] else "all margins held"
+            for r in verdict["slm_roles"].values())
         head += (f"; the SLM's fifth fight on {lang}: triage {s['triage']['macro_f1']:.3f}, "
                  f"summary {s['summary']['faithfulness']:.3f}/"
                  f"{s['summary']['key_fact_coverage']:.3f}, drafts "
                  f"{s['drafts']['reply_point_coverage']:.3f}/"
                  f"{s['drafts']['faithfulness']:.3f}/language_ok "
-                 f"{s['drafts']['language_ok']:.3f} - "
-                 f"{'; '.join(r['missed'][0] if r['missed'] else 'all margins held' for r in s['slm_roles'].values()) or 'no role gained'}")
+                 f"{s['drafts']['language_ok']:.3f} - {role_notes} - no role gained")
         lines.append(head)
     return "\n".join(lines)
 
@@ -136,7 +138,7 @@ def main() -> int:
                        "test_a17_s5_ship_rule",
                        "test_s5_throughput_consistency")["tests"]
     if a17["status"] == "PASS":
-        enabled = [l for l in ship["enabled"]]
+        enabled = list(ship["enabled"])
         refused = list(ship["refused"])
         a17["notes"] = (
             f"D5/A17: the committed multilingual fixture (rng-free, D7 fictional, "

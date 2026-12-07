@@ -124,8 +124,7 @@ def test_s5_language_eval(candidate, tmp_path):
     """One engine at a time at the product default (sequential; the S1
     lesson). Every D5 candidate language's eval set through both candidates,
     per role; the ship rule (gen_s5_ship_rule.py) re-decides from the records."""
-    from evalkit import coverage, fact_covered, faithfulness, sentences, \
-        sentence_supported, thread_support_text
+    from evalkit import coverage, fact_covered, faithfulness, sentence_supported, sentences, thread_support_text
     from inboxpilot.drafts.engine import draft_thread
     from inboxpilot.mailparse import parse_mbox
     from inboxpilot.store import Store
@@ -315,7 +314,7 @@ def test_s5_language_eval(candidate, tmp_path):
                  "(triage/summary/drafts - D5's three evals), the same gold threads for both "
                  "candidates; per-language bars applied by scripts/gen_s5_ship_rule.py"),
     }
-    for lang, rec in per_language.items():
+    for rec in per_language.values():
         assert 0.0 <= rec["triage"]["macro_f1"] <= 1.0
         assert 0.0 <= rec["summary"]["faithfulness"] <= 1.0
     EV.mkdir(parents=True, exist_ok=True)

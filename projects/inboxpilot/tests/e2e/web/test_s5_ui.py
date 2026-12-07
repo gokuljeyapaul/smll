@@ -10,10 +10,9 @@ from __future__ import annotations
 import json
 
 import pytest
+from test_s4_ui import _start_ui  # the S4 serve helper
 
 from conftest import MAILBOX_DIR
-
-from test_s4_ui import _start_ui  # the S4 serve helper
 
 pytestmark = pytest.mark.fast
 
@@ -69,8 +68,10 @@ def test_the_language_notice_is_visible_in_the_thread_ui(pw_browser, s5_db):
                   and g["root_message_id"] in paths)
         page.goto(f"{server.base}/thread/{paths[hi['root_message_id']]}")
         page.wait_for_selector("#draft-box", timeout=15000)
+        draft_text = page.input_value("#draft-text")
+        assert any("\u0900" <= ch <= "\u097F" for ch in draft_text), \
+            f"the Hindi draft shows decoded (never RFC2047/base64): {draft_text!r}"
         body = page.inner_text("#draft-box")
-        assert any("\u0900" <= ch <= "\u097F" for ch in body), f"the Hindi draft shows: {body!r}"
         assert "isn't enabled" not in body, "an enabled language carries no notice"
         assert not page.query_selector("#language-notice"), \
             "an enabled language thread carries no language notice"

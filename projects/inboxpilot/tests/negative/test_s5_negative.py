@@ -24,10 +24,10 @@ def test_a_hand_edited_enable_of_a_below_bar_language_is_refused(tmp_path, monke
     """The ship rule's verdict is the record: a config whose enabled list
     contains a language the evals measured below-bar is refused - the loader
     keeps the language disabled and raises a visible config flag."""
+    import yaml
+
     from inboxpilot.config import LANGUAGES_CONFIG
     from inboxpilot.langs import languages_config_flag, load_languages_config
-
-    import yaml
 
     shipped = yaml.safe_load(pathlib.Path(LANGUAGES_CONFIG).read_text(encoding="utf-8"))
     tampered = json.loads(json.dumps(shipped))

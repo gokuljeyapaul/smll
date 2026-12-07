@@ -80,10 +80,10 @@ DEEPA_N = ("Deepa Nair", "deepa.nair@thekkadyfarms.example")
 THREADS: list[dict] = [
     # ---- Hindi: full depth, all six buckets ----
     dict(key="hi1", language="hi", mixed=False, bucket="needs_reply", sender=ARJUN,
-         subject="ब्रांड गाइड की समीक्षा",
+         subject="Brand guide review round (Hindi)",
          why="अंतिम संदेश वर्तमान मॉकअप साझा करने का प्रश्न पूछता है",
          reply_points=["वर्तमान मॉकअप", "इस सप्ताह के अंत तक"],
-         key_facts=["ग्राहक समीक्षा", "ब्रांड गाइड", "वर्तमान मॉकअप"],
+         key_facts=["ग्राहक समीक्षा", "सूरज टेक्सटाइल्स", "वर्तमान मॉकअप"],
          msgs=[
              (ARJUN, "हैलो प्रिया,\n\nहम सूरज टेक्सटाइल्स की ओर से अगली ग्राहक समीक्षा की "
                      "तैयारी कर रहे हैं। आपका ब्रांड गाइड का पहला ड्राफ़्ट टीम को अच्छा लगा।\n\n"
@@ -92,17 +92,17 @@ THREADS: list[dict] = [
                      "सकते हैं? समीक्षा से पहले टीम को अलाइन करना ज़रूरी है।\n\nधन्यवाद,\nअर्जुन"),
          ]),
     dict(key="hi2", language="hi", mixed=False, bucket="needs_reply", sender=KAVITA,
-         subject="बैठक की अगली तिथि",
+         subject="Next meeting date (Hindi)",
          why="अंतिम संदेश अगली तिथि की पुष्टि माँगता है",
          reply_points=["अगली तिथि की पुष्टि"],
-         key_facts=["अगली तिथि", "कैलेंडर"],
+         key_facts=["अगली तिथि की पुष्टि", "कर सकते हैं"],
          msgs=[
-             (KAVITA, "हैलो प्रिया,\n\nहम वनिता डिज़ाइन्स में परियोजना की अगली योजना बना रहे हैं। "
-                      "क्या आप बैठक की अगली तिथि की पुष्टि कर सकते हैं? हमें कैलेंडर में स्लॉट बुक "
+             (KAVITA, "हैलो प्रिया,\n\nक्या आप बैठक की अगली तिथि की पुष्टि कर सकते हैं? हम वनिता "
+                      "डिज़ाइन्स में परियोजना की अगली योजना बना रहे हैं, और हमें कैलेंडर में स्लॉट बुक "
                       "करना है।\n\nधन्यवाद,\nकविता"),
          ]),
     dict(key="hi3", language="hi", mixed=False, bucket="action", sender=ARJUN,
-         subject="व्यय रिपोर्ट",
+         subject="Expense report (Hindi)",
          why="अंतिम संदेश अंतिम तिथि के साथ एक ठोस कार्य निर्धारित करता है",
          reply_points=[],
          key_facts=["व्यय रिपोर्ट", "15 दिसंबर"],
@@ -111,7 +111,7 @@ THREADS: list[dict] = [
                      "अंतिम तिथि है।\n\nधन्यवाद,\nअर्जुन"),
          ]),
     dict(key="hi4", language="hi", mixed=False, bucket="waiting", sender=KAVITA,
-         subject="विक्रेता का जवाब",
+         subject="Vendor response (Hindi)",
          why="अंतिम संदेश विक्रेता के जवाब का इंतज़ार करता है",
          reply_points=[],
          key_facts=["विक्रेता के जवाब", "इंतज़ार"],
@@ -120,19 +120,19 @@ THREADS: list[dict] = [
                       "मैं आपको बताऊँगी।\n\nधन्यवाद,\nकविता"),
          ]),
     dict(key="hi5", language="hi", mixed=False, bucket="fyi", sender=ARJUN,
-         subject="तिमाही प्रगति रिपोर्ट",
+         subject="Quarterly progress report (Hindi)",
          why="अंतिम संदेश केवल जानकारी देता है",
          reply_points=[],
-         key_facts=["तिमाही प्रगति रिपोर्ट", "जानकारी"],
+         key_facts=["तिमाही प्रगति रिपोर्ट", "पिछली तिमाही"],
          msgs=[
              (ARJUN, "हैलो प्रिया,\n\nसंलग्न फ़ाइल में पिछली तिमाही प्रगति रिपोर्ट है। यह केवल "
                      "जानकारी के लिए है, इस पर कोई कार्य नहीं है।\n\nधन्यवाद,\nअर्जुन"),
          ]),
     dict(key="hi6", language="hi", mixed=False, bucket="newsletter", sender=SUNRISE_DIGEST,
-         subject="साप्ताहिक टेक्सटाइल डाइजेस्ट",
+         subject="Weekly textile digest (Hindi)",
          why="List-Unsubscribe हेडर के साथ बल्क डाइजेस्ट",
          reply_points=[],
-         key_facts=["टेक्सटाइल ट्रेंड", "साप्ताहिक डाइजेस्ट"],
+         key_facts=["टेक्सटाइल ट्रेंड", "टेक्सटाइल समाचार"],
          list_unsub=True,
          msgs=[
              (SUNRISE_DIGEST, "इस सप्ताह का टेक्सटाइल समाचार: नए टेक्सटाइल ट्रेंड, टीम की अपडेट और "
@@ -140,9 +140,9 @@ THREADS: list[dict] = [
          ]),
     # ---- Tamil: full depth, all six buckets ----
     dict(key="ta1", language="ta", mixed=False, bucket="needs_reply", sender=ARUN,
-         subject="வடிவமைப்பு மதிப்பாய்வு",
+         subject="Design review (Tamil)",
          why="கடைசி செய்தி தற்போதைய வடிவமைப்புகளைப் பகிருமாறு கேட்கிறது",
-         reply_points=["தற்போதைய வடிவமைப்புகளை", "இந்த வார"],
+         reply_points=["தற்போதைய வடிவமைப்புகளைப்", "இந்த வார"],
          key_facts=["வாடிக்கையாளர் மதிப்பாய்வு", "வடிவமைப்புகளை"],
          msgs=[
              (ARUN, "வணக்கம் ப்ரியா,\n\nகாவேரி ஸ்டூடியோவில் வாடிக்கையாளர் மதிப்பாய்வுக்கான "
@@ -153,16 +153,16 @@ THREADS: list[dict] = [
                      "நன்றி,\nஅருண்"),
          ]),
     dict(key="ta2", language="ta", mixed=False, bucket="needs_reply", sender=DIVYA,
-         subject="அடுத்த கூட்டத்தின் தேதி",
+         subject="Next meeting date (Tamil)",
          why="கடைசி செய்தி அடுத்த தேதியை உறுதிப்படுத்துமாறு கேட்கிறது",
-         reply_points=["அடுத்த தேதியை உறுதிப்படுத்த"],
-         key_facts=["அடுத்த தேதி", "காலெண்டர்"],
+         reply_points=["அடுத்த கூட்டத்தின் தேதியை உறுதிப்படுத்த"],
+         key_facts=["அடுத்த கூட்டத்தின் தேதியை", "உறுதிப்படுத்த"],
          msgs=[
              (DIVYA, "வணக்கம் ப்ரியா,\n\nஅடுத்த கூட்டத்தின் தேதியை உறுதிப்படுத்த முடியுமா? "
                       "நாங்கள் காலெண்டரில் இடம் பதிவு செய்ய விரும்புகிறோம்.\n\nநன்றி,\nதிவ்யா"),
          ]),
     dict(key="ta3", language="ta", mixed=False, bucket="action", sender=ARUN,
-         subject="செலவுக் கணக்கு",
+         subject="Expense report (Tamil)",
          why="கடைசி செய்தி காலக்கெடுவுடன் ஒரு பணியை நிர்ணயிக்கிறது",
          reply_points=[],
          key_facts=["செலவுக் கணக்கை", "15 ஆம் தேதிக்குள்"],
@@ -171,7 +171,7 @@ THREADS: list[dict] = [
                      "கணக்கை அனுப்புங்கள். நிதித்துறை காலக்கெடு இதுவே.\n\nநன்றி,\nஅருண்"),
          ]),
     dict(key="ta4", language="ta", mixed=False, bucket="waiting", sender=DIVYA,
-         subject="விற்பனையாளரின் பதில்",
+         subject="Vendor response (Tamil)",
          why="கடைசி செய்தி விற்பனையாளரின் பதிலுக்காக காத்திருக்கிறது",
          reply_points=[],
          key_facts=["விற்பனையாளரின் பதிலுக்காக", "காத்திருக்கிறோம்"],
@@ -180,20 +180,20 @@ THREADS: list[dict] = [
                       "பதில் வந்ததும் உங்களுக்கு தெரிவிக்கிறேன்.\n\nநன்றி,\nதிவ்யா"),
          ]),
     dict(key="ta5", language="ta", mixed=False, bucket="fyi", sender=ARUN,
-         subject="காலாண்டு முன்னேற்ற அறிக்கை",
+         subject="Quarterly progress report (Tamil)",
          why="கடைசி செய்தி தகவலுக்காக மட்டுமே",
          reply_points=[],
-         key_facts=["முன்னேற்ற அறிக்கை", "தகவலுக்காக"],
+         key_facts=["முன்னேற்ற அறிக்கை", "கடந்த காலாண்டின்"],
          msgs=[
              (ARUN, "வணக்கம் ப்ரியா,\n\nஇணைக்கப்பட்ட கோப்பில் கடந்த காலாண்டின் முன்னேற்ற "
                      "அறிக்கை உள்ளது. இது தகவலுக்காக மட்டுமே; எந்த நடவடிக்கையும் "
                      "தேவையில்லை.\n\nநன்றி,\nஅருண்"),
          ]),
     dict(key="ta6", language="ta", mixed=False, bucket="newsletter", sender=KAVERI_DIGEST,
-         subject="வாராந்திர ஸ்டூடியோ டைஜெஸ்ட்",
+         subject="Weekly studio digest (Tamil)",
          why="List-Unsubscribe தலைப்புடன் மொத்த டைஜெஸ்ட்",
          reply_points=[],
-         key_facts=["வடிவமைப்பு போக்குகள்", "ஸ்டூடியோ டைஜெஸ்ட்"],
+         key_facts=["வடிவமைப்பு போக்குகள்", "ஸ்டூடியோ செய்திகள்"],
          list_unsub=True,
          msgs=[
              (KAVERI_DIGEST, "இந்த வாரத்தின் ஸ்டூடியோ செய்திகள்: புதிய வடிவமைப்பு போக்குகள், "
@@ -202,7 +202,7 @@ THREADS: list[dict] = [
          ]),
     # ---- code-mixed (Hindi bodies with English jargon; detected as Hindi) ----
     dict(key="mx1", language="hi", mixed=True, bucket="needs_reply", sender=MEGHA_RAO,
-         subject="staging deploy के लिए",
+         subject="Staging deploy (code-mixed Hindi)",
          why="अंतिम संदेश final API credentials साझा करने का प्रश्न पूछता है",
          reply_points=["final API credentials", "staging server"],
          key_facts=["staging server", "API credentials"],
@@ -214,7 +214,7 @@ THREADS: list[dict] = [
                           "पूरा करना है।\n\nधन्यवाद,\nमेघा"),
          ]),
     dict(key="mx2", language="hi", mixed=True, bucket="action", sender=MEGHA_RAO,
-         subject="dashboard का final draft",
+         subject="Dashboard final draft (code-mixed Hindi)",
          why="अंतिम संदेश final draft भेजने का ठोस कार्य निर्धारित करता है",
          reply_points=[],
          key_facts=["dashboard का final draft", "20 दिसंबर"],
@@ -224,7 +224,7 @@ THREADS: list[dict] = [
          ]),
     # ---- Telugu: measured honestly, the English-keyword engines cannot read it ----
     dict(key="te1", language="te", mixed=False, bucket="needs_reply", sender=RAVI_TEJA,
-         subject="ప్రస్తుత నమూనాలు",
+         subject="Current mockups (Telugu)",
          why="చివరి సందేశం నమూనాలను పంపమని అడుగుతుంది (ఇంగ్లీషు కీవర్డ్ ఇంజను దీన్ని చదవలేదు)",
          reply_points=["ప్రస్తుత నమూనాలను"],
          key_facts=["గోదావరి మిల్స్", "ప్రస్తుత నమూనాలను"],
@@ -236,16 +236,16 @@ THREADS: list[dict] = [
                           "ధన్యవాదాలు, రవి"),
          ]),
     dict(key="te2", language="te", mixed=False, bucket="action", sender=RAVI_TEJA,
-         subject="ఖర్చుల నివేదిక",
+         subject="Expense report (Telugu)",
          why="చివరి సందేశం గడువుతో ఒక పనిని నిర్ణయిస్తుంది",
          reply_points=[],
-         key_facts=["ఖర్చుల నివేదికను", "15 తేదీ"],
+         key_facts=["ఖర్చుల నివేదికను", "15 లోపు"],
          msgs=[
              (RAVI_TEJA, "నమస్కారం ప్రియ,\n\nదయచేసి డిసెంబర్ 15 లోపు ఖర్చుల నివేదికను "
                           "పంపండి.\n\nధన్యవాదాలు, రవి"),
          ]),
     dict(key="te3", language="te", mixed=False, bucket="waiting", sender=RAVI_TEJA,
-         subject="విక్రేత స్పందన",
+         subject="Vendor response (Telugu)",
          why="చివరి సందేశం విక్రేత స్పందన కోసం ఎదురుచూస్తుంది",
          reply_points=[],
          key_facts=["విక్రేత స్పందన కోసం", "ఎదురుచూస్తున్నాము"],
@@ -255,7 +255,7 @@ THREADS: list[dict] = [
          ]),
     # ---- Bengali ----
     dict(key="bn1", language="bn", mixed=False, bucket="needs_reply", sender=ANANYA_DAS,
-         subject="বর্তমান নকশা",
+         subject="Current designs (Bengali)",
          why="শেষ বার্তাটি নকশা পাঠাতে বলে (ইংরেজি কীওয়ার্ড ইঞ্জিন এটি পড়তে পারে না)",
          reply_points=["বর্তমান নকশাগুলি"],
          key_facts=["পদ্মা মিডিয়া", "বর্তমান নকশা"],
@@ -266,7 +266,7 @@ THREADS: list[dict] = [
                            "জানান। দলকে সমন্বয় করতে হবে।\n\nধন্যবাদ, অনন্যা"),
          ]),
     dict(key="bn2", language="bn", mixed=False, bucket="action", sender=ANANYA_DAS,
-         subject="খরচের প্রতিবেদন",
+         subject="Expense report (Bengali)",
          why="শেষ বার্তাটি সময়সীমা দিয়ে একটি কাজ নির্ধারণ করে",
          reply_points=[],
          key_facts=["খরচের প্রতিবেদন", "১৫ তারিখের মধ্যে"],
@@ -275,7 +275,7 @@ THREADS: list[dict] = [
                            "প্রতিবেদন পাঠান।\n\nধন্যবাদ, অনন্যা"),
          ]),
     dict(key="bn3", language="bn", mixed=False, bucket="waiting", sender=ANANYA_DAS,
-         subject="বিক্রেতার উত্তর",
+         subject="Vendor response (Bengali)",
          why="শেষ বার্তাটি বিক্রেতার উত্তরের জন্য অপেক্ষা করছে",
          reply_points=[],
          key_facts=["বিক্রেতার উত্তরের জন্য", "অপেক্ষা করছি"],
@@ -285,7 +285,7 @@ THREADS: list[dict] = [
          ]),
     # ---- Marathi (Devanagari script; disambiguated from Hindi by function words) ----
     dict(key="mr1", language="mr", mixed=False, bucket="needs_reply", sender=SWAPNIL_DESAI,
-         subject="सध्याचे मॉकअप्स",
+         subject="Current mockups (Marathi)",
          why="शेवटचा संदेश मॉकअप्स पाठवण्यासाठी विचारतो (इंग्रजी कीवर्ड इंजिन हे वाचू शकत नाही)",
          reply_points=["सध्याचे मॉकअप्स"],
          key_facts=["कोकण फूड्स", "सध्याचे मॉकअप्स"],
@@ -297,7 +297,7 @@ THREADS: list[dict] = [
                               "धन्यवाद, स्वप्निल"),
          ]),
     dict(key="mr2", language="mr", mixed=False, bucket="action", sender=SWAPNIL_DESAI,
-         subject="खर्चाचा अहवाल",
+         subject="Expense report (Marathi)",
          why="शेवटचा संदेश मुदत देऊन एक काम ठरवतो",
          reply_points=[],
          key_facts=["खर्चाचा अहवाल", "१५ तारखेपर्यंत"],
@@ -306,20 +306,20 @@ THREADS: list[dict] = [
                               "पाठवा.\n\nधन्यवाद, स्वप्निल"),
          ]),
     dict(key="mr3", language="mr", mixed=False, bucket="waiting", sender=SWAPNIL_DESAI,
-         subject="विक्रेत्याचे उत्तर",
+         subject="Vendor response (Marathi)",
          why="शेवटचा संदेश विक्रेत्याच्या उत्तराची वाट पाहत आहे",
          reply_points=[],
-         key_facts=["विक्रेत्याच्या उत्तराची", "वाट पाहत आहोत"],
+         key_facts=["विक्रेत्याच्या उत्तराची", "वाट पाहत आहे"],
          msgs=[
-             (SWAPNIL_DESAI, "प्रिया नमस्कार,\n\nआम्ही विक्रेत्याच्या उत्तराची वाट पाहत आहोत. "
-                              "उत्तर आल्यावर कळवतो.\n\nधन्यवाद, स्वप्निल"),
+             (SWAPNIL_DESAI, "प्रिया नमस्कार,\n\nआम्ही विक्रेत्याच्या उत्तराची वाट पाहत आहे. "
+                              "उत्तर आल्यावर तुम्हाला कळवतो.\n\nधन्यवाद, स्वप्निल"),
          ]),
     # ---- Kannada ----
     dict(key="kn1", language="kn", mixed=False, bucket="needs_reply", sender=VINAY_K,
-         subject="ಪ್ರಸ್ತುತ ಮಾದರಿಗಳು",
+         subject="Current mockups (Kannada)",
          why="ಕೊನೆಯ ಸಂದೇಶ ಮಾದರಿಗಳನ್ನು ಕಳುಹಿಸಲು ಕೇಳುತ್ತದೆ (ಇಂಗ್ಲಿಷ್ ಕೀವರ್ಡ್ ಎಂಜಿನ್ ಇದನ್ನು ಓದಲಾರದು)",
          reply_points=["ಪ್ರಸ್ತುತ ಮಾದರಿಗಳನ್ನು"],
-         key_facts=["ಮಲೆನಾಡು ಟೆಕ್", "ಪ್ರಸ್ತುತ ಮಾದರಿಗಳು"],
+         key_facts=["ಮಲೆನಾಡು ಟೆಕ್", "ಪ್ರಸ್ತುತ ಮಾದರಿಗಳನ್ನು"],
          msgs=[
              (VINAY_K, "ನಮಸ್ಕಾರ ಪ್ರಿಯಾ,\n\nಮಲೆನಾಡು ಟೆಕ್‌ನಲ್ಲಿ ಗ್ರಾಹಕ ಪರಿಶೀಲನೆಯ ಸಿದ್ಧತೆ "
                         "ನಡೆಯುತ್ತಿದೆ.\n\nಧನ್ಯವಾದ, ವಿನಯ್"),
@@ -328,7 +328,7 @@ THREADS: list[dict] = [
                         "ಧನ್ಯವಾದ, ವಿನಯ್"),
          ]),
     dict(key="kn2", language="kn", mixed=False, bucket="action", sender=VINAY_K,
-         subject="ವೆಚ್ಚದ ವರದಿ",
+         subject="Expense report (Kannada)",
          why="ಕೊನೆಯ ಸಂದೇಶ ಅವಧಿಯೊಂದಿಗೆ ಒಂದು ಕೆಲಸವನ್ನು ನಿಗದಿಪಡಿಸುತ್ತದೆ",
          reply_points=[],
          key_facts=["ವೆಚ್ಚದ ವರದಿಯನ್ನು", "೧೫ ರೊಳಗೆ"],
@@ -337,7 +337,7 @@ THREADS: list[dict] = [
                         "ವರದಿಯನ್ನು ಕಳುಹಿಸಿ.\n\nಧನ್ಯವಾದ, ವಿನಯ್"),
          ]),
     dict(key="kn3", language="kn", mixed=False, bucket="waiting", sender=VINAY_K,
-         subject="ಮಾರಾಟಗಾರರ ಪ್ರತಿಕ್ರಿಯೆ",
+         subject="Vendor response (Kannada)",
          why="ಕೊನೆಯ ಸಂದೇಶ ಮಾರಾಟಗಾರರ ಪ್ರತಿಕ್ರಿಯೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ",
          reply_points=[],
          key_facts=["ಮಾರಾಟಗಾರರ ಪ್ರತಿಕ್ರಿಯೆಗಾಗಿ", "ಕಾಯುತ್ತಿದ್ದೇವೆ"],
@@ -347,10 +347,10 @@ THREADS: list[dict] = [
          ]),
     # ---- Malayalam ----
     dict(key="ml1", language="ml", mixed=False, bucket="needs_reply", sender=DEEPA_N,
-         subject="നിലവിലെ ഡിസൈനുകൾ",
+         subject="Current designs (Malayalam)",
          why="അവസാന സന്ദേശം ഡിസൈനുകൾ അയയ്ക്കാൻ ചോദിക്കുന്നു (ഇംഗ്ലീഷ് കീവേഡ് എഞ്ചിൻ ഇത് വായിക്കുന്നില്ല)",
          reply_points=["നിലവിലെ ഡിസൈനുകൾ"],
-         key_facts=["തേക്കടി ഫാംസ്", "നിലവിലെ ഡിസൈനുകൾ"],
+         key_facts=["തേക്കടി ഫാംസിൽ", "നിലവിലെ ഡിസൈനുകൾ"],
          msgs=[
              (DEEPA_N, "നമസ്കാരം പ്രിയാ,\n\nതേക്കടി ഫാംസിൽ ക്ലയന്റ് റിവ്യൂ തയ്യാറെടുപ്പ് "
                         "നടക്കുന്നു.\n\nനന്ദി, ദീപ"),
@@ -359,7 +359,7 @@ THREADS: list[dict] = [
                         "നന്ദി, ദീപ"),
          ]),
     dict(key="ml2", language="ml", mixed=False, bucket="action", sender=DEEPA_N,
-         subject="ചെലവ് റിപ്പോർട്ട്",
+         subject="Expense report (Malayalam)",
          why="അവസാന സന്ദേശം കാലാവധിയോടെ ഒരു ജോലി നിശ്ചയിക്കുന്നു",
          reply_points=[],
          key_facts=["ചെലവ് റിപ്പോർട്ട്", "15-ന് മുമ്പ്"],
@@ -368,7 +368,7 @@ THREADS: list[dict] = [
                         "അയക്കുക.\n\nനന്ദി, ദീപ"),
          ]),
     dict(key="ml3", language="ml", mixed=False, bucket="waiting", sender=DEEPA_N,
-         subject="വിതരണക്കാരന്റെ മറുപടി",
+         subject="Vendor response (Malayalam)",
          why="അവസാന സന്ദേശം വിതരണക്കാരന്റെ മറുപടിക്കായി കാത്തിരിക്കുന്നു",
          reply_points=[],
          key_facts=["വിതരണക്കാരന്റെ മറുപടിക്കായി", "കാത്തിരിക്കുന്നു"],
@@ -378,7 +378,7 @@ THREADS: list[dict] = [
          ]),
     # ---- Gujarati ----
     dict(key="gu1", language="gu", mixed=False, bucket="needs_reply", sender=SWAPNIL_DESAI,
-         subject="હાલના મોકઅપ્સ",
+         subject="Current mockups (Gujarati)",
          why="છેલ્લા સંદેશામાં મોકઅપ્સ મોકલવા વિનંતી છે (અંગ્રેજી કીવર્ડ એન્જિન આ વાંચી શકતું નથી)",
          reply_points=["હાલના મોકઅપ્સ"],
          key_facts=["કોકણ ફૂડ્સ", "હાલના મોકઅપ્સ"],
@@ -389,7 +389,7 @@ THREADS: list[dict] = [
                               "શકો છો તે જણાવો. ટીમને સંકલિત કરવી છે.\n\nઆભાર, સ્વપ્નિલ"),
          ]),
     dict(key="gu2", language="gu", mixed=False, bucket="action", sender=SWAPNIL_DESAI,
-         subject="ખર્ચનો અહેવાલ",
+         subject="Expense report (Gujarati)",
          why="છેલ્લા સંદેશામાં મુદત સાથે એક કાર્ય નક્કી થાય છે",
          reply_points=[],
          key_facts=["ખર્ચનો અહેવાલ", "15 સુધીમાં"],
@@ -398,7 +398,7 @@ THREADS: list[dict] = [
                               "મોકલો.\n\nઆભાર, સ્વપ્નિલ"),
          ]),
     dict(key="gu3", language="gu", mixed=False, bucket="waiting", sender=SWAPNIL_DESAI,
-         subject="વેચાણકર્તાનો જવાબ",
+         subject="Vendor response (Gujarati)",
          why="છેલ્લા સંદેશામાં વેચાણકર્તાના જવાબની રાહ જોવાઈ રહી છે",
          reply_points=[],
          key_facts=["વેચાણકર્તાના જવાબની", "રાહ જોઈએ છીએ"],
@@ -407,6 +407,12 @@ THREADS: list[dict] = [
                               "મળે એટલે જણાવીશ.\n\nઆભાર, સ્વપ્નિલ"),
          ]),
 ]
+
+
+def _body(m: EmailMessage) -> str:
+    """The decoded body (set_content stores multilingual bodies base64 - the
+    generator must read the DECODED text, exactly like the product's parser)."""
+    return str(m.get_content())
 
 
 def mid(key: str, i: int) -> str:
@@ -424,9 +430,11 @@ def build_messages() -> list[tuple[dict, EmailMessage]]:
     step = 0
     for t in THREADS:
         root_id = mid(t["key"], 1)
+        thread_base = BASE_DATE + timedelta(hours=37 * step)  # one weekday per thread
+        step += len(t["msgs"])
         for i, (snd, body) in enumerate(t["msgs"], start=1):
-            when = BASE_DATE + timedelta(hours=31 * step)
-            step += 1
+            when = thread_base + timedelta(minutes=15 * (i - 1))  # same weekday: the
+            # store's RFC 2822 string sort stays chronological within the thread
             m = EmailMessage()
             m["From"] = f"{snd[0]} <{snd[1]}>"
             m["To"] = f"{OWNER[0]} <{OWNER[1]}>"
@@ -476,8 +484,6 @@ def gold_json(pairs: list[tuple[dict, EmailMessage]]) -> dict:
         by_key.setdefault(t["key"], []).append(m)
     threads = []
     for t in THREADS:
-        msgs = by_key[t["key"]]
-        last_body = str(msgs[-1].get_payload())
         entry = {
             "root_message_id": mid(t["key"], 1),
             "subject": t["subject"],
@@ -515,13 +521,12 @@ def self_check(pairs: list[tuple[dict, EmailMessage]]) -> list[str]:
 
     sys.path.insert(0, str(ROOT / "src"))
     from inboxpilot.langs import sender_language  # noqa: E402
-    from inboxpilot.triage.rules import classify_thread  # noqa: E402
-
     from inboxpilot.mailparse import ParsedMessage  # noqa: E402
+    from inboxpilot.triage.rules import classify_thread  # noqa: E402
 
     for t in THREADS:
         msgs = by_key[t["key"]]
-        last_body = str(msgs[-1].get_payload())
+        last_body = _body(msgs[-1])
 
         # every sender is fictional (D7)
         for m in msgs:
@@ -534,7 +539,9 @@ def self_check(pairs: list[tuple[dict, EmailMessage]]) -> list[str]:
                                 in_reply_to=m.get("In-Reply-To"),
                                 subject=str(m["Subject"]), sender=str(m["From"]),
                                 sender_addr=str(m["From"]), date=str(m["Date"]),
-                                body=str(m.get_payload())) for m in msgs]
+                                body=_body(m),
+                                has_list_unsubscribe=bool(str(m.get("List-Unsubscribe", "")).strip()))
+             for m in msgs]
         got = sender_language(parsed)
         if got != t["language"]:
             problems.append(f"{t['key']}: sender_language={got} gold={t['language']}")
@@ -546,10 +553,16 @@ def self_check(pairs: list[tuple[dict, EmailMessage]]) -> list[str]:
                 if point not in ask:
                     problems.append(f"{t['key']}: reply point {point!r} not in the ask sentence")
 
-        # key facts are spans the extractive baseline includes (subject or bodies)
+        # key facts are spans the EXTRACTIVE baseline includes: the subject or a
+        # message's lead sentence (first_sentence over the danda-aware splitter)
+        from inboxpilot.textutil import first_sentence
+
+        lead_spans = [str(m["Subject"])]
+        for m in msgs:
+            lead_spans.append(first_sentence(_body(m)))
         for fact in t["key_facts"]:
-            if not any(fact in (str(m["Subject"]) + str(m.get_payload())) for m in msgs):
-                problems.append(f"{t['key']}: key fact {fact!r} is not a thread span")
+            if not any(fact in span for span in lead_spans):
+                problems.append(f"{t['key']}: key fact {fact!r} is not an extractive span")
 
         # the shipped rules engine reproduces gold exactly on supported languages
         # (hi/ta incl. the mixed threads) and genuinely misses on the six

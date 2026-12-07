@@ -179,6 +179,9 @@ def _report_dict(report: TriageReport) -> dict[str, Any]:
                 "engine": t.engine,
                 "flag": t.flag,
                 "latency_s": t.latency_s,
+                "language": t.language,
+                "language_unsupported": t.language_unsupported,
+                "language_notice": t.language_notice,
             }
             for t in report.threads
         ],
@@ -228,7 +231,10 @@ def _actions_dict(report: Any) -> dict[str, Any]:
 def _print_report(report: TriageReport) -> None:
     for i, t in enumerate(report.threads, start=1):
         flag = f"; {t.flag}" if t.flag else ""
-        print(f"[{i:>3}] {t.subject} — {t.bucket} — {t.reason} ({t.engine}{flag})")
+        lang_note = ""
+        if t.language_unsupported:
+            lang_note = f" [language {t.language}: UNSUPPORTED_LANGUAGE]"
+        print(f"[{i:>3}] {t.subject} — {t.bucket} — {t.reason} ({t.engine}{flag}){lang_note}")
     counts: dict[str, int] = {}
     for t in report.threads:
         counts[t.bucket] = counts.get(t.bucket, 0) + 1
