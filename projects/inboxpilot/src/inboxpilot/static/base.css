@@ -1,13 +1,14 @@
-/* inboxpilot app layer - layout only (S2's plain kit screens; the full
-   personality lands with the S7 UI/UX slice). Furniture from tokens.css; no
-   colour literals here; system fonts; >= 44px touch targets; fits 390px. */
+/* inboxpilot app layer — layout only (S7: the ui-build kit carries the tokens
+   and components). Furniture from ui/tokens.css + ui/components.css; no
+   colour literals here (the colour-literal scan ui_validate enforces);
+   local fonts only; >= 44px touch targets; fits 390px. */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { background: var(--bg); }
 body {
   margin: 0;
-  font-family: ui-humanist, "Helvetica Neue", Arial, sans-serif;
-  font-size: 16px;
+  font-family: var(--font);
+  font-size: var(--fs-3);
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
@@ -17,56 +18,56 @@ body {
 .skip-link { position: absolute; left: -9999px; }
 .skip-link:focus { left: 0; position: fixed; background: var(--surface); padding: 0.5rem; z-index: 10; }
 header.top {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0.75rem 1rem; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); flex-wrap: wrap;
 }
 header.top .brand { font-weight: 700; font-size: 1.05rem; color: var(--text); text-decoration: none; }
-nav.main { display: flex; gap: 1rem; }
+nav.main { display: flex; gap: 1rem; flex-wrap: wrap; }
 nav.main a { color: var(--muted); text-decoration: none; font-size: 0.95rem; padding: 0.5rem 0; min-height: 44px; display: inline-flex; align-items: center; }
 nav.main a[aria-current="page"] { color: var(--accent); font-weight: 600; }
-h1 { font-size: 1.3rem; margin: 1.2rem 0 0.4rem; }
-h2 { font-size: 1.05rem; margin: 1.4rem 0 0.4rem; }
-section.bucket { margin: 1.2rem 0; }
-section.bucket > h2 { margin-bottom: 0.3rem; }
+h1 { font-size: 1.3rem; margin: 1rem 0 0.4rem; }
+h2 { font-size: 1.05rem; margin: 1rem 0 0.3rem; }
+section.bucket { margin: 1rem 0; }
+section.bucket > h2 { margin-bottom: 0.1rem; }
+section.bucket > p.muted { margin: 0 0 0.2rem; font-size: 0.85rem; }
 ul.threads { list-style: none; margin: 0; padding: 0; }
-ul.threads li { border-bottom: 1px solid var(--line); }
+ul.threads li { border-bottom: 1px solid var(--border); }
 a.thread-link {
   display: flex; justify-content: space-between; gap: 0.75rem;
-  padding: 0.75rem 0.25rem; min-height: 44px; align-items: center;
+  padding: 0.65rem 0.25rem; min-height: 44px; align-items: center;
   color: var(--text); text-decoration: none;
 }
 a.thread-link:visited { color: var(--text); }
-a.thread-link .meta { color: var(--muted); font-size: 0.85rem; }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin: 0.75rem 0; }
-.preview {
-  font-family: ui-monospace, "Courier New", monospace;
-  font-size: 0.8rem; white-space: pre-wrap; word-break: break-all;
-  background: var(--bg); border: 1px dashed var(--line); border-radius: 4px;
-  padding: 0.75rem; max-height: 14rem; overflow: auto;
-}
-textarea#draft-text {
-  width: 100%; min-height: 9rem; font: inherit; color: var(--text);
-  background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0.6rem;
-}
-button, .btn {
-  font: inherit; min-height: 44px; padding: 0 1rem; border-radius: 4px;
-  border: 1px solid var(--line); background: var(--surface); color: var(--text);
-  cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;
-}
-button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
-[data-theme="dark"] button.primary { color: #101014; }
-.status { border-radius: 4px; padding: 0.6rem 0.75rem; margin: 0.5rem 0; font-size: 0.95rem; }
-.status.approved, .status.executed { background: var(--accent-soft); color: var(--text); }
-.status.refused { background: var(--accent-soft); color: var(--warn); }
-.status.error { background: var(--accent-soft); color: var(--warn); }
+a.thread-link .meta { color: var(--muted); font-size: var(--fs-2); text-align: right; }
+.bucket-actions { margin: 0.5rem 0 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+.confirm-block { border-left: 2px solid var(--border); padding-left: 0.75rem; margin-top: 0.5rem; }
+.msg { border-left: 3px solid var(--border); padding: 0.35rem 0 0.35rem 0.75rem; margin: 0.5rem 0; }
+.msg .from { color: var(--muted); font-size: var(--fs-1); }
+article.proposal .kind { font-weight: 600; margin: 0; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+article.proposal .status-approved { color: var(--success); }
+article.proposal .status-executed { color: var(--success); }
+article.proposal .status-refused { color: var(--danger); }
 .muted { color: var(--muted); font-size: 0.9rem; }
-details.disclosure { margin: 0.75rem 0; }
-details.disclosure summary { cursor: pointer; color: var(--muted); min-height: 44px; display: flex; align-items: center; }
-.msg { border-left: 3px solid var(--line); padding: 0.35rem 0 0.35rem 0.75rem; margin: 0.5rem 0; }
-.msg .from { color: var(--muted); font-size: 0.8rem; }
-article.proposal { border: 1px solid var(--line); border-radius: 8px; padding: 0.75rem; margin: 0.75rem 0; background: var(--surface); }
-article.proposal .kind { font-weight: 600; }
-article.proposal .status-approved { color: var(--ok); }
-article.proposal .status-executed { color: var(--ok); }
-article.proposal .status-refused { color: var(--warn); }
-footer { color: var(--muted); font-size: 0.8rem; margin-top: 2rem; padding: 0 1rem; }
+form button { margin: 0.3rem 0.5rem 0.3rem 0; }
+footer { color: var(--muted); font-size: var(--fs-1); margin-top: 1.25rem; padding: 0 1rem; }
+/* the desktop compaction (personality.json's 1200px height budget): the
+   thread lists read in two columns, the bucket sections side-label (the
+   heading beside its list, one row per bucket), the vertical furniture
+   tightens — compact density, nothing cramped */
+@media (min-width: 900px) {
+  .wrap { max-width: 52rem; padding-bottom: 1rem; }
+  header.top { padding: 0.25rem 1rem; }
+  ul.threads { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+  section.bucket { margin: 0.4rem 0; display: grid;
+                   grid-template-columns: 14rem 1fr; column-gap: 1.5rem; align-items: start; }
+  section.bucket > h2 { grid-column: 1; grid-row: 1; margin: 0.5rem 0 0; }
+  section.bucket > p.muted { grid-column: 1; grid-row: 2; }
+  section.bucket > ul.threads { grid-column: 2; grid-row: 1 / span 2; }
+  section.bucket > .bucket-actions { grid-column: 2; margin: 0.25rem 0 0.4rem; }
+  .bucket-actions { margin: 0.3rem 0; }
+  .confirm-block { margin-top: 0.3rem; }
+  h1 { margin: 0.5rem 0 0.3rem; }
+  h2 { margin: 0.6rem 0 0.25rem; }
+  .msg { padding: 0.2rem 0 0.2rem 0.75rem; margin: 0.25rem 0; line-height: 1.35; }
+  footer { margin-top: 0.5rem; }
+}

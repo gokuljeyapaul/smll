@@ -1,0 +1,182 @@
+/* inboxpilot components — the ui-build kit's component layer (S7). Token-
+   driven only: every colour is a var() from ui/tokens.css (the colour-literal
+   scan ui-validate enforces); sizes from the type scale; radii and spacing
+   from the tokens. Focus rings are designed and measured by a real Tab-key
+   walk (ui_validate's focus_walk); touch targets are >= 44px. */
+:focus,
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button,
+.btn {
+  font: inherit;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: var(--radius-1);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+input[type="checkbox"] {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+.btn.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--accent-text);
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2);
+  padding: 1rem;
+  margin: 0.75rem 0;
+}
+.status {
+  border-radius: var(--radius-1);
+  padding: 0.6rem 0.75rem;
+  margin: 0.5rem 0;
+  font-size: var(--fs-3);
+  background: var(--surface-2);
+  color: var(--text);
+}
+.status.approved,
+.status.executed,
+.status.ok {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.status.refused {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.status.error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.status.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.banner {
+  background: var(--accent-soft);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 1rem;
+}
+.badge,
+.hostile-marker {
+  display: inline-block;
+  border-radius: var(--radius-1);
+  padding: 0.05rem 0.4rem;
+  font-size: var(--fs-2);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.language-notice {
+  color: var(--muted);
+}
+.field {
+  font: inherit;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+  color: var(--text);
+  width: 100%;
+}
+label {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-2);
+  margin: 0.6rem 0 0.2rem;
+}
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin: 0.4rem 0;
+}
+details.disclosure {
+  margin: 0.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+}
+details.disclosure > summary {
+  cursor: pointer;
+  color: var(--muted);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  list-style: none;
+}
+details.disclosure > summary::before {
+  content: "+";
+  margin-right: 0.5rem;
+  color: var(--accent);
+}
+details.disclosure[open] > summary::before {
+  content: "-";
+}
+details.disclosure > div {
+  padding: 0 0.75rem 0.75rem;
+}
+.preview {
+  font-family: ui-monospace, "Courier New", monospace;
+  font-size: var(--fs-2);
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-1);
+  padding: 0.75rem;
+  max-height: 14rem;
+  overflow: auto;
+  color: var(--text);
+}
+textarea#draft-text {
+  font: inherit;
+  min-height: 9rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-1);
+  padding: 0.6rem;
+  width: 100%;
+}
+/* the desktop compaction (personality.json's 1200px height budget): the
+   threads read in two columns, the vertical furniture tightens — compact
+   density, nothing cramped */
+@media (min-width: 900px) {
+  .panel { padding: 0.8rem; margin: 0.35rem 0; }
+  .status { padding: 0.5rem 0.6rem; margin: 0.3rem 0; }
+  textarea#draft-text { min-height: 5.5rem; }
+  .preview { max-height: 9rem; padding: 0.5rem; }
+  details.disclosure { margin: 0.35rem 0; }
+  details.disclosure > summary { padding: 0 0.6rem; }
+  details.disclosure > div { padding: 0 0.6rem 0.4rem; }
+}

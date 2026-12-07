@@ -31,6 +31,12 @@ line-length = 120
 target-version = "py311"
 src = ["src", "tests"]
 
+[tool.ruff.lint.per-file-ignores]
+# the in-browser JS probes carry long single lines by nature (the folderchat
+# precedent): the audit's browser-side expressions are not refactorable prose
+"scripts/ui_validate.py" = ["E501"]
+"scripts/gen_ui_selftest_fixtures.py" = ["E501"]
+
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
 

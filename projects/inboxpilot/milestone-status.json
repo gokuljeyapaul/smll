@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "inboxpilot",
   "phase": "BUILDING",
-  "current_slice": "S6",
+  "current_slice": "S7",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
@@ -80,11 +80,21 @@
     },
     "S6": {
       "title": "Daily briefing and offline",
-      "status": "READY_FOR_MERGE",
+      "status": "MERGED",
       "branch": "feature/inboxpilot/S6-briefing",
       "issue": "https://github.com/gokuljeyapaul/smll/issues/130",
       "evidence": "docs/evidence/S6/",
-      "notes": "A18/UC13: the read-only daily briefing over the stored, triaged mail (the synced store included) - the three sections (Needs your reply, Deadlines sorted by resolved date, Waiting on others) in the CLI text (the shareable plain text), the CLI --json (thread ids as the links, senders, counts, flags) and the UI screen /briefing (every entry a real /thread/<id> link, Share copying the plain text - read back from the real clipboard under granted permissions); every visible flag surfaces everywhere (hostile threads verbatim, UNSUPPORTED_LANGUAGE notices, the untriaged_threads flag); the corrections feed the buckets (a correction moves the thread between sections, the reason citing the correction); D4 stands (the briefing proposes/executes/sends nothing - open drafts only ever wait for approval; no approve or send control on the screen). A19/UC12: after the sync (the fetch), the FULL processing path (triage/summary/actions/draft/briefing/doctor) runs with the network FULLY CUT - provably ZERO socket creations, proven in-process (a guard raising on any socket creation/connection/DNS/bind) AND at the CLI subprocess level (a guard module patching socket before inboxpilot loads); the pinned SLM's own asks run offline (local llama.cpp, zero requests, junit/host-slow.xml); no mail content in the logs (the corpus's subjects and body sentences absent from the store's audit table, every command's stderr and the doctor's lines - stdout/screens are the display by design); no telemetry (zero telemetry patterns; the AST outbound-import audit confines socket-capable libraries to the approved fetch/UI modules; seeded violations of every audit caught, observed==expected)"
+      "notes": "A18/UC13: the read-only daily briefing over the stored, triaged mail (the synced store included) - the three sections (Needs your reply, Deadlines sorted by resolved date, Waiting on others) in the CLI text (the shareable plain text), the CLI --json (thread ids as the links, senders, counts, flags) and the UI screen /briefing (every entry a real /thread/<id> link, Share copying the plain text - read back from the real clipboard under granted permissions); every visible flag surfaces everywhere (hostile threads verbatim, UNSUPPORTED_LANGUAGE notices, the untriaged_threads flag); the corrections feed the buckets (a correction moves the thread between sections, the reason citing the correction); D4 stands (the briefing proposes/executes/sends nothing - open drafts only ever wait for approval; no approve or send control on the screen). A19/UC12: after the sync (the fetch), the FULL processing path (triage/summary/actions/draft/briefing/doctor) runs with the network FULLY CUT - provably ZERO socket creations, proven in-process (a guard raising on any socket creation/connection/DNS/bind) AND at the CLI subprocess level (a guard module patching socket before inboxpilot loads); the pinned SLM's own asks run offline (local llama.cpp, zero requests, junit/host-slow.xml); no mail content in the logs (the corpus's subjects and body sentences absent from the store's audit table, every command's stderr and the doctor's lines - stdout/screens are the display by design); no telemetry (zero telemetry patterns; the AST outbound-import audit confines socket-capable libraries to the approved fetch/UI modules; seeded violations of every audit caught, observed==expected)",
+      "pr": "https://github.com/gokuljeyapaul/smll/pull/141",
+      "merge_sha": "a863eb2167a42dcbaa1748dac0dea993b14d83fd"
+    },
+    "S7": {
+      "title": "UI/UX: the inboxpilot personality, validated",
+      "status": "READY_FOR_MERGE",
+      "branch": "feature/inboxpilot/S7-personality",
+      "issue": "https://github.com/gokuljeyapaul/smll/issues/131",
+      "evidence": "docs/evidence/S7/",
+      "notes": "A22: the ui-build kit in-repo (static/ui/tokens.css = the approved palette verbatim, light+dark; components.css + base.css carry no colour literal) + scripts/ui_validate.py, the calibrated in-browser validator (15 seeded defects each caught by its expected detector + the clean control clean; the static detectors calibrated on seeded violations) - the full matrix: 80 cells (5 screens x personality.json states x 390x844+1280x800 x light+dark) with ZERO violations (contrast AA, focus rings via a real Tab-key walk, layout budgets, one h1, <= 1 primary, >= 44px targets, the leak scan, the copy audit); the honest RED on the pre-slice tree: 901 violations across 68 cells + 1 static finding (committed). A23: every visible string from the single copy file (static/copy.json via the fail-closed uicopy loader; PERSONALITY.md \u00a76's state microcopy verbatim, banned words/emoji absent, sentences <= 18 words, buttons <= 3 words verb-first); internals behind closed disclosures (the hostile flag in plain words, the language code behind the thread's disclosure and intact server-side, the password home behind the connect disclosure); the ?ui-state=/?ui-theme= hook ABSENT from production builds (AST source gate + behaviour + real-server Chromium). One disclosed strictly-stronger test adaptation (the S6 briefing language assert); the old-suite fast sweep green BEFORE the heavy evidence (283 passed; two product fixes: 44px on the bare thread buttons, the needs-reply-list id restored). The O05 before/after owner gallery from the PASSING run (docs/evidence/S7/owner/gallery.md; the before shot from the S6 tree a863eb2) - never agent-ticked."
     }
   },
   "acceptance": {
@@ -106,6 +116,8 @@
     "A16": "PASS",
     "A17": "PASS",
     "A18": "PASS",
-    "A19": "PASS"
+    "A19": "PASS",
+    "A22": "PASS",
+    "A23": "PASS"
   }
 }

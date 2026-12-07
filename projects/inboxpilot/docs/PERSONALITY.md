@@ -61,14 +61,15 @@ These exact strings go into the copy file's `states`.
 
 ## 8. Screens
 
-Paths are provisional; the UI/UX slice aligns them with the real routes and updates both files.
+Paths are provisional; the UI/UX slice aligns them with the real routes and updates both files — **done in S7 (2026-12-07, disclosed in the S7 PR and issue #131)**: `thread` is the real `/thread/{id}` route, the copy file lives at `src/inboxpilot/static/copy.json`, and `approvals` (a real screen since S2) joins the list. The voice, palette, tone and vocabulary above are unchanged — the owner approved those, and no check moved them.
 
 | id | path | The one primary action | What shows first | Behind a disclosure | States (`?ui-state=`) |
 |---|---|---|---|---|---|
 | `inbox` | `/` | **Sync now** | threads that need you, grouped by bucket | sync details; rules | empty, loading, list, full, offline, error |
-| `thread` | `/thread` | **Save to Drafts** | the summary, actions with dates, then the draft | the full thread; why it was bucketed | summary, draft, full, flagged, error |
+| `thread` | `/thread/{id}` | **Save to Drafts** | the summary, actions with dates, then the draft | the full thread; why it was bucketed | summary, draft, full, flagged, error |
 | `briefing` | `/briefing` | **Share briefing** | today's needs-you, deadlines and waiting-on | how the briefing was built | empty, briefing, full |
 | `connect` | `/connect` | **Connect mailbox** | IMAP or Gmail, one choice at a time | server settings and scopes | empty, connected, error |
+| `approvals` | `/approvals` | **Approve** | the exact operation each proposal will do | the last attempt's response | empty, open, done |
 
 ## 9. What the user never sees
 

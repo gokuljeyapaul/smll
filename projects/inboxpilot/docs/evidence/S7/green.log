@@ -1,0 +1,59 @@
+== lint: ruff + mypy (fresh caches) == 
+F841 Local variable `node` is assigned to but never used
+   --> tests/unit/test_personality_static.py:210:5
+    |
+208 |     assert len(hook_imports) == 1, \
+209 |         f"uistates must be imported exactly once (the env-gated lazy import): {len(hook_imports)}"
+210 |     node = hook_imports[0]
+    |     ^^^^
+211 |     # the import must sit inside a function that checks the env flag first
+212 |     source = WEBAPP.read_text(encoding="utf-8")
+    |
+help: Remove assignment to unused variable `node`
+    |
+209 |         f"uistates must be imported exactly once (the env-gated lazy import): {len(hook_imports)}"
+    -     node = hook_imports[0]
+210 +     hook_imports[0]
+211 |     # the import must sit inside a function that checks the env flag first
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+Found 1 error.
+1 unsafe fix available with `--fix --unsafe-fixes`.
+Success: no issues found in 45 source files
+ruff=1 mypy=0
+== pytest fast (no model inference; includes the browser flows) == 
+........................................................................ [ 50%]
+........................................................................ [ 76%]
+...................................................................      [100%]
+283 passed, 37 deselected in 204.44s (0:03:24)
+fast exit=0
+== pytest slow (real pinned model: the S0-S5 regression rows) == 
+loadavg before slow: 5.60 4.43 3.49
+............                                                             [100%]
+12 passed, 308 deselected in 1728.44s (0:28:48)
+slow exit=0
+== pytest fast+slow (the host JUnit for summary.json) == 
+........................................................................ [ 73%]
+........................................................................ [ 97%]
+.......                                                                  [100%]
+295 passed, 25 deselected in 1703.23s (0:28:23)
+host exit=0
+== versions.json (dependency closure + model metadata from the GGUF bytes) == 
+gen_versions: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/S7/versions.json
+== summary.json (digest-matched; requires the ledger flip first) == 
+S7 summary written: A22=PASS A23=PASS; digest=44527a53cb9c
+== verify: plan lint + evidence integrity == 
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: S7)
+verify exits: plan_lint=0 verify_evidence=0
+== lint: ruff + mypy (fresh caches) == 
+All checks passed!
+Success: no issues found in 45 source files
+ruff=0 mypy=0
+== summary.json (digest-matched; requires the ledger flip first) == 
+S7 summary written: A22=PASS A23=PASS; digest=394d91b183dd
+== verify: plan lint + evidence integrity == 
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: S7)
+verify exits: plan_lint=0 verify_evidence=0

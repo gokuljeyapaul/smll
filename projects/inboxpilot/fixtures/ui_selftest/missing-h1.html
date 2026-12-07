@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inbox — inboxpilot</title>
+<style>
+  * { box-sizing: border-box; }
+  body { background: #ffffff; color: #1b1b24; font-family: sans-serif;
+         font-size: 16px; line-height: 1.5; margin: 0; padding: 1rem; }
+  .skip-link { position: absolute; left: -9999px; }
+  .skip-link:focus { left: 0; position: fixed; background: #ffffff; padding: 0.5rem; z-index: 10; }
+  h1 { font-size: 1.3rem; }
+  h2 { font-size: 1.05rem; }
+  .muted { color: #575768; }
+  .btn { font: inherit; min-height: 44px; padding: 0 1rem; border-radius: 4px;
+         border: 1px solid #d9d9e3; background: #ffffff; color: #1b1b24;
+         cursor: pointer; display: inline-flex; align-items: center; }
+  .btn.primary { background: #4338ca; border-color: #4338ca; color: #ffffff; font-weight: 600; }
+  a:focus, button:focus, input:focus, summary:focus, .btn:focus {
+    outline: 2px solid #4338ca; outline-offset: 2px; }
+  input { font: inherit; min-height: 44px; padding: 0 0.5rem; border: 1px solid #d9d9e3; }
+  summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header><a class="brand" href="/">inboxpilot</a></header>
+<main id="main">
+<h2>Needs your reply</h2>
+<p>Nothing here yet</p>
+<p class="muted">Connect a mailbox, or import an export to try it offline.</p>
+<button class="btn primary" type="button">Sync now</button>
+<button class="btn" type="button">Try again</button>
+<button class="btn ghost" type="button">Switch to dark</button>
+<p><input placeholder="Search your mail"></p>
+<details><summary>How this works</summary><p>All caught up. Enjoy the quiet.</p></details>
+<p>Up to date</p>
+</main>
+
+</body>
+</html>

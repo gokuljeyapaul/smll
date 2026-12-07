@@ -177,6 +177,17 @@ def is_configured_candidate(lang: str) -> bool:
     return lang in {c["code"] for c in cfg["candidates"]} and lang != "en"
 
 
+_LANGUAGE_NAMES = {"en": "English", "hi": "Hindi", "ta": "Tamil", "te": "Telugu",
+                   "bn": "Bengali", "mr": "Marathi", "kn": "Kannada",
+                   "ml": "Malayalam", "gu": "Gujarati"}
+
+
+def language_name(code: str) -> str:
+    """The screen-facing name for a language code (PERSONALITY §4: summarise
+    with names, not codes; an unmeasured code shows as itself, never invented)."""
+    return _LANGUAGE_NAMES.get(code, code)
+
+
 def sender_language(messages: Sequence[ParsedMessage] | Sequence[MessageRow]) -> str:
     """The thread's language by script detection over its bodies (English
     fixtures stay 'en'; no fragile statistical guessing on CPU). Devanagari

@@ -1,26 +1,86 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"{% if ui_theme %} data-theme="{{ ui_theme }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}{{ copy.chrome.brand }}{% endblock %}</title>
-  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/ui/tokens.css">
+  <link rel="stylesheet" href="/static/ui/components.css">
   <link rel="stylesheet" href="/static/base.css">
   <script src="/static/vendor/htmx.min.js" defer></script>
 </head>
-<body>
+<body{% if ui_state %} data-ui-state="{{ ui_state }}"{% endif %}>
   <a class="skip-link" href="#main">{{ copy.chrome.skip }}</a>
   <header class="top">
     <a class="brand" href="/">{{ copy.chrome.brand }}</a>
-    <nav class="main" aria-label="primary">
-      <a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>{{ copy.chrome.nav_inbox }}</a>
-      <a href="/briefing" {% if request.url.path == "/briefing" %}aria-current="page"{% endif %}>{{ copy.chrome.nav_briefing }}</a>
-      <a href="/approvals" {% if request.url.path == "/approvals" %}aria-current="page"{% endif %}>{{ copy.chrome.nav_approvals }}</a>
+    <nav class="main">
+      <a href="/"{% if request.url.path == "/" %} aria-current="page"{% endif %}>{{ copy.chrome.nav_inbox }}</a>
+      <a href="/briefing"{% if request.url.path == "/briefing" %} aria-current="page"{% endif %}>{{ copy.chrome.nav_briefing }}</a>
+      <a href="/approvals"{% if request.url.path == "/approvals" %} aria-current="page"{% endif %}>{{ copy.chrome.nav_approvals }}</a>
+      <a href="/connect"{% if request.url.path == "/connect" %} aria-current="page"{% endif %}>{{ copy.chrome.nav_connect }}</a>
     </nav>
+    <button id="theme-toggle" class="btn ghost" type="button" aria-pressed="false"
+      aria-label="{{ copy.chrome.theme_dark }}"
+      data-label-dark="{{ copy.chrome.theme_dark }}"
+      data-label-light="{{ copy.chrome.theme_light }}">{{ copy.chrome.theme_dark }}</button>
   </header>
+  <div id="offline-banner" class="banner" role="status"{% if not ui_offline %} hidden{% endif %}>
+    <p><strong>{{ copy.states.offline.title }}</strong></p>
+    <p class="muted">{{ copy.states.offline.body }}</p>
+  </div>
   <main id="main" class="wrap">
     {% block content %}{% endblock %}
   </main>
   <footer>{{ copy.chrome.footer }}</footer>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      var setLabel = function (dark) {
+        if (!btn) { return; }
+        var text = dark ? btn.getAttribute('data-label-light') : btn.getAttribute('data-label-dark');
+        btn.textContent = text;
+        btn.setAttribute('aria-label', text);
+        btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      };
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var dark = root.getAttribute('data-theme') === 'dark' ||
+            (!root.getAttribute('data-theme') &&
+             window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.setAttribute('data-theme', dark ? 'light' : 'dark');
+          setLabel(!dark);
+          try { localStorage.setItem('ip-theme', dark ? 'light' : 'dark'); } catch (e) {}
+        });
+      }
+      var stored = null;
+      try { stored = localStorage.getItem('ip-theme'); } catch (e) {}
+      if (stored === 'dark' || stored === 'light') {
+        root.setAttribute('data-theme', stored);
+        setLabel(stored === 'dark');
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        setLabel(true);
+      }
+      var banner = document.getElementById('offline-banner');
+      if (banner && typeof navigator.onLine === 'boolean') { banner.hidden = navigator.onLine; }
+      window.addEventListener('offline', function () { if (banner) { banner.hidden = false; } });
+      window.addEventListener('online', function () { if (banner) { banner.hidden = true; } });
+      var toggles = document.querySelectorAll('[data-toggle]');
+      toggles.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var block = document.getElementById(b.getAttribute('data-toggle'));
+          if (block) { block.hidden = !block.hidden; }
+        });
+      });
+      var dismiss = document.querySelectorAll('[data-dismiss]');
+      dismiss.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var block = document.getElementById(b.getAttribute('data-dismiss'));
+          if (block) { block.hidden = true; }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
