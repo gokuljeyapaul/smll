@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ copy.chrome.title_connect }}{% endblock %}
+{% block content %}
+<h1>{{ copy.connect.title }}</h1>
+<p class="muted">{{ copy.connect.choice }}</p>
+{% if connect_error %}
+<section class="panel" id="connect-error">
+  <p><strong>{{ copy.states.error.title }}</strong></p>
+  <p class="muted">{{ copy.states.error.body }}</p>
+  <a class="btn" href="/connect">{{ copy.states.error.action }}</a>
+</section>
+{% endif %}
+{% if connected %}
+<section class="panel" id="connected">
+  <p><strong>{{ copy.connect.connected_title }}</strong></p>
+  <p class="muted" data-dyn>{{ settings_line }}</p>
+  <p>{{ copy.connect.connected_body }}</p>
+</section>
+{% else %}
+<section class="panel" id="connect-form">
+  <h2>{{ copy.connect.imap_heading }}</h2>
+  <form method="post" action="/connect">
+    <label for="host">{{ copy.connect.host_label }}</label>
+    <input class="field" id="host" name="host" required placeholder="{{ copy.connect.host_hint }}">
+    <label for="user">{{ copy.connect.user_label }}</label>
+    <input class="field" id="user" name="user" required>
+    <button class="btn primary" type="submit">{{ copy.states.empty.action }}</button>
+  </form>
+  <details class="disclosure" id="server-settings">
+    <summary>{{ copy.connect.settings_summary }}</summary>
+    <div>
+      <label for="port">{{ copy.connect.port_label }}</label>
+      <input class="field" id="port" name="port" type="number" value="993">
+      <label class="check"><input type="checkbox" name="ssl" checked><span>{{ copy.connect.ssl_label }}</span></label>
+      <label for="folders">{{ copy.connect.folders_label }}</label>
+      <input class="field" id="folders" name="folders" value="INBOX">
+      <p class="muted">{{ copy.connect.folders_hint }}</p>
+    </div>
+  </details>
+  <p class="muted">{{ copy.connect.gmail_note }}</p>
+  <details class="disclosure" id="password-home">
+    <summary>{{ copy.connect.password_summary }}</summary>
+    <div><p class="muted">{{ copy.connect.password_body }}</p></div>
+  </details>
+</section>
+{% endif %}
+{% endblock %}

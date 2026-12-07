@@ -107,6 +107,9 @@
     },
     "max_line_chars": 75
   },
+  "ui_states_env": "INBOXPILOT_UI_STATES",
+  "ui_state_param": "ui-state",
+  "ui_theme_param": "ui-theme",
   "screens": [
     {
       "id": "inbox",
@@ -123,7 +126,7 @@
     },
     {
       "id": "thread",
-      "path": "/thread",
+      "path": "/thread/{id}",
       "primary": "Save to Drafts",
       "states": [
         "summary",
@@ -152,9 +155,19 @@
         "connected",
         "error"
       ]
+    },
+    {
+      "id": "approvals",
+      "path": "/approvals",
+      "primary": "Approve",
+      "states": [
+        "empty",
+        "open",
+        "done"
+      ]
     }
   ],
-  "copy_file": "src/inboxpilot/web/copy.json",
+  "copy_file": "src/inboxpilot/static/copy.json",
   "required_copy": [
     "empty",
     "loading",

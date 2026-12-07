@@ -436,9 +436,13 @@ def copy_strings(pers: dict[str, Any]) -> tuple[list[str], bool]:
     return out, True
 
 
-def static_checks(pers: dict[str, Any]) -> list[dict[str, str]]:
+def static_checks(pers: dict[str, Any], root: pathlib.Path | None = None) -> list[dict[str, str]]:
+    """The browser-free gates. ``root`` defaults to the project root; the unit
+    tests pass a SEEDED temp tree to calibrate the detectors (each must be
+    able to fail — the honest-evidence calibration rule)."""
+    base_root = root if root is not None else ROOT
     out: list[dict[str, str]] = []
-    ui = ROOT / "src" / "inboxpilot" / "static" / "ui"
+    ui = base_root / "src" / "inboxpilot" / "static" / "ui"
     tokens = ui / "tokens.css"
     if not tokens.is_file():
         return [{"check": "tokens", "detail": "the ui-build kit's tokens.css is missing"}]
@@ -462,7 +466,7 @@ def static_checks(pers: dict[str, Any]) -> list[dict[str, str]]:
                                       f"personality.json {hexv}"})
     # the colour-literal scan: components.css + base.css define NO colours
     for rel in ("ui/components.css", "base.css"):
-        p = ROOT / "src" / "inboxpilot" / "static" / rel
+        p = base_root / "src" / "inboxpilot" / "static" / rel
         if not p.is_file():
             out.append({"check": "colour_literals", "detail": f"{rel} is missing"})
             continue
@@ -474,7 +478,7 @@ def static_checks(pers: dict[str, Any]) -> list[dict[str, str]]:
             out.append({"check": "colour_literals",
                         "detail": f"{rel} uses a colour function (tokens only): {m.group(0)}"})
     # the copy file must exist and load (A23: every visible string's source)
-    copy_path = ROOT / pers["copy_file"]
+    copy_path = base_root / pers["copy_file"]
     if not copy_path.is_file():
         out.append({"check": "copy", "detail": f"the copy file {pers['copy_file']} is missing (A23)"})
     else:

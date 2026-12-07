@@ -1,23 +1,63 @@
 {% extends "base.html" %}
+{% block title %}{{ copy.chrome.title_inbox }}{% endblock %}
 {% block content %}
 <h1>{{ copy.chrome.nav_inbox }}</h1>
+{% if ui_loading %}<p class="status" id="sync-loading" role="status">{{ copy.states.loading.title }}</p>{% endif %}
+{% if sync_error %}
+<section class="panel" id="sync-error">
+  <p><strong>{{ copy.states.error.title }}</strong></p>
+  <p class="muted">{{ copy.states.error.body }}</p>
+  <form method="post" action="/sync"><button class="btn" type="submit">{{ copy.states.error.action }}</button></form>
+</section>
+{% elif sync_quiet %}
+<p class="status ok" id="sync-done" role="status">{{ copy.states.success.title }}</p>
+{% elif synced %}
+<p class="status ok" id="sync-done" role="status">{{ copy.inbox.up_to_date }}</p>
+{% elif archived %}
+<p class="status ok" id="archive-done" role="status">{{ copy.inbox.archive_proposed }}</p>
+{% endif %}
+<form method="post" action="/sync" id="sync-form">
+  <button id="sync-now" class="btn primary" type="submit">{{ copy.inbox.sync }}</button>
+</form>
 {% if empty %}
-  <div class="panel"><p><strong>{{ copy.states.empty.title }}</strong></p><p class="muted">{{ copy.states.empty.body }}</p></div>
+<section class="panel" id="empty-inbox">
+  <p><strong>{{ copy.states.empty.title }}</strong></p>
+  <p class="muted">{{ copy.states.empty.body }}</p>
+  <a class="btn" href="/connect">{{ copy.states.empty.action }}</a>
+</section>
 {% endif %}
 {% for bucket in order %}
   {% set labels = {"needs_reply": copy.inbox.needs_reply, "action": copy.inbox.action,
                    "waiting": copy.inbox.waiting, "fyi": copy.inbox.fyi,
                    "newsletter": copy.inbox.newsletter, "promotion": copy.inbox.promotion} %}
-  <section class="bucket" id="{{ 'needs-reply-list' if bucket == 'needs_reply' else (bucket + '-list') }}">
-    <h2>{{ labels[bucket] }} <span class="muted">({{ counts[bucket] }})</span></h2>
-    <ul class="threads">
-      {% for t in groups[bucket] %}
-      <li><a class="thread-link" href="/thread/{{ t.id }}">
-        <span>{{ t.subject }}{% if t.flag and t.flag.startswith("injection") %} <span class="hostile-marker">⚠ {{ copy.inbox.hostile }}</span>{% endif %}</span>
-        <span class="meta">{{ t.n_messages }} {% if t.n_messages == 1 %}message{% else %}messages{% endif %}</span>
-      </a></li>
-      {% endfor %}
-    </ul>
-  </section>
+<section class="bucket" id="{{ 'needs-reply-list' if bucket == 'needs_reply' else (bucket + '-list') }}">
+  <h2>{{ labels[bucket] }}</h2>
+  <p class="muted" data-dyn>{{ counts[bucket] }}</p>
+  <ul class="threads">
+    {% for t in groups[bucket] %}
+    <li><a class="thread-link" href="/thread/{{ t.id }}">
+      <span data-dyn>{{ t.subject }}{% if t.flag and t.flag.startswith("injection") %} <span class="hostile-marker">{{ copy.inbox.hostile }}</span>{% endif %}</span>
+      <span class="meta" data-dyn>{{ t.n_messages }}</span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% if bucket in ("newsletter", "promotion") %}
+  <div class="bucket-actions">
+    <button class="btn" type="button" data-toggle="confirm-{{ bucket }}">{{ copy.inbox.archive_action }}</button>
+    <div class="confirm-block" id="confirm-{{ bucket }}"{% if not ui_confirm %} hidden{% endif %}>
+      <p><strong>{{ copy.states.confirm_destructive.title }}</strong></p>
+      <p class="muted">{{ copy.states.confirm_destructive.body }}</p>
+      <form method="post" action="/archive/{{ bucket }}">
+        <button class="btn" type="submit">{{ copy.states.confirm_destructive.action }}</button>
+      </form>
+      <button class="btn ghost" type="button" data-dismiss="confirm-{{ bucket }}">{{ copy.states.confirm_destructive.cancel }}</button>
+    </div>
+  </div>
+  {% endif %}
+</section>
 {% endfor %}
+<details class="disclosure" id="how-this-works">
+  <summary>{{ copy.inbox.how_summary }}</summary>
+  <div><p>{{ copy.inbox.how_body }}</p></div>
+</details>
 {% endblock %}

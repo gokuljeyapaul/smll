@@ -197,7 +197,20 @@ def test_the_briefing_flags_hostile_threads_and_unsupported_languages_visibly(pw
         page.goto(f"{server2.base}/briefing", timeout=20000)
         page.wait_for_selector("#needs-reply .language-notice", timeout=10000)
         notice = page.inner_text("#needs-reply .language-notice")
-        assert "UNSUPPORTED_LANGUAGE" in notice, f"the language notice is visible: {notice!r}"
+        # S7/personality alignment (disclosed in the S7 PR and issue #131): the
+        # SCREEN notice is the human phrase from the copy file (PERSONALITY §9:
+        # no internal codes in the default view). The code stays assertable -
+        # the briefing data the CLI shares carries the machine notice
+        # server-side (a strictly stronger read than the old UI-string one).
+        assert "isn't enabled" in notice, f"the human language notice is visible: {notice!r}"
+        assert "UNSUPPORTED_LANGUAGE" not in notice, \
+            "the default view carries no internal code (PERSONALITY §9)"
+        from inboxpilot.briefing import briefing_data
+
+        entry = next(e for e in briefing_data(db2)["needs_reply"]
+                     if e["thread_id"] == below_id)
+        assert "UNSUPPORTED_LANGUAGE" in entry["language_notice"], \
+            "the machine notice (with the code) stays on the server side for the CLI text"
         page.close()
     finally:
         server2.stop()

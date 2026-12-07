@@ -75,4 +75,16 @@ print('demo: the briefing lists', b['counts']['needs_reply'], 'needs-reply,',
 "
 .venv/bin/python -m inboxpilot doctor --db "$DB" >/dev/null && \
   echo "demo: the doctor re-checked the store offline"
+# the S7 observable result: every screen follows docs/PERSONALITY.md - the
+# calibrated validator (seeded defects caught, clean control clean) + the full
+# screen x state x viewport x theme audit with ZERO violations required
+# (A22) and the copy audit included (A23). Receipts go to scratch: the
+# committed evidence is the building host's staged run (never rewritten here).
+if [ -d /opt/data/home/.cache/ms-playwright ]; then
+  export PLAYWRIGHT_BROWSERS_PATH=/opt/data/home/.cache/ms-playwright
+fi
+SCRATCH="${TMPDIR:-/tmp}/s7-demo-ui-validate"
+rm -rf "$SCRATCH"
+.venv/bin/python scripts/ui_validate.py --self-test --out "$SCRATCH" | tail -2
+.venv/bin/python scripts/ui_validate.py --out "$SCRATCH" | tail -2
 echo "demo: OK"

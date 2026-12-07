@@ -20,7 +20,8 @@ fi
   scripts/verify_evidence.py scripts/gen_ship_rule.py scripts/gen_model_selection.py \
   scripts/gen_s0_summary.py scripts/gen_versions.py scripts/gen_s1_ship_rule.py \
   scripts/gen_s1_selection.py scripts/gen_s1_summary.py scripts/gen_s2_ship_rule.py \
-  scripts/gen_s2_selection.py scripts/gen_s2_summary.py scripts/gen_owner_samples.py
+  scripts/gen_s2_selection.py scripts/gen_s2_summary.py scripts/gen_owner_samples.py \
+  scripts/gen_s7_summary.py scripts/ui_validate.py scripts/gen_ui_selftest_fixtures.py
 .venv/bin/mypy --no-incremental --cache-dir="${TMPDIR:-/tmp}/inboxpilot-mypy-cache"
 if [ -d /opt/data/home/.cache/ms-playwright ]; then
   export PLAYWRIGHT_BROWSERS_PATH=/opt/data/home/.cache/ms-playwright

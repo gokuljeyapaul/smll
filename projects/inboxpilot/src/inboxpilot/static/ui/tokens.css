@@ -1,0 +1,61 @@
+/* inboxpilot tokens — docs/personality.json's approved palette VERBATIM (both
+   themes), plus the type/radius/spacing contract. The single home for colour:
+   components.css and base.css define none of their own (the colour-literal
+   rule ui-validate enforces). Dark follows the OS scheme until the user
+   chooses; [data-theme] is the manual override the toggle and the test-build
+   ?ui-theme= hook set. */
+:root {
+  --bg: #f6f6f9;
+  --surface: #ffffff;
+  --surface-2: #ececf3;
+  --text: #1b1b24;
+  --muted: #575768;
+  --border: #d9d9e3;
+  --accent: #4338ca;
+  --accent-text: #ffffff;
+  --accent-soft: #e8e7fb;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --success: #1f7a4d;
+  --font: "Avenir Next", Avenir, "Segoe UI", Candara, "Trebuchet MS", sans-serif;
+  --fs-1: 12px;
+  --fs-2: 14px;
+  --fs-3: 16px;
+  --fs-4: 20px;
+  --fs-5: 24px;
+  --fs-6: 32px;
+  --fs-7: 40px;
+  --radius-1: 4px;
+  --radius-2: 8px;
+  --space: 4px;
+}
+:root[data-theme="dark"] {
+  --bg: #131320;
+  --surface: #1b1b2a;
+  --surface-2: #242436;
+  --text: #ececf4;
+  --muted: #a5a5bb;
+  --border: #33334a;
+  --accent: #a5a1ff;
+  --accent-text: #14132b;
+  --accent-soft: #26244d;
+  --danger: #ff8a80;
+  --danger-soft: #3a1d1d;
+  --success: #6fd39b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131320;
+    --surface: #1b1b2a;
+    --surface-2: #242436;
+    --text: #ececf4;
+    --muted: #a5a5bb;
+    --border: #33334a;
+    --accent: #a5a1ff;
+    --accent-text: #14132b;
+    --accent-soft: #26244d;
+    --danger: #ff8a80;
+    --danger-soft: #3a1d1d;
+    --success: #6fd39b;
+  }
+}
