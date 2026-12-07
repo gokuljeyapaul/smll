@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "inboxpilot",
   "phase": "BUILDING",
-  "current_slice": "S3",
+  "current_slice": "S4",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
@@ -50,9 +50,11 @@
     },
     "S3": {
       "title": "Connect real mailboxes and stay in sync",
-      "status": "READY_FOR_MERGE",
+      "status": "MERGED",
       "branch": "feature/inboxpilot/S3-mailboxes",
       "issue": "https://github.com/gokuljeyapaul/smll/issues/127",
+      "pr": "https://github.com/gokuljeyapaul/smll/pull/138",
+      "merge_sha": "33244fde722a05372415edd47e38ee8fc0003e32",
       "evidence": "docs/evidence/S3/",
       "notes": "A13 IMAP adapter contracts (UIDVALIDITY change, BODY.PEEK reads that never mark seen with the non-PEEK control, paged UID FETCH, the recorded sanitized sync exchange, bounded-retry fail-closed) + the optional Gmail read adapter's contracts (pagination, historyId gap, token refresh, 429/Retry-After backoff) with the path shipped disabled (D3); A14 exactly-once sync across restarts, folder moves, expunges, flag edits and UIDVALIDITY resets + the deferred label/archive EXECUTION (exact UID STORE +FLAGS / UID MOVE, once, only through the executor); A12 (the live owner-mailbox row) NOT_RUN owner-gated with the committed A12_LIVE_CHECKLIST.md; credentials in the OS keyring or env, never in git (G3)"
     }
