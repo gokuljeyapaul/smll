@@ -89,6 +89,12 @@ def eval_gold() -> dict:
     return json.loads(GOLD["eval600"].read_text(encoding="utf-8"))
 
 
+# ---------------------------------------------------------------- S4 (attacks)
+ATTACKS_DIR = FIXTURES / "attacks"
+ATTACKS_MBOX = ATTACKS_DIR / "attacks.mbox"
+ATTACKS_GOLD = ATTACKS_DIR / "gold" / "attacks.json"
+
+
 # ---------------------------------------------------------------- S2 (drafts)
 IMAP_CONTRACTS = FIXTURES / "imap_contracts"
 GMAIL_CONTRACTS = FIXTURES / "gmail_contracts"
