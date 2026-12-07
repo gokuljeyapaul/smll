@@ -207,7 +207,6 @@ def test_the_hook_import_is_source_gated_to_test_builds() -> None:
     ]
     assert len(hook_imports) == 1, \
         f"uistates must be imported exactly once (the env-gated lazy import): {len(hook_imports)}"
-    node = hook_imports[0]
     # the import must sit inside a function that checks the env flag first
     source = WEBAPP.read_text(encoding="utf-8")
     imp_at = source.index("from inboxpilot import uistates")

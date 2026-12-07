@@ -1,0 +1,126 @@
+{
+  "slice": "S7",
+  "source_digest": "394d91b183ddaf75c570f3432a53c5cb78d9c2f7dce1756774c48e7cd0346f81",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.11.18",
+    "cpu": "12 logical cores (cgroup cpu.max 400000 100000)",
+    "ram_gb": 33.7,
+    "runner": "Hermes building host (Linux container, local CPU inference; CI re-runs fast+slow on ubuntu-latest)"
+  },
+  "models": {
+    "agent": {
+      "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+      "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+      "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+      "license": "Apache-2.0"
+    },
+    "default_engines": {
+      "triage": "rules",
+      "summary": "extractive",
+      "actions": "rules",
+      "drafts": "templates"
+    },
+    "note": "S7 changed no model role: the shipped engines stand (rules/extractive/templates); no SLM bench was due this slice."
+  },
+  "acceptance": {
+    "A22": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[inbox-empty-390x844-light]",
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[inbox-list-1280x800-dark]",
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[thread-draft-390x844-light]",
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[thread-flagged-1280x800-dark]",
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[briefing-briefing-390x844-light]",
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[briefing-full-1280x800-dark]",
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[connect-empty-390x844-light]",
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[connect-connected-1280x800-dark]",
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[approvals-open-390x844-light]",
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[approvals-done-1280x800-dark]",
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[inbox-full-1280x800-light]",
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[inbox-offline-390x844-dark]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[bad-contrast]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[banned-word]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[leak-paths]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[no-focus-ring]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[tall-page]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[non-copy-string]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[emoji-marker]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[long-sentence]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[two-primaries]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[noun-button]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[long-button]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[missing-h1]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[small-target]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[overflow-page]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[attr-copy]",
+        "junit:docs/evidence/S7/junit/ui-selftest.xml::selftest[clean]",
+        "junit:docs/evidence/S7/junit/host.xml::test_tokens_css_is_the_approved_palette_verbatim_both_themes",
+        "junit:docs/evidence/S7/junit/host.xml::test_the_app_layers_define_no_colours",
+        "junit:docs/evidence/S7/junit/host.xml::test_dark_follows_the_os_scheme_until_the_user_chooses",
+        "junit:docs/evidence/S7/junit/host.xml::test_the_static_check_detectors_bite_on_seeded_violations",
+        "junit:docs/evidence/S7/junit/web.xml::test_every_screen_state_renders_through_the_hook",
+        "junit:docs/evidence/S7/junit/web.xml::test_the_theme_toggle_is_a_real_control"
+      ],
+      "notes": "The ui-build kit in-repo: static/ui/tokens.css carries the approved palette verbatim (light and dark, verified against docs/personality.json), static/ui/components.css + base.css carry no colour literal (the scan is empty), and the calibrated ui-validate (scripts/ui_validate.py) runs real Chromium over the REAL app driven by ?ui-state= through the INBOXPILOT_UI_STATES-gated hook: 80 cells (5 screens x states x 2 viewports x 2 themes) with 0 violations and 0 static findings. The calibration self-test: 15 seeded defect pages each caught by its expected detector (bad contrast, banned word, internal leak, missing focus ring, over-height page, non-copy string, emoji marker, long sentence, two primaries, noun button, long button, missing h1, small target, overflow, non-copy attribute) + the clean control clean; the static detectors are calibrated on seeded violations in the unit gate. The honest RED on the pre-slice tree: 901 violations across 68 cells (committed: docs/evidence/S7/red.log + ui-audit/red-cells.json). Focus rings are measured by a real Tab-key walk at every tab stop; contrast AA in both themes; touch targets >= 44px; every screen within its height budget (the desktop compaction reads compact, not cramped). The gallery is captured from the PASSING run (owner/before + owner/after)."
+    },
+    "A23": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[thread-draft-390x844-light]",
+        "junit:docs/evidence/S7/junit/chromium-ui-validate.xml::ui_validate[briefing-full-1280x800-dark]",
+        "junit:docs/evidence/S7/junit/host.xml::test_every_required_state_is_present_with_the_exact_microcopy",
+        "junit:docs/evidence/S7/junit/host.xml::test_the_copy_file_never_says_a_banned_word_or_emoji",
+        "junit:docs/evidence/S7/junit/host.xml::test_every_copy_sentence_fits_the_voice_budget",
+        "junit:docs/evidence/S7/junit/host.xml::test_every_button_is_short_and_verb_first",
+        "junit:docs/evidence/S7/junit/host.xml::test_the_copy_loader_fails_closed",
+        "junit:docs/evidence/S7/junit/host.xml::test_the_hook_import_is_source_gated_to_test_builds",
+        "junit:docs/evidence/S7/junit/host.xml::test_the_hook_is_behaviourally_absent_without_the_env",
+        "junit:docs/evidence/S7/junit/web.xml::test_the_populated_screen_copy_comes_from_the_copy_file",
+        "junit:docs/evidence/S7/junit/web.xml::test_the_hook_is_absent_from_a_real_production_server",
+        "junit:docs/evidence/S7/junit/web.xml::test_the_language_notice_is_human_the_code_stays_assertable"
+      ],
+      "notes": "Every visible string comes from the single copy file (src/inboxpilot/static/copy.json - personality.json's declared copy_file; loaded fail-closed by uicopy.py, never a default). The copy file passes the audit against docs/personality.json: the required states carry PERSONALITY.md \u00a76's microcopy EXACTLY, no banned word, no emoji, every sentence <= 18 words, every button <= 3 words verb-first. The in-browser copy audit ran on every screen x state x viewport x theme cell (data-dyn marks mail content; the pre-slice hardcoded 'message(s)' strings and the briefing's hardcoded approval note are gone). Internal details live behind closed disclosures and never in a default view: the language notice shows the human phrase with the UNSUPPORTED_LANGUAGE code behind the thread's disclosure (and server-side in the CLI text), the connect screen's password home names the env variable only inside its disclosure, the model choice lives in the inbox's 'How this works' disclosure. The ?ui-state=/?ui-theme= hook is ABSENT from production builds - asserted at the source level (the AST: uistates imported exactly once, inside the env-gated function) and at the behaviour level (the real route and a real server without the env flag ignore the parameters; the states-hook smoke + the S6 strictly-stronger language assert cover the hook's honest 404 on unknown states)."
+    }
+  },
+  "commands": {
+    "red": {
+      "command": "scripts/run_s7_red.sh (the calibration self-test PASSING + the audit FAILING on the pre-slice tree)",
+      "exit_code": 1,
+      "evidence": "docs/evidence/S7/red.log"
+    },
+    "green": {
+      "command": "scripts/run_s7_final_evidence.sh (lint, ui-selftest, ui-audit zero-violation, fast, slow, host junit, negative, e2e + the browser suite, demo, versions, summary, verify)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S7/green.log"
+    },
+    "ui_audit": {
+      "command": ".venv/bin/python scripts/ui_validate.py --out docs/evidence/S7 --gallery docs/evidence/S7/owner",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S7/ui-audit/summary.json"
+    },
+    "ui_selftest": {
+      "command": ".venv/bin/python scripts/ui_validate.py --self-test --out docs/evidence/S7",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S7/ui-audit/selftest.json"
+    },
+    "e2e": {
+      "command": "tests/e2e + tests/integration + tests/e2e/web (the browser flows incl. the S7 personality suite)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S7/e2e.log"
+    },
+    "negative": {
+      "command": "pytest tests/negative (seeded violations all observed==expected)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S7/negative.log"
+    }
+  },
+  "limitations": [
+    "The audit matrix binds to the deterministic seeded store (D7-fictional senders, one shared weekday - the store's weekday-first ORDER BY binds): the states render through the SAME builders the real screens use, but an owner's real inbox with hundreds of threads will exceed the 1200px desktop budget the seeded states fit (the budget is a per-screen design contract; the seeded states are the measured demonstration).",
+    "Dark theme follows the OS scheme until the user chooses; the audit drives ?ui-theme= through the test-build hook (production reads the toggle and the OS scheme only - asserted).",
+    "The connect screen's Gmail choice stays visibly off (D3's optional path ships disabled); on a headless host the OS keyring's fail backend refuses to store a password, so the web connect surfaces the designed visible refusal - connecting for real needs a desktop keyring (the CLI's --no-keyring env path remains the testing route).",
+    "Sync now and the bulk archive confirm run the product's own paths (sync_from_settings / propose_archive): they are honest surfaces, not new engines - the sync triages arrivals, the archive confirms PROPOSALS only (approval-gated; A16's executor is unchanged).",
+    "The language notice's machine code (UNSUPPORTED_LANGUAGE) is intentionally off the default screen view (PERSONALITY \u00a79); it stays assertable behind the thread's disclosure and in the CLI briefing text (the S6 test's adapted, strictly-stronger assertion)."
+  ]
+}

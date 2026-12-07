@@ -1,0 +1,19 @@
+== ui-validate calibration self-test (seeded defects caught, clean control clean) == 
+selftest bad-contrast         expected=contrast         CAUGHT  (checks fired: contrast)
+selftest banned-word          expected=banned           CAUGHT  (checks fired: banned, copy)
+selftest leak-paths           expected=leak             CAUGHT  (checks fired: copy, leak)
+selftest no-focus-ring        expected=focus            CAUGHT  (checks fired: focus)
+selftest tall-page            expected=layout_height    CAUGHT  (checks fired: layout_height)
+selftest non-copy-string      expected=copy             CAUGHT  (checks fired: copy)
+selftest emoji-marker         expected=emoji            CAUGHT  (checks fired: copy, emoji)
+selftest long-sentence        expected=sentence         CAUGHT  (checks fired: copy, sentence)
+selftest two-primaries        expected=primary          CAUGHT  (checks fired: primary)
+selftest noun-button          expected=button_verb      CAUGHT  (checks fired: button_verb)
+selftest long-button          expected=button_words     CAUGHT  (checks fired: button_words, copy)
+selftest missing-h1           expected=h1               CAUGHT  (checks fired: h1)
+selftest small-target         expected=touch_target     CAUGHT  (checks fired: touch_target)
+selftest overflow-page        expected=layout_overflow  CAUGHT  (checks fired: layout_overflow)
+selftest attr-copy            expected=copy             CAUGHT  (checks fired: copy)
+selftest clean                expected=(none)           CAUGHT  (checks fired: none)
+self-test: OK — every seeded violation caught, clean control clean
+selftest exit=0

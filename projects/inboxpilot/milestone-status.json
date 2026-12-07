@@ -90,11 +90,11 @@
     },
     "S7": {
       "title": "UI/UX: the inboxpilot personality, validated",
-      "status": "IN_PROGRESS",
+      "status": "READY_FOR_MERGE",
       "branch": "feature/inboxpilot/S7-personality",
       "issue": "https://github.com/gokuljeyapaul/smll/issues/131",
       "evidence": "docs/evidence/S7/",
-      "notes": "A22/A23: the ui-build kit (tokens.css carrying the approved palette verbatim + components.css) + ui-validate (the calibrated in-browser validator) in-repo; every screen rebuilt to docs/PERSONALITY.md (RED first: the real pre-slice violation count committed); A22 the zero-violation matrix across every screen x state x viewport x theme; A23 the copy audit (every visible string from the single copy file, the ?ui-state= hook absent from production builds); the O05 before/after owner gallery from the PASSING run"
+      "notes": "A22: the ui-build kit in-repo (static/ui/tokens.css = the approved palette verbatim, light+dark; components.css + base.css carry no colour literal) + scripts/ui_validate.py, the calibrated in-browser validator (15 seeded defects each caught by its expected detector + the clean control clean; the static detectors calibrated on seeded violations) - the full matrix: 80 cells (5 screens x personality.json states x 390x844+1280x800 x light+dark) with ZERO violations (contrast AA, focus rings via a real Tab-key walk, layout budgets, one h1, <= 1 primary, >= 44px targets, the leak scan, the copy audit); the honest RED on the pre-slice tree: 901 violations across 68 cells + 1 static finding (committed). A23: every visible string from the single copy file (static/copy.json via the fail-closed uicopy loader; PERSONALITY.md \u00a76's state microcopy verbatim, banned words/emoji absent, sentences <= 18 words, buttons <= 3 words verb-first); internals behind closed disclosures (the hostile flag in plain words, the language code behind the thread's disclosure and intact server-side, the password home behind the connect disclosure); the ?ui-state=/?ui-theme= hook ABSENT from production builds (AST source gate + behaviour + real-server Chromium). One disclosed strictly-stronger test adaptation (the S6 briefing language assert); the old-suite fast sweep green BEFORE the heavy evidence (283 passed; two product fixes: 44px on the bare thread buttons, the needs-reply-list id restored). The O05 before/after owner gallery from the PASSING run (docs/evidence/S7/owner/gallery.md; the before shot from the S6 tree a863eb2) - never agent-ticked."
     }
   },
   "acceptance": {
@@ -117,7 +117,7 @@
     "A17": "PASS",
     "A18": "PASS",
     "A19": "PASS",
-    "A22": "NOT_RUN",
-    "A23": "NOT_RUN"
+    "A22": "PASS",
+    "A23": "PASS"
   }
 }
