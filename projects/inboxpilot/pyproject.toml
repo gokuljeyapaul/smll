@@ -36,6 +36,10 @@ src = ["src", "tests"]
 # precedent): the audit's browser-side expressions are not refactorable prose
 "scripts/ui_validate.py" = ["E501"]
 "scripts/gen_ui_selftest_fixtures.py" = ["E501"]
+# the conformance-report generator mirrors the plan's acceptance-table rows
+# verbatim (one row = one source line, so the report's table and the plan's
+# table stay diffable) — the same long-prose-lines precedent
+"scripts/gen_s8_conformance.py" = ["E501"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]

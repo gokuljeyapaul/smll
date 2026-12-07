@@ -87,4 +87,49 @@ SCRATCH="${TMPDIR:-/tmp}/s7-demo-ui-validate"
 rm -rf "$SCRATCH"
 .venv/bin/python scripts/ui_validate.py --self-test --out "$SCRATCH" | tail -2
 .venv/bin/python scripts/ui_validate.py --out "$SCRATCH" | tail -2
+# the S8 observable result: the final accounting artifacts — the license/
+# telemetry/model-pin audit CLEAN on the real tree, the seeded negative
+# control tripping every detector class, the conformance report + KNOWN_LIMITS
+# committed, and the demo video under its budget with its manifest
+.venv/bin/python scripts/audit_deps.py >/dev/null && \
+  echo "demo: the dependency/license/telemetry/model-pin audit is CLEAN on the real tree"
+if .venv/bin/python scripts/audit_deps.py --seed-violation >/dev/null 2>&1; then
+  echo "demo: FAIL the seeded negative control did not trip" >&2
+  exit 1
+else
+  SEED_RC=$?
+  if [ "$SEED_RC" = 1 ]; then
+    echo "demo: the seeded negative control tripped every detector class (exit 1)"
+  else
+    echo "demo: FAIL seeded control exit $SEED_RC (2 = a detector failed to trip)" >&2
+    exit 1
+  fi
+fi
+.venv/bin/python - <<'PYEOF'
+import hashlib, json, pathlib, re, sys
+
+root = pathlib.Path.cwd()
+mp4 = root / "docs" / "demo" / "inboxpilot-demo.mp4"
+man = root / "docs" / "demo" / "video_manifest.json"
+for p, what in ((mp4, "the demo video"), (man, "the video manifest"),
+                (root / "docs" / "KNOWN_LIMITS.md", "KNOWN_LIMITS.md"),
+                (root / "docs" / "evidence" / "S8" / "conformance_report.md",
+                 "the conformance report")):
+    if not p.is_file():
+        sys.exit(f"demo: FAIL {what} is not committed: {p}")
+doc = json.loads(man.read_text(encoding="utf-8"))
+size = mp4.stat().st_size
+assert size <= 15 * 1024 * 1024, f"demo: FAIL the demo video is {size} bytes (> 15 MB)"
+sha = hashlib.sha256(mp4.read_bytes()).hexdigest()
+assert doc.get("sha256") == sha, "demo: FAIL the manifest sha256 does not match the video"
+assert doc.get("size_bytes") == size, "demo: FAIL the manifest size does not match the video"
+report = (root / "docs" / "evidence" / "S8" / "conformance_report.md").read_text(
+    encoding="utf-8")
+ids = set(re.findall(r"(?m)^\|\s*(A\d{2})\s*\|", report))
+missing = [f"A{i:02d}" for i in range(1, 24) if f"A{i:02d}" not in ids]
+assert not missing, f"demo: FAIL the conformance report is missing {missing}"
+print("demo: the final accounting artifacts stand (the audit CLEAN, the seeded "
+      "control tripped, the conformance report covering A01-A23, KNOWN_LIMITS, "
+      "the demo video at " + f"{size} bytes with its manifest)")
+PYEOF
 echo "demo: OK"
