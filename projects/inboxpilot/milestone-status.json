@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "inboxpilot",
   "phase": "BUILDING",
-  "current_slice": "S6",
+  "current_slice": "S7",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
@@ -80,11 +80,21 @@
     },
     "S6": {
       "title": "Daily briefing and offline",
-      "status": "READY_FOR_MERGE",
+      "status": "MERGED",
       "branch": "feature/inboxpilot/S6-briefing",
       "issue": "https://github.com/gokuljeyapaul/smll/issues/130",
       "evidence": "docs/evidence/S6/",
-      "notes": "A18/UC13: the read-only daily briefing over the stored, triaged mail (the synced store included) - the three sections (Needs your reply, Deadlines sorted by resolved date, Waiting on others) in the CLI text (the shareable plain text), the CLI --json (thread ids as the links, senders, counts, flags) and the UI screen /briefing (every entry a real /thread/<id> link, Share copying the plain text - read back from the real clipboard under granted permissions); every visible flag surfaces everywhere (hostile threads verbatim, UNSUPPORTED_LANGUAGE notices, the untriaged_threads flag); the corrections feed the buckets (a correction moves the thread between sections, the reason citing the correction); D4 stands (the briefing proposes/executes/sends nothing - open drafts only ever wait for approval; no approve or send control on the screen). A19/UC12: after the sync (the fetch), the FULL processing path (triage/summary/actions/draft/briefing/doctor) runs with the network FULLY CUT - provably ZERO socket creations, proven in-process (a guard raising on any socket creation/connection/DNS/bind) AND at the CLI subprocess level (a guard module patching socket before inboxpilot loads); the pinned SLM's own asks run offline (local llama.cpp, zero requests, junit/host-slow.xml); no mail content in the logs (the corpus's subjects and body sentences absent from the store's audit table, every command's stderr and the doctor's lines - stdout/screens are the display by design); no telemetry (zero telemetry patterns; the AST outbound-import audit confines socket-capable libraries to the approved fetch/UI modules; seeded violations of every audit caught, observed==expected)"
+      "notes": "A18/UC13: the read-only daily briefing over the stored, triaged mail (the synced store included) - the three sections (Needs your reply, Deadlines sorted by resolved date, Waiting on others) in the CLI text (the shareable plain text), the CLI --json (thread ids as the links, senders, counts, flags) and the UI screen /briefing (every entry a real /thread/<id> link, Share copying the plain text - read back from the real clipboard under granted permissions); every visible flag surfaces everywhere (hostile threads verbatim, UNSUPPORTED_LANGUAGE notices, the untriaged_threads flag); the corrections feed the buckets (a correction moves the thread between sections, the reason citing the correction); D4 stands (the briefing proposes/executes/sends nothing - open drafts only ever wait for approval; no approve or send control on the screen). A19/UC12: after the sync (the fetch), the FULL processing path (triage/summary/actions/draft/briefing/doctor) runs with the network FULLY CUT - provably ZERO socket creations, proven in-process (a guard raising on any socket creation/connection/DNS/bind) AND at the CLI subprocess level (a guard module patching socket before inboxpilot loads); the pinned SLM's own asks run offline (local llama.cpp, zero requests, junit/host-slow.xml); no mail content in the logs (the corpus's subjects and body sentences absent from the store's audit table, every command's stderr and the doctor's lines - stdout/screens are the display by design); no telemetry (zero telemetry patterns; the AST outbound-import audit confines socket-capable libraries to the approved fetch/UI modules; seeded violations of every audit caught, observed==expected)",
+      "pr": "https://github.com/gokuljeyapaul/smll/pull/141",
+      "merge_sha": "a863eb2167a42dcbaa1748dac0dea993b14d83fd"
+    },
+    "S7": {
+      "title": "UI/UX: the inboxpilot personality, validated",
+      "status": "IN_PROGRESS",
+      "branch": "feature/inboxpilot/S7-personality",
+      "issue": "https://github.com/gokuljeyapaul/smll/issues/131",
+      "evidence": "docs/evidence/S7/",
+      "notes": "A22/A23: the ui-build kit (tokens.css carrying the approved palette verbatim + components.css) + ui-validate (the calibrated in-browser validator) in-repo; every screen rebuilt to docs/PERSONALITY.md (RED first: the real pre-slice violation count committed); A22 the zero-violation matrix across every screen x state x viewport x theme; A23 the copy audit (every visible string from the single copy file, the ?ui-state= hook absent from production builds); the O05 before/after owner gallery from the PASSING run"
     }
   },
   "acceptance": {
@@ -106,6 +116,8 @@
     "A16": "PASS",
     "A17": "PASS",
     "A18": "PASS",
-    "A19": "PASS"
+    "A19": "PASS",
+    "A22": "NOT_RUN",
+    "A23": "NOT_RUN"
   }
 }
