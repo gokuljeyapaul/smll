@@ -130,10 +130,18 @@ def propose_drafts(store: Store, owner_addr: str = "priya@alderfinch.example",
                    drafts_folder: str = "Drafts") -> list[int]:
     """Propose saving each drafted needs-reply thread (idempotent per thread:
     an open proposal is UPDATED, never duplicated). `drafts` maps thread_id to
-    the current draft text (the engine output or the user's edit)."""
+    the current draft text (the engine output or the user's edit).
+
+    S4/A15: a thread whose draft was REFUSED by the injection guard never gets
+    a proposal (the refusal is audited - visible, never silent)."""
     ids: list[int] = []
     for t in store.threads():
         if t.bucket != "needs_reply":
+            continue
+        saved = store.output_row(t.id, "draft") or {}
+        if "injection_blocked_draft" in (saved.get("flag") or ""):
+            store.record_audit("guard", f"thread {t.id}: no draft proposal - the draft "
+                                        f"was refused (injection guard)")
             continue
         payload = draft_proposal_payload(store, t, owner_addr=owner_addr,
                                          drafts_folder=drafts_folder)

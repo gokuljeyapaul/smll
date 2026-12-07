@@ -4,6 +4,9 @@
 <p class="muted">
   {% if t.bucket %}{{ t.bucket | replace("_", " ") }} — {{ t.reason }}{% endif %}
 </p>
+{% if t.flag and t.flag.startswith("injection") %}
+<p class="status refused" id="hostile-notice">{{ copy.thread.hostile_notice }}</p>
+{% endif %}
 
 <section id="summary-box" class="panel">
   <h2>{{ copy.thread.summary_title }}</h2>
@@ -17,7 +20,12 @@
 </section>
 
 <div id="draft-box">
-  {% if t.bucket == "needs_reply" and proposal %}
+  {% if draft_refused %}
+  <section class="panel">
+    <h2>{{ copy.thread.draft_title }}</h2>
+    <p class="status refused" id="draft-refused">{{ copy.thread.draft_refused }}</p>
+  </section>
+  {% elif t.bucket == "needs_reply" and proposal %}
   <section class="panel">
     <h2>{{ copy.thread.draft_title }}</h2>
     <p class="muted">{{ copy.thread.draft_notice }}</p>

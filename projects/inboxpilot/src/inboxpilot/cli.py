@@ -99,6 +99,22 @@ def _build_parser() -> argparse.ArgumentParser:
     p_approvals.add_argument("--db", default=None, help="store path (default: the data dir's db)")
     p_approvals.add_argument("--json", action="store_true", help="emit the list as JSON only")
 
+    p_label = sub.add_parser("label", help="propose labelling a thread (approval-gated; "
+                                          "nothing executes here)")
+    p_label.add_argument("thread_id", type=int)
+    p_label.add_argument("--label", default="needs-a-reply",
+                         help="the label to propose (default: needs-a-reply)")
+    p_label.add_argument("--db", default=None, help="store path (default: the data dir's db)")
+    p_label.add_argument("--json", action="store_true", help="emit the proposal as JSON only")
+
+    p_archive = sub.add_parser("archive", help="propose archiving a thread (approval-gated; "
+                                              "nothing executes here)")
+    p_archive.add_argument("thread_id", type=int)
+    p_archive.add_argument("--folder", default="Archive", help="the archive folder")
+    p_archive.add_argument("--db", default=None, help="store path (default: the data dir's db)")
+    p_archive.add_argument("--json", action="store_true", help="emit the proposal as JSON only")
+
+
     p_approve = sub.add_parser("approve", help="approve proposed actions (individually or --all) and "
                                               "execute them - never sends")
     p_approve.add_argument("ids", type=int, nargs="*", default=[], help="proposal ids to approve")
@@ -541,6 +557,42 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    {line}")
         print(f"{len(props)} proposal(s); `inboxpilot approve <id>...` executes the approved "
               f"ones (preview only: --dry-run)")
+        return 0
+
+    if args.command in ("label", "archive"):
+        # UC09's proposal path (S4/A16): the user proposes a label/archive for a
+        # thread; the exact IMAP operation is previewed; NOTHING executes here -
+        # only `approve` does, and only through the executor.
+        db = Path(args.db) if args.db else default_db()
+        if not Path(db).is_file():
+            print(f"error: no store at {db} - run `inboxpilot import <mbox>` or "
+                  f"`inboxpilot sync` first", file=sys.stderr)
+            return 1
+        from inboxpilot.approve.proposer import propose_archive, propose_label
+        from inboxpilot.store import Store
+
+        store = Store(db)
+        matches = [t for t in store.threads() if t.id == args.thread_id]
+        if not matches:
+            print(f"error: no thread with id {args.thread_id} in the store at {db}",
+                  file=sys.stderr)
+            return 1
+        if args.command == "label":
+            pid = propose_label(store, matches[0], args.label)
+        else:
+            pid = propose_archive(store, matches[0], archive_folder=args.folder)
+        proposal = store.proposal(pid)
+        assert proposal is not None  # just created
+        if args.json:
+            print(json.dumps({"id": proposal.id, "kind": proposal.kind,
+                              "thread_id": proposal.thread_id, "status": proposal.status,
+                              "preview": proposal.preview}, indent=2))
+        else:
+            print(f"proposal #{proposal.id} ({proposal.kind}) for thread {args.thread_id}:")
+            print("--- the exact operation ---")
+            print(proposal.preview)
+            print(f"nothing executes without your approval: `inboxpilot approve {proposal.id}` "
+                  f"(or --dry-run to only look)")
         return 0
 
     if args.command == "approve":

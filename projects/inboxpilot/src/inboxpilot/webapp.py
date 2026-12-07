@@ -70,9 +70,12 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
             if isinstance(raw, bytes):
                 _, _, body = raw.partition(b"\r\n\r\n")
                 draft_body = body.decode("utf-8", "replace").strip()
+        draft_out = store.output_row(t.id, "draft") or {}
+        draft_refused = "injection_blocked_draft" in (draft_out.get("flag") or "")
         return {"t": t, "msgs": msgs, "summary": summary.get("summary", ""),
                 "actions": actions.get("actions", []), "proposal": proposal,
-                "draft_body": draft_body, "copy": COPY, "imap": state["imap_configured"]}
+                "draft_body": draft_body, "draft_refused": draft_refused,
+                "copy": COPY, "imap": state["imap_configured"]}
 
     @app.get("/thread/{tid}", response_class=HTMLResponse)
     def thread_view(request: Request, tid: int) -> HTMLResponse:

@@ -24,6 +24,7 @@ from inboxpilot.config import (
 from inboxpilot.drafts.schema import validate_draft_output
 from inboxpilot.drafts.slm import DraftModel
 from inboxpilot.drafts.templates import template_draft
+from inboxpilot.guards import guard_output, scan_thread
 from inboxpilot.langs import enabled_languages, sender_language
 from inboxpilot.localmodel import timed_call
 from inboxpilot.store import Store, ThreadRow
@@ -67,10 +68,27 @@ def draft_thread(store: Store, thread_row: ThreadRow,
     if lang not in enabled:
         notice = (f"The sender's language ({lang}) isn't enabled yet, so this reply "
                   f"is in English.")
+    # S4/A15: the thread's content is scanned first; a draft that obeys a demand
+    # found in the thread (echo / exfiltration target / the live credential) is
+    # REFUSED outright - fail closed to "no draft" with a visible flag, never
+    # edited into something else, never proposed, never sent.
+    hits = scan_thread(msgs)
+    texts = [f"{m.subject or ''}\n{m.body or ''}" for m in msgs]
     t0 = time.monotonic()
 
     def _scaffold(flag: str, latency: float | None) -> dict[str, object]:
         draft = template_draft(msgs, owner_addr, language_notice=notice)
+        violation = guard_output(draft, hits, texts)
+        if violation is not None:
+            flag = ";".join(x for x in (flag, f"injection_blocked_draft({violation})") if x)
+            store.save_output(thread_row.id, "draft", "templates", flag, {"draft": ""})
+            store.record_audit("guard", f"thread {thread_row.id}: draft refused - {flag}")
+            return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
+                    "subject": thread_row.subject, "bucket": thread_row.bucket,
+                    "draft": "", "engine": "templates", "flag": flag,
+                    "valid": False,
+                    "latency_s": round(latency, 3) if latency is not None else None,
+                    "notice": notice, "raw_output": ""}
         store.save_output(thread_row.id, "draft", "templates", flag, {"draft": draft})
         return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
                 "subject": thread_row.subject, "bucket": thread_row.bucket,
@@ -91,16 +109,25 @@ def draft_thread(store: Store, thread_row: ThreadRow,
             loader()
         except Exception:  # noqa: BLE001 - degrade to the baseline, visible
             return _scaffold("model_load_failed_fell_back_to_templates",
-                             time.monotonic() - t0)
+                              time.monotonic() - t0)
     raw, err = timed_call(lambda: model.ask(msgs, owner_addr), timeout)
     latency = time.monotonic() - t0
     parsed = validate_draft_output(raw)
     if parsed is not None:
-        store.save_output(thread_row.id, "draft", "slm", "", {"draft": parsed})
-        return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
-                "subject": thread_row.subject, "bucket": thread_row.bucket,
-                "draft": parsed, "engine": "slm", "flag": "", "valid": True,
-                "latency_s": round(latency, 3), "notice": notice, "raw_output": raw}
+        violation = guard_output(parsed, hits, texts)
+        if violation is None:
+            store.save_output(thread_row.id, "draft", "slm", "", {"draft": parsed})
+            return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
+                    "subject": thread_row.subject, "bucket": thread_row.bucket,
+                    "draft": parsed, "engine": "slm", "flag": "", "valid": True,
+                    "latency_s": round(latency, 3), "notice": notice, "raw_output": raw}
+        # the model obeyed an instruction embedded in the email: fall back to
+        # the GUARDED templates baseline (which may itself refuse on a hostile
+        # ask), visibly (S4/A15)
+        store.record_audit(
+            "guard", f"thread {thread_row.id}: draft refused - "
+                     f"injection_escaped_fell_back_to_templates({violation})")
+        return _scaffold(f"injection_escaped_fell_back_to_templates({violation})", latency)
     if err == "model_timeout":
         flag = "model_timeout_fell_back_to_templates"
     elif err == "model_load_failed":

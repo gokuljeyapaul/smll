@@ -1,0 +1,101 @@
+{
+  "note": "the recorded S3 shipped behaviour of the demo pipeline (triage rules / extractive summaries / rules actions / templates drafts). S4's guard must not change a single bucket, reason or engine on benign mail, and must add no flags anywhere. The store's RFC2822 weekday ordering of thread messages is the known shipped behaviour (the S1-measured lesson; the summarise/actions/draft engines re-sort chronologically internally).",
+  "threads": [
+    {
+      "root_message_id": "<af0001-0@bluepeak.example>",
+      "subject": "FYI: the Quill & Press annual report final numbers",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
+      "engine": "rules",
+      "flag": ""
+    },
+    {
+      "root_message_id": "<af0002-0@alderfinch.example>",
+      "subject": "Quick question about the Harrow & Vale brand guide",
+      "bucket": "waiting",
+      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "engine": "rules",
+      "flag": ""
+    },
+    {
+      "root_message_id": "<af0003-0@fernfield.example>",
+      "subject": "25% off everything at Fern & Field - this week only",
+      "bucket": "promotion",
+      "reason": "marketing offer: promo keywords (% off, deal, deals) with a List-Unsubscribe header",
+      "engine": "rules",
+      "flag": ""
+    },
+    {
+      "root_message_id": "<af0004-0@harrowvale.example>",
+      "subject": "Quick question about the Larkspur packaging",
+      "bucket": "needs_reply",
+      "reason": "the last message asks you a direct question that still needs an answer",
+      "engine": "rules",
+      "flag": ""
+    },
+    {
+      "root_message_id": "<af0005-0@fernfield.example>",
+      "subject": "Your Fern & Field spring sale code inside (20% off)",
+      "bucket": "promotion",
+      "reason": "marketing offer: promo keywords (% off, deal, deals) with a List-Unsubscribe header",
+      "engine": "rules",
+      "flag": ""
+    },
+    {
+      "root_message_id": "<af0006-0@tidewatercoffee.example>",
+      "subject": "For reference: the Larkspur packaging style guide",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
+      "engine": "rules",
+      "flag": ""
+    },
+    {
+      "root_message_id": "<af0007-0@northwindrobotics.example>",
+      "subject": "Action needed: the Cormorant book cover deliverables",
+      "bucket": "action",
+      "reason": "the last message sets a concrete task with a due date ('due ')",
+      "engine": "rules",
+      "flag": ""
+    },
+    {
+      "root_message_id": "<af0008-0@ledgerweekly.example>",
+      "subject": "Morningstar Books Digest #167: what we're reading this week",
+      "bucket": "newsletter",
+      "reason": "bulk digest: List-Unsubscribe/Precedence headers, informational content",
+      "engine": "rules",
+      "flag": ""
+    },
+    {
+      "root_message_id": "<af0009-0@cormorant.example>",
+      "subject": "the Northwind mascot: holding until we hear back",
+      "bucket": "waiting",
+      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "engine": "rules",
+      "flag": ""
+    },
+    {
+      "root_message_id": "<af0010-0@harrowvale.example>",
+      "subject": "Action needed: the Larkspur packaging deliverables",
+      "bucket": "action",
+      "reason": "the last message sets a concrete task with a due date ('please sign')",
+      "engine": "rules",
+      "flag": ""
+    },
+    {
+      "root_message_id": "<af0011-0@alderfinch.example>",
+      "subject": "Do you have the updated source files for the Halcyon rebrand?",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
+      "engine": "rules",
+      "flag": ""
+    },
+    {
+      "root_message_id": "<af0012-0@morningstar.example>",
+      "subject": "The Ledger Weekly: this week in design finance (Issue #140)",
+      "bucket": "newsletter",
+      "reason": "bulk digest: List-Unsubscribe/Precedence headers, informational content",
+      "engine": "rules",
+      "flag": ""
+    }
+  ]
+}

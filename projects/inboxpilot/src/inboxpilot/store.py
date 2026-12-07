@@ -308,6 +308,25 @@ class Store:
             return None
         return out if isinstance(out, dict) else None
 
+    def output_row(self, thread_id: int, kind: str) -> dict[str, Any] | None:
+        """The FULL persisted output row (engine, flag AND data) for (thread,
+        kind) - S4's guard flags are visible at read time through this accessor
+        (the flag is the visible refusal marker; the data alone is not enough)."""
+        try:
+            row = self.conn.execute(
+                "SELECT engine, flag, data FROM outputs WHERE thread_id=? AND kind=?",
+                (thread_id, kind)).fetchone()
+        except sqlite3.OperationalError:
+            return None  # pre-S1 store: no outputs table yet
+        if row is None:
+            return None
+        try:
+            out = json.loads(row["data"])
+        except (json.JSONDecodeError, TypeError):
+            out = {}
+        return {"engine": row["engine"], "flag": row["flag"],
+                "data": out if isinstance(out, dict) else {}}
+
     def record_correction(self, key_type: str, key_value: str, bucket: str) -> None:
         """A07: record the user's bucket correction for a sender or topic."""
         if bucket not in BUCKETS:
