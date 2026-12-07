@@ -1,0 +1,92 @@
+{
+  "slice": "S6",
+  "source_digest": "0c4280f6bbd3e308c2d8e12dc2f8b9270b4ff24a4da371c88374e2c5d9c9d41a",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.11.18",
+    "cpu": "12 logical cores (cgroup cpu.max 400000 100000)",
+    "ram_gb": 33.7,
+    "runner": "Hermes building host (Linux container, local CPU inference; CI re-runs fast+slow on ubuntu-latest)"
+  },
+  "models": {
+    "agent": {
+      "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+      "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+      "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+      "license": "Apache-2.0"
+    },
+    "default_engines": {
+      "triage": "rules",
+      "summary": "extractive",
+      "actions": "rules",
+      "drafts": "templates"
+    }
+  },
+  "acceptance": {
+    "A18": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S6/junit/host.xml::test_the_briefing_cli_lists_needs_reply_deadlines_and_waiting",
+        "junit:docs/evidence/S6/junit/host.xml::test_the_briefing_json_carries_the_sections_links_and_flags",
+        "junit:docs/evidence/S6/junit/host.xml::test_a_correction_changes_the_briefing",
+        "junit:docs/evidence/S6/junit/host.xml::test_the_briefing_flags_hostile_threads_visibly",
+        "junit:docs/evidence/S6/junit/host.xml::test_the_briefing_carries_the_language_notices",
+        "junit:docs/evidence/S6/junit/host.xml::test_the_briefing_flags_untriaged_threads_visibly",
+        "junit:docs/evidence/S6/junit/host.xml::test_the_briefing_proposes_and_executes_nothing",
+        "junit:docs/evidence/S6/junit/host.xml::test_the_briefing_module_offers_data_and_text",
+        "junit:docs/evidence/S6/junit/web.xml::test_the_daily_briefing_lists_needs_reply_deadlines_and_waiting_with_thread_links",
+        "junit:docs/evidence/S6/junit/web.xml::test_share_copies_the_briefing_plain_text_to_the_clipboard",
+        "junit:docs/evidence/S6/junit/web.xml::test_the_briefing_touches_nothing_and_has_no_approve_or_send_affordance",
+        "junit:docs/evidence/S6/junit/web.xml::test_the_briefing_flags_hostile_threads_and_unsupported_languages_visibly"
+      ],
+      "notes": "UC13/A18: the daily briefing over the stored, triaged mail (the synced store included) - the three sections (Needs your reply, Deadlines sorted by resolved date, Waiting on others) in the CLI text (the shareable plain text, no markup), the CLI --json (thread ids as the links, senders, counts, flags) and the UI screen /briefing (every entry a real link to /thread/<id>, the Share button copies the plain text - read back from the real clipboard under granted permissions, the share confirmation visible). Every visible flag surfaces in every briefing surface: hostile threads carry the injection flag (the attacks fixture's 5 needs-reply + 1 action threads land in the sections), below-bar languages carry the UNSUPPORTED_LANGUAGE notice (a corrected below-bar thread keeps the notice - never a silent fallback), an untriaged store degrades visibly with the untriaged_threads flag + notice. The corrections store feeds the briefing through the triaged buckets (a correction moves the thread between sections, the reason citing the correction). D4 stands: the briefing proposes nothing, executes nothing, sends nothing (viewing changes no proposal; open drafts surface only as 'waiting for your approval' with the link to the approvals surface; no approve or send affordance exists on the screen)."
+    },
+    "A19": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/S6/junit/host.xml::test_after_sync_triage_summary_draft_briefing_run_with_network_denied",
+        "junit:docs/evidence/S6/junit/host.xml::test_the_offline_cli_flow_is_zero_request",
+        "junit:docs/evidence/S6/junit/host.xml::test_the_offline_flow_leaves_no_mail_content_in_the_logs",
+        "junit:docs/evidence/S6/junit/host.xml::test_the_processing_tree_has_no_telemetry_and_no_outbound_imports",
+        "junit:docs/evidence/S6/junit/host.xml::test_the_doctor_checks_run_offline_after_sync",
+        "junit:docs/evidence/S6/junit/host-slow.xml::test_s6_real_model_asks_stay_offline_after_sync",
+        "junit:docs/evidence/S6/junit/negative.xml::test_the_briefing_refuses_a_missing_store_visibly",
+        "junit:docs/evidence/S6/junit/negative.xml::test_a_seeded_network_call_is_caught_by_the_offline_guard",
+        "junit:docs/evidence/S6/junit/negative.xml::test_a_seeded_log_leak_is_caught_by_the_log_audit",
+        "junit:docs/evidence/S6/junit/negative.xml::test_a_seeded_telemetry_file_is_caught_by_the_telemetry_audit",
+        "junit:docs/evidence/S6/junit/negative.xml::test_a_seeded_outbound_import_is_caught_by_the_source_audit"
+      ],
+      "notes": "UC12/A19: after the sync (the fetch - the user's own approved IMAP operation), the FULL processing path runs with the network FULLY CUT: triage, summary, actions, draft, the daily briefing and the doctor, in-process (a guard that raises on ANY socket creation, connection attempt, DNS lookup or server bind) AND at the CLI subprocess level (a guard module that patches socket before inboxpilot loads and fails the process on any network attempt) - provably ZERO network requests in the offline path, with the guard proven to bite (seeded attempts all caught). The pinned SLM's own asks (triage/summary/draft on the CI-budget subset) also run offline: local llama.cpp inference needs no network. The log audit: no mail content (the corpus's subjects and body sentences) in the store's audit table, any command's stderr or the doctor's lines (stdout is the display surface where the user reads their mail by design); the audit checker is proven to catch a seeded leak. No telemetry: the product tree has zero telemetry-shaped code and every outbound-capable import is confined to the approved fetch/UI surfaces (imapconn, gmailapi - disabled, sync, credentials, cli's serve, webapp - the localhost UI); a seeded telemetry import and a seeded outbound import in a processing module are both caught. The doctor re-verified the synced store offline. A missing store fails closed and visibly (rc 1, the refusal naming the fix)."
+    }
+  },
+  "commands": {
+    "red": {
+      "command": ".venv/bin/python -m pytest tests -m \"fast or slow\" (via scripts/run_s6_red.sh)",
+      "exit_code": 1,
+      "evidence": "docs/evidence/S6/red.log"
+    },
+    "green": {
+      "command": "scripts/run_s6_final_evidence.sh (lint, fast, slow, host junit, negative, e2e + the browser suite, demo, versions, summary, verify)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S6/green.log"
+    },
+    "e2e": {
+      "command": "the briefing pipeline + the offline flows + the browser suite (tests/e2e + tests/integration + tests/e2e/web)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S6/e2e.log"
+    },
+    "negative": {
+      "command": "pytest tests/negative (seeded violations: the offline guard, the log audit, the telemetry audit, the outbound-import audit, the missing-store refusal - all observed==expected)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/S6/negative.log"
+    }
+  },
+  "limitations": [
+    "The offline proof binds to the committed corpus and fixtures (D7 synthetic): the zero-request claim is proven by the socket guards (in-process and the CLI subprocess guard module), not by a kernel-level network namespace - a real airplane-mode cut would additionally cover non-Python egress (none exists in the offline path: the engines are SQLite + local llama.cpp file loads).",
+    "The log audit proves no mail content in the product's log surfaces (the store's audit table, every command's stderr, the doctor's lines); stdout and the UI screens are the user-facing display where mail content belongs by design - the plan's UC12 'no mail content in logs' is enforced on the log surfaces.",
+    "The daily briefing reads the STORED pipeline outputs (the triaged buckets, the stored actions/deadlines, the open proposals): it re-runs no engine, so a store whose outputs are stale shows the stale view (the untriaged-threads flag is the visible guard); deadlines come from the S1 actions role (the D5 limitation that the actions role is English-bound carries over to the briefing's deadline lines for non-English threads).",
+    "Share copies the plain text through the browser clipboard API (granted permissions in the test); the shareable text names threads by their store id (the CLI's `inboxpilot thread <id>` link) - there is no hosted link to copy, by design (local-first, nothing leaves the machine).",
+    "The clipboard read-back receipt binds to Chromium (Playwright) with granted clipboard permissions; browsers that deny the clipboard permission surface the copy failure by the confirmation not appearing (fail-closed, visible)."
+  ]
+}

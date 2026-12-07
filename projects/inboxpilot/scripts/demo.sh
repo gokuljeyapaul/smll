@@ -58,4 +58,21 @@ enabled = sorted({t['language'] for t in threads} - {'en'} - {t['language'] for 
 print('demo: ' + str(len(flagged)) + ' threads in below-bar languages visibly flagged '
       '(UNSUPPORTED_LANGUAGE); enabled languages: ' + ', '.join(enabled))
 "
+# the S6 observable result: the daily briefing over the triaged store - the
+# three sections (needs your reply, deadlines, waiting on others), the
+# resolved deadline dates, the open drafts waiting for approval; read-only,
+# nothing proposes or executes here (D4); the doctor re-checks offline
+.venv/bin/python -m inboxpilot actions --db "$DB" >/dev/null
+.venv/bin/python -m inboxpilot briefing --db "$DB"
+.venv/bin/python -m inboxpilot briefing --db "$DB" --json | \
+  .venv/bin/python -c "
+import json, sys
+b = json.load(sys.stdin)
+assert b['counts']['needs_reply'] > 0 and b['counts']['deadlines'] > 0, b['counts']
+print('demo: the briefing lists', b['counts']['needs_reply'], 'needs-reply,',
+      b['counts']['deadlines'], 'deadline(s),', b['counts']['waiting'],
+      'waiting-on; sections linked by thread id')
+"
+.venv/bin/python -m inboxpilot doctor --db "$DB" >/dev/null && \
+  echo "demo: the doctor re-checked the store offline"
 echo "demo: OK"

@@ -14,6 +14,7 @@
     <a class="brand" href="/">{{ copy.chrome.brand }}</a>
     <nav class="main" aria-label="primary">
       <a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>{{ copy.chrome.nav_inbox }}</a>
+      <a href="/briefing" {% if request.url.path == "/briefing" %}aria-current="page"{% endif %}>{{ copy.chrome.nav_briefing }}</a>
       <a href="/approvals" {% if request.url.path == "/approvals" %}aria-current="page"{% endif %}>{{ copy.chrome.nav_approvals }}</a>
     </nav>
   </header>

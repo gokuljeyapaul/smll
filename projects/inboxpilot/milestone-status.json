@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "inboxpilot",
   "phase": "BUILDING",
-  "current_slice": "S5",
+  "current_slice": "S6",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
@@ -70,12 +70,21 @@
     },
     "S5": {
       "title": "Languages, within the model's limits",
-      "status": "READY_FOR_MERGE",
+      "status": "MERGED",
       "branch": "feature/inboxpilot/S5-languages",
       "issue": "https://github.com/gokuljeyapaul/smll/issues/129",
       "pr": "https://github.com/gokuljeyapaul/smll/pull/140",
+      "merge_sha": "6f6991705088500229f02d1673a01adaade96af5",
       "evidence": "docs/evidence/S5/",
       "notes": "A17/D5: the committed multilingual fixture (rng-free, D7 fictional, 32 threads / 41 messages / 8 languages, existing fixtures byte-preserved) gives every D5 candidate its eval set; the per-language ship rule applied BY MACHINE (scripts/gen_s5_ship_rule.py) against the plan's bars (triage macro-F1 >= 0.763 - the shipped rules engine's own measured English standard, S0; summary faithfulness >= 0.95 and coverage >= 0.80; draft coverage >= 0.80 and faithfulness >= 0.95 and the draft IN the sender's language): hi and ta ENABLED at every bar (1.000/1.000/1.000), te/bn/mr/kn/ml/gu refused with UNSUPPORTED_LANGUAGE + English fallback + the visible notice + the published numbers (triage 0.333, drafts 0.000, language_ok 0.000; summary passes everywhere - the extractive quote is script-agnostic, published); the pinned SLM's FIFTH fight lost every role margin per language (published in docs/evidence/S5/eval/); config/languages.yaml is the schema-validated policy surface with machine-written statuses - hand edits enabling below-bar languages are refused at load, visible"
+    },
+    "S6": {
+      "title": "Daily briefing and offline",
+      "status": "READY_FOR_MERGE",
+      "branch": "feature/inboxpilot/S6-briefing",
+      "issue": "https://github.com/gokuljeyapaul/smll/issues/130",
+      "evidence": "docs/evidence/S6/",
+      "notes": "A18/UC13: the read-only daily briefing over the stored, triaged mail (the synced store included) - the three sections (Needs your reply, Deadlines sorted by resolved date, Waiting on others) in the CLI text (the shareable plain text), the CLI --json (thread ids as the links, senders, counts, flags) and the UI screen /briefing (every entry a real /thread/<id> link, Share copying the plain text - read back from the real clipboard under granted permissions); every visible flag surfaces everywhere (hostile threads verbatim, UNSUPPORTED_LANGUAGE notices, the untriaged_threads flag); the corrections feed the buckets (a correction moves the thread between sections, the reason citing the correction); D4 stands (the briefing proposes/executes/sends nothing - open drafts only ever wait for approval; no approve or send control on the screen). A19/UC12: after the sync (the fetch), the FULL processing path (triage/summary/actions/draft/briefing/doctor) runs with the network FULLY CUT - provably ZERO socket creations, proven in-process (a guard raising on any socket creation/connection/DNS/bind) AND at the CLI subprocess level (a guard module patching socket before inboxpilot loads); the pinned SLM's own asks run offline (local llama.cpp, zero requests, junit/host-slow.xml); no mail content in the logs (the corpus's subjects and body sentences absent from the store's audit table, every command's stderr and the doctor's lines - stdout/screens are the display by design); no telemetry (zero telemetry patterns; the AST outbound-import audit confines socket-capable libraries to the approved fetch/UI modules; seeded violations of every audit caught, observed==expected)"
     }
   },
   "acceptance": {
@@ -95,6 +104,8 @@
     "A14": "PASS",
     "A15": "PASS",
     "A16": "PASS",
-    "A17": "PASS"
+    "A17": "PASS",
+    "A18": "PASS",
+    "A19": "PASS"
   }
 }

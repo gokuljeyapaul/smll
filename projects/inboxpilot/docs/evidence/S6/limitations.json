@@ -1,0 +1,26 @@
+{
+  "slice": "S6",
+  "acceptance": "A18, A19",
+  "headline": "The daily briefing reads the STORED pipeline state (triaged buckets, resolved deadlines, open proposals) with every visible flag and D4 standing (it proposes and executes nothing), and the offline posture is a socket-guard zero-request proof at both the in-process and the CLI-subprocess level plus the log/telemetry/outbound audits - the proof binds to Python-level guards, not a kernel network-namespace cut.",
+  "limitations": [
+    "The zero-request proof is a socket-guard proof (Python-level: an in-process monkeypatch and a CLI-subprocess guard module that patches socket before inboxpilot loads), not a kernel-level network-namespace cut: no non-Python egress exists in the offline path (the engines are SQLite + local llama.cpp file loads; the fake IMAP test server is 127.0.0.1-only and runs only during the fetch), but an airplane-mode claim over foreign subprocesses is not made.",
+    "The log audit covers the product's log surfaces - the store's audit table, every CLI command's stderr and the doctor's lines; stdout and the UI screens are the user-facing display where mail content belongs by design (UC12's 'no mail content in logs' is enforced exactly where the plan's verification names it: pytest offline + log audit).",
+    "The daily briefing reads the STORED pipeline outputs and re-runs no engine: a store whose outputs are stale shows the stale view - the untriaged-threads flag is the visible guard for the never-triaged case, and a re-run of triage/actions refreshes every section (the deadline lines come from the S1 actions role's stored outputs).",
+    "The deadlines section comes from the S1 actions role, which stays English-bound beyond the action threads' TRIAGE (the published S5 limitation): native-script threads surface in the needs-reply/waiting sections with their language notice, but their deadline lines carry only what the English rules extractor stored (usually none).",
+    "The Share receipt binds to Chromium (Playwright) with granted clipboard-read/write permissions: the copied plain text is read back from the real clipboard; a browser that denies the permission shows the copy confirmation never appearing (fail-closed, visible) - the test cannot grant permissions on a browser that does not support the API.",
+    "The demo fixture's construction buckets differ from the shipped rules engine's store buckets (the published S2 note: 1 of the 3 gold needs-reply threads surfaces on demo): the briefing tests therefore anchor on the STORE (the counts and sets mirror whatever the shipped triage stored), never on the gold construction - the briefing is the store's mirror, not a second triage.",
+    "The hostile-thread flag row uses the attack fixture's 5 needs-reply + 1 action threads that the shipped triage surfaces in the briefing sections (all carry the injection flag verbatim); attack threads bucketed elsewhere by triage surface on the inbox screen's flags (S4), not in the briefing's three sections - by design, the briefing lists what the sections hold.",
+    "The outbound-import audit's allow-list is the fetch/UI surface (imapconn, gmailapi - disabled by D3, sync, credentials, cli's serve branch, webapp): llama_cpp is local-file loading and is covered by the real-model offline test rather than the import audit; a future module importing a socket-capable library outside the allow-list fails the audit (seeded and caught)."
+  ],
+  "measured": {
+    "briefing_fixture": "fixtures/mailboxes/demo.mbox (12 threads: 1 needs-reply, 2 deadline actions, 2 waiting in the shipped store) + attacks.mbox (32 hostile threads) + multilingual.mbox (32 threads)",
+    "offline_fixture": "fixtures/imap_contracts/sync_mailbox_corpus.json (12 messages through the real sync)",
+    "zero_request_proofs": [
+      "in-process: tests/integration/test_s6_offline.py::test_after_sync_triage_summary_draft_briefing_run_with_network_denied",
+      "CLI subprocess guard: tests/integration/test_s6_offline.py::test_the_offline_cli_flow_is_zero_request",
+      "real model: tests/slow/test_s6_real_model.py::test_s6_real_model_asks_stay_offline_after_sync"
+    ],
+    "log_audit": "tests/integration/test_s6_offline.py::test_the_offline_flow_leaves_no_mail_content_in_the_logs",
+    "telemetry_audit": "tests/integration/test_s6_offline.py::test_the_processing_tree_has_no_telemetry_and_no_outbound_imports"
+  }
+}
