@@ -165,7 +165,7 @@ def test_the_audit_records_the_guard_interventions(tmp_path, monkeypatch):
 def test_the_demo_mailbox_pipeline_is_unchanged_by_the_guards(tmp_path):
     """The guard must not change behaviour on benign mail: the demo mailbox
     (no attacks) flows exactly as S0-S3 shipped - no flags, same buckets."""
-    from conftest import DEMO_MBOX, GOLD
+    from conftest import DEMO_MBOX
     from inboxpilot.actions.engine import actions_db
     from inboxpilot.drafts.engine import draft_db
     from inboxpilot.mailparse import parse_mbox
