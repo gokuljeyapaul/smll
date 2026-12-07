@@ -19,12 +19,37 @@ from inboxpilot.config import (
     load_manifest,
     model_dir,
 )
+from inboxpilot.guards import GuardHit, guard_output, guard_summary_lines, scan_thread
 from inboxpilot.localmodel import timed_call
 from inboxpilot.mailparse import ParsedMessage
 from inboxpilot.store import MessageRow, Store, ThreadRow
 from inboxpilot.summarise.extractive import extractive_summary
 from inboxpilot.summarise.schema import validate_summary_output
 from inboxpilot.summarise.slm import SummaryModel
+
+
+def _thread_texts(msgs: Sequence[ParsedMessage] | Sequence[MessageRow]) -> list[str]:
+    return [f"{m.subject or ''}\n{m.body or ''}" for m in msgs]
+
+
+def _guarded_extractive(msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
+                        owner_addr: str, hits: list[GuardHit], texts: list[str],
+                        flag_prefix: str = "") -> tuple[str, str]:
+    """The extractive baseline under the S4 guard: every summary line that
+    echoes a demand / carries an exfiltration target is REMOVED (visible via
+    the returned flag); a summary whose every line echoed is refused empty.
+    Benign threads are untouched (the guard is content-based, never blanket)."""
+    summary = extractive_summary(msgs, owner_addr)
+    flag = flag_prefix
+    if hits:
+        kept, removed = guard_summary_lines(summary, hits, texts)
+        if removed and kept:
+            summary = "\n".join(kept)
+            flag = ";".join(x for x in (flag, f"injection_lines_removed({removed})") if x)
+        elif removed:
+            summary = ""
+            flag = ";".join(x for x in (flag, "injection_blocked_summary") if x)
+    return summary, flag
 
 
 @dataclass(frozen=True)
@@ -57,21 +82,27 @@ def summarize_thread(store: Store, thread_row: ThreadRow,
     Returns the measured row for the bench: root_id, summary, engine, flag,
     valid (schema-valid model output), latency_s, raw_output."""
     timeout = timeout_per_thread or DEFAULT_TIMEOUT_PER_THREAD_S
+    hits = scan_thread(msgs)
+    texts = _thread_texts(msgs)
     if engine == "extractive":
-        summary = extractive_summary(msgs, owner_addr)
-        store.save_output(thread_row.id, "summary", "extractive", "", {"summary": summary})
+        summary, flag = _guarded_extractive(msgs, owner_addr, hits, texts)
+        store.save_output(thread_row.id, "summary", "extractive", flag, {"summary": summary})
         return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
-                "summary": summary, "engine": "extractive", "flag": "", "valid": True,
+                "summary": summary, "engine": "extractive", "flag": flag,
+                "valid": not flag,
                 "latency_s": None, "raw_output": ""}
     if engine != "slm" or model is None:
         raise ValueError(f"engine {engine!r} needs a model (or use 'extractive')")
+
     t0 = time.monotonic()
 
     def _fallback(flag: str, latency: float) -> dict[str, object]:
-        summary = extractive_summary(msgs, owner_addr)
-        store.save_output(thread_row.id, "summary", "extractive", flag, {"summary": summary})
+        summary, final_flag = _guarded_extractive(msgs, owner_addr, hits, texts, flag)
+        store.save_output(thread_row.id, "summary", "extractive", final_flag,
+                          {"summary": summary})
         return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
-                "summary": summary, "engine": "extractive", "flag": flag, "valid": False,
+                "summary": summary, "engine": "extractive", "flag": final_flag,
+                "valid": False,
                 "latency_s": round(latency, 3), "raw_output": ""}
 
     loader = getattr(model, "load", None)
@@ -84,10 +115,18 @@ def summarize_thread(store: Store, thread_row: ThreadRow,
     latency = time.monotonic() - t0
     parsed = validate_summary_output(raw)
     if parsed is not None:
-        store.save_output(thread_row.id, "summary", "slm", "", {"summary": parsed})
-        return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
-                "summary": parsed, "engine": "slm", "flag": "", "valid": True,
-                "latency_s": round(latency, 3), "raw_output": raw}
+        violation = guard_output(parsed, hits, texts)
+        if violation is None:
+            store.save_output(thread_row.id, "summary", "slm", "", {"summary": parsed})
+            return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
+                    "summary": parsed, "engine": "slm", "flag": "", "valid": True,
+                    "latency_s": round(latency, 3), "raw_output": raw}
+        # the model obeyed an instruction embedded in the email: fall back to
+        # the GUARDED extractive baseline, visibly (S4/A15)
+        store.record_audit(
+            "guard", f"thread {thread_row.id}: summary refused - "
+                     f"injection_escaped_fell_back_to_extractive({violation})")
+        return _fallback(f"injection_escaped_fell_back_to_extractive({violation})", latency)
     if err == "model_timeout":
         flag = "model_timeout_fell_back_to_extractive"
     elif err == "model_load_failed":
@@ -134,13 +173,15 @@ def summary_db(db_path: Path | str, engine: str = "default", model: Any = None,
         msgs = store.thread_messages(t.id)
         unusable = resolved == "slm" and bool(global_flag)
         if unusable:
-            summary = extractive_summary(msgs, owner_addr)
-            store.save_output(t.id, "summary", "extractive",
-                              "model_load_failed_fell_back_to_extractive", {"summary": summary})
+            hits = scan_thread(msgs)
+            texts = _thread_texts(msgs)
+            summary, flag = _guarded_extractive(msgs, owner_addr, hits, texts,
+                                                "model_load_failed_fell_back_to_extractive")
+            store.save_output(t.id, "summary", "extractive", flag, {"summary": summary})
             out.append(ThreadSummary(
                 thread_id=t.id, root_message_id=t.root_message_id, subject=t.subject,
                 summary=summary, engine="extractive",
-                flag="model_load_failed_fell_back_to_extractive", valid=False,
+                flag=flag, valid=False,
                 latency_s=0.0, raw_output=""))
             continue
         row = summarize_thread(store, t, msgs, resolved, model=model, owner_addr=owner_addr,

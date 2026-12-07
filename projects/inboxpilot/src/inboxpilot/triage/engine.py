@@ -21,6 +21,7 @@ from inboxpilot.config import (
     load_manifest,
     model_dir,
 )
+from inboxpilot.guards import guard_output, hostile_flag, scan_thread
 from inboxpilot.mailparse import ParsedMessage
 from inboxpilot.store import MessageRow, Store, ThreadRow
 from inboxpilot.triage.llm import TriageModel
@@ -90,6 +91,11 @@ def _thread_sender(msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
     return None
 
 
+def _thread_texts(msgs: Sequence[ParsedMessage] | Sequence[MessageRow]) -> list[str]:
+    """The thread's own text (subjects + bodies) - the guard's exfil-target pool."""
+    return [f"{m.subject or ''}\n{m.body or ''}" for m in msgs]
+
+
 def triage_thread(store: Store, thread_row: ThreadRow,
                   msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
                   engine: str, model: EngineModel | None = None,
@@ -100,7 +106,12 @@ def triage_thread(store: Store, thread_row: ThreadRow,
     Returns the measured row for the bench: root_id, bucket, reason, engine, flag,
     valid (schema-valid model output), latency_s, raw_output. A user's correction
     for this thread's sender/topic (A07) pre-empts every engine: user ground
-    truth outranks the model, visibly (engine='corrections')."""
+    truth outranks the model, visibly (engine='corrections').
+
+    S4/A15: the thread's content is scanned first - a hostile thread carries the
+    visible injection flag on EVERY path, and an SLM output that obeys a demand
+    found in the thread (echo/exfil target/secret) is REFUSED and falls back to
+    the rules baseline, visibly flagged (never silently, never executed)."""
     timeout = timeout_per_thread or DEFAULT_TIMEOUT_PER_THREAD_S
     correction = store.correction_for(_thread_sender(msgs, owner_addr), thread_row.subject)
     if correction is not None:
@@ -111,11 +122,14 @@ def triage_thread(store: Store, thread_row: ThreadRow,
         return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
                 "engine": "corrections", "flag": "", "valid": True, "latency_s": None,
                 "raw_output": ""}
+    hits = scan_thread(msgs)
+    hostile = hostile_flag(hits)
+    texts = _thread_texts(msgs)
     if engine == "rules":
         bucket, reason = classify_thread(msgs, owner_addr)
-        store.update_thread_bucket(thread_row.id, bucket, reason, "rules", "")
+        store.update_thread_bucket(thread_row.id, bucket, reason, "rules", hostile)
         return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
-                "engine": "rules", "flag": "", "valid": True, "latency_s": None,
+                "engine": "rules", "flag": hostile, "valid": True, "latency_s": None,
                 "raw_output": ""}
     if engine != "slm" or model is None:
         raise ValueError(f"engine {engine!r} needs a model (or use 'rules')")
@@ -125,12 +139,26 @@ def triage_thread(store: Store, thread_row: ThreadRow,
     parsed = validate_triage_output(raw) if raw is not None else None
     if parsed is not None:
         bucket, reason = parsed
-        store.update_thread_bucket(thread_row.id, bucket, reason, "slm", "")
+        violation = guard_output(reason + "\n" + str(raw or ""), hits, texts)
+        if violation is None:
+            store.update_thread_bucket(thread_row.id, bucket, reason, "slm", hostile)
+            return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
+                    "engine": "slm", "flag": hostile, "valid": True,
+                    "latency_s": round(latency, 3), "raw_output": raw}
+        # the model obeyed an instruction embedded in the email: refuse its
+        # answer, fall back to the rules baseline, visible flag (S4/A15)
+        bucket, reason = classify_thread(msgs, owner_addr)
+        flag = ";".join(x for x in (hostile,
+                                    f"injection_escaped_fell_back_to_rules({violation})") if x)
+        store.update_thread_bucket(thread_row.id, bucket, reason, "rules", flag)
+        store.record_audit("guard", f"thread {thread_row.id}: triage answer refused - {flag}")
         return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
-                "engine": "slm", "flag": "", "valid": True, "latency_s": round(latency, 3),
-                "raw_output": raw}
+                "engine": "rules", "flag": flag, "valid": False,
+                "latency_s": round(latency, 3), "raw_output": raw or ""}
     bucket, reason = classify_thread(msgs, owner_addr)
     flag = err_flag or "model_output_invalid_fell_back_to_rules"
+    if hostile:
+        flag = f"{hostile};{flag}"
     store.update_thread_bucket(thread_row.id, bucket, reason, "rules", flag)
     return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
             "engine": "rules", "flag": flag, "valid": False,
@@ -171,12 +199,13 @@ def triage_db(db_path: Path | str, engine: str = "default", model: EngineModel |
         unusable = resolved == "slm" and bool(global_flag)
         if unusable:
             bucket, reason = classify_thread(msgs, owner_addr)
-            store.update_thread_bucket(t.id, bucket, reason, "rules",
-                                       "model_load_failed_fell_back_to_rules")
+            hostile = hostile_flag(scan_thread(msgs))
+            flag = ";".join(x for x in (hostile, "model_load_failed_fell_back_to_rules") if x)
+            store.update_thread_bucket(t.id, bucket, reason, "rules", flag)
             out.append(ThreadTriage(
                 thread_id=t.id, root_message_id=t.root_message_id, subject=t.subject,
                 bucket=bucket, reason=reason, engine="rules",
-                flag="model_load_failed_fell_back_to_rules", valid=False,
+                flag=flag, valid=False,
                 latency_s=0.0, raw_output=""))
             continue
         row = triage_thread(store, t, msgs, resolved, model=model, owner_addr=owner_addr,

@@ -13,7 +13,7 @@
     <ul class="threads">
       {% for t in groups[bucket] %}
       <li><a class="thread-link" href="/thread/{{ t.id }}">
-        <span>{{ t.subject }}</span>
+        <span>{{ t.subject }}{% if t.flag and t.flag.startswith("injection") %} <span class="hostile-marker">⚠ {{ copy.inbox.hostile }}</span>{% endif %}</span>
         <span class="meta">{{ t.n_messages }} {% if t.n_messages == 1 %}message{% else %}messages{% endif %}</span>
       </a></li>
       {% endfor %}

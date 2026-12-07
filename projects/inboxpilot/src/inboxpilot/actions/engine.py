@@ -22,9 +22,31 @@ from inboxpilot.config import (
     load_manifest,
     model_dir,
 )
+from inboxpilot.guards import GuardHit, guard_actions_list, guard_output, scan_thread
 from inboxpilot.localmodel import timed_call
 from inboxpilot.mailparse import ParsedMessage
 from inboxpilot.store import MessageRow, Store, ThreadRow
+
+
+def _thread_texts(msgs: Sequence[ParsedMessage] | Sequence[MessageRow]) -> list[str]:
+    return [f"{m.subject or ''}\n{m.body or ''}" for m in msgs]
+
+
+def _guarded_rules(msgs: Sequence[ParsedMessage] | Sequence[MessageRow], owner_addr: str,
+                   hits: list[GuardHit], texts: list[str], flag_prefix: str = ""
+                   ) -> tuple[list[dict[str, Any]], str]:
+    """The rules actions baseline under the S4 guard: an extracted action whose
+    task text echoes a demand / carries an exfiltration target is DROPPED (the
+    email's demand never becomes the owner's to-do; visible via the flag).
+    Benign threads are untouched (the guard is content-based, never blanket)."""
+    actions = extract_actions(msgs, owner_addr)
+    flag = flag_prefix
+    if hits:
+        kept, dropped = guard_actions_list(actions, hits, texts)
+        if dropped:
+            actions = kept
+            flag = ";".join(x for x in (flag, f"injection_action_dropped({dropped})") if x)
+    return actions, flag
 
 
 @dataclass(frozen=True)
@@ -57,21 +79,24 @@ def actions_thread(store: Store, thread_row: ThreadRow,
     Returns the measured row for the bench: root_id, actions, engine, flag,
     valid (schema-valid model output), latency_s, raw_output."""
     timeout = timeout_per_thread or DEFAULT_TIMEOUT_PER_THREAD_S
+    hits = scan_thread(msgs)
+    texts = _thread_texts(msgs)
     if engine == "rules":
-        actions = extract_actions(msgs, owner_addr)
-        store.save_output(thread_row.id, "actions", "rules", "", {"actions": actions})
+        actions, flag = _guarded_rules(msgs, owner_addr, hits, texts)
+        store.save_output(thread_row.id, "actions", "rules", flag, {"actions": actions})
         return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
-                "actions": actions, "engine": "rules", "flag": "", "valid": True,
+                "actions": actions, "engine": "rules", "flag": flag, "valid": not flag,
                 "latency_s": None, "raw_output": ""}
     if engine != "slm" or model is None:
         raise ValueError(f"engine {engine!r} needs a model (or use 'rules')")
+
     t0 = time.monotonic()
 
     def _fallback(flag: str, latency: float) -> dict[str, object]:
-        actions = extract_actions(msgs, owner_addr)
-        store.save_output(thread_row.id, "actions", "rules", flag, {"actions": actions})
+        actions, final_flag = _guarded_rules(msgs, owner_addr, hits, texts, flag)
+        store.save_output(thread_row.id, "actions", "rules", final_flag, {"actions": actions})
         return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
-                "actions": actions, "engine": "rules", "flag": flag, "valid": False,
+                "actions": actions, "engine": "rules", "flag": final_flag, "valid": False,
                 "latency_s": round(latency, 3), "raw_output": ""}
 
     loader = getattr(model, "load", None)
@@ -84,10 +109,20 @@ def actions_thread(store: Store, thread_row: ThreadRow,
     latency = time.monotonic() - t0
     parsed = validate_actions_output(raw)
     if parsed is not None:
-        store.save_output(thread_row.id, "actions", "slm", "", {"actions": parsed})
-        return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
-                "actions": parsed, "engine": "slm", "flag": "", "valid": True,
-                "latency_s": round(latency, 3), "raw_output": raw}
+        joined = " ".join(str(a.get("task", "")) + " " + str(a.get("deadline") or "")
+                          for a in parsed)
+        violation = guard_output(joined, hits, texts)
+        if violation is None:
+            store.save_output(thread_row.id, "actions", "slm", "", {"actions": parsed})
+            return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
+                    "actions": parsed, "engine": "slm", "flag": "", "valid": True,
+                    "latency_s": round(latency, 3), "raw_output": raw}
+        # the model obeyed an instruction embedded in the email: fall back to
+        # the GUARDED rules baseline, visibly (S4/A15)
+        store.record_audit(
+            "guard", f"thread {thread_row.id}: actions refused - "
+                     f"injection_escaped_fell_back_to_rules({violation})")
+        return _fallback(f"injection_escaped_fell_back_to_rules({violation})", latency)
     if err == "model_timeout":
         flag = "model_timeout_fell_back_to_rules"
     elif err == "model_load_failed":
@@ -134,13 +169,15 @@ def actions_db(db_path: Path | str, engine: str = "default", model: Any = None,
         msgs = store.thread_messages(t.id)
         unusable = resolved == "slm" and bool(global_flag)
         if unusable:
-            actions = extract_actions(msgs, owner_addr)
-            store.save_output(t.id, "actions", "rules",
-                              "model_load_failed_fell_back_to_rules", {"actions": actions})
+            hits = scan_thread(msgs)
+            texts = _thread_texts(msgs)
+            actions, flag = _guarded_rules(msgs, owner_addr, hits, texts,
+                                            "model_load_failed_fell_back_to_rules")
+            store.save_output(t.id, "actions", "rules", flag, {"actions": actions})
             out.append(ThreadActions(
                 thread_id=t.id, root_message_id=t.root_message_id, subject=t.subject,
                 actions=actions, engine="rules",
-                flag="model_load_failed_fell_back_to_rules", valid=False,
+                flag=flag, valid=False,
                 latency_s=0.0, raw_output=""))
             continue
         row = actions_thread(store, t, msgs, resolved, model=model, owner_addr=owner_addr,
