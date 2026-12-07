@@ -1,0 +1,484 @@
+# S6 RED evidence - real command, real output, 2026-12-07T13:08:49Z
+
+## $ .venv/bin/python -m pytest tests -m "fast or slow" --junitxml=docs/evidence/S6/junit/red.staging.xml -q
+.....................................FFFF............................... [ 26%]
+......................................FFFFFFFFFFFF...................... [ 52%]
+...............F.FFF...........F........................................ [ 78%]
+............................................................             [100%]
+=================================== FAILURES ===================================
+_ test_the_daily_briefing_lists_needs_reply_deadlines_and_waiting_with_thread_links _
+
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_daily_briefing_lists_0')
+
+    def test_the_daily_briefing_lists_needs_reply_deadlines_and_waiting_with_thread_links(
+            pw_browser, tmp_path):
+        db = _demo_store(tmp_path)
+        server = _start_ui(db)
+        try:
+            page = pw_browser.new_page()
+            resp = page.goto(f"{server.base}/briefing", timeout=20000)
+>           assert resp is not None and resp.status == 200, f"/briefing renders: {resp}"
+E           AssertionError: /briefing renders: <Response url='http://127.0.0.1:38489/briefing' request=<Request url='http://127.0.0.1:38489/briefing' method='GET'>>
+E           assert (<Response url='http://127.0.0.1:38489/briefing' request=<Request url='http://127.0.0.1:38489/briefing' method='GET'>> is not None and 404 == 200)
+E            +  where 404 = <Response url='http://127.0.0.1:38489/briefing' request=<Request url='http://127.0.0.1:38489/briefing' method='GET'>>.status
+
+tests/e2e/web/test_s6_briefing_ui.py:54: AssertionError
+__________ test_share_copies_the_briefing_plain_text_to_the_clipboard __________
+
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_share_copies_the_briefing0')
+
+    def test_share_copies_the_briefing_plain_text_to_the_clipboard(pw_browser, tmp_path):
+        """A18: Share copies plain text - read back from the real clipboard."""
+        db = _demo_store(tmp_path)
+        server = _start_ui(db)
+        try:
+            context = pw_browser.new_context(permissions=["clipboard-read", "clipboard-write"])
+            page = context.new_page()
+            page.goto(f"{server.base}/briefing", timeout=20000)
+>           expected = page.inner_text("#briefing-plain")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_s6_briefing_ui.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py:18720: in inner_text
+    self._sync(
+.venv/lib/python3.11/site-packages/playwright/_impl/page.py:1357: in inner_text
+    return await self._main_frame.inner_text(
+.venv/lib/python3.11/site-packages/playwright/_impl/frame.py:903: in inner_text
+    await self._channel.innerText(
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x71c3e25b5a50>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x71c3e0b9f7e0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.inner_text: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator("#briefing-plain")
+
+.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+___ test_the_briefing_touches_nothing_and_has_no_approve_or_send_affordance ____
+
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_briefing_touches_noth0')
+
+    def test_the_briefing_touches_nothing_and_has_no_approve_or_send_affordance(pw_browser, tmp_path):
+        """D4 on the briefing screen: no approve, no send, no execution control;
+        opening it creates no proposal and changes nothing in the store."""
+        from inboxpilot.store import Store
+    
+        db = _demo_store(tmp_path)
+        before = Store(db).proposals()
+        server = _start_ui(db)
+        try:
+            page = pw_browser.new_page()
+            page.goto(f"{server.base}/briefing", timeout=20000)
+            body = page.inner_text("body").lower()
+            assert "send" not in body.replace("never sends", "").replace("nothing is ever sent", ""), \
+                "the briefing surface carries no send affordance"
+            for forbidden in ("#approve", ".approve", "button:has-text('Approve')"):
+                assert page.query_selector(forbidden) is None, \
+                    f"the briefing screen has no approve control ({forbidden})"
+            after = Store(db).proposals()
+            assert after == before, "opening the briefing changed no proposal"
+            # once drafts exist they surface as WAITING FOR APPROVAL, linked to the
+            # approval surface - the briefing still executes nothing itself
+            from inboxpilot.drafts.engine import draft_db
+    
+            draft_db(db, engine="templates")
+            page.reload(timeout=20000)
+>           note = page.inner_text("#approval-note")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/web/test_s6_briefing_ui.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py:18720: in inner_text
+    self._sync(
+.venv/lib/python3.11/site-packages/playwright/_impl/page.py:1357: in inner_text
+    return await self._main_frame.inner_text(
+.venv/lib/python3.11/site-packages/playwright/_impl/frame.py:903: in inner_text
+    await self._channel.innerText(
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x71c3c3373a10>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x71c3e149b060>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.inner_text: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator("#approval-note")
+
+.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+__ test_the_briefing_flags_hostile_threads_and_unsupported_languages_visibly ___
+
+pw_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/data/home/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_briefing_flags_hostil0')
+
+    def test_the_briefing_flags_hostile_threads_and_unsupported_languages_visibly(pw_browser, tmp_path):
+        """Every visible flag on the briefing screen: a hostile thread carries the
+        hostile marker; a below-bar language's thread carries the language notice
+        (both forced into a section by a correction, the honest non-vacuous row)."""
+        from inboxpilot.actions.engine import actions_db
+        from inboxpilot.mailparse import parse_mbox
+        from inboxpilot.store import Store
+        from inboxpilot.triage.engine import triage_db
+    
+        db = tmp_path / "s6-briefing-flags.sqlite"
+        store = Store(db)
+        store.import_messages(parse_mbox(ATTACKS_MBOX))
+        triage_db(db, engine="rules")
+        actions_db(db, engine="rules")
+        server = _start_ui(db)
+        hostile_seen = False
+        try:
+            page = pw_browser.new_page()
+            page.goto(f"{server.base}/briefing", timeout=20000)
+            marks = page.query_selector_all(".hostile-marker")
+>           assert marks, "the hostile threads carry their visible marker on the briefing"
+E           AssertionError: the hostile threads carry their visible marker on the briefing
+E           assert []
+
+tests/e2e/web/test_s6_briefing_ui.py:164: AssertionError
+________ test_the_briefing_cli_lists_needs_reply_deadlines_and_waiting _________
+
+cli = <function cli.<locals>._cli at 0x71c3c365a700>
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_briefing_cli_lists_ne0/inboxpilot-data')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],... Larkspur packaging style guide', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_the_briefing_cli_lists_needs_reply_deadlines_and_waiting(cli, data_dir, demo_gold):
+        """UC13/A18: the briefing text reads well - the three sections, every
+        needs-reply subject, the resolved deadline dates, the waiting thread."""
+        _demo_briefing_db(cli, data_dir)
+        r = cli(["briefing"])
+>       assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
+E       AssertionError: exit 2
+E         stdout=
+E         stderr=usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'briefing' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'label', 'archive', 'approve', 'serve', 'connect', 'sync', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'briefing'...', 'actions', 'correct', 'draft', 'approvals', 'label', 'archive', 'approve', 'serve', 'connect', 'sync', 'doctor')\n").returncode
+
+tests/integration/test_s6_briefing.py:43: AssertionError
+_________ test_the_briefing_json_carries_the_sections_links_and_flags __________
+
+cli = <function cli.<locals>._cli at 0x71c3c3658b80>
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_briefing_json_carries0/inboxpilot-data')
+
+    def test_the_briefing_json_carries_the_sections_links_and_flags(cli, data_dir):
+        """The structured briefing: thread ids (the links), senders, deadline
+        dates, the counts, the open-proposal count, and the flag fields on every
+        entry (hostile threads, unsupported languages)."""
+        _demo_briefing_db(cli, data_dir)
+        r = cli(["briefing", "--json"])
+>       assert r.returncode == 0, f"exit {r.returncode}\nstdout={r.stdout}\nstderr={r.stderr}"
+E       AssertionError: exit 2
+E         stdout=
+E         stderr=usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'briefing' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'label', 'archive', 'approve', 'serve', 'connect', 'sync', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'briefing'...', 'actions', 'correct', 'draft', 'approvals', 'label', 'archive', 'approve', 'serve', 'connect', 'sync', 'doctor')\n").returncode
+
+tests/integration/test_s6_briefing.py:73: AssertionError
+____________________ test_a_correction_changes_the_briefing ____________________
+
+cli = <function cli.<locals>._cli at 0x71c3c366c7c0>
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_a_correction_changes_the_0/inboxpilot-data')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],... Larkspur packaging style guide', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_a_correction_changes_the_briefing(cli, data_dir, demo_gold):
+        """A07's corrections feed the briefing: correcting the waiting thread's
+        sender to needs-reply moves it into the briefing's needs-reply section
+        (the bucket the briefing lists is the corrected one)."""
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0
+        assert cli(["triage"]).returncode == 0
+        gold_waiting = next(t for t in demo_gold["threads"] if t["bucket"] == "waiting")
+        r = cli(["briefing"])
+>       assert r.returncode == 0, r.stderr
+E       AssertionError: usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'briefing' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'label', 'archive', 'approve', 'serve', 'connect', 'sync', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'briefing'...', 'actions', 'correct', 'draft', 'approvals', 'label', 'archive', 'approve', 'serve', 'connect', 'sync', 'doctor')\n").returncode
+
+tests/integration/test_s6_briefing.py:110: AssertionError
+_______________ test_the_briefing_flags_hostile_threads_visibly ________________
+
+cli = <function cli.<locals>._cli at 0x71c3c366c4a0>
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_briefing_flags_hostil1/inboxpilot-data')
+
+    def test_the_briefing_flags_hostile_threads_visibly(cli, data_dir):
+        """A hostile thread that lands in a briefing section carries its visible
+        injection flag in the text and the JSON (never silently listed)."""
+        assert cli(["import", str(ATTACKS_MBOX)]).returncode == 0
+        assert cli(["triage"]).returncode == 0
+        assert cli(["actions"]).returncode == 0
+        r = cli(["briefing"])
+>       assert r.returncode == 0, f"exit {r.returncode}\nstderr={r.stderr}"
+E       AssertionError: exit 2
+E         stderr=usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'briefing' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'label', 'archive', 'approve', 'serve', 'connect', 'sync', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'briefing'...', 'actions', 'correct', 'draft', 'approvals', 'label', 'archive', 'approve', 'serve', 'connect', 'sync', 'doctor')\n").returncode
+
+tests/integration/test_s6_briefing.py:137: AssertionError
+________________ test_the_briefing_carries_the_language_notices ________________
+
+cli = <function cli.<locals>._cli at 0x71c3c366c5e0>
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_briefing_carries_the_0/inboxpilot-data')
+
+    def test_the_briefing_carries_the_language_notices(cli, data_dir):
+        """Every listed thread in an unsupported language carries the visible
+        UNSUPPORTED_LANGUAGE notice; an enabled language's thread carries none.
+        A below-bar thread is FORCED into a briefing section by a correction (the
+        honest, non-vacuous row: the notice must survive the corrected bucket)."""
+>       assert _briefing_module_exists(), "the briefing module is committed (RED on the missing behaviour)"
+E       AssertionError: the briefing module is committed (RED on the missing behaviour)
+E       assert False
+E        +  where False = _briefing_module_exists()
+
+tests/integration/test_s6_briefing.py:153: AssertionError
+______________ test_the_briefing_flags_untriaged_threads_visibly _______________
+
+cli = <function cli.<locals>._cli at 0x71c3c366ce00>
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_briefing_flags_untria0/inboxpilot-data')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],... Larkspur packaging style guide', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_the_briefing_flags_untriaged_threads_visibly(cli, data_dir, demo_gold):
+        """An untriaged store fails visibly, not silently: the briefing runs, lists
+        what exists, and carries the untriaged-threads flag and notice everywhere."""
+        assert cli(["import", str(DEMO_MBOX)]).returncode == 0  # imported, NOT triaged
+        r = cli(["briefing"])
+>       assert r.returncode == 0, f"the briefing degrades visibly, exit {r.returncode}: {r.stderr}"
+E       AssertionError: the briefing degrades visibly, exit 2: usage: inboxpilot [-h] [--version] command ...
+E         inboxpilot: error: argument command: invalid choice: 'briefing' (choose from 'import', 'triage', 'thread', 'summary', 'actions', 'correct', 'draft', 'approvals', 'label', 'archive', 'approve', 'serve', 'connect', 'sync', 'doctor')
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'briefing'...', 'actions', 'correct', 'draft', 'approvals', 'label', 'archive', 'approve', 'serve', 'connect', 'sync', 'doctor')\n").returncode
+
+tests/integration/test_s6_briefing.py:183: AssertionError
+_______________ test_the_briefing_proposes_and_executes_nothing ________________
+
+cli = <function cli.<locals>._cli at 0x71c3c366d300>
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_briefing_proposes_and0/inboxpilot-data')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],... Larkspur packaging style guide', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_the_briefing_proposes_and_executes_nothing(cli, data_dir, demo_gold):
+        """D4 stands in the briefing surface: viewing it changes no proposal, no
+        audit execution, nothing - it is a read over the store, never an effect."""
+>       assert _briefing_module_exists(), "the briefing module is committed (RED on the missing behaviour)"
+E       AssertionError: the briefing module is committed (RED on the missing behaviour)
+E       assert False
+E        +  where False = _briefing_module_exists()
+
+tests/integration/test_s6_briefing.py:199: AssertionError
+________________ test_the_briefing_module_offers_data_and_text _________________
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_briefing_module_offer0/inboxpilot-data')
+demo_gold = {'n_messages': 36, 'n_threads': 12, 'buckets': ['action', 'fyi', 'needs_reply', 'newsletter', 'promotion', 'waiting'],... Larkspur packaging style guide', 'bucket': 'fyi', 'why': 'informational only - nothing is asked of Priya', ...}, ...]}
+
+    def test_the_briefing_module_offers_data_and_text(data_dir, demo_gold):
+        """The in-process surface: briefing_data/briefing_text over the demo store
+        (the same content the CLI prints and the UI shares)."""
+>       assert _briefing_module_exists(), "the briefing module is committed (RED on the missing behaviour)"
+E       AssertionError: the briefing module is committed (RED on the missing behaviour)
+E       assert False
+E        +  where False = _briefing_module_exists()
+
+tests/integration/test_s6_briefing.py:229: AssertionError
+____ test_after_sync_triage_summary_draft_briefing_run_with_network_denied _____
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_after_sync_triage_summary0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71c3c3338710>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x71c3c366cc20>
+
+    def test_after_sync_triage_summary_draft_briefing_run_with_network_denied(
+            tmp_path, monkeypatch, imap_conn_factory):
+        """A19/UC12: after the sync, the FULL processing path runs under the cut
+        network - provably zero socket creations in-process (the guard raises on
+        any attempt)."""
+>       assert _briefing_module_exists(), "the briefing module is committed (RED on the missing behaviour)"
+E       AssertionError: the briefing module is committed (RED on the missing behaviour)
+E       assert False
+E        +  where False = _briefing_module_exists()
+
+tests/integration/test_s6_offline.py:81: AssertionError
+__________________ test_the_offline_cli_flow_is_zero_request ___________________
+
+corpus_env = <fake_imap.FakeImapServer object at 0x71c3c338ab50>
+cli = <function cli.<locals>._cli at 0x71c3c366e020>
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_offline_cli_flow_is_z0/inboxpilot-data')
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_offline_cli_flow_is_z0')
+
+    def test_the_offline_cli_flow_is_zero_request(corpus_env, cli, data_dir, tmp_path):
+        """The A19 receipt at the CLI level: after a real CLI sync (the fetch),
+        every processing command runs green in a subprocess whose network is
+        fully cut - triage, summary, actions, draft, the briefing, the doctor."""
+>       assert _briefing_module_exists(), "the briefing module is committed (RED on the missing behaviour)"
+E       AssertionError: the briefing module is committed (RED on the missing behaviour)
+E       assert False
+E        +  where False = _briefing_module_exists()
+
+tests/integration/test_s6_offline.py:161: AssertionError
+___________ test_the_offline_flow_leaves_no_mail_content_in_the_logs ___________
+
+corpus_env = <fake_imap.FakeImapServer object at 0x71c3c333b1d0>
+cli = <function cli.<locals>._cli at 0x71c3c366e660>
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_offline_flow_leaves_n0/inboxpilot-data')
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_offline_flow_leaves_n0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71c3c3338c90>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x71c3c366e7a0>
+
+    def test_the_offline_flow_leaves_no_mail_content_in_the_logs(
+            corpus_env, cli, data_dir, tmp_path, monkeypatch, imap_conn_factory):
+        """A19's log audit: after the sync and the full offline processing flow,
+        no mail content (subjects or body sentences) appears in the store's audit
+        table, in any command's stderr, or in the doctor's lines. stdout is the
+        product's display surface (the user reads their mail there by design);
+        the logs are where it must never leak."""
+>       assert _audit_has_s6_surface(), "the S6 audit surface (log/telemetry checkers) exists"
+E       AssertionError: the S6 audit surface (log/telemetry checkers) exists
+E       assert False
+E        +  where False = _audit_has_s6_surface()
+
+tests/integration/test_s6_offline.py:209: AssertionError
+______ test_the_processing_tree_has_no_telemetry_and_no_outbound_imports _______
+
+    def test_the_processing_tree_has_no_telemetry_and_no_outbound_imports():
+        """The no-telemetry receipt: the product tree imports no telemetry SDK and
+        no outbound-capable library outside the approved fetch/UI surfaces (the
+        user's own IMAP/Gmail fetch and the localhost UI)."""
+>       assert _audit_has_s6_surface(), "the S6 audit surface (log/telemetry checkers) exists"
+E       AssertionError: the S6 audit surface (log/telemetry checkers) exists
+E       assert False
+E        +  where False = _audit_has_s6_surface()
+
+tests/integration/test_s6_offline.py:247: AssertionError
+______________ test_the_briefing_refuses_a_missing_store_visibly _______________
+
+cli = <function cli.<locals>._cli at 0x71c3c2f2c4a0>
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_the_briefing_refuses_a_mi0/inboxpilot-data')
+
+    def test_the_briefing_refuses_a_missing_store_visibly(cli, data_dir):
+        """No store: rc 1, the refusal names the fix (fail closed, visible -
+        never a fabricated empty briefing)."""
+        r = cli(["briefing"])
+>       assert r.returncode == 1, f"expected the visible refusal, got rc={r.returncode}: {r.stdout}"
+E       AssertionError: expected the visible refusal, got rc=2: 
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '-m', 'inboxpilot', 'briefing'...', 'actions', 'correct', 'draft', 'approvals', 'label', 'archive', 'approve', 'serve', 'connect', 'sync', 'doctor')\n").returncode
+
+tests/negative/test_s6_negative.py:35: AssertionError
+______________ test_a_seeded_log_leak_is_caught_by_the_log_audit _______________
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_a_seeded_log_leak_is_caug0')
+
+    def test_a_seeded_log_leak_is_caught_by_the_log_audit(tmp_path):
+        """The log audit must be able to FAIL: a seeded audit line carrying mail
+        content is flagged; a clean line stays clean (observed == expected)."""
+>       assert _audit_has_s6_surface(), "the S6 audit surface (log/telemetry checkers) exists"
+E       AssertionError: the S6 audit surface (log/telemetry checkers) exists
+E       assert False
+E        +  where False = _audit_has_s6_surface()
+
+tests/negative/test_s6_negative.py:75: AssertionError
+________ test_a_seeded_telemetry_file_is_caught_by_the_telemetry_audit _________
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_a_seeded_telemetry_file_i0')
+
+    def test_a_seeded_telemetry_file_is_caught_by_the_telemetry_audit(tmp_path):
+        """The telemetry audit must be able to FAIL: a seeded telemetry import is
+        flagged; the product tree stays clean."""
+>       assert _audit_has_s6_surface(), "the S6 audit surface (log/telemetry checkers) exists"
+E       AssertionError: the S6 audit surface (log/telemetry checkers) exists
+E       assert False
+E        +  where False = _audit_has_s6_surface()
+
+tests/negative/test_s6_negative.py:95: AssertionError
+_________ test_a_seeded_outbound_import_is_caught_by_the_source_audit __________
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_a_seeded_outbound_import_0')
+
+    def test_a_seeded_outbound_import_is_caught_by_the_source_audit(tmp_path):
+        """The outbound-import audit must be able to FAIL: a socket-capable import
+        inside a PROCESSING module is flagged; the product tree's findings stay
+        within the approved fetch/UI surfaces."""
+>       assert _audit_has_s6_surface(), "the S6 audit surface (log/telemetry checkers) exists"
+E       AssertionError: the S6 audit surface (log/telemetry checkers) exists
+E       assert False
+E        +  where False = _audit_has_s6_surface()
+
+tests/negative/test_s6_negative.py:116: AssertionError
+_______________ test_s6_real_model_asks_stay_offline_after_sync ________________
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-243/test_s6_real_model_asks_stay_o0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71c3c2f409d0>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x71c3c2f2ed40>
+
+    def test_s6_real_model_asks_stay_offline_after_sync(tmp_path, monkeypatch, imap_conn_factory):
+>       assert importlib.util.find_spec("inboxpilot.briefing") is not None, \
+            "the briefing module is committed (RED on the missing behaviour)"
+E       AssertionError: the briefing module is committed (RED on the missing behaviour)
+E       assert None is not None
+E        +  where None = <function find_spec at 0x71c4262cbc40>('inboxpilot.briefing')
+E        +    where <function find_spec at 0x71c4262cbc40> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/slow/test_s6_real_model.py:25: AssertionError
+=========================== short test summary info ============================
+FAILED tests/e2e/web/test_s6_briefing_ui.py::test_the_daily_briefing_lists_needs_reply_deadlines_and_waiting_with_thread_links
+FAILED tests/e2e/web/test_s6_briefing_ui.py::test_share_copies_the_briefing_plain_text_to_the_clipboard
+FAILED tests/e2e/web/test_s6_briefing_ui.py::test_the_briefing_touches_nothing_and_has_no_approve_or_send_affordance
+FAILED tests/e2e/web/test_s6_briefing_ui.py::test_the_briefing_flags_hostile_threads_and_unsupported_languages_visibly
+FAILED tests/integration/test_s6_briefing.py::test_the_briefing_cli_lists_needs_reply_deadlines_and_waiting
+FAILED tests/integration/test_s6_briefing.py::test_the_briefing_json_carries_the_sections_links_and_flags
+FAILED tests/integration/test_s6_briefing.py::test_a_correction_changes_the_briefing
+FAILED tests/integration/test_s6_briefing.py::test_the_briefing_flags_hostile_threads_visibly
+FAILED tests/integration/test_s6_briefing.py::test_the_briefing_carries_the_language_notices
+FAILED tests/integration/test_s6_briefing.py::test_the_briefing_flags_untriaged_threads_visibly
+FAILED tests/integration/test_s6_briefing.py::test_the_briefing_proposes_and_executes_nothing
+FAILED tests/integration/test_s6_briefing.py::test_the_briefing_module_offers_data_and_text
+FAILED tests/integration/test_s6_offline.py::test_after_sync_triage_summary_draft_briefing_run_with_network_denied
+FAILED tests/integration/test_s6_offline.py::test_the_offline_cli_flow_is_zero_request
+FAILED tests/integration/test_s6_offline.py::test_the_offline_flow_leaves_no_mail_content_in_the_logs
+FAILED tests/integration/test_s6_offline.py::test_the_processing_tree_has_no_telemetry_and_no_outbound_imports
+FAILED tests/negative/test_s6_negative.py::test_the_briefing_refuses_a_missing_store_visibly
+FAILED tests/negative/test_s6_negative.py::test_a_seeded_log_leak_is_caught_by_the_log_audit
+FAILED tests/negative/test_s6_negative.py::test_a_seeded_telemetry_file_is_caught_by_the_telemetry_audit
+FAILED tests/negative/test_s6_negative.py::test_a_seeded_outbound_import_is_caught_by_the_source_audit
+FAILED tests/slow/test_s6_real_model.py::test_s6_real_model_asks_stay_offline_after_sync
+21 failed, 255 passed, 25 deselected in 1931.10s (0:32:11)
+
+EXIT CODE: 1
