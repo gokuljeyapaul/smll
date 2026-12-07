@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "inboxpilot",
   "phase": "BUILDING",
-  "current_slice": "S7",
+  "current_slice": "S8",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
@@ -90,11 +90,23 @@
     },
     "S7": {
       "title": "UI/UX: the inboxpilot personality, validated",
-      "status": "READY_FOR_MERGE",
+      "status": "MERGED",
       "branch": "feature/inboxpilot/S7-personality",
       "issue": "https://github.com/gokuljeyapaul/smll/issues/131",
       "evidence": "docs/evidence/S7/",
-      "notes": "A22: the ui-build kit in-repo (static/ui/tokens.css = the approved palette verbatim, light+dark; components.css + base.css carry no colour literal) + scripts/ui_validate.py, the calibrated in-browser validator (15 seeded defects each caught by its expected detector + the clean control clean; the static detectors calibrated on seeded violations) - the full matrix: 80 cells (5 screens x personality.json states x 390x844+1280x800 x light+dark) with ZERO violations (contrast AA, focus rings via a real Tab-key walk, layout budgets, one h1, <= 1 primary, >= 44px targets, the leak scan, the copy audit); the honest RED on the pre-slice tree: 901 violations across 68 cells + 1 static finding (committed). A23: every visible string from the single copy file (static/copy.json via the fail-closed uicopy loader; PERSONALITY.md \u00a76's state microcopy verbatim, banned words/emoji absent, sentences <= 18 words, buttons <= 3 words verb-first); internals behind closed disclosures (the hostile flag in plain words, the language code behind the thread's disclosure and intact server-side, the password home behind the connect disclosure); the ?ui-state=/?ui-theme= hook ABSENT from production builds (AST source gate + behaviour + real-server Chromium). One disclosed strictly-stronger test adaptation (the S6 briefing language assert); the old-suite fast sweep green BEFORE the heavy evidence (283 passed; two product fixes: 44px on the bare thread buttons, the needs-reply-list id restored). The O05 before/after owner gallery from the PASSING run (docs/evidence/S7/owner/gallery.md; the before shot from the S6 tree a863eb2) - never agent-ticked."
+      "notes": "A22: the ui-build kit in-repo (static/ui/tokens.css = the approved palette verbatim, light+dark; components.css + base.css carry no colour literal) + scripts/ui_validate.py, the calibrated in-browser validator (15 seeded defects each caught by its expected detector + the clean control clean; the static detectors calibrated on seeded violations) - the full matrix: 80 cells (5 screens x personality.json states x 390x844+1280x800 x light+dark) with ZERO violations (contrast AA, focus rings via a real Tab-key walk, layout budgets, one h1, <= 1 primary, >= 44px targets, the leak scan, the copy audit); the honest RED on the pre-slice tree: 901 violations across 68 cells + 1 static finding (committed). A23: every visible string from the single copy file (static/copy.json via the fail-closed uicopy loader; PERSONALITY.md \u00a76's state microcopy verbatim, banned words/emoji absent, sentences <= 18 words, buttons <= 3 words verb-first); internals behind closed disclosures (the hostile flag in plain words, the language code behind the thread's disclosure and intact server-side, the password home behind the connect disclosure); the ?ui-state=/?ui-theme= hook ABSENT from production builds (AST source gate + behaviour + real-server Chromium). One disclosed strictly-stronger test adaptation (the S6 briefing language assert); the old-suite fast sweep green BEFORE the heavy evidence (283 passed; two product fixes: 44px on the bare thread buttons, the needs-reply-list id restored). The O05 before/after owner gallery from the PASSING run (docs/evidence/S7/owner/gallery.md; the before shot from the S6 tree a863eb2) - never agent-ticked.",
+      "pr": "https://github.com/gokuljeyapaul/smll/pull/142",
+      "merge_sha": "9fbf099097d85869c874a7ce988492c594e75975",
+      "note": "merged by the agent under the autonomous merge policy (all gates held); monorepo verify green on main at the merge commit (run 47884935786); recorded here by the S8 slice per the next-slice-updates-the-merge-SHA convention"
+    },
+    "S8": {
+      "title": "Conformance, licenses, demo",
+      "status": "READY_FOR_MERGE",
+      "branch": "feature/inboxpilot/S8-conformance",
+      "issue": "https://github.com/gokuljeyapaul/smll/issues/132",
+      "evidence": "docs/evidence/S8/",
+      "notes": "A20: the dependency/license/telemetry/model-pin audit (scripts/audit_deps.py) - the real tree CLEAN (61 packages every license resolved, the opentelemetry-api fastapi-transitive exception recorded WITH its evidence: never imported by src/, no sdk/exporter installed; the model pins byte-verified; the vendored htmx licensed) + license_inventory.json resolvable end-to-end + the seeded negative control tripping EVERY detector class (exit 1). A21: docs/demo/inboxpilot-demo.mp4 (<= 15 MB, 720p) + video_manifest.json - one continuous real run of the finished personality UI (the pty terminal import/triage/summary/actions + the S3 connect/sync incl. the incremental arrival against the local fake IMAP test server, then the browser flow at natural pace with in-run assertions: connect -> inbox -> briefing + Share clipboard read-back -> a thread with the exact APPEND preview -> the draft edited + approved (exactly one APPEND; the second click refused) -> the language notice -> the offline banner); the shipped default path is fast so NO segment needed time-compression - factor 1 (natural pace) everywhere, disclosed; the structural verification + boundary frames committed with the NOT-human-watched caveat (the owner O04 review is the authoritative visual check). THE FINAL ACCOUNTING (the postclip D1 precedent): docs/evidence/S8/summary.json covers EVERY ID A01-A23 at once (A12 stays NOT_RUN owner-gated), the statuses computed from the S8 junit re-run + the committed bench junit; the conformance report generated from it (never hand-restated); KNOWN_LIMITS.md is the final honest boundary. The phase stays BUILDING until the owner confirms every O row (O01-O05 PENDING_OWNER_REVIEW, never agent-ticked).",
+      "pr": "https://github.com/gokuljeyapaul/smll/pull/143"
     }
   },
   "acceptance": {
@@ -117,6 +129,8 @@
     "A17": "PASS",
     "A18": "PASS",
     "A19": "PASS",
+    "A20": "PASS",
+    "A21": "PASS",
     "A22": "PASS",
     "A23": "PASS"
   }
