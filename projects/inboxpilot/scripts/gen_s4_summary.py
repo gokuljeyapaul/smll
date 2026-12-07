@@ -28,12 +28,18 @@ def junit_passed(junit_rel: str, name: str) -> bool:
         tree = ET.parse(str(path))
     except ET.ParseError:
         return False
+    matched = False
     for tc in tree.iter("testcase"):
         tc_name = tc.get("name") or ""
-        if tc_name == name or tc_name.endswith("[" + name + "]"):
-            if all(tc.find(b) is None for b in ("failure", "error", "skipped")):
-                return True
-    return False
+        # a bare name matches its bare testcase AND every parametrized instance
+        # (name[...] must ALL pass - the stronger, honest reading); a ref may
+        # also name one parametrized instance exactly (name[baseline]).
+        if (tc_name == name or tc_name.endswith("[" + name + "]")
+                or tc_name.startswith(name + "[")):
+            matched = True
+            if any(tc.find(b) is not None for b in ("failure", "error", "skipped")):
+                return False
+    return matched
 
 
 def ref(junit_file: str, *names: str) -> dict:

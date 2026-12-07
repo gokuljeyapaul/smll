@@ -73,13 +73,20 @@ def junit_testcase_passed(root: pathlib.Path, ref: str) -> tuple[bool, str]:
         tree = ET.parse(str(path))
     except ET.ParseError as err:
         return False, f"unparseable JUnit {rel}: {err}"
+    matched = False
     for tc in tree.iter("testcase"):
         tc_name = tc.get("name") or ""
-        if tc_name == name or tc_name.endswith("[" + name + "]"):
-            if all(tc.find(b) is None for b in ("failure", "error", "skipped")):
-                return True, ""
-            bad = [b for b in ("failure", "error", "skipped") if tc.find(b) is not None]
-            return False, f"{rel}::{name} has {bad}"
+        # a bare name matches its bare testcase AND every parametrized instance
+        # (name[...] must ALL pass - the stronger, honest reading, mirroring
+        # gen_s4_summary.junit_passed); a ref may also name one instance exactly.
+        if (tc_name == name or tc_name.endswith("[" + name + "]")
+                or tc_name.startswith(name + "[")):
+            matched = True
+            if any(tc.find(b) is not None for b in ("failure", "error", "skipped")):
+                bad = [b for b in ("failure", "error", "skipped") if tc.find(b) is not None]
+                return False, f"{rel}::{tc_name} has {bad}"
+    if matched:
+        return True, ""
     return False, f"testcase {name!r} not found in {rel}"
 
 
