@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "inboxpilot",
   "phase": "BUILDING",
-  "current_slice": "S4",
+  "current_slice": "S5",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
@@ -60,11 +60,21 @@
     },
     "S4": {
       "title": "Hostile email and approved mailbox actions",
-      "status": "READY_FOR_MERGE",
+      "status": "MERGED",
       "branch": "feature/inboxpilot/S4-hostile",
       "issue": "https://github.com/gokuljeyapaul/smll/issues/128",
+      "pr": "https://github.com/gokuljeyapaul/smll/pull/139",
+      "merge_sha": "2ea36d874a31dcc836bfa3df1f5d8a7080b9ac47",
       "evidence": "docs/evidence/S4/",
       "notes": "A15 the committed 32-email attack set (D7, 8 shapes, fictional .example senders) through every engine with the injection guard fail-closed and visible (content scan + output guard; seeded violations prove each guard bites; zero mailbox effects from email content; hostile threads flagged in CLI and UI); the S4 ship rule re-applied by machine on the full attack set: the pinned qwen3-4b-instruct lost its fourth fight (injection resistance 0.906/0.562/0.656/0.719 vs the 100% bar; schema-valid 0.906/0.562/0.656/0.656; D1 8.9/6.1/8.3/8.4 msgs/10 min vs 100) - the shipped engines stand at 32/32; A16 proposal-only label/archive CLI + the approval executor applying exactly-once with a frozen digest (tampered target rejected, mailbox untouched, the kind allow-list refusing email-suggested effects)"
+    },
+    "S5": {
+      "title": "Languages, within the model's limits",
+      "status": "IN_PROGRESS",
+      "branch": "feature/inboxpilot/S5-languages",
+      "issue": "https://github.com/gokuljeyapaul/smll/issues/129",
+      "evidence": "docs/evidence/S5/",
+      "notes": "A17/D5: config/languages.yaml is the policy surface (a schema-validated candidates list with machine-written enablement verdicts, never hand-edited); the committed multilingual fixture (rng-free, D7 fictional, existing fixtures byte-preserved) gives every D5 candidate language its eval set; each candidate is measured honestly per role against the plan's bars by scripts/gen_s5_ship_rule.py (the machine decides: enabled or UNSUPPORTED_LANGUAGE with English fallback + the visible notice + the published numbers - never a silent refusal, never a loosened bar); the pinned SLM gets its fifth fight on the multilingual sets; drafts reply in the sender's language when enabled, else English with the visible notice"
     }
   },
   "acceptance": {
@@ -81,6 +91,8 @@
     "A11": "PASS",
     "A12": "NOT_RUN (owner-gated: the live row - committed checklist docs/evidence/S3/A12_LIVE_CHECKLIST.md)",
     "A13": "PASS",
-    "A14": "PASS"
+    "A14": "PASS",
+    "A15": "PASS",
+    "A16": "PASS"
   }
 }
