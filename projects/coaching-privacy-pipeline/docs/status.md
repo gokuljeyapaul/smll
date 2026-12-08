@@ -335,3 +335,22 @@ _Replace the section heading template with actual entries upon delivery. Do not 
 - **Release:** https://github.com/gokuljeyapaul/smll/releases/tag/v0.1.0-poc — notes from `docs/release-notes-v0.1.0-poc.md` (caveats in paragraph one); assets: `coaching-privacy-pipeline-demo.mp4`, `demo.cast`.
 - **RED proof:** [evidence/I15/red.log](evidence/I15/red.log) — `verify_release.sh` exit 1 (no tag). **GREEN proof:** [evidence/I15/green.log](evidence/I15/green.log) — exit 0.
 - **Machine report:** [evidence/I15/summary.json](evidence/I15/summary.json), [evidence/I15/release.json](evidence/I15/release.json).
+
+## Review 2026-12-08 build health
+
+Findings from the 2026-12-08 build review of the completed projects (epic [#164](https://github.com/gokuljeyapaul/smll/issues/164)) are tracked as GitHub issues; these are build-health fixes, not feature slices.
+
+### I145 — Fresh-setup fix: av constraints pin + offline ASR load (issue #145)
+
+- **Delivered at:** 2026-12-09T02:04+08:00
+- **Status:** `READY_FOR_MERGE`
+- **Scope:** two fixes, no behavior changes beyond them: (1) `scripts/constraints.txt` — the full 78-pin transitive dependency closure frozen from the known-green fresh-setup venv, installed via `pip install -c` in `scripts/setup.sh`; locks `av==18.1.1` (a fresh Python 3.13 setup resolved av 19.0.2 in the review, which removed/changed the `metadata_errors=` keyword faster-whisper 1.2.1 passes to `av.open(...)`); (2) `FasterWhisperAdapter` loads `WhisperModel(..., local_files_only=True)` — `HF_HUB_OFFLINE` is read once, at import, so the just-in-time env var is inert once GLiNER imported the hub (the full-suite order) and the load probed the network against the blocked socket (7 ASR tests failed in the review's full-suite run; all passed alone); plus a new slow integration regression guard and a README note that CI runs Python 3.11.
+- **RED proof:** [evidence/I145/red.log](evidence/I145/red.log) — 1 failed, exit 1: "ASR model load attempted 12 network connection(s) with the hub already imported … the load must be local_files_only" (junit: [red-junit.xml](evidence/I145/red-junit.xml)). Full-suite baseline on the unfixed tree from the same fresh venv: [fresh-venv-baseline-red.log](evidence/I145/fresh-venv-baseline-red.log) — 1 failed (only the new guard) / 170 passed, exit 1.
+- **GREEN proof:** [evidence/I145/green.log](evidence/I145/green.log) — **171 passed in 738.94s, exit 0** (the review's 170-test bar + the new guard) from a **fresh venv** recreated by the fixed `scripts/setup.sh` ([setup-fresh-venv.log](evidence/I145/setup-fresh-venv.log), exit 0; all 78 constraints satisfied — [freeze-diff.txt](evidence/I145/freeze-diff.txt), [versions.json](evidence/I145/versions.json)). JUnit: [green-junit.xml](evidence/I145/green-junit.xml).
+- **E2E/demo:** [evidence/I145/demo.log](evidence/I145/demo.log) — `bash scripts/demo.sh`, DEMO_OK, exit 0.
+- **Verify:** [evidence/I145/verify.log](evidence/I145/verify.log) — `bash scripts/verify.sh` exit 0 (model manifest sha256 OK; fast lane 66 passed / 105 deselected; all demo sessions have decision/report/sanitized).
+- **Regression:** no test skipped or loosened (G2): the suite grew by exactly one test; fast 66 / slow 105 = 171.
+- **Machine report:** [evidence/I145/summary.json](evidence/I145/summary.json).
+- **Changed implementation files:** `scripts/constraints.txt` (new), `scripts/setup.sh`, `src/coaching_privacy/asr.py`, `tests/integration/test_i145_offline_load.py` (new), `README.md`.
+- **Git reference:** branch `fix/coaching-fresh-setup`, PR [#166](https://github.com/gokuljeyapaul/smll/pull/166), state `READY_FOR_MERGE`, merge SHA `PENDING` (recorded in the done-comment after merge verification).
+- **Limitations:** the av-19 breakage itself is proven on the review host (Python 3.13); on Python 3.11 pip still resolves av 18.1.1 today — the pin removes the interpreter dependence; huggingface_hub 0.36.2 happens to rescue a network-blocked load via its local-file fallback — the new guard forbids any network attempt, which is the version-independent contract; fresh-setup evidence is from the reference host, CI is the authoritative re-run.

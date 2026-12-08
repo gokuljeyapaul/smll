@@ -1,0 +1,20 @@
+== I145 fresh-venv proof: 2026-12-08T17:47:38Z ==
+== removed existing venv, creating fresh via scripts/setup.sh (issue #145 fix: pip -c scripts/constraints.txt) ==
+rm -rf .venv exit=0
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 2141.04it/s]
+whisper tiny.en ready at pinned revision (local cache: models/whisper-tiny.en)
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1732.83it/s]
+whisper base.en prefetched at pinned revision
+vendored patched tokenizer_config into models/gliner_medium-v2.1/tokenizer_config.json
+model verification OK: 12 files match manifest /opt/data/workspace/smll/projects/coaching-privacy-pipeline/scripts/model_manifest.json
+/opt/data/workspace/smll/projects/coaching-privacy-pipeline/.venv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Collecting en-core-web-lg==3.8.0
+  Downloading en_core_web_lg-3.8.0-py3-none-any.whl (400.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 400.7/400.7 MB 103.5 MB/s  0:00:03
+Installing collected packages: en-core-web-lg
+Successfully installed en-core-web-lg-3.8.0
+[38;5;2m✔ Download and installation successful[0m
+You can now load the package via spacy.load('en_core_web_lg')
+setup OK: presidio analyzer ready; spacy 3.8.18 en_core_web_sm loaded
+EXIT_CODE=0
