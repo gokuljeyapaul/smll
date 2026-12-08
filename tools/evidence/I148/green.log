@@ -1,0 +1,28 @@
+# I148 GREEN: tools/tests on the FIXED tree (--all/--only/--list-only implemented)
+# Command: python3 -m unittest discover -s tools/tests -t tools/tests -v 2>&1 (cwd: repo root)
+test_create_makes_labels_then_slices_then_epic_and_links_blockers (test_gen_issues.GenIssuesTests.test_create_makes_labels_then_slices_then_epic_and_links_blockers) ... ok
+test_create_requires_explicit_flag_and_repo (test_gen_issues.GenIssuesTests.test_create_requires_explicit_flag_and_repo) ... ok
+test_dry_run_prints_and_never_calls_gh (test_gen_issues.GenIssuesTests.test_dry_run_prints_and_never_calls_gh) ... ok
+test_epic_plus_one_issue_per_slice (test_gen_issues.GenIssuesTests.test_epic_plus_one_issue_per_slice) ... ok
+test_every_acceptance_id_appears_in_exactly_the_slices_that_deliver_it (test_gen_issues.GenIssuesTests.test_every_acceptance_id_appears_in_exactly_the_slices_that_deliver_it) ... ok
+test_only_first_slice_is_ready_and_later_ones_list_blockers (test_gen_issues.GenIssuesTests.test_only_first_slice_is_ready_and_later_ones_list_blockers) ... ok
+test_owner_visual_items_are_listed_in_their_slice (test_gen_issues.GenIssuesTests.test_owner_visual_items_are_listed_in_their_slice) ... ok
+test_plan_without_slices_is_an_error (test_gen_issues.GenIssuesTests.test_plan_without_slices_is_an_error) ... ok
+test_project_is_required_and_must_exist (test_gen_issues.GenIssuesTests.test_project_is_required_and_must_exist) ... ok
+test_slice_issue_carries_acceptance_ids_plan_link_and_done_checklist (test_gen_issues.GenIssuesTests.test_slice_issue_carries_acceptance_ids_plan_link_and_done_checklist) ... ok
+test_works_for_any_project_with_the_common_plan_shape (test_gen_issues.GenIssuesTests.test_works_for_any_project_with_the_common_plan_shape) ... ok
+test_all_and_only_are_mutually_exclusive (test_verify_changed_projects.AllFlagBehaviorTests.test_all_and_only_are_mutually_exclusive) ... ok
+test_all_list_only_prints_every_project_as_json (test_verify_changed_projects.AllFlagBehaviorTests.test_all_list_only_prints_every_project_as_json) ... ok
+test_all_verifies_every_project_without_change_detection (test_verify_changed_projects.AllFlagBehaviorTests.test_all_verifies_every_project_without_change_detection) ... ok
+test_default_changed_mode_still_uses_change_detection (test_verify_changed_projects.AllFlagBehaviorTests.test_default_changed_mode_still_uses_change_detection) ... ok
+test_list_only_without_selection_is_a_usage_error (test_verify_changed_projects.AllFlagBehaviorTests.test_list_only_without_selection_is_a_usage_error) ... ok
+test_only_rejects_an_unknown_project (test_verify_changed_projects.AllFlagBehaviorTests.test_only_rejects_an_unknown_project) ... ok
+test_only_verifies_exactly_the_named_project (test_verify_changed_projects.AllFlagBehaviorTests.test_only_verifies_exactly_the_named_project) ... ok
+test_all_list_only_prints_every_real_project_as_one_json_line (test_verify_changed_projects.AllFlagCliTests.test_all_list_only_prints_every_real_project_as_one_json_line) ... ok
+test_unknown_flag_is_rejected (test_verify_changed_projects.AllFlagCliTests.test_unknown_flag_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.967s
+
+OK
+EXIT_CODE=0
