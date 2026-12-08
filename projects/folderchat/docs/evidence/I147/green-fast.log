@@ -1,0 +1,22 @@
+# I147 GREEN (fast lane regression, non-root uid=10000) - the whole fast suite
+# date: 2026-12-08T22:32:11Z  tree: fix/folderchat-root-perm-test @ 8236811
+
+## command
+  .venv/bin/python -m pytest tests -m "fast" -q -p no:cacheprovider --junitxml=docs/evidence/I147/junit/green-fast.staging.xml
+
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+................................                                         [100%]
+=============================== warnings summary ===============================
+tests/unit/test_drive_contract.py::test_direct_sync_indexes_exports_and_lists
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+176 passed, 112 deselected, 1 warning in 209.73s (0:03:29)
+EXIT_CODE=0
+FASTLANE_DONE
+
+## junit promote (staged first, moved into place only after the green run)
+  mv docs/evidence/I147/junit/green-fast.staging.xml docs/evidence/I147/junit/green-fast.xml
+  176 passed, 0 failed, 0 skipped; the 4 new testcases present in the promoted junit

@@ -1,0 +1,95 @@
+{
+  "slice": "I147",
+  "issue": "https://github.com/gokuljeyapaul/smll/issues/147",
+  "kind": "build-health fix from the 2026-12-08 build review (epic #164) — TEST-ONLY: no behavior changes, no test skipped or loosened, src/ untouched",
+  "date": "2026-12-09",
+  "root_cause": "tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed simulated an unreadable mirrored Drive file with chmod(0). Root ignores file mode bits, so on a root runner (containers, many CI images) the file stayed readable, nothing was skipped and the test failed (AssertionError: {}; review run: 1 failed / 270 passed / 6 skipped). The product behaviour (D3a: an unreadable streaming file is listed with a reason, never a crash) was right; the test could not show it as root.",
+  "fix": "Per the issue: the read failure is INJECTED at the exact read call the sync path uses for the file (pathlib.Path.read_bytes, monkeypatched to raise only for that path) — three cases: PermissionError(EACCES) (the chmod(0) symptom on permission-enforcing hosts) and the streaming-fetch failures OSError(EIO)/OSError(ETIMEDOUT) that D3(a) describes — so the behaviour is proven identically as root and as non-root, with the original skip-reason assertion intact plus the DB row asserted listed with the read reason. The chmod(0) variant is kept ONLY as an extra case (test_sync_unreadable_chmod_only_where_os_enforces) guarded by the measured os.geteuid() capability, asserting its ONE exact outcome for the measured environment (enforcing: listed with a read reason; root: chmod(0) measured incapable of denying the read — NOT skipped, stays indexed), never a blind either/or.",
+  "source_digest": "bf44894827fae9e4955c89578b9eaab54bf87da8f32c58a2dba0dde82027756d",
+  "tested_on": {
+    "os": "Linux 6.8.0-147-generic (container)",
+    "python": "3.13.5",
+    "cpu": "4 (cgroup cpu.max 400000/100000; 12 cores visible)",
+    "ram_gb": 31,
+    "runner": "hermes (uid 10000) + root runs via passwordless sudo -E on the SAME venv (env differences disclosed in red.log)"
+  },
+  "models": {},
+  "acceptance": {
+    "A02": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I147/junit/green-root.xml::test_sync_unreadable_streaming_file_listed[permission-denied]",
+        "junit:docs/evidence/I147/junit/green-root.xml::test_sync_unreadable_streaming_file_listed[eio]",
+        "junit:docs/evidence/I147/junit/green-root.xml::test_sync_unreadable_streaming_file_listed[etimedout]",
+        "junit:docs/evidence/I147/junit/green-root.xml::test_sync_unreadable_chmod_only_where_os_enforces",
+        "junit:docs/evidence/I147/junit/green-fast.xml::test_sync_unreadable_streaming_file_listed[eio]",
+        "junit:docs/evidence/I147/junit/green-fast.xml::test_sync_unreadable_chmod_only_where_os_enforces"
+      ],
+      "notes": "re-affirmed: a file the index path cannot read is recorded as listed with its specific read reason, never silently dropped and never a crash (D3a through A02's listed-with-reason semantics), proven AS ROOT (green-root.xml) and as non-root (green-fast.xml, green-nonroot.xml)"
+    },
+    "A13": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I147/junit/green-root.xml::test_sync_unreadable_streaming_file_listed[permission-denied]",
+        "junit:docs/evidence/I147/junit/green-root.xml::test_sync_unreadable_streaming_file_listed[eio]",
+        "junit:docs/evidence/I147/junit/green-root.xml::test_sync_unreadable_streaming_file_listed[etimedout]"
+      ],
+      "notes": "re-affirmed: the incremental synced-folder sync lists the unreadable file instead of crashing and touches nothing else (indexed == 0, purged == 0 asserted), as root and as non-root"
+    }
+  },
+  "commands": {
+    "red": {
+      "command": "sudo -E env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed -q -p no:cacheprovider --junitxml=docs/evidence/I147/junit/red-junit.xml",
+      "exit_code": 1,
+      "result": "1 failed as root (euid=0): AssertionError: {} at tests/unit/test_drive_sync.py:311 — the review's exact failure, the intended assertion failure, not an import error; non-root contrast on the same pre-fix tree: 1 passed, exit 0",
+      "evidence": "docs/evidence/I147/red.log"
+    },
+    "mutation_check": {
+      "command": "product mutation: src/folderchat/indexer.py index_file's except-OSError D3a skip branch (listed-with-reason) removed once; then .venv/bin/python -m pytest 'tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed' 'tests/unit/test_drive_sync.py::test_sync_unreadable_chmod_only_where_os_enforces' -q -p no:cacheprovider (non-root and root); then git checkout -- src/folderchat/indexer.py",
+      "exit_code": 1,
+      "result": "the tests FAIL when the product stops listing unreadable files: non-root 4 failed (all 3 injected cases + the chmod variant), root 3 failed (the 3 injected cases; the chmod variant's root branch legitimately passes — as root the chmod(0) file stays readable, so the mutated read path is never reached on it); product restored, post-restore diff empty",
+      "evidence": "docs/evidence/I147/mutation-check.log"
+    },
+    "green_root": {
+      "command": "sudo -E env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest tests/unit/test_drive_sync.py -q -p no:cacheprovider --junitxml=docs/evidence/I147/junit/green-root.xml",
+      "exit_code": 0,
+      "result": "24 passed (the WHOLE touched suite, incl. the 4 unreadable-file testcases), 0 failed, 0 skipped",
+      "evidence": "docs/evidence/I147/green-root.log"
+    },
+    "green_nonroot": {
+      "command": ".venv/bin/python -m pytest tests/unit/test_drive_sync.py -q -p no:cacheprovider --junitxml=docs/evidence/I147/junit/green-nonroot.xml",
+      "exit_code": 0,
+      "result": "24 passed, 0 failed, 0 skipped",
+      "evidence": "docs/evidence/I147/green.log"
+    },
+    "green_fast": {
+      "command": ".venv/bin/python -m pytest tests -m \"fast\" -q -p no:cacheprovider --junitxml=docs/evidence/I147/junit/green-fast.staging.xml",
+      "exit_code": 0,
+      "result": "176 passed, 0 failed, 0 skipped, 112 deselected (slow/bench) in 209.73s; junit staged then promoted to green-fast.xml after the green run",
+      "evidence": "docs/evidence/I147/green-fast.log"
+    },
+    "verify": {
+      "command": "bash scripts/verify.sh",
+      "exit_code": 0,
+      "result": "plan lint + evidence integrity OK (current_slice I147, digest-matched summary.json)",
+      "evidence": "docs/evidence/I147/verify.log"
+    }
+  },
+  "regression": {
+    "result": "no test skipped or loosened (G2): the suite grew by exactly 3 testcases (1 -> 4: three injected-failure params + the euid-guarded chmod variant); nothing is skipped in either environment (the chmod variant runs as root and as non-root, asserting each environment's one exact outcome); the original skip-reason assertion survives verbatim and is strengthened (DB row asserted listed with the read reason)",
+    "evidence": "docs/evidence/I147/green.log"
+  },
+  "changed_implementation_files": [
+    "tests/unit/test_drive_sync.py (test-only; src/ untouched — verified by the empty post-restore diff in mutation-check.log)"
+  ],
+  "git_reference": {
+    "branch": "fix/folderchat-root-perm-test",
+    "pr": "PENDING-OPENED-AFTER-THIS-COMMIT",
+    "state": "READY_FOR_MERGE"
+  },
+  "limitations": [
+    "The root runs are from this reference host (Linux 6.8 container, venv Python 3.13.5, passwordless sudo — the env differences vs the non-root run are disclosed in red.log); CI (ubuntu-latest, non-root) is the authoritative re-run, and the injected-failure test is user-independent by construction.",
+    "The chmod variant's enforced-permissions branch is exercised on non-root hosts only; as root it asserts the measured capability outcome (NOT skipped, stays indexed) — that is its documented one-exact-outcome contract, not a skip.",
+    "Synthetic fixtures only; no real Drive account involved (unchanged from the S2 slice)."
+  ]
+}

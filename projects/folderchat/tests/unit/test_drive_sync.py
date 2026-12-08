@@ -7,7 +7,10 @@ the missing module into a behavioural failure naming the missing capability).
 """
 from __future__ import annotations
 
+import errno
 import json
+import os
+import pathlib
 import sqlite3
 
 import pytest
@@ -299,18 +302,85 @@ def _cites(data_dir, question, relpath_fragment):
     return any(relpath_fragment in (h.get("file") or "") for h in hits)
 
 
-def test_sync_unreadable_streaming_file_listed(data_dir, drive_root, shared_embedder):
+def _is_root() -> bool:
+    """True when this process ignores file mode bits (POSIX euid=0; issue #147:
+    chmod(0) cannot deny root)."""
+    return hasattr(os, "geteuid") and os.geteuid() == 0
+
+
+# the exact read failures a mirrored streaming file produces when the OS cannot
+# hand its bytes to the sync path's `Path.read_bytes` (D3a): a denied read (the
+# chmod(0) symptom on permission-enforcing hosts) and the Drive for desktop
+# streaming-fetch failures (EIO / ETIMEDOUT)
+_STREAMING_READ_FAILURES = [
+    pytest.param(PermissionError(errno.EACCES, "Permission denied"), id="permission-denied"),
+    pytest.param(OSError(errno.EIO, "Input/output error: streaming fetch failed"), id="eio"),
+    pytest.param(OSError(errno.ETIMEDOUT, "Connection timed out: streaming fetch failed"),
+                 id="etimedout"),
+]
+
+
+@pytest.mark.parametrize("read_error", _STREAMING_READ_FAILURES)
+def test_sync_unreadable_streaming_file_listed(data_dir, drive_root, shared_embedder,
+                                               monkeypatch, read_error):
     """D3(a): a mirrored file the OS cannot read (streaming fetch failed) is
-    listed with a reason, never a crash."""
+    listed with a reason, never a crash.
+
+    The read failure is INJECTED at the exact read call the sync path uses for
+    the file (`Path.read_bytes`), so the behaviour is proven identically as
+    root and as non-root — the previous chmod(0) simulation silently proved
+    nothing on root runners (mode bits do not deny euid=0; issue #147)."""
+    drive = _drive()
+    conn, first = _synced_state(data_dir, drive_root, shared_embedder)
+    unreadable = drive_root / "My Drive" / "Policies" / "travel_policy.md"
+    original_read_bytes = pathlib.Path.read_bytes
+
+    def _read_bytes_or_fail(self, *args, **kwargs):
+        if self == unreadable:
+            raise read_error
+        return original_read_bytes(self, *args, **kwargs)
+
+    monkeypatch.setattr(pathlib.Path, "read_bytes", _read_bytes_or_fail)
+    rep = drive.sync_synced_source(conn, shared_embedder, first.source_id, drive_root, _limits())
+    reasons = dict(rep.skipped)
+    assert any("read" in r.lower() for r in reasons.values()), reasons
+    assert rep.indexed == 0 and rep.purged == 0, rep.summary()
+    row = _rows(conn, "SELECT status, skip_reason FROM files WHERE relpath=?",
+                ("My Drive/Policies/travel_policy.md",))
+    assert row and row[0]["status"] == "listed", row
+    assert "read" in (row[0]["skip_reason"] or "").lower(), row
+    conn.close()
+
+
+def test_sync_unreadable_chmod_only_where_os_enforces(data_dir, drive_root, shared_embedder):
+    """The chmod(0) variant of D3(a) — an EXTRA case, meaningful only where the
+    OS enforces file permissions. It is guarded by the measured os.geteuid()
+    capability and asserts the ONE exact outcome for the measured environment
+    (never a blind either/or): where mode bits are enforced the unreadable file
+    is listed with a read reason; where they are not (root) that incapability
+    is recorded and the file is asserted NOT skipped — the injected-failure
+    test above is the D3(a) proof there (issue #147)."""
     drive = _drive()
     conn, first = _synced_state(data_dir, drive_root, shared_embedder)
     unreadable = drive_root / "My Drive" / "Policies" / "travel_policy.md"
     unreadable.chmod(0)
-    rep = drive.sync_synced_source(conn, shared_embedder, first.source_id, drive_root, _limits())
-    reasons = dict(rep.skipped)
-    assert any("read" in r.lower() for r in reasons.values()), reasons
-    unreadable.chmod(0o644)
-    conn.close()
+    try:
+        rep = drive.sync_synced_source(conn, shared_embedder, first.source_id, drive_root, _limits())
+        reasons = dict(rep.skipped)
+        if not _is_root():
+            assert any("read" in r.lower() for r in reasons.values()), reasons
+            row = _rows(conn, "SELECT status, skip_reason FROM files WHERE relpath=?",
+                        ("My Drive/Policies/travel_policy.md",))
+            assert row and row[0]["status"] == "listed", row
+        else:
+            assert "My Drive/Policies/travel_policy.md" not in reasons, reasons
+            row = _rows(conn, "SELECT status FROM files WHERE relpath=?",
+                        ("My Drive/Policies/travel_policy.md",))
+            assert row and row[0]["status"] == "indexed", \
+                "measured capability: os.geteuid()==0 — chmod(0) does not deny root on this host"
+    finally:
+        unreadable.chmod(0o644)
+        conn.close()
 
 
 def test_sync_unchanged_full_run_reembeds_nothing(data_dir, drive_root, counting):
