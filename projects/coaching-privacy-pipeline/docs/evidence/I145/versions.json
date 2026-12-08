@@ -1,0 +1,40 @@
+{
+  "slice": "I145",
+  "issue": "https://github.com/gokuljeyapaul/smll/issues/145",
+  "purpose": "fresh-setup reproducibility receipt (review 2026-12-08): versions of the venv created by scripts/setup.sh AFTER the fix (pip install -c scripts/constraints.txt)",
+  "fresh_venv_proof": {
+    "created_at_utc": "2026-12-08 17:47:40",
+    "procedure": "rm -rf .venv; env -u PIP_EXTRA_INDEX_URL PATH=<python3->3.11 shim> bash scripts/setup.sh (log: setup-fresh-venv.log, EXIT_CODE=0); python3 resolves to 3.11.18 mirroring CI (actions/setup-python 3.11); PIP_EXTRA_INDEX_URL removed to mirror CI's plain-PyPI resolution",
+    "python": "Python 3.11.18",
+    "pip_index": "plain PyPI (CI-mirroring; no extra index)"
+  },
+  "constraints_check": {
+    "constraints_file": "scripts/constraints.txt",
+    "pins": 78,
+    "violations": 0,
+    "note": "all 78 pins satisfied exactly; fresh venv additionally contains 19 unconstrained CUDA-support wheels pulled by torch 2.15.0 from PyPI (cuda-*, nvidia-*, triton) \u2014 same as CI's current behavior, they are torch's own pinned transitive deps",
+    "diff_full": "fresh-venv freeze vs constraints: no version differs; no constrained package missing"
+  },
+  "key_versions": {
+    "av": "18.1.1",
+    "av_note": "THE fix: av 19.0.2 (resolved by a fresh Python 3.13 setup in the 2026-12-08 review) removed/changed the metadata_errors= keyword faster-whisper 1.2.1 passes to av.open(...); constraints pin av==18.1.1 on every interpreter. On this Python 3.11 host pip already resolved 18.1.1 before the fix; the pin removes the interpreter dependence.",
+    "faster_whisper": "1.2.1",
+    "ctranslate2": "4.9.0",
+    "huggingface_hub": "0.36.2",
+    "transformers": "4.57.6",
+    "torch": "2.15.0",
+    "gliner": "0.2.30",
+    "spacy": "3.8.18",
+    "presidio_analyzer": "2.2.366",
+    "numpy": "2.4.6",
+    "en_core_web_sm": "3.8.0",
+    "en_core_web_lg": "3.8.0"
+  },
+  "host": {
+    "machine": "x86_64",
+    "system": "Linux",
+    "kernel": "6.8.0-147-generic",
+    "cpus": 4
+  },
+  "generated_at": "2026-12-08T17:51:10.183801+00:00"
+}

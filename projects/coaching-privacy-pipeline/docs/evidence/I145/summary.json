@@ -1,0 +1,63 @@
+{
+  "slice": "I145",
+  "issue": "https://github.com/gokuljeyapaul/smll/issues/145",
+  "kind": "build-health fix from the 2026-12-08 build review (epic #164), not a feature slice; no behavior changes beyond the two fixes, no test skipped or loosened",
+  "scope": "fresh-setup reproducibility restored: (1) scripts/constraints.txt (78 pins, full transitive closure frozen from the known-green venv) installed via `pip install -c` in scripts/setup.sh — locks av==18.1.1 (av 19.0.2, which a fresh Python 3.13 setup resolved in the review, removed/changed the metadata_errors= keyword faster-whisper 1.2.1 passes to av.open(...)); (2) FasterWhisperAdapter loads WhisperModel with local_files_only=True — HF_HUB_OFFLINE is read once at import, so the env var set just-in-time is inert once GLiNER imported the hub (the full-suite order), and the load probed the network against the blocked socket; plus a new slow integration regression test and a README note (CI runs Python 3.11)",
+  "date": "2026-12-09",
+  "red": {
+    "command": ".venv/bin/python -m pytest tests/integration/test_i145_offline_load.py -q --junitxml=docs/evidence/I145/red-junit.xml",
+    "exit_code": 1,
+    "result": "1 failed: 'ASR model load attempted 12 network connection(s) with the hub already imported - HF_HUB_OFFLINE is read once at import and cannot rescue the load; the load must be local_files_only' — the intended failure (network attempt at load), not an import error",
+    "evidence": "red.log",
+    "baseline_note": "fresh-venv-baseline-red.log: the FULL suite on the UNFIXED tree from the same fresh venv (scripts/test.sh) — 1 failed (only this new guard) / 170 passed in 721.59s, EXIT_CODE=1: the fresh setup fails its own suite for exactly the intended reason, and the 170 original tests prove the frozen version set is known-green"
+  },
+  "green": {
+    "commands": [
+      "rm -rf .venv; env -u PIP_EXTRA_INDEX_URL PATH=<python3->3.11 shim> bash scripts/setup.sh -> EXIT_CODE=0, all 78 constraints satisfied, av 18.1.1 (setup-fresh-venv.log)",
+      "PYTEST_ADDOPTS=--junitxml=docs/evidence/I145/green-junit.xml bash scripts/test.sh -> 171 passed in 738.94s, EXIT_CODE=0 (the review's 170-test bar + the new I145 regression guard; green.log + green-junit.xml)",
+      "bash scripts/demo.sh -> DEMO_OK, EXIT_CODE=0 (demo.log)",
+      "bash scripts/verify.sh -> model manifest OK + fast lane 66 passed/105 deselected + all demo sessions have decision/report/sanitized, EXIT_CODE=0 (verify.log)"
+    ],
+    "fresh_venv": "the venv was deleted and recreated by the fixed scripts/setup.sh (fresh-venv proof in versions.json); plain-PyPI resolution (PIP_EXTRA_INDEX_URL removed) mirrors CI; python 3.11.18 mirrors CI actions/setup-python",
+    "evidence": "green.log"
+  },
+  "regression": {
+    "result": "no test skipped or loosened; the suite grew by exactly 1 test (the I145 guard); 170 original + 1 = 171 passed from the fresh venv; fast lane 66 / slow lane 105 = 171",
+    "evidence": "green.log"
+  },
+  "counts": {
+    "original_tests": 170,
+    "new_tests": 1,
+    "total": 171,
+    "review_bar": "170 passed + demo OK + verify OK with both fixes (review measurement); this slice's fresh-venv run: 171 passed + demo OK + verify OK"
+  },
+  "dependencies": {
+    "constraints_file": "scripts/constraints.txt",
+    "pins": 78,
+    "av": "18.1.1",
+    "huggingface_hub": "0.36.2",
+    "faster_whisper": "1.2.1",
+    "ctranslate2": "4.9.0",
+    "torch": "2.15.0",
+    "freeze_diff": "freeze-diff.txt — all 78 pins satisfied exactly; only torch's own unconstrained CUDA-support wheels (cuda-*, nvidia-*, triton, as on CI today) are extra",
+    "versions_report": "versions.json"
+  },
+  "changed_implementation_files": [
+    "scripts/constraints.txt (new)",
+    "scripts/setup.sh (install via -c scripts/constraints.txt)",
+    "src/coaching_privacy/asr.py (local_files_only=True on the WhisperModel load)",
+    "tests/integration/test_i145_offline_load.py (new regression guard)",
+    "README.md (CI runs Python 3.11 + constraints note)"
+  ],
+  "git_reference": {
+    "branch": "fix/coaching-fresh-setup",
+    "pr": "https://github.com/gokuljeyapaul/smll/pull/166",
+    "state": "READY_FOR_MERGE"
+  },
+  "limitations": [
+    "The av-19 breakage itself is proven on the review host (Python 3.13); on Python 3.11 pip still resolves av 18.1.1 today, so the pin is prevention recorded against the review's measurement, not a locally re-proven break.",
+    "huggingface_hub 0.36.2 happens to rescue a network-blocked ASR load via its local-file fallback (after the failed HEAD attempts); the new guard forbids any attempt, which is the durable, version-independent contract.",
+    "Fresh-setup evidence is from this reference host (Python 3.11.18, 4-CPU, plain-PyPI resolution); CI (ubuntu-latest, setup-python 3.11) is the authoritative re-run of the same scripts.",
+    "Synthetic data only; real-data/ICF/legal conformance remain NOT_ASSESSED (unchanged)."
+  ]
+}

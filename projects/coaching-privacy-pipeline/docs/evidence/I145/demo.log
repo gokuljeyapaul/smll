@@ -1,0 +1,64 @@
+== Demo 1: benign synthetic session -> sanitized output + decision ==
+/opt/data/workspace/smll/projects/coaching-privacy-pipeline/.venv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/opt/data/workspace/smll/projects/coaching-privacy-pipeline/.venv/lib/python3.11/site-packages/transformers/convert_slow_tokenizer.py:566: UserWarning: The sentencepiece tokenizer that you are converting to a fast tokenizer uses the byte fallback option which is not implemented in the fast tokenizers. In practice this means that the fast version of the tokenizer can produce unknown tokens whereas the sentencepiece version would have converted these unknown tokens into a sequence of byte tokens matching the original piece of text.
+  warnings.warn(
+The tokenizer you are loading from '/opt/data/workspace/smll/projects/coaching-privacy-pipeline/models/gliner_medium-v2.1' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+Asking to truncate to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no truncation.
+fictional-S01: decision=RELEASE_CANDIDATE leaks=0
+fictional-S02: decision=RELEASE_CANDIDATE leaks=0
+fictional-S03: decision=REVIEW_REQUIRED leaks=0
+fictional-S04: decision=REVIEW_REQUIRED leaks=0
+fictional-S05: decision=RELEASE_CANDIDATE leaks=0
+fictional-S06: decision=REVIEW_REQUIRED leaks=0
+fictional-S07: decision=RELEASE_CANDIDATE leaks=0
+fictional-S08: decision=REVIEW_REQUIRED leaks=0
+fictional-S09a: decision=RELEASE_CANDIDATE leaks=0
+fictional-S09b: decision=RELEASE_CANDIDATE leaks=0
+fictional-S10: decision=RELEASE_CANDIDATE leaks=0
+fictional-S11: decision=RELEASE_CANDIDATE leaks=0
+fictional-S12: decision=RELEASE_CANDIDATE leaks=0
+fictional-S13: decision=RELEASE_CANDIDATE leaks=0
+fictional-S14: decision=REVIEW_REQUIRED leaks=0
+fictional-S15: decision=RELEASE_CANDIDATE leaks=0
+fictional-S16: decision=RELEASE_CANDIDATE leaks=0
+fictional-S17: decision=REVIEW_REQUIRED leaks=0
+
+== Demo 2: faulty transform re-inserts identifier -> BLOCKED ==
+leak demo decision: BLOCKED
+
+== Decisions ==
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+NotADirectoryError: [Errno 20] Not a directory: 'artifacts/demo/results/batch_linkage_report.json/decision.json'
+artifacts/demo/results/batch_linkage_report.json: 
+artifacts/demo/results/fictional-S01: RELEASE_CANDIDATE
+artifacts/demo/results/fictional-S02: RELEASE_CANDIDATE
+artifacts/demo/results/fictional-S03: REVIEW_REQUIRED
+artifacts/demo/results/fictional-S04: REVIEW_REQUIRED
+artifacts/demo/results/fictional-S05: RELEASE_CANDIDATE
+artifacts/demo/results/fictional-S06: REVIEW_REQUIRED
+artifacts/demo/results/fictional-S07: RELEASE_CANDIDATE
+artifacts/demo/results/fictional-S08: REVIEW_REQUIRED
+artifacts/demo/results/fictional-S09a: RELEASE_CANDIDATE
+artifacts/demo/results/fictional-S09b: RELEASE_CANDIDATE
+artifacts/demo/results/fictional-S10: RELEASE_CANDIDATE
+artifacts/demo/results/fictional-S11: RELEASE_CANDIDATE
+artifacts/demo/results/fictional-S12: RELEASE_CANDIDATE
+artifacts/demo/results/fictional-S13: RELEASE_CANDIDATE
+artifacts/demo/results/fictional-S14: REVIEW_REQUIRED
+artifacts/demo/results/fictional-S15: RELEASE_CANDIDATE
+artifacts/demo/results/fictional-S16: RELEASE_CANDIDATE
+artifacts/demo/results/fictional-S17: REVIEW_REQUIRED
+artifacts/demo/leak_results/fictional-S01: BLOCKED
+
+== Sanitized sample (fictional-S01) ==
+{
+  "id": "u2",
+  "speaker_id": "S2",
+  "start_ms": null,
+  "end_ms": null,
+  "text": "My name is <PERSON_47dcbe81>, and my personal email is <EMAIL_385949ef>. I want to change how I lead meetings."
+}
+DEMO_OK
+EXIT_CODE=0

@@ -344,7 +344,7 @@
   "blockers": [],
   "next_slice": null,
   "issue_driven": {
-    "note": "Post-S7 issue-driven work; see project AGENTS.md. One issue slice = one PR. All items I9-I23 merged (verified from GitHub); issue #17 slice 2 (implementation) intentionally deferred.",
+    "note": "Post-S7 issue-driven work; see project AGENTS.md. One issue slice = one PR. All items I9-I23 merged (verified from GitHub); issue #17 slice 2 (implementation) intentionally deferred. I145 (review-2026-12-08 build health, epic #164) is tracked here alongside the post-S7 items; see docs/evidence/I145/.",
     "current": null,
     "items": {
       "I18-S1": {
@@ -972,6 +972,44 @@
           "url": "https://github.com/gokuljeyapaul/smll/pull/47",
           "state": "MERGED",
           "merge_sha": "750b54204b2b502d2d8ba6ccc88d1e760d53650a"
+        }
+      },
+      "I145": {
+        "status": "READY_FOR_MERGE",
+        "scope": "issue #145 (review-2026-12-08 build-health fix, epic #164; not a feature slice): fresh-setup reproducibility restored. (1) scripts/constraints.txt - full 78-pin transitive closure frozen from the known-green venv, installed via pip install -c in setup.sh - locks av==18.1.1 (av 19.0.2, resolved by a fresh Python 3.13 setup in the review, removed/changed the metadata_errors= keyword faster-whisper 1.2.1 passes to av.open(...)); (2) FasterWhisperAdapter loads WhisperModel with local_files_only=True (HF_HUB_OFFLINE is read once at import; the just-in-time env var is inert once GLiNER imported the hub - the full-suite order - so the load probed the network against the blocked socket; 7 ASR tests failed in the review's full-suite run, all passing alone). Plus new slow integration regression guard (tests/integration/test_i145_offline_load.py) and README note (CI runs Python 3.11).",
+        "red": {
+          "command": ".venv/bin/python -m pytest tests/integration/test_i145_offline_load.py -q --junitxml=docs/evidence/I145/red-junit.xml",
+          "exit_code": 1,
+          "evidence_path": "docs/evidence/I145/red.log",
+          "expected_failure": "ASR model load attempted 12 network connection(s) with the hub imported first (HF_HUB_OFFLINE inert post-import); the load must be local_files_only. Full-suite baseline on the unfixed tree from the same fresh venv: 1 failed (only this guard) / 170 passed (fresh-venv-baseline-red.log)"
+        },
+        "green": {
+          "command": "fresh venv (rm -rf .venv; env -u PIP_EXTRA_INDEX_URL python3.11-mirroring setup.sh) -> scripts/test.sh",
+          "exit_code": 0,
+          "evidence_path": "docs/evidence/I145/green.log",
+          "result": "171 passed in 738.94s (the review's 170-test bar + the new guard); all 78 constraints satisfied (freeze-diff.txt); junit green-junit.xml"
+        },
+        "e2e": {
+          "command": "bash scripts/demo.sh",
+          "exit_code": 0,
+          "evidence_path": "docs/evidence/I145/demo.log"
+        },
+        "verify": {
+          "command": "bash scripts/verify.sh",
+          "exit_code": 0,
+          "evidence_path": "docs/evidence/I145/verify.log"
+        },
+        "privacy_negative": {
+          "evidence_path": "docs/evidence/I145/red.log",
+          "note": "build-health fix: the fail-closed negative suites ran unchanged and green inside the 171-test suite (negative tests untouched - G2)"
+        },
+        "versions_report": "docs/evidence/I145/versions.json",
+        "summary_path": "docs/evidence/I145/summary.json",
+        "pr": {
+          "branch": "fix/coaching-fresh-setup",
+          "url": "https://github.com/gokuljeyapaul/smll/pull/166",
+          "state": "READY_FOR_MERGE",
+          "merge_sha": "PENDING"
         }
       }
     }

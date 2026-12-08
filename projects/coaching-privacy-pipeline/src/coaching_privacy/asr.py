@@ -136,6 +136,12 @@ class FasterWhisperAdapter(BaseASRAdapter):
 
         orig = socket.socket
         socket.socket = _NetworkBlocked
+        # Issue #145 (review 2026-12-08): huggingface_hub reads HF_HUB_OFFLINE
+        # once, at import time. Once the hub is already imported (GLiNER loads
+        # first in the full suite), setting the env var here is inert and the
+        # WhisperModel constructor would probe the network against the blocked
+        # socket. local_files_only=True keeps the load local-only by
+        # construction, independent of the hub's import-time constant.
         os.environ["HF_HUB_OFFLINE"] = "1"
         try:
             from faster_whisper import WhisperModel
@@ -143,6 +149,7 @@ class FasterWhisperAdapter(BaseASRAdapter):
             self._model = WhisperModel(
                 self.model_name, device="cpu", compute_type="int8",
                 download_root=self.model_dir,
+                local_files_only=True,
             )
         except Exception as exc:
             raise ASRError(f"speech model unavailable: {exc}") from exc
