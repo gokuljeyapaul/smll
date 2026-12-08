@@ -1,0 +1,66 @@
+# I147 RED - the CURRENT test (pre-fix tree), run AS ROOT
+# test_sync_unreadable_streaming_file_listed: chmod(0) does not deny root
+# date: 2026-12-08T22:27:51Z  tree: fix/folderchat-root-perm-test @ 1c425494ef887749b53544b056b4c2285695ed70
+
+## command (root run)
+  sudo -E env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed -q -p no:cacheprovider --junitxml=docs/evidence/I147/junit/red-junit.xml
+
+## how the root run was done (env disclosure)
+agent user: hermes uid=10000; sudo -n id:
+uid=0(root) gid=0(root) groups=0(root)
+  passwordless sudo runs the SAME venv python as root; PYTHONDONTWRITEBYTECODE=1 and -p no:cacheprovider
+  stop root from leaving root-owned __pycache__/.pytest_cache in the tree; TMPDIR is inherited
+  via -E and points at /opt/data/cache/scratch/i147-root-tmp so pytest tmp_path fixtures stay
+  inside the writable scratch (cleaned after the run); no other env differences vs the non-root run.
+
+## root run (euid=0) - EXPECTED: FAIL (the assertion {} = nothing skipped)
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_sync_unreadable_streaming_file_listed __________________
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-root/pytest-0/test_sync_unreadable_streaming0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-root/pytest-0/test_sync_unreadable_streaming0/GoogleDrive-fixture@example.com')
+shared_embedder = <folderchat.embedder.Embedder object at 0x7ed1c399f230>
+
+    def test_sync_unreadable_streaming_file_listed(data_dir, drive_root, shared_embedder):
+        """D3(a): a mirrored file the OS cannot read (streaming fetch failed) is
+        listed with a reason, never a crash."""
+        drive = _drive()
+        conn, first = _synced_state(data_dir, drive_root, shared_embedder)
+        unreadable = drive_root / "My Drive" / "Policies" / "travel_policy.md"
+        unreadable.chmod(0)
+        rep = drive.sync_synced_source(conn, shared_embedder, first.source_id, drive_root, _limits())
+        reasons = dict(rep.skipped)
+>       assert any("read" in r.lower() for r in reasons.values()), reasons
+E       AssertionError: {}
+E       assert False
+E        +  where False = any(<generator object test_sync_unreadable_streaming_file_listed.<locals>.<genexpr> at 0x7ed15fb15d80>)
+
+tests/unit/test_drive_sync.py:311: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2803.04it/s]
+=============================== warnings summary ===============================
+tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed
+1 failed, 1 warning in 12.00s
+EXIT_CODE(root)=1
+
+## command (non-root contrast)
+  .venv/bin/python -m pytest tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed -q -p no:cacheprovider
+
+## non-root run (uid=10000 hermes) - EXPECTED: PASS (the OS enforces chmod(0) here)
+agent user at run time: uid=10000
+.                                                                        [100%]
+=============================== warnings summary ===============================
+tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 1 warning in 9.86s
+EXIT_CODE(nonroot)=0

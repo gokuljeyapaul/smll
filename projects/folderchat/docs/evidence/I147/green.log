@@ -1,0 +1,16 @@
+# I147 GREEN (non-root) - the fixed tests + the WHOLE touched suite as hermes (uid=10000)
+# date: 2026-12-08T22:31:05Z  tree: fix/folderchat-root-perm-test @ 8236811
+
+## command (touched file)
+  .venv/bin/python -m pytest tests/unit/test_drive_sync.py -q -p no:cacheprovider --junitxml=docs/evidence/I147/junit/green-nonroot.xml
+
+## run (non-root, uid=10000) - EXPECTED: ALL PASS
+........................                                                 [100%]
+=============================== warnings summary ===============================
+tests/unit/test_drive_sync.py::test_add_synced_indexes_and_lists_shortcuts
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+24 passed, 1 warning in 54.06s
+EXIT_CODE(nonroot)=0

@@ -1,0 +1,488 @@
+# I147 MUTATION CHECK - the tests must FAIL when the product stops listing unreadable files
+# mutation: src/folderchat/indexer.py index_file's except-OSError skip branch (the D3a
+# listed-with-reason branch) REMOVED once - an unreadable file now crashes the sync
+# date: 2026-12-08T22:29:28Z  tree: fix/folderchat-root-perm-test @ 8236811
+
+## mutated product diff (the only product change):
+diff --git a/projects/folderchat/src/folderchat/indexer.py b/projects/folderchat/src/folderchat/indexer.py
+index 60cbe63..4ed53d5 100644
+--- a/projects/folderchat/src/folderchat/indexer.py
++++ b/projects/folderchat/src/folderchat/indexer.py
+@@ -61,16 +61,9 @@ def index_file(conn: sqlite3.Connection, embedder: Any, source_id: int, root: pa
+     and Drive files). `drive` (optional, DriveFileMeta) records the Drive
+     link/location/ACL columns for Drive sources (D4/D7)."""
+     path = root / rel
+-    try:
+-        size = path.stat().st_size
+-        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+-        parsed = parse_file(path, limits)
+-    except OSError as e:
+-        # a mirrored file the OS could not read (Drive for desktop streaming
+-        # fetch failed, permissions, …) is listed with a reason, never a crash (D3a)
+-        reason = f"could not read locally (streaming file unavailable?): {type(e).__name__}"
+-        fid = db.insert_listed_file(conn, source_id, rel, _try_size(path), reason)
+-        return {"status": "skipped", "reason": reason, "chunks": 0, "file_id": fid}
++    size = path.stat().st_size
++    sha = hashlib.sha256(path.read_bytes()).hexdigest()
++    parsed = parse_file(path, limits)
+     cur = conn.execute(
+         "INSERT INTO files(source_id, relpath, size_bytes, sha256, status, skip_reason, pages, chars, "
+         "drive_id, drive_location, drive_link, drive_shared, drive_can_download, drive_owner) "
+
+## run (non-root, uid=10000) - EXPECTED: FAIL
+  .venv/bin/python -m pytest "tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed" "tests/unit/test_drive_sync.py::test_sync_unreadable_chmod_only_where_os_enforces" -q -p no:cacheprovider
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+________ test_sync_unreadable_streaming_file_listed[permission-denied] _________
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_sync_unreadable_streaming0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_sync_unreadable_streaming0/GoogleDrive-fixture@example.com')
+shared_embedder = <folderchat.embedder.Embedder object at 0x7ccfefbb3230>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ccf8ba55cd0>
+read_error = PermissionError(13, 'Permission denied')
+
+    @pytest.mark.parametrize("read_error", _STREAMING_READ_FAILURES)
+    def test_sync_unreadable_streaming_file_listed(data_dir, drive_root, shared_embedder,
+                                                   monkeypatch, read_error):
+        """D3(a): a mirrored file the OS cannot read (streaming fetch failed) is
+        listed with a reason, never a crash.
+    
+        The read failure is INJECTED at the exact read call the sync path uses for
+        the file (`Path.read_bytes`), so the behaviour is proven identically as
+        root and as non-root — the previous chmod(0) simulation silently proved
+        nothing on root runners (mode bits do not deny euid=0; issue #147)."""
+        drive = _drive()
+        conn, first = _synced_state(data_dir, drive_root, shared_embedder)
+        unreadable = drive_root / "My Drive" / "Policies" / "travel_policy.md"
+        original_read_bytes = pathlib.Path.read_bytes
+    
+        def _read_bytes_or_fail(self, *args, **kwargs):
+            if self == unreadable:
+                raise read_error
+            return original_read_bytes(self, *args, **kwargs)
+    
+        monkeypatch.setattr(pathlib.Path, "read_bytes", _read_bytes_or_fail)
+>       rep = drive.sync_synced_source(conn, shared_embedder, first.source_id, drive_root, _limits())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_sync.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/folderchat/drive.py:858: in sync_synced_source
+    status, embedder = _place_synced_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/drive.py:749: in _place_synced_file
+    res = index_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/indexer.py:65: in index_file
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+                         ^^^^^^^^^^^^^^^^^
+tests/unit/test_drive_sync.py:340: in _read_bytes_or_fail
+    raise read_error
+src/folderchat/drive.py:872: in _sha_or_empty
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_sync_unreadable_streaming0/GoogleDrive-fixture@example.com/My Drive/Policies/travel_policy.md')
+args = (), kwargs = {}
+
+    def _read_bytes_or_fail(self, *args, **kwargs):
+        if self == unreadable:
+>           raise read_error
+E           PermissionError: [Errno 13] Permission denied
+
+tests/unit/test_drive_sync.py:340: PermissionError
+---------------------------- Captured stderr setup -----------------------------
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6873.59it/s]
+_______________ test_sync_unreadable_streaming_file_listed[eio] ________________
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_sync_unreadable_streaming1/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_sync_unreadable_streaming1/GoogleDrive-fixture@example.com')
+shared_embedder = <folderchat.embedder.Embedder object at 0x7ccfefbb3230>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ccfefba4e90>
+read_error = OSError(5, 'Input/output error: streaming fetch failed')
+
+    @pytest.mark.parametrize("read_error", _STREAMING_READ_FAILURES)
+    def test_sync_unreadable_streaming_file_listed(data_dir, drive_root, shared_embedder,
+                                                   monkeypatch, read_error):
+        """D3(a): a mirrored file the OS cannot read (streaming fetch failed) is
+        listed with a reason, never a crash.
+    
+        The read failure is INJECTED at the exact read call the sync path uses for
+        the file (`Path.read_bytes`), so the behaviour is proven identically as
+        root and as non-root — the previous chmod(0) simulation silently proved
+        nothing on root runners (mode bits do not deny euid=0; issue #147)."""
+        drive = _drive()
+        conn, first = _synced_state(data_dir, drive_root, shared_embedder)
+        unreadable = drive_root / "My Drive" / "Policies" / "travel_policy.md"
+        original_read_bytes = pathlib.Path.read_bytes
+    
+        def _read_bytes_or_fail(self, *args, **kwargs):
+            if self == unreadable:
+                raise read_error
+            return original_read_bytes(self, *args, **kwargs)
+    
+        monkeypatch.setattr(pathlib.Path, "read_bytes", _read_bytes_or_fail)
+>       rep = drive.sync_synced_source(conn, shared_embedder, first.source_id, drive_root, _limits())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_sync.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/folderchat/drive.py:858: in sync_synced_source
+    status, embedder = _place_synced_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/drive.py:749: in _place_synced_file
+    res = index_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/indexer.py:65: in index_file
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+                         ^^^^^^^^^^^^^^^^^
+tests/unit/test_drive_sync.py:340: in _read_bytes_or_fail
+    raise read_error
+src/folderchat/drive.py:872: in _sha_or_empty
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_sync_unreadable_streaming1/GoogleDrive-fixture@example.com/My Drive/Policies/travel_policy.md')
+args = (), kwargs = {}
+
+    def _read_bytes_or_fail(self, *args, **kwargs):
+        if self == unreadable:
+>           raise read_error
+E           OSError: [Errno 5] Input/output error: streaming fetch failed
+
+tests/unit/test_drive_sync.py:340: OSError
+____________ test_sync_unreadable_streaming_file_listed[etimedout] _____________
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_sync_unreadable_streaming2/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_sync_unreadable_streaming2/GoogleDrive-fixture@example.com')
+shared_embedder = <folderchat.embedder.Embedder object at 0x7ccfefbb3230>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ccf8b98d370>
+read_error = TimeoutError(110, 'Connection timed out: streaming fetch failed')
+
+    @pytest.mark.parametrize("read_error", _STREAMING_READ_FAILURES)
+    def test_sync_unreadable_streaming_file_listed(data_dir, drive_root, shared_embedder,
+                                                   monkeypatch, read_error):
+        """D3(a): a mirrored file the OS cannot read (streaming fetch failed) is
+        listed with a reason, never a crash.
+    
+        The read failure is INJECTED at the exact read call the sync path uses for
+        the file (`Path.read_bytes`), so the behaviour is proven identically as
+        root and as non-root — the previous chmod(0) simulation silently proved
+        nothing on root runners (mode bits do not deny euid=0; issue #147)."""
+        drive = _drive()
+        conn, first = _synced_state(data_dir, drive_root, shared_embedder)
+        unreadable = drive_root / "My Drive" / "Policies" / "travel_policy.md"
+        original_read_bytes = pathlib.Path.read_bytes
+    
+        def _read_bytes_or_fail(self, *args, **kwargs):
+            if self == unreadable:
+                raise read_error
+            return original_read_bytes(self, *args, **kwargs)
+    
+        monkeypatch.setattr(pathlib.Path, "read_bytes", _read_bytes_or_fail)
+>       rep = drive.sync_synced_source(conn, shared_embedder, first.source_id, drive_root, _limits())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_sync.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/folderchat/drive.py:858: in sync_synced_source
+    status, embedder = _place_synced_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/drive.py:749: in _place_synced_file
+    res = index_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/indexer.py:65: in index_file
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+                         ^^^^^^^^^^^^^^^^^
+tests/unit/test_drive_sync.py:340: in _read_bytes_or_fail
+    raise read_error
+src/folderchat/drive.py:872: in _sha_or_empty
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_sync_unreadable_streaming2/GoogleDrive-fixture@example.com/My Drive/Policies/travel_policy.md')
+args = (), kwargs = {}
+
+    def _read_bytes_or_fail(self, *args, **kwargs):
+        if self == unreadable:
+>           raise read_error
+E           TimeoutError: [Errno 110] Connection timed out: streaming fetch failed
+
+tests/unit/test_drive_sync.py:340: TimeoutError
+______________ test_sync_unreadable_chmod_only_where_os_enforces _______________
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_sync_unreadable_chmod_onl0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_sync_unreadable_chmod_onl0/GoogleDrive-fixture@example.com')
+shared_embedder = <folderchat.embedder.Embedder object at 0x7ccfefbb3230>
+
+    def test_sync_unreadable_chmod_only_where_os_enforces(data_dir, drive_root, shared_embedder):
+        """The chmod(0) variant of D3(a) — an EXTRA case, meaningful only where the
+        OS enforces file permissions. It is guarded by the measured os.geteuid()
+        capability and asserts the ONE exact outcome for the measured environment
+        (never a blind either/or): where mode bits are enforced the unreadable file
+        is listed with a read reason; where they are not (root) that incapability
+        is recorded and the file is asserted NOT skipped — the injected-failure
+        test above is the D3(a) proof there (issue #147)."""
+        drive = _drive()
+        conn, first = _synced_state(data_dir, drive_root, shared_embedder)
+        unreadable = drive_root / "My Drive" / "Policies" / "travel_policy.md"
+        unreadable.chmod(0)
+        try:
+>           rep = drive.sync_synced_source(conn, shared_embedder, first.source_id, drive_root, _limits())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_sync.py:368: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/folderchat/drive.py:858: in sync_synced_source
+    status, embedder = _place_synced_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/drive.py:749: in _place_synced_file
+    res = index_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/indexer.py:65: in index_file
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+                         ^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_sync_unreadable_chmod_onl0/GoogleDrive-fixture@example.com/My Drive/Policies/travel_policy.md')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       PermissionError: [Errno 13] Permission denied: '/opt/data/cache/scratch/pytest-of-hermes/pytest-2/test_sync_unreadable_chmod_onl0/GoogleDrive-fixture@example.com/My Drive/Policies/travel_policy.md'
+
+/usr/lib/python3.13/pathlib/_local.py:539: PermissionError
+=============================== warnings summary ===============================
+tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed[permission-denied]
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed[permission-denied]
+FAILED tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed[eio]
+FAILED tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed[etimedout]
+FAILED tests/unit/test_drive_sync.py::test_sync_unreadable_chmod_only_where_os_enforces
+4 failed, 1 warning in 12.73s
+EXIT_CODE(nonroot)=1
+
+## run (root, euid=0) - EXPECTED: FAIL
+  sudo -E env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest "tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed" "tests/unit/test_drive_sync.py::test_sync_unreadable_chmod_only_where_os_enforces" -q -p no:cacheprovider
+FFF.                                                                     [100%]
+=================================== FAILURES ===================================
+________ test_sync_unreadable_streaming_file_listed[permission-denied] _________
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-root/pytest-1/test_sync_unreadable_streaming0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-root/pytest-1/test_sync_unreadable_streaming0/GoogleDrive-fixture@example.com')
+shared_embedder = <folderchat.embedder.Embedder object at 0x78007cceb230>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x780018ce9cd0>
+read_error = PermissionError(13, 'Permission denied')
+
+    @pytest.mark.parametrize("read_error", _STREAMING_READ_FAILURES)
+    def test_sync_unreadable_streaming_file_listed(data_dir, drive_root, shared_embedder,
+                                                   monkeypatch, read_error):
+        """D3(a): a mirrored file the OS cannot read (streaming fetch failed) is
+        listed with a reason, never a crash.
+    
+        The read failure is INJECTED at the exact read call the sync path uses for
+        the file (`Path.read_bytes`), so the behaviour is proven identically as
+        root and as non-root — the previous chmod(0) simulation silently proved
+        nothing on root runners (mode bits do not deny euid=0; issue #147)."""
+        drive = _drive()
+        conn, first = _synced_state(data_dir, drive_root, shared_embedder)
+        unreadable = drive_root / "My Drive" / "Policies" / "travel_policy.md"
+        original_read_bytes = pathlib.Path.read_bytes
+    
+        def _read_bytes_or_fail(self, *args, **kwargs):
+            if self == unreadable:
+                raise read_error
+            return original_read_bytes(self, *args, **kwargs)
+    
+        monkeypatch.setattr(pathlib.Path, "read_bytes", _read_bytes_or_fail)
+>       rep = drive.sync_synced_source(conn, shared_embedder, first.source_id, drive_root, _limits())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_sync.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/folderchat/drive.py:858: in sync_synced_source
+    status, embedder = _place_synced_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/drive.py:749: in _place_synced_file
+    res = index_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/indexer.py:65: in index_file
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+                         ^^^^^^^^^^^^^^^^^
+tests/unit/test_drive_sync.py:340: in _read_bytes_or_fail
+    raise read_error
+src/folderchat/drive.py:872: in _sha_or_empty
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/cache/scratch/pytest-of-root/pytest-1/test_sync_unreadable_streaming0/GoogleDrive-fixture@example.com/My Drive/Policies/travel_policy.md')
+args = (), kwargs = {}
+
+    def _read_bytes_or_fail(self, *args, **kwargs):
+        if self == unreadable:
+>           raise read_error
+E           PermissionError: [Errno 13] Permission denied
+
+tests/unit/test_drive_sync.py:340: PermissionError
+---------------------------- Captured stderr setup -----------------------------
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6645.28it/s]
+_______________ test_sync_unreadable_streaming_file_listed[eio] ________________
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-root/pytest-1/test_sync_unreadable_streaming1/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-root/pytest-1/test_sync_unreadable_streaming1/GoogleDrive-fixture@example.com')
+shared_embedder = <folderchat.embedder.Embedder object at 0x78007cceb230>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78007ccdce90>
+read_error = OSError(5, 'Input/output error: streaming fetch failed')
+
+    @pytest.mark.parametrize("read_error", _STREAMING_READ_FAILURES)
+    def test_sync_unreadable_streaming_file_listed(data_dir, drive_root, shared_embedder,
+                                                   monkeypatch, read_error):
+        """D3(a): a mirrored file the OS cannot read (streaming fetch failed) is
+        listed with a reason, never a crash.
+    
+        The read failure is INJECTED at the exact read call the sync path uses for
+        the file (`Path.read_bytes`), so the behaviour is proven identically as
+        root and as non-root — the previous chmod(0) simulation silently proved
+        nothing on root runners (mode bits do not deny euid=0; issue #147)."""
+        drive = _drive()
+        conn, first = _synced_state(data_dir, drive_root, shared_embedder)
+        unreadable = drive_root / "My Drive" / "Policies" / "travel_policy.md"
+        original_read_bytes = pathlib.Path.read_bytes
+    
+        def _read_bytes_or_fail(self, *args, **kwargs):
+            if self == unreadable:
+                raise read_error
+            return original_read_bytes(self, *args, **kwargs)
+    
+        monkeypatch.setattr(pathlib.Path, "read_bytes", _read_bytes_or_fail)
+>       rep = drive.sync_synced_source(conn, shared_embedder, first.source_id, drive_root, _limits())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_sync.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/folderchat/drive.py:858: in sync_synced_source
+    status, embedder = _place_synced_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/drive.py:749: in _place_synced_file
+    res = index_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/indexer.py:65: in index_file
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+                         ^^^^^^^^^^^^^^^^^
+tests/unit/test_drive_sync.py:340: in _read_bytes_or_fail
+    raise read_error
+src/folderchat/drive.py:872: in _sha_or_empty
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/cache/scratch/pytest-of-root/pytest-1/test_sync_unreadable_streaming1/GoogleDrive-fixture@example.com/My Drive/Policies/travel_policy.md')
+args = (), kwargs = {}
+
+    def _read_bytes_or_fail(self, *args, **kwargs):
+        if self == unreadable:
+>           raise read_error
+E           OSError: [Errno 5] Input/output error: streaming fetch failed
+
+tests/unit/test_drive_sync.py:340: OSError
+____________ test_sync_unreadable_streaming_file_listed[etimedout] _____________
+
+data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-root/pytest-1/test_sync_unreadable_streaming2/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-root/pytest-1/test_sync_unreadable_streaming2/GoogleDrive-fixture@example.com')
+shared_embedder = <folderchat.embedder.Embedder object at 0x78007cceb230>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x780018229490>
+read_error = TimeoutError(110, 'Connection timed out: streaming fetch failed')
+
+    @pytest.mark.parametrize("read_error", _STREAMING_READ_FAILURES)
+    def test_sync_unreadable_streaming_file_listed(data_dir, drive_root, shared_embedder,
+                                                   monkeypatch, read_error):
+        """D3(a): a mirrored file the OS cannot read (streaming fetch failed) is
+        listed with a reason, never a crash.
+    
+        The read failure is INJECTED at the exact read call the sync path uses for
+        the file (`Path.read_bytes`), so the behaviour is proven identically as
+        root and as non-root — the previous chmod(0) simulation silently proved
+        nothing on root runners (mode bits do not deny euid=0; issue #147)."""
+        drive = _drive()
+        conn, first = _synced_state(data_dir, drive_root, shared_embedder)
+        unreadable = drive_root / "My Drive" / "Policies" / "travel_policy.md"
+        original_read_bytes = pathlib.Path.read_bytes
+    
+        def _read_bytes_or_fail(self, *args, **kwargs):
+            if self == unreadable:
+                raise read_error
+            return original_read_bytes(self, *args, **kwargs)
+    
+        monkeypatch.setattr(pathlib.Path, "read_bytes", _read_bytes_or_fail)
+>       rep = drive.sync_synced_source(conn, shared_embedder, first.source_id, drive_root, _limits())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_drive_sync.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/folderchat/drive.py:858: in sync_synced_source
+    status, embedder = _place_synced_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/drive.py:749: in _place_synced_file
+    res = index_file(conn, embedder, source_id, root, rel, limits,
+src/folderchat/indexer.py:65: in index_file
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+                         ^^^^^^^^^^^^^^^^^
+tests/unit/test_drive_sync.py:340: in _read_bytes_or_fail
+    raise read_error
+src/folderchat/drive.py:872: in _sha_or_empty
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/cache/scratch/pytest-of-root/pytest-1/test_sync_unreadable_streaming2/GoogleDrive-fixture@example.com/My Drive/Policies/travel_policy.md')
+args = (), kwargs = {}
+
+    def _read_bytes_or_fail(self, *args, **kwargs):
+        if self == unreadable:
+>           raise read_error
+E           TimeoutError: [Errno 110] Connection timed out: streaming fetch failed
+
+tests/unit/test_drive_sync.py:340: TimeoutError
+=============================== warnings summary ===============================
+tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed[permission-denied]
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed[permission-denied]
+FAILED tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed[eio]
+FAILED tests/unit/test_drive_sync.py::test_sync_unreadable_streaming_file_listed[etimedout]
+3 failed, 1 passed, 1 warning in 13.15s
+EXIT_CODE(root)=1
+
+## interpretation
+- non-root (uid=10000): 4 failed / exit 1 - ALL 3 injected-failure cases AND the chmod
+  variant fail (the OS enforces the read denial, the mutated product crashes the sync).
+- root (euid=0): 3 failed / exit 1 - all 3 injected-failure cases fail; the chmod variant
+  passes because as root the chmod(0) file stays READABLE, so the mutated read path is
+  never even reached on it - its root branch asserts the measured capability outcome
+  (NOT skipped, stays indexed), which is unaffected by the mutation. The mutation is
+  proven to bite in BOTH environments via test_sync_unreadable_streaming_file_listed.
+
+## restore
+  git checkout -- src/folderchat/indexer.py   (product restored; no product change ships
+  in this PR - the diff below is the post-restore proof)
+ projects/folderchat/src/folderchat/indexer.py | 13 +++----------
+ 1 file changed, 3 insertions(+), 10 deletions(-)
+  git diff exit: 0 ; (empty diff = fully restored)
+
+## CORRECTION (labeled re-evaluation - the line above is mislabeled)
+  The `git diff --stat` printed above ran BEFORE the restore command (it shows the
+  mutation still present: 13 lines). The real post-restore verification, run after
+  `git checkout -- src/folderchat/indexer.py`:
+  post-restore: git diff -- src/ -> 0 lines (0 = empty, product fully restored);
+  git status --short:
+ M tests/unit/test_drive_sync.py
+?? docs/evidence/I147/mutation-check.log

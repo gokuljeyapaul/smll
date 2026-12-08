@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="12.003" timestamp="2026-12-08T22:27:52.807442+00:00" hostname="093d7639f793"><testcase classname="tests.unit.test_drive_sync" name="test_sync_unreadable_streaming_file_listed" time="11.931"><failure message="AssertionError: {}&#10;assert False&#10; +  where False = any(&lt;generator object test_sync_unreadable_streaming_file_listed.&lt;locals&gt;.&lt;genexpr&gt; at 0x7ed15fb15d80&gt;)">data_dir = PosixPath('/opt/data/cache/scratch/pytest-of-root/pytest-0/test_sync_unreadable_streaming0/folderchat-data')
+drive_root = PosixPath('/opt/data/cache/scratch/pytest-of-root/pytest-0/test_sync_unreadable_streaming0/GoogleDrive-fixture@example.com')
+shared_embedder = &lt;folderchat.embedder.Embedder object at 0x7ed1c399f230&gt;
+
+    def test_sync_unreadable_streaming_file_listed(data_dir, drive_root, shared_embedder):
+        """D3(a): a mirrored file the OS cannot read (streaming fetch failed) is
+        listed with a reason, never a crash."""
+        drive = _drive()
+        conn, first = _synced_state(data_dir, drive_root, shared_embedder)
+        unreadable = drive_root / "My Drive" / "Policies" / "travel_policy.md"
+        unreadable.chmod(0)
+        rep = drive.sync_synced_source(conn, shared_embedder, first.source_id, drive_root, _limits())
+        reasons = dict(rep.skipped)
+&gt;       assert any("read" in r.lower() for r in reasons.values()), reasons
+E       AssertionError: {}
+E       assert False
+E        +  where False = any(&lt;generator object test_sync_unreadable_streaming_file_listed.&lt;locals&gt;.&lt;genexpr&gt; at 0x7ed15fb15d80&gt;)
+
+tests/unit/test_drive_sync.py:311: AssertionError</failure></testcase></testsuite></testsuites>
