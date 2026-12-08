@@ -1,0 +1,112 @@
+# I146 RED — the a43/a45 embedded-iframe spec fails without IPv6 (issue #146)
+
+Commit: pre-fix tree (branch `fix/postclip-ipv6-host-assumption`, main @ 4ce6a206c3e47ea8ac0183a13c670f662b417d8c)
+Date: 2026-12-09 (runner: Hermes, Linux container, Debian 13 trixie, node v26.12.1, npm 12.0.2)
+
+## The failure under test (the review's, reproduced exactly)
+
+`e2e/helpers/host-server.ts:43` does `server.listen(HOST_SERVER_PORT, '::')` (dual-stack)
+so the SAME page is reachable at two origins — `localhost:4199` (allow-listed) and
+`127.0.0.1:4199` (stranger). On a host without IPv6 that listen fails with
+`EAFNOSUPPORT` and every test in `e2e/r2_2_embedded.spec.ts` fails before any browser
+work — "A passing result currently depends on the runner, not the code."
+
+## How IPv6 was disabled for this reproduction — DISCLOSED PROBE
+
+This runner's kernel exposes NO honest way to turn IPv6 off for the app under test.
+Measured attempts (real commands, real outputs, this host):
+
+    $ unshare -n true
+    unshare: unshare failed: Operation not permitted          # exit 1
+    $ sudo -n unshare -n true
+    unshare: unshare failed: Operation not permitted          # exit 1 (seccomp blocks CLONE_NEWNET)
+    $ sudo -n sysctl -w net.ipv6.conf.all.disable_ipv6=1
+    sysctl: permission denied on key "net.ipv6.conf.all.disable_ipv6"   # /proc/sys is ro here
+    $ sudo -n mount -o remount,rw /proc/sys
+    mount: /proc/sys: permission denied.                      # exit 32 (no CAP_SYS_ADMIN)
+    $ docker ps
+    Cannot connect to the Docker daemon at unix:///var/run/docker.sock  # no daemon; no dockerd binary
+
+Baseline probe of the (IPv6-present) host, no shim:
+
+    $ node -e "const net=require('net');const s=net.createServer(()=>{}); \
+        s.listen(4199,'::',()=>{console.log('OK:',JSON.stringify(s.address()));s.close();});"
+    OK: {"address":"::","family":"IPv6","port":4199}
+
+Issue #146 sanctions reproducing the failure "another way — e.g. assert the listen on
+a ::-only bind fails where IPv6 is absent by probing the helper's code path with a
+mocked/probed socket family, DISCLOSED in the evidence". That probe is
+`scripts/i146_no_ipv6_probe.c` (committed): an LD_PRELOAD shim that applies the two
+things a `net.ipv6.conf.all.disable_ipv6=1` host does differently, to EVERY process in
+the tree (playwright runner, vite preview webServer, chromium, webkit — LD_PRELOAD
+propagates to all children):
+
+  1. `socket(AF_INET6, ...)` fails with the REAL errno `EAFNOSUPPORT` — the exact
+     errno a v6-less kernel returns, which is what produced the review's error text.
+  2. `getaddrinfo` answers IPv4 only (AF_UNSPEC forced to AF_INET; AF_INET6-only
+     refused with EAI_ADDRFAMILY), matching the AI_ADDRCONFIG behavior of a v6-less
+     stack — so `localhost` resolves to 127.0.0.1 and the vite preview webServer
+     still starts, exactly as on a real v6-less host.
+
+Compile (from the postclip root; the .so is a build artifact, not committed):
+
+    $ gcc -Wall -shared -fPIC -O2 -o /tmp/i146_no_ipv6_probe.so scripts/i146_no_ipv6_probe.c
+    COMPILE_OK rc=0
+
+Shim sanity probes (all real output):
+
+    $ LD_PRELOAD=/tmp/i146_no_ipv6_probe.so node -e "...listen(4199,'::')..."
+    ERR code: EAFNOSUPPORT
+    ERR message: listen EAFNOSUPPORT: address family not supported :::4199     # exit 1
+
+    $ LD_PRELOAD=/tmp/i146_no_ipv6_probe.so node -e "...dns.lookup('localhost',{all:true})..."
+    [{"address":"127.0.0.1","family":4},{"address":"127.0.0.1","family":4}]
+
+    $ LD_PRELOAD=/tmp/i146_no_ipv6_probe.so node -e "...listen(4199,'127.0.0.1')..."
+    v4 OK: {"address":"127.0.0.1","family":"IPv4","port":4199}
+
+    # Browsers still launch and load pages under the shim (loopback IPv4):
+    $ LD_PRELOAD=/tmp/i146_no_ipv6_probe.so node artifacts/i146-browser-sanity.mjs
+    chromium launch+goto OK, body = ok status 200
+    webkit   launch+goto OK, body = ok status 200        # after `npx playwright install-deps webkit chromium` (DEPS_EXIT=0)
+
+Test build used by the runs: `npm run build:test` -> BUILD_TEST_EXIT=0
+(eng.traineddata.gz verified; precache-manifest.js: 22 entries, 49.6 MB).
+
+## RED runs — the a43/a45 spec, IPv6 (probed) absent, unfixed tree
+
+    $ LD_PRELOAD=/tmp/i146_no_ipv6_probe.so \
+        PLAYWRIGHT_JUNIT_OUTPUT_NAME=docs/evidence/I146/junit/red-chromium-e2e.xml \
+        npx playwright test e2e/r2_2_embedded.spec.ts --project=chromium --reporter=list,junit
+    Running 4 tests using 1 worker
+      ✘  1 [chromium] e2e/r2_2_embedded.spec.ts:46 a43_app_runs_inside_cross_origin_iframe_pick_flow_works_in_frame (0ms)
+      -  2 a43_copy_in_frame_without_clipboard_allow_falls_back_and_says_so
+      -  3 a45_cross_origin_host_round_trip_load_image_to_result
+      -  4 a45_message_from_non_allowlisted_origin_is_ignored
+    1) [chromium] e2e/r2_2_embedded.spec.ts:46:1 a43_app_runs_inside_cross_origin_iframe_pick_flow_works_in_frame
+       Error: listen EAFNOSUPPORT: address family not supported :::4199
+    1 failed, 3 did not run
+    RED_CHROMIUM_EXIT=1
+    (full output: docs/evidence/I146/red-chromium.log; junit: docs/evidence/I146/junit/red-chromium-e2e.xml)
+
+    $ LD_PRELOAD=/tmp/i146_no_ipv6_probe.so \
+        PLAYWRIGHT_JUNIT_OUTPUT_NAME=docs/evidence/I146/junit/red-webkit-e2e.xml \
+        npx playwright test e2e/r2_2_embedded.spec.ts --project=webkit --reporter=list,junit
+    Running 4 tests using 1 worker
+      ✘  1 [webkit] e2e/r2_2_embedded.spec.ts:46 a43_app_runs_inside_cross_origin_iframe_pick_flow_works_in_frame (0ms)
+    1) [webkit] e2e/r2_2_embedded.spec.ts:46:1 a43_app_runs_inside_cross_origin_iframe_pick_flow_works_in_frame
+       Error: listen EAFNOSUPPORT: address family not supported :::4199
+    1 failed, 3 did not run
+    RED_WEBKIT_EXIT=1
+    (full output: docs/evidence/I146/red-webkit.log; junit: docs/evidence/I146/junit/red-webkit-e2e.xml)
+
+Both engines fail with the review's exact error (`Error: listen EAFNOSUPPORT: address
+family not supported :::4199`) at the spec's `beforeAll` -> `startHostServer()` ->
+`listen(4199, '::')` — the same `listen(PORT, '::')` that `scripts/capture_owner_gallery_r2_2.mjs`
+and `scripts/make_full_demo_video.mjs` also hard-require. The cross-origin assertions
+are unchanged before and after the fix (G2): nothing in
+`e2e/r2_2_embedded.spec.ts` is edited by this slice.
+
+RED exit codes: chromium=1, webkit=1. The failure is real output from real runs of
+the real spec; the IPv6 absence is the disclosed libc-level probe above (this
+container's kernel cannot disable IPv6 any other way — attempts recorded at the top).
