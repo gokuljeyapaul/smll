@@ -1,0 +1,19 @@
+{
+  "slice": "I146",
+  "issue": "https://github.com/gokuljeyapaul/smll/issues/146",
+  "kind": "build-health fix from the 2026-12-08 build review (epic #164): the a43/a45 embedded-iframe spec and two demo/gallery scripts hard-required IPv6 (listen(PORT, '::')); no behavior changes, no test skipped or loosened",
+  "toolchain": {
+    "node": "v26.12.1",
+    "npm": "12.0.2 (npm ci; install-scripts deny handled by the package allowScripts map)",
+    "vite": "8.3.8",
+    "typescript": "5.9.3",
+    "vitest": "5.1.1",
+    "eslint": "9 (typescript-eslint 8.73.0)",
+    "playwright": "1.65.1",
+    "chromium": "Google Chrome for Testing 159.0.8154.6 (Playwright build chromium-1255; printed by the executable, not copied from docs)",
+    "webkit": "Playwright build webkit-2388 (Version 27.2)",
+    "gcc": "gcc (Debian 13) — compiled the disclosed I146 no-IPv6 probe shim (scripts/i146_no_ipv6_probe.c)"
+  },
+  "dependency_changes": "I146 adds ZERO npm dependencies (one new plain-JS module scripts/lib/listen-loopback.mjs + its .d.mts, one new Vitest suite, one committed C probe source; no package.json/package-lock.json change).",
+  "measured_machine": "Debian 13 (trixie), kernel 6.8.0-147-generic, 12 vCPU, 32 GiB RAM (this run's host, differs from the S0-S6 16 vCPU container); IPv6 PRESENT natively — the IPv6-absent runs use the disclosed libc-level probe (docs/evidence/I146/red.log) because this container's kernel cannot disable IPv6 for real (unshare/netns EPERM even with sudo, /proc/sys read-only, no container runtime)."
+}
