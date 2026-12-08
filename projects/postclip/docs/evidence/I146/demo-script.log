@@ -1,0 +1,71 @@
+full-demo (round-2) capture — 2026-12-08T18:51:10.730Z
+2026-12-08T18:51:10.730Z verifying cached model sha256 (396705472 bytes)...
+2026-12-08T18:51:11.505Z model sha256=ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a
+2026-12-08T18:51:11.525Z starting model server (serves the CACHED pinned file; /model-slow paces the download)
+2026-12-08T18:51:13.079Z starting vite preview (direct, explicit IPv4 host) on the TEST dist/
+2026-12-08T18:51:13.621Z starting the demo host server (second origin; the R2-2 e2e host page)
+2026-12-08T18:51:13.638Z app origin: http://127.0.0.1:4173; host origin: http://localhost:4199 (cross-origin by design)
+2026-12-08T18:51:13.638Z launching chromium (headless, 1280x720, video on)
+2026-12-08T18:51:13.950Z home screen loaded (test build; model URL -> local cached file)
+2026-12-08T18:51:13.970Z marker home_loaded @ 0.2s
+2026-12-08T18:51:16.206Z real PNG written to the real clipboard
+2026-12-08T18:51:17.144Z marker paste_click @ 3.4s
+2026-12-08T18:51:17.204Z marker result_screen @ 3.5s
+2026-12-08T18:51:17.822Z marker ocr_done @ 4.1s
+2026-12-08T18:51:17.822Z real OCR done: 184 chars — landed on "Your text", Copy first
+2026-12-08T18:51:20.053Z marker copy_click @ 6.3s
+2026-12-08T18:51:20.110Z marker copied_confirmed @ 6.4s
+2026-12-08T18:51:20.115Z copy confirmed: the real clipboard holds exactly the result text
+2026-12-08T18:51:21.544Z marker share_click @ 7.8s
+2026-12-08T18:51:23.019Z marker export_menu_open @ 9.3s
+2026-12-08T18:51:23.720Z marker export-md_click @ 10.0s
+2026-12-08T18:51:23.770Z export export-md -> postclip-export.md (184 bytes, real browser download)
+2026-12-08T18:51:24.472Z marker export-txt_click @ 10.7s
+2026-12-08T18:51:24.504Z export export-txt -> postclip-export.txt (184 bytes, real browser download)
+2026-12-08T18:51:25.205Z marker export-json_click @ 11.5s
+2026-12-08T18:51:25.236Z export export-json -> postclip-export.json (240 bytes, real browser download)
+2026-12-08T18:51:25.937Z marker exports_done @ 12.2s
+2026-12-08T18:51:27.188Z marker edit_start @ 13.5s
+2026-12-08T18:51:30.061Z marker edit_done @ 16.3s
+2026-12-08T18:51:31.168Z edited review text: 226 chars
+2026-12-08T18:51:31.725Z marker raw_ocr_shown @ 18.0s
+2026-12-08T18:51:33.949Z marker resp_start @ 20.2s
+2026-12-08T18:51:35.366Z responsive: Copy fully above the fold, >=44px target, no horizontal overflow at 390x844
+2026-12-08T18:51:36.591Z marker resp_mid @ 22.9s
+2026-12-08T18:51:39.327Z marker resp_end @ 25.6s
+2026-12-08T18:51:40.659Z marker start_over_click @ 26.9s
+2026-12-08T18:51:40.688Z marker back_home @ 27.0s
+2026-12-08T18:51:42.410Z marker advanced_open @ 28.7s
+2026-12-08T18:51:42.435Z Advanced section open: the tidy-up model download is opt-in, one click deep
+2026-12-08T18:51:43.936Z marker model_download_click @ 30.2s
+2026-12-08T18:51:44.006Z marker model_progress_visible @ 30.3s
+2026-12-08T18:51:47.942Z marker model_progress_25 @ 34.2s
+2026-12-08T18:51:51.886Z marker model_progress_50 @ 38.1s
+2026-12-08T18:51:55.360Z marker model_progress_75 @ 41.6s
+2026-12-08T18:52:00.686Z marker model_ready @ 47.0s
+2026-12-08T18:52:00.686Z model downloaded (real bytes over HTTP), sha256-verified and cached — #model-ready visible
+2026-12-08T18:52:02.608Z marker llm_toggle_click @ 48.9s
+2026-12-08T18:52:04.158Z marker pick_click @ 50.4s
+2026-12-08T18:52:04.208Z same screenshot picked again, model cleanup now ON
+2026-12-08T18:52:04.525Z marker ocr2_deterministic_visible @ 50.8s
+2026-12-08T18:52:04.529Z marker llm_running @ 50.8s
+2026-12-08T18:52:04.529Z model cleanup running (real wllama WASM inference started)
+2026-12-08T18:54:33.872Z marker llm_applied @ 200.1s
+2026-12-08T18:54:33.872Z model cleanup applied after a real inference of 149.3s
+2026-12-08T18:54:33.878Z final review text = validated model output (262 chars)
+2026-12-08T18:54:33.907Z marker suggestions_visible @ 200.2s
+2026-12-08T18:54:36.141Z marker removed_chrome_open @ 202.4s
+2026-12-08T18:54:37.769Z share payload = the result text on screen at the click (spy-asserted)
+2026-12-08T18:54:37.770Z marker host_segment_start @ 204.0s
+2026-12-08T18:54:37.936Z marker host_page_loaded @ 204.2s
+2026-12-08T18:54:37.936Z demo host page loaded (cross-origin: the host app embeds PostClip below)
+2026-12-08T18:54:38.049Z marker host_frame_home @ 204.3s
+2026-12-08T18:54:38.060Z the embedded instance shows "Tidy-up model ready (cached)" — downloaded once, no re-download
+2026-12-08T18:54:40.507Z marker host_send_click @ 206.8s
+2026-12-08T18:54:41.360Z marker host_result @ 207.6s
+2026-12-08T18:54:41.374Z cross-origin round trip: host sent the screenshot, got 184 chars back (origin-checked, allow-listed)
+2026-12-08T18:54:41.410Z marker final_hold_start @ 207.7s
+2026-12-08T18:54:45.612Z marker final_hold_end @ 211.9s
+2026-12-08T18:54:45.953Z video saved: /opt/data/workspace/smll/projects/postclip/artifacts/dv/postclip-full-run.webm (8029381 bytes)
+2026-12-08T18:54:45.962Z markers.json written
+2026-12-08T18:54:46.060Z CAPTURE OK

@@ -1,0 +1,34 @@
+<testsuites id="" name="" tests="3" failures="0" skipped="0" errors="0" time="197.83492">
+<testsuite name="a21_model_cleanup_flow.spec.ts" timestamp="2026-12-08T18:54:56.021Z" hostname="chromium" tests="3" failures="0" skipped="0" time="196.185" errors="0">
+<testcase name="a21_model_cleanup_flow_verified_result_or_visible_fallback" classname="a21_model_cleanup_flow.spec.ts" time="174.939">
+<system-out>
+<![CDATA[serve_model: serving /opt/data/workspace/smll/projects/postclip/.cache/models/Qwen3-0.6B-Q4_K_M.gguf
+serve_model: size=396705472 sha256=ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a
+serve_model: wrong-hash sha256=36005419135a620d750a781264d65beff0732917521d8a3817442e96566f71bb (differs from the pinned one)
+serve_model: truncated size=198352736 (half of 396705472)
+serve_model: listening on http://127.0.0.1:4599 (file size 396705472)
+serve_model: logging requests to /opt/data/workspace/smll/projects/postclip/artifacts/model-server.log
+serve_model: GET /model range=- status=200 sent=396705472
+a21 (chromium): model cleanup state = applied
+
+[[ATTACHMENT|../../../../test-results/a21_model_cleanup_flow-a21-ab911--result-or-visible-fallback-chromium/video.webm]]
+]]>
+</system-out>
+</testcase>
+<testcase name="a21_model_cleanup_off_by_default_payload_has_no_suggestions" classname="a21_model_cleanup_flow.spec.ts" time="19.402">
+<system-out>
+<![CDATA[serve_model: GET /model range=- status=200 sent=396705472
+
+[[ATTACHMENT|../../../../test-results/a21_model_cleanup_flow-a21-eea2e--payload-has-no-suggestions-chromium/video.webm]]
+]]>
+</system-out>
+</testcase>
+<testcase name="a21_without_a_ready_model_the_toggle_explains_and_falls_back" classname="a21_model_cleanup_flow.spec.ts" time="1.844">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../../../test-results/a21_model_cleanup_flow-a21-aecf6-gle-explains-and-falls-back-chromium/video.webm]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,0 +1,33 @@
+npm notice run postclip@0.1.0 npx
+npm notice run 'playwright' test e2e/r2_2_embedded.spec.ts --project=chromium --reporter=list,junit
+[WebServer] npm notice run postclip@0.1.0 preview
+[WebServer] npm notice run vite preview
+
+Running 4 tests using 1 worker
+
+  ✘  1 [chromium] › e2e/r2_2_embedded.spec.ts:46:1 › a43_app_runs_inside_cross_origin_iframe_pick_flow_works_in_frame (0ms)
+  -  2 [chromium] › e2e/r2_2_embedded.spec.ts:76:1 › a43_copy_in_frame_without_clipboard_allow_falls_back_and_says_so
+  -  3 [chromium] › e2e/r2_2_embedded.spec.ts:125:1 › a45_cross_origin_host_round_trip_load_image_to_result
+  -  4 [chromium] › e2e/r2_2_embedded.spec.ts:177:1 › a45_message_from_non_allowlisted_origin_is_ignored
+
+
+  1) [chromium] › e2e/r2_2_embedded.spec.ts:46:1 › a43_app_runs_inside_cross_origin_iframe_pick_flow_works_in_frame 
+
+    Error: listen EAFNOSUPPORT: address family not supported :::4199
+
+    Error Context: test-results/r2_2_embedded-a43-app-runs-ddced-me-pick-flow-works-in-frame-chromium/error-context.md
+
+    Error Context: test-results/r2_2_embedded-a43-app-runs-ddced-me-pick-flow-works-in-frame-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/r2_2_embedded-a43-app-runs-ddced-me-pick-flow-works-in-frame-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/r2_2_embedded-a43-app-runs-ddced-me-pick-flow-works-in-frame-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e/r2_2_embedded.spec.ts:46:1 › a43_app_runs_inside_cross_origin_iframe_pick_flow_works_in_frame 
+  3 did not run
+RED_CHROMIUM_EXIT=1

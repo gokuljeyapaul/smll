@@ -23,10 +23,10 @@
  */
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { listenLoopback } from './lib/listen-loopback.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -86,10 +86,14 @@ function startPreview() {
   return { child, stop };
 }
 
-function startHostServer() {
+async function startHostServer() {
   const html = readFileSync(join(ROOT, 'e2e/fixtures/host/host.html'), 'utf-8');
   const png = readFileSync(join(ROOT, 'fixtures/images/clean01.png'));
-  const server = createServer((req, res) => {
+  // I146 (issue #146): the shared loopback listener — 127.0.0.1 ALWAYS,
+  // plus ::1 when an IPv6 probe succeeds, so the localhost:4199 origin
+  // works on every host. The former listen(HOST_PORT, '::') hard-required
+  // IPv6 (EAFNOSUPPORT on hosts without it).
+  const handle = await listenLoopback(HOST_PORT, (req, res) => {
     const path = (req.url ?? '/').split('?')[0];
     if (path === '/host.html' || path === '/') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
@@ -102,11 +106,7 @@ function startHostServer() {
       res.end('not found');
     }
   });
-  const stop = () => new Promise((resolve) => server.close(() => resolve()));
-  return new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(HOST_PORT, '::', () => resolve({ server, stop }));
-  });
+  return { stop: () => handle.close() };
 }
 
 const hostPage = (params = '') => `${HOST_ORIGIN}/host.html?app=${encodeURIComponent(APP_ORIGIN)}&allow=${encodeURIComponent(HOST_ORIGIN)}${params}`;

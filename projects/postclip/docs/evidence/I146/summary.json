@@ -1,0 +1,96 @@
+{
+  "slice": "I146",
+  "issue": "https://github.com/gokuljeyapaul/smll/issues/146",
+  "kind": "review-2026-12-08 build-health fix (epic #164); not a feature slice: no behavior changes, no test skipped or loosened. The a43/a45 embedded-iframe spec and two demo/gallery scripts hard-required IPv6 (listen(PORT, '::') -> EAFNOSUPPORT on hosts without it). The a21 flake is investigated with numbers (a21-flake-investigation.md).",
+  "source_digest": "e9869c1a3fa74fb3e8a4cf569770bca05471052a685618f133a241dc94955073",
+  "tested_on": {
+    "os": "Debian 13 (trixie), kernel 6.8.0-147-generic",
+    "node": "v26.12.1",
+    "chromium": "Google Chrome for Testing 159.0.8154.6 (Playwright build chromium-1255)",
+    "webkit": "Playwright build webkit-2388 (Version 27.2)",
+    "host": "Hermes (openclawlaunch) container, 12 vCPU / 32 GiB RAM; IPv6 PRESENT natively — the IPv6-absent runs use the disclosed libc-level probe (scripts/i146_no_ipv6_probe.c; this container's kernel cannot disable IPv6 for real: unshare/netns EPERM even with sudo, /proc/sys read-only, no container runtime — every attempt with real output in red.log)"
+  },
+  "acceptance": {
+    "A43": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I146/junit/chromium-ipv6-e2e.xml::a43_app_runs_inside_cross_origin_iframe_pick_flow_works_in_frame",
+        "junit:docs/evidence/I146/junit/chromium-ipv6-e2e.xml::a43_copy_in_frame_without_clipboard_allow_falls_back_and_says_so",
+        "junit:docs/evidence/I146/junit/chromium-no-ipv6-e2e.xml::a43_app_runs_inside_cross_origin_iframe_pick_flow_works_in_frame",
+        "junit:docs/evidence/I146/junit/chromium-no-ipv6-e2e.xml::a43_copy_in_frame_without_clipboard_allow_falls_back_and_says_so",
+        "junit:docs/evidence/I146/junit/webkit-ipv6-e2e.xml::a43_app_runs_inside_cross_origin_iframe_pick_flow_works_in_frame",
+        "junit:docs/evidence/I146/junit/webkit-ipv6-e2e.xml::a43_copy_in_frame_without_clipboard_allow_falls_back_and_says_so",
+        "junit:docs/evidence/I146/junit/webkit-no-ipv6-e2e.xml::a43_app_runs_inside_cross_origin_iframe_pick_flow_works_in_frame",
+        "junit:docs/evidence/I146/junit/webkit-no-ipv6-e2e.xml::a43_copy_in_frame_without_clipboard_allow_falls_back_and_says_so"
+      ],
+      "videos": [],
+      "notes": "Re-verified on the I146 tree in BOTH engines WITH and WITHOUT IPv6 (the no-IPv6 runs use the disclosed libc-level probe). The spec file e2e/r2_2_embedded.spec.ts is untouched — the assertions are byte-identical to the ones that fail in the RED (junit/red-{chromium,webkit}-e2e.xml, 'Error: listen EAFNOSUPPORT: address family not supported :::4199'). The flow videos committed at R2-2 remain the canonical A24 records for these flows; I146 re-ran the flows for build health, not as new flow evidence."
+    },
+    "A45": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I146/junit/chromium-ipv6-e2e.xml::a45_cross_origin_host_round_trip_load_image_to_result",
+        "junit:docs/evidence/I146/junit/chromium-ipv6-e2e.xml::a45_message_from_non_allowlisted_origin_is_ignored",
+        "junit:docs/evidence/I146/junit/chromium-no-ipv6-e2e.xml::a45_cross_origin_host_round_trip_load_image_to_result",
+        "junit:docs/evidence/I146/junit/chromium-no-ipv6-e2e.xml::a45_message_from_non_allowlisted_origin_is_ignored",
+        "junit:docs/evidence/I146/junit/webkit-ipv6-e2e.xml::a45_cross_origin_host_round_trip_load_image_to_result",
+        "junit:docs/evidence/I146/junit/webkit-ipv6-e2e.xml::a45_message_from_non_allowlisted_origin_is_ignored",
+        "junit:docs/evidence/I146/junit/webkit-no-ipv6-e2e.xml::a45_cross_origin_host_round_trip_load_image_to_result",
+        "junit:docs/evidence/I146/junit/webkit-no-ipv6-e2e.xml::a45_message_from_non_allowlisted_origin_is_ignored"
+      ],
+      "videos": [],
+      "notes": "The cross-origin contract re-verified in every stack state: the allow-listed localhost:4199 round trip works AND the stranger 127.0.0.1:4199 origin is still refused (a45_message_from_non_allowlisted_origin_is_ignored passing in all four runs). The two origins resolve on every host via the shared loopback listener (127.0.0.1 always + ::1 when an IPv6 probe succeeds) — the review's 'a passing result currently depends on the runner, not the code' no longer holds."
+    },
+    "A21": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I146/junit/chromium-a21-e2e.xml::a21_model_cleanup_off_by_default_payload_has_no_suggestions",
+        "junit:docs/evidence/I146/junit/webkit-a21-e2e.xml::a21_model_cleanup_off_by_default_payload_has_no_suggestions"
+      ],
+      "videos": [],
+      "notes": "The review's flake subject re-verified in both engines during the I146 investigation. The flake disposition is a BLOCKED note per the issue's own allowance, with numbers (docs/evidence/I146/a21-flake-investigation.md): 3 dedicated full-spec chromium attempts, 9/9 tests passed with retries=0 (the flaky test at 18.4-18.9s vs its 240s model-ready budget); the off-path assertions are race-free by construction (status 'off' + suggestions null land in the same synchronous React batch as the result text, src/App.tsx); the only failure modes are the timeout paths of the documented #58/#69 Chromium localhost-body stall family (app-side root fix shipped in PR #69; the per-context residual is mitigated by the config's documented fresh-context CI retry and is not app- or test-fixable); 0 flakes in the last full CI suite (run 45947163107) and 0 in every run on this tree. NOT a G2 waiver: nothing was skipped or loosened; the flake is unmasked locally (retries=0)."
+    }
+  },
+  "commands": {
+    "red": {
+      "command": "LD_PRELOAD=/tmp/i146_no_ipv6_probe.so PLAYWRIGHT_JUNIT_OUTPUT_NAME=docs/evidence/I146/junit/red-<engine>-e2e.xml npx playwright test e2e/r2_2_embedded.spec.ts --project=<engine> --reporter=list,junit",
+      "exit_code": 1,
+      "evidence": "docs/evidence/I146/red.log",
+      "expected_failure": "Error: listen EAFNOSUPPORT: address family not supported :::4199 in BOTH engines at the spec's beforeAll -> startHostServer() -> listen(4199, '::') — the review's exact error, reproduced with IPv6 genuinely absent via the disclosed libc-level probe (scripts/i146_no_ipv6_probe.c; this container's kernel offers no real switch — attempts with real output in red.log)"
+    },
+    "green": [
+      {
+        "command": "PLAYWRIGHT_JUNIT_OUTPUT_NAME=docs/evidence/I146/junit/<engine>-<stack>-e2e.xml npx playwright test e2e/r2_2_embedded.spec.ts --project=<engine> --reporter=list,junit",
+        "exit_code": 0,
+        "runs": "4 runs (chromium/webkit x ipv6/no-ipv6): 4 passed (16.3s) / 4 passed (19.1s) / 4 passed (15.9s) / 4 passed (19.0s); 16/16 testcases green",
+        "evidence": "docs/evidence/I146/green.log"
+      },
+      {
+        "command": "npx vitest run src/tools/listen-loopback.test.ts",
+        "exit_code": 0,
+        "runs": "4 passed (4 tests, real loopback sockets)",
+        "evidence": "docs/evidence/I146/green.log"
+      },
+      {
+        "command": "node scripts/capture_owner_gallery_r2_2.mjs",
+        "exit_code": 0,
+        "runs": "6 screenshots; the committed R2-2 owner gallery restored untouched afterwards (the run is a regression check, not a re-delivery)",
+        "evidence": "docs/evidence/I146/gallery-script.log"
+      },
+      {
+        "command": "node scripts/make_full_demo_video.mjs",
+        "exit_code": 0,
+        "runs": "CAPTURE OK — the full natural-pace demo incl. the cross-origin host round trip through the new loopback listener (host sent the screenshot, got 184 chars back, origin-checked, allow-listed); raw webm 8,029,381 bytes (artifacts/, not committed)",
+        "evidence": "docs/evidence/I146/demo-script.log"
+      }
+    ],
+    "fast_gates": "npm run typecheck -> 0; npm run lint -> 0",
+    "regression": "bash scripts/test.sh (the full suite: tools unittest + typecheck + lint + Vitest + full Playwright e2e chromium+webkit + prod-build e2e + bundle inspection + cleanup_audit) and bash scripts/verify.sh — receipts: docs/evidence/I146/regression.log and docs/evidence/I146/verify.log (committed before merge)"
+  },
+  "limitations": [
+    "The no-IPv6 runs use the disclosed libc-level probe (socket(AF_INET6) -> the real EAFNOSUPPORT; getaddrinfo -> IPv4-only), applied to the whole process tree, because this container's kernel cannot disable IPv6 for real — unshare/netns EPERM even with sudo, /proc/sys read-only, no container runtime (all attempts recorded in red.log). It is a probe, disclosed, not a kernel state.",
+    "The a21 flake disposition is a BLOCKED note with numbers (per the issue's allowance): not reproducible locally (0 failures in 3 dedicated full-spec chromium attempts, 9/9 tests, retries=0; 0 flakes in the last full CI suite); the failure mode is the documented per-context Chromium network-stack residual, not app- or test-fixable.",
+    "No new video-manifest entries: the a43/a45 flow videos committed at R2-2 remain the canonical A24 records; I146 re-ran the flows for build health.",
+    "A27/A30 remain NOT_RUN (the owner-gated optional real-device pass, as in D1's final accounting)."
+  ]
+}

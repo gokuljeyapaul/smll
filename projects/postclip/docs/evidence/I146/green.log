@@ -1,0 +1,82 @@
+# I146 GREEN — the a43/a45 embedded spec passes WITH and WITHOUT IPv6, both engines
+
+Commit: post-fix tree (branch `fix/postclip-ipv6-host-assumption`; the fix commit follows
+the RED commit 0aa2f89). Same host, same spec, same assertions as the RED
+(docs/evidence/I146/red.log). Nothing in `e2e/r2_2_embedded.spec.ts` or
+`e2e/fixtures/host/host.html` was edited — the cross-origin assertions are byte-identical
+to the ones that failed in the RED (G2: no test loosened; `git diff 4ce6a206 -- e2e/` shows
+only `e2e/helpers/host-server.ts`, the server side).
+
+## The fix (the issue's recommended option, one shared helper in all three sites)
+
+- NEW `scripts/lib/listen-loopback.mjs` (+ `listen-loopback.d.mts` types): listen on
+  **127.0.0.1 ALWAYS**, and **ALSO on ::1 when an IPv6 probe succeeds** — never a hard
+  IPv6 requirement. A failure to bind either promised address rejects loudly (fail-closed:
+  a silently-missing listener would be a correctness hazard for the origin tests).
+- `e2e/helpers/host-server.ts`: `listen(4199, '::')` -> `listenLoopback(4199, …)`
+  (same handler, same two origins: `localhost:4199` allow-listed, `127.0.0.1:4199` stranger).
+- `scripts/capture_owner_gallery_r2_2.mjs`: same replacement (its `startHostServer` now
+  returns `{ stop }`; only `.stop` was ever used).
+- `scripts/make_full_demo_video.mjs`: same replacement (`hostHandle` + `await close()`).
+- NEW `src/tools/listen-loopback.test.ts` (Vitest, real loopback sockets, no stubs): the
+  v4 loopback serves on every host; ::1 binds exactly when the stack has IPv6; close()
+  stops every listener; a taken port fails closed.
+
+Fast gates on the fixed tree:
+
+    $ npm run typecheck          -> exit 0
+    $ npm run lint               -> exit 0
+    $ npx vitest run src/tools/listen-loopback.test.ts
+    Test Files  1 passed (1)   Tests  4 passed (4)     -> exit 0
+    (on this IPv6 host the helper reports addresses ['127.0.0.1','::1'])
+
+## GREEN without IPv6 (the disclosed libc-level probe, docs/evidence/I146/red.log)
+
+    $ LD_PRELOAD=/tmp/i146_no_ipv6_probe.so \
+        PLAYWRIGHT_JUNIT_OUTPUT_NAME=docs/evidence/I146/junit/chromium-no-ipv6-e2e.xml \
+        npx playwright test e2e/r2_2_embedded.spec.ts --project=chromium --reporter=list,junit
+  4 passed (16.3s) — chromium_no_ipv6_EXIT=0
+  ✓ a43_app_runs_inside_cross_origin_iframe_pick_flow_works_in_frame (2.3s)
+  ✓ a43_copy_in_frame_without_clipboard_allow_falls_back_and_says_so (2.1s)
+  ✓ a45_cross_origin_host_round_trip_load_image_to_result (1.6s)
+  ✓ a45_message_from_non_allowlisted_origin_is_ignored (8.5s)
+  (full: docs/evidence/I146/green-chromium-no-ipv6.log)
+
+    $ LD_PRELOAD=/tmp/i146_no_ipv6_probe.so ... --project=webkit ...
+  4 passed (19.1s) — webkit_no_ipv6_EXIT=0
+  ✓ a43…pick flow (3.4s) ✓ a43…copy fallback (2.8s) ✓ a45…round trip (2.2s)
+  ✓ a45_message_from_non_allowlisted_origin_is_ignored (8.8s)
+  (full: docs/evidence/I146/green-webkit-no-ipv6.log)
+
+Under the probe the helper's ::1 bind fails exactly as on a v6-less host, the helper
+falls back to the 127.0.0.1 listener only, and BOTH origins resolve through IPv4 —
+the allow-listed `localhost:4199` page works AND the stranger `127.0.0.1:4199` page
+is still refused by the app's origin check (a45 unchanged).
+
+## GREEN with IPv6 (this host's native stack, no shim)
+
+    $ PLAYWRIGHT_JUNIT_OUTPUT_NAME=docs/evidence/I146/junit/chromium-ipv6-e2e.xml \
+        npx playwright test e2e/r2_2_embedded.spec.ts --project=chromium --reporter=list,junit
+  4 passed (15.9s) — chromium_ipv6_EXIT=0
+  (full: docs/evidence/I146/green-chromium-ipv6.log)
+
+    $ PLAYWRIGHT_JUNIT_OUTPUT_NAME=docs/evidence/I146/junit/webkit-ipv6-e2e.xml ...
+  4 passed (19.0s) — webkit_ipv6_EXIT=0
+  (full: docs/evidence/I146/green-webkit-ipv6.log)
+
+With IPv6 present the probe succeeds, both listeners come up (127.0.0.1 + ::1), and
+`localhost:4199` resolves over ::1 exactly as the old dual-stack wildcard did — no
+behavior change on IPv6-capable hosts beyond serving loopback only.
+
+## GREEN headline
+
+| run | engine | stack | result | exit |
+|---|---|---|---|---|
+| green-chromium-no-ipv6.log | chromium | IPv6 absent (probe) | 4 passed (16.3s) | 0 |
+| green-webkit-no-ipv6.log | webkit | IPv6 absent (probe) | 4 passed (19.1s) | 0 |
+| green-chromium-ipv6.log | chromium | IPv6 present | 4 passed (15.9s) | 0 |
+| green-webkit-ipv6.log | webkit | IPv6 present | 4 passed (19.0s) | 0 |
+
+JUnit: docs/evidence/I146/junit/{chromium,webkit}-{no-ipv6,ipv6}-e2e.xml — 16/16
+testcases green. The RED junit (red-*-e2e.xml) shows the same testcases failing with
+`listen EAFNOSUPPORT: address family not supported :::4199` before the fix.
