@@ -4,7 +4,7 @@ Local email triage, summaries and approved drafts — never sends. **SLM showcas
 
 A local email assistant that fetches mail over IMAP/Gmail/.mbox and uses a small tool-calling model on CPU to triage, summarise, extract deadlines and draft replies in the sender's language; every mailbox effect waits for approval and it can never send email.
 
-**Status:** `BUILDING` — S0 delivered the triage core, S1 the summaries/actions/deadlines + corrections surfaces; see [`docs/status.md`](docs/status.md).
+**Status:** all nine slices delivered and merged (S0–S8; the final conformance accounting is in [`docs/evidence/S8/conformance_report.md`](docs/evidence/S8/conformance_report.md) — 22 PASS + A12 the owner's live mailbox, honestly `NOT_RUN` with its [committed checklist](docs/evidence/S3/A12_LIVE_CHECKLIST.md)). **Watch it:** [demo 🎬](docs/demo/inboxpilot-demo.mp4) (51 s, one continuous real run, no time-compression needed). Honest scorecard: the pinned small model (qwen3-4b-instruct) lost **all five** measured ship-rule fights — triage, summaries, actions, drafts, hostile email — to deterministic baselines, so rules/extractive/templates ship every role and every number is published. Hindi and Tamil passed the language bars by measurement; six Indian languages were honestly refused with their numbers. The UI ships the owner-approved personality, machine-validated (0 violations across 80 cells); see [`docs/PERSONALITY.md`](docs/PERSONALITY.md) and the [`docs/status.md`](docs/status.md) ledger.
 
 | What | Where |
 |---|---|
@@ -12,20 +12,29 @@ A local email assistant that fetches mail over IMAP/Gmail/.mbox and uses a small
 | Operating rules for the building agent | [AGENTS.md](AGENTS.md) |
 | Ledger | [docs/status.md](docs/status.md) |
 | Runner mechanics | [docs/runners/](docs/runners/) |
-| Measured model selection (S0 triage) | [docs/evidence/S0/model_selection.md](docs/evidence/S0/model_selection.md) |
-| Measured model selection (S1 summaries/actions) | [docs/evidence/S1/model_selection.md](docs/evidence/S1/model_selection.md) |
+| The final accounting (every acceptance ID) | [docs/evidence/S8/conformance_report.md](docs/evidence/S8/conformance_report.md) |
+| Known limits (the honest boundary) | [docs/KNOWN_LIMITS.md](docs/KNOWN_LIMITS.md) |
+| The personality (owner-approved) | [docs/PERSONALITY.md](docs/PERSONALITY.md) |
+| Demo video + manifest | [docs/demo/](docs/demo/) |
+| Measured model selection, per round | [S0 triage](docs/evidence/S0/model_selection.md) · [S1 summaries/actions](docs/evidence/S1/model_selection.md) · [S2 drafts](docs/evidence/S2/model_selection.md) · [S4 hostile email](docs/evidence/S4/attack_report.md) · [S5 languages](docs/evidence/S5/) |
 
 ## Commands
 
 ```bash
 bash scripts/setup.sh                          # venv (Python 3.11) + pinned deps + pinned model (sha256-verified) + Playwright Chromium
 bash scripts/preflight.sh build                # prerequisite check
-bash scripts/test.sh                           # ruff + mypy + pytest fast/slow (JUnit to docs/evidence/S2/junit/)
-bash scripts/demo.sh                           # the slice's observable result on fixtures
-bash scripts/verify.sh                        # plan lint + evidence integrity
-bash scripts/run_s0_final_evidence.sh          # S0 staged full evidence run (idempotent; bench on the building host)
-bash scripts/run_s1_final_evidence.sh          # S1 staged full evidence run (idempotent; bench on the building host)
-bash scripts/run_s2_final_evidence.sh          # S2 staged full evidence run (idempotent; bench on the building host)
+bash scripts/test.sh                           # ruff + mypy + pytest fast/slow
+bash scripts/demo.sh                           # the observable result on fixtures
+bash scripts/verify.sh                         # plan lint + evidence integrity
+bash scripts/run_s0_final_evidence.sh           # S0 staged full evidence run (idempotent; bench on the building host)
+bash scripts/run_s1_final_evidence.sh           # S1 staged full evidence run (idempotent)
+bash scripts/run_s2_final_evidence.sh           # S2 staged full evidence run (idempotent)
+bash scripts/run_s3_final_evidence.sh           # S3 staged full evidence run (idempotent)
+bash scripts/run_s4_final_evidence.sh           # S4 staged full evidence run (idempotent)
+bash scripts/run_s5_final_evidence.sh           # S5 staged full evidence run (idempotent)
+bash scripts/run_s6_final_evidence.sh           # S6 staged full evidence run (idempotent)
+bash scripts/run_s7_final_evidence.sh           # S7 staged full evidence run (idempotent)
+bash scripts/run_s8_final_evidence.sh           # S8 staged full evidence run (idempotent)
 ```
 
 ## The S0 observable result
