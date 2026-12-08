@@ -1,0 +1,21 @@
+npm notice run postclip@0.1.0 npx
+npm notice run 'playwright' test e2e/a21_model_cleanup_flow.spec.ts --project=chromium --reporter=list
+[WebServer] npm notice run postclip@0.1.0 preview
+[WebServer] npm notice run vite preview
+
+Running 3 tests using 1 worker
+
+serve_model: serving /opt/data/workspace/smll/projects/postclip/.cache/models/Qwen3-0.6B-Q4_K_M.gguf
+serve_model: size=396705472 sha256=ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a
+serve_model: wrong-hash sha256=36005419135a620d750a781264d65beff0732917521d8a3817442e96566f71bb (differs from the pinned one)
+serve_model: truncated size=198352736 (half of 396705472)
+serve_model: listening on http://127.0.0.1:4599 (file size 396705472)
+serve_model: logging requests to /opt/data/workspace/smll/projects/postclip/artifacts/model-server.log
+serve_model: GET /model range=- status=200 sent=396705472
+a21 (chromium): model cleanup state = applied
+  ✓  1 [chromium] › e2e/a21_model_cleanup_flow.spec.ts:43:1 › a21_model_cleanup_flow_verified_result_or_visible_fallback (3.0m)
+serve_model: GET /model range=- status=200 sent=396705472
+  ✓  2 [chromium] › e2e/a21_model_cleanup_flow.spec.ts:115:1 › a21_model_cleanup_off_by_default_payload_has_no_suggestions (18.4s)
+  ✓  3 [chromium] › e2e/a21_model_cleanup_flow.spec.ts:132:1 › a21_without_a_ready_model_the_toggle_explains_and_falls_back (1.8s)
+
+  3 passed (3.3m)
