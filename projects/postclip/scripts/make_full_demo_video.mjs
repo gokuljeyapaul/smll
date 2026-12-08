@@ -51,9 +51,9 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync, copyFileSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { listenLoopback } from './lib/listen-loopback.mjs';
 import { chromium } from 'playwright';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -132,7 +132,7 @@ function killChildren() {
 // try) must not leak the spawned servers — the ports are probed as free at
 // the next run and a leftover would fail it loudly.
 process.once('exit', killChildren);
-let hostServer = null;
+let hostHandle = null;
 
 async function waitForUrl(url, timeoutMs) {
   const deadline = Date.now() + timeoutMs;
@@ -189,7 +189,7 @@ async function main() {
   writeLog('starting the demo host server (second origin; the R2-2 e2e host page)');
   const hostHtml = readFileSync(HOST_PAGE, 'utf-8');
   const hostPng = readFileSync(FIXTURE);
-  hostServer = createServer((req, res) => {
+  hostHandle = await listenLoopback(HOST_PORT, (req, res) => {
     const path = (req.url ?? '/').split('?')[0];
     if (path === '/host.html' || path === '/') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
@@ -202,7 +202,9 @@ async function main() {
       res.end('not found');
     }
   });
-  hostServer.listen(HOST_PORT, '::');
+  // I146 (issue #146): the shared loopback listener — 127.0.0.1 ALWAYS, plus
+  // ::1 when an IPv6 probe succeeds (the former listen(HOST_PORT, '::')
+  // hard-required IPv6; EAFNOSUPPORT on hosts without it).
   await waitForUrl(`${HOST_ORIGIN}/host.html`, 15_000).catch((e) => die(String(e)));
   writeLog(`app origin: ${APP_ORIGIN}; host origin: ${HOST_ORIGIN} (cross-origin by design)`);
 
@@ -591,7 +593,7 @@ async function main() {
       writeLog(`teardown error: ${String(teardownErr)}`);
     }
     await browser.close().catch(() => {});
-    if (hostServer) hostServer.close();
+    if (hostHandle) await hostHandle.close();
     killChildren();
   }
 }

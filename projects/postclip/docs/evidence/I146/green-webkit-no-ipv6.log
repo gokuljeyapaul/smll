@@ -1,0 +1,13 @@
+npm notice run postclip@0.1.0 npx
+npm notice run 'playwright' test e2e/r2_2_embedded.spec.ts --project=webkit --reporter=list,junit
+[WebServer] npm notice run postclip@0.1.0 preview
+[WebServer] npm notice run vite preview
+
+Running 4 tests using 1 worker
+
+  ✓  1 [webkit] › e2e/r2_2_embedded.spec.ts:46:1 › a43_app_runs_inside_cross_origin_iframe_pick_flow_works_in_frame (3.4s)
+  ✓  2 [webkit] › e2e/r2_2_embedded.spec.ts:76:1 › a43_copy_in_frame_without_clipboard_allow_falls_back_and_says_so (2.8s)
+  ✓  3 [webkit] › e2e/r2_2_embedded.spec.ts:125:1 › a45_cross_origin_host_round_trip_load_image_to_result (2.2s)
+  ✓  4 [webkit] › e2e/r2_2_embedded.spec.ts:177:1 › a45_message_from_non_allowlisted_origin_is_ignored (8.8s)
+
+  4 passed (19.1s)
