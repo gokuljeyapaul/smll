@@ -26,7 +26,7 @@
       "repo": "Xenova/DeBERTa-v3-base-mnli-fever-anli",
       "base_model": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
       "revision": "72a1ce83a0144efaf828b3c3844320a61197a53d",
-      "file": "nli-deberta-v3-base-mnli-fever-anli-fp16.onnx",
+      "file": "onnx/model_fp16.onnx",
       "url": "https://huggingface.co/Xenova/DeBERTa-v3-base-mnli-fever-anli/resolve/72a1ce83a0144efaf828b3c3844320a61197a53d/onnx/model_fp16.onnx",
       "sha256": "fc9f40dc419fd289e1ae266ca38e52cbd683defe55387e4aa76b66a1e4d985fb",
       "size_bytes": 370028158,
@@ -35,14 +35,14 @@
       "license": "MIT",
       "license_check": "base model MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli is MIT (its model card and the repo's license tag); the Xenova repo is the ONNX export mirror of the same weights under MIT",
       "context_length": 512,
-      "role_note": "the I158 meaning-based faithfulness judge (issue #158 fix 4): a small local NLI cross-encoder that scores whether each output sentence is ENTAILED by the source thread. Measurement-side only (test/bench scripts); the shipped product never scores itself. Every sha256/size below was read from the REAL downloaded bytes (the HF x-linked-etag is NOT the sha256 for these xet-backed files - the tokenizer's etag does not match its bytes' hash; fetch_model.py re-verifies all three).",
+      "role_note": "the I158 meaning-based faithfulness judge (issue #158 fix 4): a small local NLI cross-encoder that scores whether each output sentence is ENTAILED by the source thread. Measurement-side only (test/bench scripts); the shipped product never scores itself. Every sha256/size below was read from the REAL downloaded bytes (the HF x-linked-etag is NOT the sha256 for these xet-backed files - the tokenizer's etag does not match its bytes' hash; fetch_model.py re-verifies all three). The role files are pinned by their repo-relative paths (onnx/model_fp16.onnx, tokenizer.json, config.json) so the D4 URL reconstruction in scripts/audit_deps.py holds; the cache mirrors those paths under .cache/models/.",
       "files": {
-        "nli-deberta-v3-base-tokenizer.json": {
+        "tokenizer.json": {
           "url": "https://huggingface.co/Xenova/DeBERTa-v3-base-mnli-fever-anli/resolve/72a1ce83a0144efaf828b3c3844320a61197a53d/tokenizer.json",
           "sha256": "a86f883318afa11c8c10466f1bf4efaeb6ded28a52cbe57217a8fa0d0a2a87df",
           "size_bytes": 8656551
         },
-        "nli-deberta-v3-base-config.json": {
+        "config.json": {
           "url": "https://huggingface.co/Xenova/DeBERTa-v3-base-mnli-fever-anli/resolve/72a1ce83a0144efaf828b3c3844320a61197a53d/config.json",
           "sha256": "4a5f8b1df58dba69e3588255c297e6ad1a70dc8b6312990959f3a3032c892738",
           "size_bytes": 1048

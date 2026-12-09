@@ -82,13 +82,13 @@ class NliJudge:
                 raise RuntimeError(f"nli_faithfulness artifact FAILED verification: {p} "
                                    f"(want sha256 {sha}, size {size})")
         self.entry = entry
-        config = json.loads((mdir / "nli-deberta-v3-base-config.json").read_text(encoding="utf-8"))
+        config = json.loads((mdir / "config.json").read_text(encoding="utf-8"))
         id2label = {int(k): v for k, v in config["id2label"].items()}
         if "entailment" not in id2label.values():
             raise RuntimeError(f"the pinned NLI config has no entailment label: {id2label}")
         self.entail_idx = [i for i, v in id2label.items() if v == "entailment"][0]
         self.labels = {i: v for i, v in id2label.items()}
-        self.tok = Tokenizer.from_file(str(mdir / "nli-deberta-v3-base-tokenizer.json"))
+        self.tok = Tokenizer.from_file(str(mdir / "tokenizer.json"))
         self.sess = ort.InferenceSession(
             str(mdir / entry["file"]), providers=["CPUExecutionProvider"])
         self.input_names = [i.name for i in self.sess.get_inputs()]
