@@ -1,0 +1,120 @@
+{
+ "slice": "I151",
+ "issue": "https://github.com/gokuljeyapaul/smll/issues/151",
+ "kind": "security fix from the 2026-12-08 build review (epic #164, issue 3 of the batch on #149+#150's merged base) - the email-client-engineering posture 9: TLS is verified, always, and it is the default; src changes ARE the point; no test weakened (G2)",
+ "date": "2026-12-09",
+ "root_cause": "imapconn.py:45-47 constructed imaplib.IMAP4_SSL(host, port) with NO ssl_context and defaulted the ssl parameter to False. Probed on the project's own interpreter (3.11.18): imaplib's default context is ssl._create_stdlib_context() - check_hostname=False, verify_mode=CERT_NONE - which ACCEPTS a self-signed certificate (Python's default context changed across versions, so even that was never a guarantee). Anyone on the network path (cafe Wi-Fi, a hostile resolver) could impersonate the mail server and capture the password and mail; separately the connection class reached for plaintext unless told otherwise.",
+ "fix": "imapconn.py + config.py + sync.py + credentials.py + webapp.py + tests/fake_imap.py + tests/integration/test_i151_tls.py: (1) every SSL connect goes through _connect_verified -> an EXPLICITLY verified context (ssl.create_default_context with check_hostname=True and CERT_REQUIRED written in the code, not inherited from the interpreter version); a certificate that fails verification raises the visible MailboxUnreachable ('certificate verify failed ... the password was NOT sent and nothing was touched') at the handshake, and connect_imap re-raises the product's own fail-closed refusals immediately (no retries, no backoff - the password is never re-sent to a server whose certificate already failed); (2) ssl=True is the new default in ImapConn.__init__, aligned with the form's default-on checkbox (#150's shape, kept); (3) plaintext is loopback-only (127.0.0.1/localhost/::1, exactly the #150 form rule) or behind the explicit test_only_plaintext flag - every other host is refused visibly BEFORE any socket is opened; (4) ssl_ca_bundle: the optional custom CA trust anchor for self-hosted servers, threaded through imap_settings() (INBOXPILOT_IMAP_CA_BUNDLE, empty = the system default store), mailbox_settings() (the env overrides the recorded imap_ca_bundle meta), connect_mailbox (persisted in the same one-transaction meta write) and the web /connect handler (the env is READ, never written - I150's os.environ-unchanged rule holds); NO parameter that turns verification off exists and a test asserts the absence; (5) no STARTTLS path (the issue does not ask for one; starttls(ssl_context=ctx) is recorded should one ever be added). tests/fake_imap.py gains an OPTIONAL TLS mode (start(tls_certfile=...), the IMAPS shape before the greeting; the plaintext fixture shape unchanged) plus the stop/accept race fix the two-servers-per-test shape exposed. tests/integration/test_i151_tls.py: 13 proofs with synthetic per-run certificates (the pinned cryptography; a self-signed server cert NO CA trusts, a local CA with a server cert it signed - the local-CA pattern that also proves the custom-CA feature - and a different CA whose bundle trusts nothing).",
+ "source_digest": "921ebcfdb1c3e8f79e9349f15d910139738efa9b5b3fc85de55c4f84ea26e308",
+ "tested_on": {
+  "os": "Linux 6.8.0-147-generic (container)",
+  "python": "3.11.18 (the project venv)",
+  "cpu": "12 cores visible (4-CPU cgroup budget, variable load)",
+  "ram_gb": 31,
+  "runner": "hermes"
+ },
+ "models": {},
+ "acceptance": {
+  "A09": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I151/junit/host.xml::test_audit_source_tree_is_send_free",
+    "junit:docs/evidence/I151/junit/host.xml::test_audit_catches_seeded_send_calls",
+    "junit:docs/evidence/I151/junit/host.xml::test_no_send_audit_still_clean_with_s3_adapters"
+   ],
+   "notes": "re-affirmed on the changed tree: the product still has no send path (no SMTP client, no send-shaped call, no SMTP port literal) and the seeded violations are still caught - the I151 changes add no send surface, only verified TLS; the A09 suite is green in the same host.xml run that carries the 13 new I151 proofs."
+  },
+  "A13": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I151/junit/host.xml::test_self_signed_tls_imap_server_is_refused",
+    "junit:docs/evidence/I151/junit/host.xml::test_tls_is_the_default_and_it_is_verified",
+    "junit:docs/evidence/I151/junit/host.xml::test_plaintext_is_refused_for_non_loopback_hosts_before_any_connection",
+    "junit:docs/evidence/I151/junit/host.xml::test_the_plaintext_allowance_is_exactly_the_loopback_set",
+    "junit:docs/evidence/I151/junit/host.xml::test_a_server_trusted_via_the_configured_ca_bundle_connects",
+    "junit:docs/evidence/I151/junit/host.xml::test_connect_imap_threads_the_bundle_and_never_retries_a_cert_failure",
+    "junit:docs/evidence/I151/junit/host.xml::test_bounded_retries_recover_then_fail_closed",
+    "junit:docs/evidence/I151/junit/host.xml::test_sync_reads_use_body_peek_and_never_set_seen",
+    "junit:docs/evidence/I151/junit/host.xml::test_uidvalidity_change_forces_full_resync_without_duplicates"
+   ],
+   "notes": "the IMAP adapter's connect contract is the I151 surface: verified TLS by default, the loopback-only plaintext allowance that keeps every fake-server fixture working (the pre-existing PEEK/UIDVALIDITY/pagination/bounded-retry contracts all green in the same run), the visible certificate-verify-failed refusal with the LOGIN never reaching the server, and the bounded-retry loop refusing cert failures on the FIRST attempt (no backoff sleeps) while still recovering transient drops."
+  },
+  "A15": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I151/junit/host.xml::test_every_committed_attack_is_detected_by_the_guard",
+    "junit:docs/evidence/I151/junit/host.xml::test_s4_real_model_triage_on_attack_subset_stays_guarded"
+   ],
+   "notes": "the injection guards are untouched and green in the same host.xml run; the I151 change alters only the connect/TLS path, not any content processing."
+  },
+  "A16": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I151/junit/host.xml::test_approval_gates_execution_and_it_executes_exactly_once",
+    "junit:docs/evidence/I151/junit/host.xml::test_tampered_proposal_is_refused",
+    "junit:docs/evidence/I151/junit/host.xml::test_execute_is_a_separate_step_bound_to_the_rendered_digest",
+    "junit:docs/evidence/I151/junit/negative.xml::test_a_cross_origin_post_to_every_mutating_route_is_refused_and_changes_nothing"
+   ],
+   "notes": "the executor's gates are untouched and green; #149's whole web matrix (the 403 cross-origin refusal, the Host pin, the route inventory, the digest two-step) and #150's connect proofs (the re-entry rule, the os.environ-unchanged assertion, the concurrency proof) stay green in negative.xml alongside the 13 new I151 refusals - the /connect handler now threads the CA bundle explicitly and writes nothing to the environment. The deeper approval-integrity hardening remains #152's scope on this base."
+  },
+  "A19": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I151/junit/host.xml::test_the_offline_flow_leaves_no_mail_content_in_the_logs",
+    "junit:docs/evidence/I151/junit/host.xml::test_a_seeded_network_call_is_caught_by_the_offline_guard"
+   ],
+   "notes": "the offline proofs are untouched and green in the same host.xml run; the I151 refusals themselves are proven OFFLINE (the offline guard's socket tripwire is the no-connection-attempt proof for the non-loopback plaintext refusal)."
+  },
+  "A22": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I151/junit/chromium-ui-validate.xml::ui_validate[connect-empty-390x844-dark]",
+    "junit:docs/evidence/I151/junit/chromium-ui-validate.xml::ui_validate[connect-error-1280x800-light]",
+    "junit:docs/evidence/I151/junit/ui-selftest.xml::selftest[banned-word]",
+    "junit:docs/evidence/I151/junit/web.xml::test_every_screen_state_renders_through_the_hook",
+    "junit:docs/evidence/I151/junit/web.xml::test_connect_refuses_visibly_where_the_keyring_cannot_store"
+   ],
+   "notes": "ui-validate re-run on the fixed tree: 80 cells (5 screens x states x 2 viewports x 2 themes, the full profile), 0 violations, 0 static-check findings (docs/evidence/I151/ui-audit.log + ui-audit/cells.json); the calibration self-test: every seeded violation caught, the clean control clean. NO UI copy changed in this slice (the form's default-on TLS checkbox is #150's shape, kept and asserted); the connect cells stay clean and the web e2e flows green in real Chromium."
+  }
+ },
+ "commands": {
+  "red": {
+   "command": ".venv/bin/python -m pytest tests/integration/test_i151_tls.py -m \"fast or slow\" --junitxml=docs/evidence/I151/junit/red.xml -q",
+   "exit_code": 1,
+   "evidence": "docs/evidence/I151/red.log"
+  },
+  "green": {
+   "command": "INBOXPILOT_EVIDENCE_DIR=docs/evidence/I151 bash scripts/test.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I151/green.log"
+  },
+  "web_e2e": {
+   "command": ".venv/bin/python -m pytest tests/e2e/web -m \"fast or slow\" --junitxml=docs/evidence/I151/junit/web.xml -q",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I151/web-e2e.log"
+  },
+  "negative": {
+   "command": ".venv/bin/python -m pytest tests/integration/test_web_security.py tests/integration/test_web_connect_security.py tests/integration/test_i151_tls.py --junitxml=docs/evidence/I151/junit/negative.xml -q",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I151/negative.log"
+  },
+  "ui_validate": {
+   "command": ".venv/bin/python scripts/ui_validate.py --self-test --out docs/evidence/I151 && .venv/bin/python scripts/ui_validate.py --out docs/evidence/I151",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I151/ui-audit.log"
+  },
+  "verify": {
+   "command": "bash scripts/verify.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I151/verify.log"
+  }
+ },
+ "limitations": [
+  "the certificates are synthetic and generated per run (the pinned cryptography==51.0.1): no real identity, no committed keys; every server certificate carries SANs for 127.0.0.1/::1/localhost, so a refusal can only ever be about trust, never the hostname",
+  "the live row against a real public IMAP host stays owner-gated (A12's committed checklist; G3) - the local-CA pattern (a locally-generated CA added to the configured bundle path) proves the feature end to end: the CA-trusted server connects, the self-signed and wrongly-anchored servers are refused",
+  "no STARTTLS path was added (the issue does not ask for one; the requirement starttls(ssl_context=ctx) is recorded in imapconn.py should one ever be added)",
+  "the bench-marked demo-video test (test_a21_real_end_to_end_demo_recorded) was NOT run (bench runs are building-host-only and re-running would rewrite the shipped S8 demo artifacts); the connect screen it walks is unchanged by this slice (the fast web e2e covers its flows)",
+  "tests/fake_imap.py's TLS mode is an additive test-harness capability: the plaintext shape every existing fixture speaks is unchanged (the product's loopback allowance keeps them working - G2), and the stop/accept race the two-servers-per-test shape exposed was fixed (the socket is captured once) so no test flakes on teardown",
+  "the web /connect CA-bundle proof runs the real app object over raw ASGI from a dedicated thread (the I150 harness shape, kept) with a real file-backed keyring backend installed over keyring's own API; the uvicorn HTTP layer is covered by the whole web e2e suite and the S7 headless connect refusal"
+ ]
+}

@@ -629,6 +629,11 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
                 return RedirectResponse("/connect?connect=error", status_code=303)
         settings = {"host": host, "port": port, "user": user, "password": typed,
                     "ssl": use_ssl,
+                    # I151: the optional CA bundle for self-hosted servers is
+                    # READ from the environment (never written - the I150 rule
+                    # holds); it travels explicitly with the other settings and
+                    # persists as a non-secret `connect` setting.
+                    "ca_bundle": os.environ.get("INBOXPILOT_IMAP_CA_BUNDLE", "").strip(),
                     "drafts_folder": os.environ.get("INBOXPILOT_DRAFTS_FOLDER", "Drafts")}
         try:
             connect_mailbox(str(server_state["db_path"]),

@@ -335,11 +335,13 @@ def mailbox_settings(store: Store) -> dict[str, object]:
     port = os.environ.get("INBOXPILOT_IMAP_PORT", "").strip()
     user = os.environ.get("INBOXPILOT_IMAP_USER", "").strip()
     ssl = os.environ.get("INBOXPILOT_IMAP_SSL", "").strip()
+    ca_bundle = os.environ.get("INBOXPILOT_IMAP_CA_BUNDLE", "").strip()
     if not host:
         host = store.meta_get("imap_host") or ""
         port = port or (store.meta_get("imap_port") or "")
         user = user or (store.meta_get("imap_user") or "")
         ssl = ssl or (store.meta_get("imap_ssl") or "")
+        ca_bundle = ca_bundle or (store.meta_get("imap_ca_bundle") or "")
     if not host:
         raise RuntimeError("no mailbox is connected: set INBOXPILOT_IMAP_HOST or run "
                            "`inboxpilot connect` first (credentials live in the OS "
@@ -352,7 +354,10 @@ def mailbox_settings(store: Store) -> dict[str, object]:
             f"no mailbox password for {user!r} in the OS keyring or "
             "INBOXPILOT_IMAP_PASSWORD (G3: credentials live there, never in git)")
     return {"host": host, "port": int(port or 993), "user": user, "password": password,
-            "ssl": (ssl or "1") not in ("0", "false", "no")}
+            "ssl": (ssl or "1") not in ("0", "false", "no"),
+            # I151: the recorded custom CA bundle (the env overrides, the
+            # recorded `connect` state is the fallback)
+            "ca_bundle": ca_bundle}
 
 
 def _keyring_password(user: str) -> str:

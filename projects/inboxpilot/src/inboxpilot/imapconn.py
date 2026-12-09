@@ -6,13 +6,27 @@ mark messages seen - A13), UID STORE +FLAGS (approved labels), UID MOVE
 (approved archive), and bounded-retry connects that fail CLOSED with a visible
 error. NO SEND anywhere (A09's audit scans this tree). Credentials come from
 the OS keyring or the environment only (G3: no real credentials in git; tests
-use the local fake server's synthetic pair)."""
+use the local fake server's synthetic pair).
+
+I151 (issue #151, the email-client-engineering posture 9): TLS is verified,
+always, and it is the default. Every SSL connect runs through an explicitly
+VERIFIED context (ssl.create_default_context with check_hostname=True and
+CERT_REQUIRED written here, not inherited from the interpreter version -
+imaplib's own default context historically did no verification), with an
+optional custom CA bundle path for self-hosted mail servers (a trust ANCHOR,
+never a switch that turns verification off). Plaintext is the loopback
+test-server shape only: 127.0.0.1/localhost/::1, matching the /connect form's
+rule (#150), or the explicit test-only flag - every other host is refused
+with a visible error before any socket is opened. No STARTTLS path exists;
+if one is ever added it needs starttls(ssl_context=<this verified context>).
+"""
 from __future__ import annotations
 
 import email.policy
 import email.utils
 import imaplib
 import re
+import ssl
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -23,7 +37,55 @@ from inboxpilot.config import imap_settings
 
 
 class MailboxUnreachable(RuntimeError):
-    """The visible fail-closed connect error after BOUNDED retries (A13)."""
+    """The visible fail-closed connect error after BOUNDED retries (A13) - and
+    the I151 immediate refusals (a certificate that failed verification,
+    plaintext to a non-loopback host, an unusable CA bundle): never retried."""
+
+
+# I151: the plaintext allowance - exactly the loopback set the /connect form
+# enforces (#150): the fake test server's shape, nothing else.
+_LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
+
+
+def _is_loopback_host(host: str) -> bool:
+    """Is this the loopback plaintext allowance? 127.0.0.1, localhost or ::1
+    (case-insensitive) - the same set the web form's TLS-off rule allows."""
+    return host.strip().lower() in _LOOPBACK_HOSTS
+
+
+def _verified_tls_context(ca_bundle: str | None = None) -> ssl.SSLContext:
+    """The I151 verified TLS context: ``ssl.create_default_context``, with its
+    defaults (``check_hostname=True``, ``CERT_REQUIRED``) set EXPLICITLY so the
+    guarantee lives in this code, not in the interpreter version - imaplib's
+    own default context (``ssl._create_stdlib_context``) historically skipped
+    certificate verification entirely. ``ca_bundle`` is the optional custom
+    CA bundle path for self-hosted mail servers (``None``/empty = the system
+    default trust store); a path that cannot be loaded fails closed, visibly."""
+    try:
+        ctx = (ssl.create_default_context(cafile=ca_bundle) if ca_bundle
+               else ssl.create_default_context())
+    except (OSError, ssl.SSLError) as err:
+        raise MailboxUnreachable(
+            f"the configured IMAP CA bundle {ca_bundle!r} could not be loaded ({err}) - "
+            "failing closed, nothing was touched; the mailbox password was NOT sent") from err
+    ctx.check_hostname = True
+    ctx.verify_mode = ssl.CERT_REQUIRED
+    return ctx
+
+
+def _connect_verified(host: str, port: int, ca_bundle: str | None) -> imaplib.IMAP4_SSL:
+    """Open the verified-TLS IMAP session (I151). A server whose certificate
+    the configured trust anchors do not verify - self-signed, an unknown
+    issuer - is REFUSED at the handshake with the visible ``certificate verify
+    failed`` error: the LOGIN (the password) never crosses the network to an
+    impersonated server."""
+    try:
+        return imaplib.IMAP4_SSL(host, port, ssl_context=_verified_tls_context(ca_bundle))
+    except ssl.SSLCertVerificationError as err:
+        raise MailboxUnreachable(
+            f"IMAP TLS to {host}:{port}: certificate verify failed ({err}) - the server's "
+            "certificate is not trusted (self-signed or an unknown issuer); the password "
+            "was NOT sent and nothing was touched") from err
 
 
 @dataclass(frozen=True)
@@ -42,9 +104,26 @@ class ImapConn:
     executor never holds one open)."""
 
     def __init__(self, host: str, port: int, user: str, password: str,
-                 ssl: bool = False) -> None:
-        cls = imaplib.IMAP4_SSL if ssl else imaplib.IMAP4
-        self._imap: imaplib.IMAP4 | imaplib.IMAP4_SSL = cls(host, port)
+                 ssl: bool = True, ssl_ca_bundle: str | None = None,
+                 test_only_plaintext: bool = False) -> None:
+        """I151: TLS is the DEFAULT and it is VERIFIED. ``ssl=True`` goes
+        through ``_connect_verified`` (an explicitly verified context, with the
+        optional ``ssl_ca_bundle`` trust anchor for self-hosted servers);
+        ``ssl=False`` is the loopback test-server shape only - refused for
+        every other host with a visible error before any socket is opened,
+        unless ``test_only_plaintext`` (the explicit TEST-ONLY flag: a test
+        server bound to another interface; never set in product code) says
+        otherwise. There is no parameter that turns verification off."""
+        self._imap: imaplib.IMAP4 | imaplib.IMAP4_SSL
+        if ssl:
+            self._imap = _connect_verified(host, port, ssl_ca_bundle)
+        else:
+            if not _is_loopback_host(host) and not test_only_plaintext:
+                raise MailboxUnreachable(
+                    f"plaintext IMAP to {host}:{port} refused - TLS is required for every "
+                    "non-loopback host (the password would cross the network in the clear); "
+                    "plaintext is the loopback test-server shape only")
+            self._imap = imaplib.IMAP4(host, port)
         typ, data = self._imap.login(user, password)
         if typ != "OK":
             raise RuntimeError(f"IMAP LOGIN refused: {data!r}")
@@ -76,7 +155,8 @@ class ImapConn:
     def from_env(cls) -> ImapConn:
         s = imap_settings()
         return cls(str(s["host"]), int(str(s["port"])), str(s["user"]),
-                   str(s["password"]), ssl=bool(s["ssl"]))
+                   str(s["password"]), ssl=bool(s["ssl"]),
+                   ssl_ca_bundle=(str(s.get("ca_bundle") or "") or None))
 
     # ------------------------------------------------------------ S3: the read side
     def list_folders(self) -> list[str]:
@@ -213,8 +293,14 @@ def connect_imap(settings: dict[str, object], attempts: int = 3, delay: float = 
         try:
             conn = ImapConn(str(settings["host"]), int(str(settings["port"])),
                             str(settings["user"]), str(settings["password"]),
-                            ssl=bool(settings.get("ssl", True)))
+                            ssl=bool(settings.get("ssl", True)),
+                            ssl_ca_bundle=(str(settings.get("ca_bundle") or "") or None))
             return conn, i
+        except MailboxUnreachable:
+            # I151: the product's own fail-closed refusals - a certificate that
+            # failed verification, plaintext to a non-loopback host, an unusable
+            # CA bundle - are NOT transient: never retried, never re-sent.
+            raise
         except RuntimeError as err:
             # a LOGIN refusal is NOT transient - fail immediately, visibly
             raise MailboxUnreachable(f"IMAP login refused for {settings.get('user', '?')}: "

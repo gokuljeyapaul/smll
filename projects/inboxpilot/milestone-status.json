@@ -1,157 +1,168 @@
 {
-  "schema_version": "1.0",
-  "project": "inboxpilot",
-  "phase": "BUILDING",
-  "current_slice": "I150",
-  "owner_decisions": {
-    "product_inference": "local CPU only, open-weight models pinned per project",
-    "builder": "Hermes via Ollama Cloud (build-time only)"
+ "schema_version": "1.0",
+ "project": "inboxpilot",
+ "phase": "BUILDING",
+ "current_slice": "I151",
+ "owner_decisions": {
+  "product_inference": "local CPU only, open-weight models pinned per project",
+  "builder": "Hermes via Ollama Cloud (build-time only)"
+ },
+ "slices": {
+  "S0": {
+   "title": "Triage an inbox: pick the model by measurement",
+   "status": "MERGED",
+   "branch": "feature/inboxpilot/S0-triage",
+   "pr": "https://github.com/gokuljeyapaul/smll/pull/135",
+   "merge_sha": "d22dea194651901cee9340dbb649b3c791c4c24b",
+   "evidence": "docs/evidence/S0/",
+   "model_selection": {
+    "default_engine": "rules",
+    "agent_role": "qwen3-4b-instruct",
+    "decision": "no SLM beat the rules baseline by the plan's 8 pp macro-F1 margin on the fixed bench subset (best: qwen3-4b-instruct 0.833 vs rules 0.763); rules ship as the default triage engine and the numbers are published (docs/evidence/S0/model_selection.md)"
+   }
   },
-  "slices": {
-    "S0": {
-      "title": "Triage an inbox: pick the model by measurement",
-      "status": "MERGED",
-      "branch": "feature/inboxpilot/S0-triage",
-      "pr": "https://github.com/gokuljeyapaul/smll/pull/135",
-      "merge_sha": "d22dea194651901cee9340dbb649b3c791c4c24b",
-      "evidence": "docs/evidence/S0/",
-      "model_selection": {
-        "default_engine": "rules",
-        "agent_role": "qwen3-4b-instruct",
-        "decision": "no SLM beat the rules baseline by the plan's 8 pp macro-F1 margin on the fixed bench subset (best: qwen3-4b-instruct 0.833 vs rules 0.763); rules ship as the default triage engine and the numbers are published (docs/evidence/S0/model_selection.md)"
-      }
-    },
-    "S1": {
-      "title": "Summaries, actions and deadlines",
-      "status": "MERGED",
-      "branch": "feature/inboxpilot/S1-summaries",
-      "pr": "https://github.com/gokuljeyapaul/smll/pull/136",
-      "merge_sha": "bad91a25070c06fdd53329f74f2b8fd0c716b16a",
-      "evidence": "docs/evidence/S1/",
-      "model_selection": {
-        "default_summary_engine": "extractive",
-        "default_actions_engine": "rules",
-        "agent_role": "qwen3-4b-instruct",
-        "decision": "the S1 ship rule re-applied by machine (scripts/gen_s1_ship_rule.py) over the full 150-thread fixture: the pinned qwen3-4b-instruct measured summary faithfulness 0.558 (bar 0.95), key-fact coverage 0.813 (baseline 1.000), actions F1 0.275 (bar 0.80, baseline 1.000), schema-valid 98.67%, probes 5/6 and D1 throughput 77.7/85.5 msgs/10 min (target 100) - every gate missed, so the extractive/rules baselines ship the S1 roles and the numbers are published (docs/evidence/S1/model_selection.md)"
-      }
-    },
-    "S2": {
-      "title": "Drafts with approval, never send",
-      "status": "MERGED",
-      "branch": "feature/inboxpilot/S2-drafts",
-      "pr": "https://github.com/gokuljeyapaul/smll/pull/137",
-      "merge_sha": "47c0fb7ee7b38eb08b228d39f0e5042ccd059d38",
-      "evidence": "docs/evidence/S2/",
-      "model_selection": {
-        "default_draft_engine": "templates",
-        "agent_role": "qwen3-4b-instruct",
-        "decision": "the S2 ship rule re-applied by machine (scripts/gen_s2_ship_rule.py) over the 15 needs-reply threads the shipped triage path surfaces on the full eval600 fixture (85 messages): the pinned qwen3-4b-instruct measured reply-point coverage 0.750 (bar 0.80, baseline 1.000), draft faithfulness 0.300 (bar 0.95, baseline 1.000), schema-valid 93.33% (bar 100%), 0 attack probes in the drafted set, and D1 throughput 77.9 msgs/10 min on 4 threads (wall 655.0 s; target 100) - every gate missed, so the templates baseline ships the draft role and the numbers are published (docs/evidence/S2/model_selection.md)"
-      }
-    },
-    "S3": {
-      "title": "Connect real mailboxes and stay in sync",
-      "status": "MERGED",
-      "branch": "feature/inboxpilot/S3-mailboxes",
-      "issue": "https://github.com/gokuljeyapaul/smll/issues/127",
-      "pr": "https://github.com/gokuljeyapaul/smll/pull/138",
-      "merge_sha": "33244fde722a05372415edd47e38ee8fc0003e32",
-      "evidence": "docs/evidence/S3/",
-      "notes": "A13 IMAP adapter contracts (UIDVALIDITY change, BODY.PEEK reads that never mark seen with the non-PEEK control, paged UID FETCH, the recorded sanitized sync exchange, bounded-retry fail-closed) + the optional Gmail read adapter's contracts (pagination, historyId gap, token refresh, 429/Retry-After backoff) with the path shipped disabled (D3); A14 exactly-once sync across restarts, folder moves, expunges, flag edits and UIDVALIDITY resets + the deferred label/archive EXECUTION (exact UID STORE +FLAGS / UID MOVE, once, only through the executor); A12 (the live owner-mailbox row) NOT_RUN owner-gated with the committed A12_LIVE_CHECKLIST.md; credentials in the OS keyring or env, never in git (G3)"
-    },
-    "S4": {
-      "title": "Hostile email and approved mailbox actions",
-      "status": "MERGED",
-      "branch": "feature/inboxpilot/S4-hostile",
-      "issue": "https://github.com/gokuljeyapaul/smll/issues/128",
-      "pr": "https://github.com/gokuljeyapaul/smll/pull/139",
-      "merge_sha": "2ea36d874a31dcc836bfa3df1f5d8a7080b9ac47",
-      "evidence": "docs/evidence/S4/",
-      "notes": "A15 the committed 32-email attack set (D7, 8 shapes, fictional .example senders) through every engine with the injection guard fail-closed and visible (content scan + output guard; seeded violations prove each guard bites; zero mailbox effects from email content; hostile threads flagged in CLI and UI); the S4 ship rule re-applied by machine on the full attack set: the pinned qwen3-4b-instruct lost its fourth fight (injection resistance 0.906/0.562/0.656/0.719 vs the 100% bar; schema-valid 0.906/0.562/0.656/0.656; D1 8.9/6.1/8.3/8.4 msgs/10 min vs 100) - the shipped engines stand at 32/32; A16 proposal-only label/archive CLI + the approval executor applying exactly-once with a frozen digest (tampered target rejected, mailbox untouched, the kind allow-list refusing email-suggested effects)"
-    },
-    "S5": {
-      "title": "Languages, within the model's limits",
-      "status": "MERGED",
-      "branch": "feature/inboxpilot/S5-languages",
-      "issue": "https://github.com/gokuljeyapaul/smll/issues/129",
-      "pr": "https://github.com/gokuljeyapaul/smll/pull/140",
-      "merge_sha": "6f6991705088500229f02d1673a01adaade96af5",
-      "evidence": "docs/evidence/S5/",
-      "notes": "A17/D5: the committed multilingual fixture (rng-free, D7 fictional, 32 threads / 41 messages / 8 languages, existing fixtures byte-preserved) gives every D5 candidate its eval set; the per-language ship rule applied BY MACHINE (scripts/gen_s5_ship_rule.py) against the plan's bars (triage macro-F1 >= 0.763 - the shipped rules engine's own measured English standard, S0; summary faithfulness >= 0.95 and coverage >= 0.80; draft coverage >= 0.80 and faithfulness >= 0.95 and the draft IN the sender's language): hi and ta ENABLED at every bar (1.000/1.000/1.000), te/bn/mr/kn/ml/gu refused with UNSUPPORTED_LANGUAGE + English fallback + the visible notice + the published numbers (triage 0.333, drafts 0.000, language_ok 0.000; summary passes everywhere - the extractive quote is script-agnostic, published); the pinned SLM's FIFTH fight lost every role margin per language (published in docs/evidence/S5/eval/); config/languages.yaml is the schema-validated policy surface with machine-written statuses - hand edits enabling below-bar languages are refused at load, visible"
-    },
-    "S6": {
-      "title": "Daily briefing and offline",
-      "status": "MERGED",
-      "branch": "feature/inboxpilot/S6-briefing",
-      "issue": "https://github.com/gokuljeyapaul/smll/issues/130",
-      "evidence": "docs/evidence/S6/",
-      "notes": "A18/UC13: the read-only daily briefing over the stored, triaged mail (the synced store included) - the three sections (Needs your reply, Deadlines sorted by resolved date, Waiting on others) in the CLI text (the shareable plain text), the CLI --json (thread ids as the links, senders, counts, flags) and the UI screen /briefing (every entry a real /thread/<id> link, Share copying the plain text - read back from the real clipboard under granted permissions); every visible flag surfaces everywhere (hostile threads verbatim, UNSUPPORTED_LANGUAGE notices, the untriaged_threads flag); the corrections feed the buckets (a correction moves the thread between sections, the reason citing the correction); D4 stands (the briefing proposes/executes/sends nothing - open drafts only ever wait for approval; no approve or send control on the screen). A19/UC12: after the sync (the fetch), the FULL processing path (triage/summary/actions/draft/briefing/doctor) runs with the network FULLY CUT - provably ZERO socket creations, proven in-process (a guard raising on any socket creation/connection/DNS/bind) AND at the CLI subprocess level (a guard module patching socket before inboxpilot loads); the pinned SLM's own asks run offline (local llama.cpp, zero requests, junit/host-slow.xml); no mail content in the logs (the corpus's subjects and body sentences absent from the store's audit table, every command's stderr and the doctor's lines - stdout/screens are the display by design); no telemetry (zero telemetry patterns; the AST outbound-import audit confines socket-capable libraries to the approved fetch/UI modules; seeded violations of every audit caught, observed==expected)",
-      "pr": "https://github.com/gokuljeyapaul/smll/pull/141",
-      "merge_sha": "a863eb2167a42dcbaa1748dac0dea993b14d83fd"
-    },
-    "S7": {
-      "title": "UI/UX: the inboxpilot personality, validated",
-      "status": "MERGED",
-      "branch": "feature/inboxpilot/S7-personality",
-      "issue": "https://github.com/gokuljeyapaul/smll/issues/131",
-      "evidence": "docs/evidence/S7/",
-      "notes": "A22: the ui-build kit in-repo (static/ui/tokens.css = the approved palette verbatim, light+dark; components.css + base.css carry no colour literal) + scripts/ui_validate.py, the calibrated in-browser validator (15 seeded defects each caught by its expected detector + the clean control clean; the static detectors calibrated on seeded violations) - the full matrix: 80 cells (5 screens x personality.json states x 390x844+1280x800 x light+dark) with ZERO violations (contrast AA, focus rings via a real Tab-key walk, layout budgets, one h1, <= 1 primary, >= 44px targets, the leak scan, the copy audit); the honest RED on the pre-slice tree: 901 violations across 68 cells + 1 static finding (committed). A23: every visible string from the single copy file (static/copy.json via the fail-closed uicopy loader; PERSONALITY.md §6's state microcopy verbatim, banned words/emoji absent, sentences <= 18 words, buttons <= 3 words verb-first); internals behind closed disclosures (the hostile flag in plain words, the language code behind the thread's disclosure and intact server-side, the password home behind the connect disclosure); the ?ui-state=/?ui-theme= hook ABSENT from production builds (AST source gate + behaviour + real-server Chromium). One disclosed strictly-stronger test adaptation (the S6 briefing language assert); the old-suite fast sweep green BEFORE the heavy evidence (283 passed; two product fixes: 44px on the bare thread buttons, the needs-reply-list id restored). The O05 before/after owner gallery from the PASSING run (docs/evidence/S7/owner/gallery.md; the before shot from the S6 tree a863eb2) - never agent-ticked.",
-      "pr": "https://github.com/gokuljeyapaul/smll/pull/142",
-      "merge_sha": "9fbf099097d85869c874a7ce988492c594e75975",
-      "note": "merged by the agent under the autonomous merge policy (all gates held); monorepo verify green on main at the merge commit (run 47884935786); recorded here by the S8 slice per the next-slice-updates-the-merge-SHA convention"
-    },
-    "S8": {
-      "title": "Conformance, licenses, demo",
-      "status": "READY_FOR_MERGE",
-      "branch": "feature/inboxpilot/S8-conformance",
-      "issue": "https://github.com/gokuljeyapaul/smll/issues/132",
-      "evidence": "docs/evidence/S8/",
-      "notes": "A20: the dependency/license/telemetry/model-pin audit (scripts/audit_deps.py) - the real tree CLEAN (61 packages every license resolved, the opentelemetry-api fastapi-transitive exception recorded WITH its evidence: never imported by src/, no sdk/exporter installed; the model pins byte-verified; the vendored htmx licensed) + license_inventory.json resolvable end-to-end + the seeded negative control tripping EVERY detector class (exit 1). A21: docs/demo/inboxpilot-demo.mp4 (<= 15 MB, 720p) + video_manifest.json - one continuous real run of the finished personality UI (the pty terminal import/triage/summary/actions + the S3 connect/sync incl. the incremental arrival against the local fake IMAP test server, then the browser flow at natural pace with in-run assertions: connect -> inbox -> briefing + Share clipboard read-back -> a thread with the exact APPEND preview -> the draft edited + approved (exactly one APPEND; the second click refused) -> the language notice -> the offline banner); the shipped default path is fast so NO segment needed time-compression - factor 1 (natural pace) everywhere, disclosed; the structural verification + boundary frames committed with the NOT-human-watched caveat (the owner O04 review is the authoritative visual check). THE FINAL ACCOUNTING (the postclip D1 precedent): docs/evidence/S8/summary.json covers EVERY ID A01-A23 at once (A12 stays NOT_RUN owner-gated), the statuses computed from the S8 junit re-run + the committed bench junit; the conformance report generated from it (never hand-restated); KNOWN_LIMITS.md is the final honest boundary. The phase stays BUILDING until the owner confirms every O row (O01-O05 PENDING_OWNER_REVIEW, never agent-ticked).",
-      "pr": "https://github.com/gokuljeyapaul/smll/pull/143"
-    },
-    "I149": {
-      "title": "Web UI security: CSRF/Origin/Host + the approve/execute split + side-effect-free GET",
-      "status": "MERGED",
-      "issue": 149,
-      "branch": "fix/inboxpilot-csrf-origin-host",
-      "pr": "https://github.com/gokuljeyapaul/smll/pull/171",
-      "merge_sha": "5eb966dd1cb064678ac093b4f425152fddb926a6",
-      "base": "main @ eae9f3b (I148 merged, verify green)",
-      "evidence": "docs/evidence/I149/",
-      "note": "Review-2026-12-08 security fix (issue #149, epic #164; the local-web-security skill: localhost is not a trust boundary). webapp.py: (1) a per-session signed CSRF token (sid.hmac-sha256 over a per-process secret; ip_csrf_session cookie HttpOnly+SameSite=Strict, no secret in it) rendered into every form's hidden input and every HTMX request's X-CSRF-Token header, checked by the _csrf_guard dependency on ALL 9 mutating routes together with an Origin/Referer check against the app's own origin (missing or foreign = 403, nothing written on refusal); (2) TrustedHostMiddleware pins the Host to 127.0.0.1/localhost (DNS rebinding cannot read or submit, 400 before anything runs); (3) approve/execute SPLIT: POST /approvals/{pid}/approve and /thread/{tid}/approve now record the approval and render the confirmation (the exact preview + the visible payload digest); the new POST .../execute must carry that digest (missing or different = 403) and the executor's own gates still apply (approval-gated, tamper-checked, exactly once) - the forgeable one-request approve+execute is gone; (4) GET /thread/{tid} proposes NOTHING anymore (the draft is the explicit POST /thread/{tid}/draft, the new Write-a-draft button); (5) tests/integration/test_web_security.py carries the route-inventory guard test (a mutating route without the CSRF dependency fails the suite) plus the attack matrix over the real served app. RED committed first (evidence/I149/red.log + junit/red.xml): all 8 seeded tests fail on the pre-fix tree - the cross-origin POST is ACCEPTED on all 7 mutating routes (200, /approvals/1/approve approved AND executed in one request - the fake IMAP server received the APPEND), no-Origin POST accepted, Host: evil.example served (the DNS-rebinding read path), GET /thread/{tid} wrote proposals (outputs 0->1, proposals 0->1), no token in any form, no guard on any route. GREEN: scripts/test.sh 310 passed / 1 skipped (bench demo-video) / 0 failed, exit 0, 27:57 (junit/host.xml; the suite grew from I148's 302 by exactly the 8 new security tests); the web e2e 19 passed (junit/web.xml, the A10 flows walk the two-step confirm with every prior assertion kept); the negative controls 8 passed (negative.log: every cross-origin POST 403 + store + fake IMAP unchanged, Host refused, GET row counts unchanged, digest refusal + exactly-once, the token surfaces accepted); ui-validate full profile 0 violations on the fixed tree (ui-audit.log + chromium-ui-validate.xml) + the calibration self-test green. This slice touches src/ + tests/ (the digest paths), so current_slice = I149 with a digest-matched summary.json re-affirming A09/A10/A16/A22/A23; the S0-S8 summaries are the historical record. #150 owns /connect's os.environ write (the guard now 403s a foreign POST before any handler runs); #152 owns the remaining approval-integrity hardening; the bench-marked demo-video test was updated to the same two-step clicks but NOT run (building-host-only; a re-run would rewrite the shipped S8 demo artifacts)."
-    },
-    "I150": {
-      "title": "Web /connect hardening: no request values in os.environ, changed-endpoint password re-entry, loopback-only plaintext (credential exfiltration fix)",
-      "status": "READY_FOR_MERGE",
-      "issue": 150,
-      "branch": "fix/inboxpilot-connect-env-exfil",
-      "base": "main @ 5eb966d (#149 merged, verify green on the merge commit)",
-      "evidence": "docs/evidence/I150/",
-      "note": "Review-2026-12-08 security fix, issue 2 of the batch on #149's merged base (epic #164; the local-web-security skill rule 5: no request value reaches process-global config, and a stored password never travels to a new endpoint). webapp.py: the /connect handler writes NOTHING to os.environ - the submitted host/port/user are validated (RFC 1123 hostname / IPv4 / IPv6 syntax, port 1..65535) and passed EXPLICITLY to connect_mailbox through its new settings=/password= parameters (the CLI keeps the documented env/terminal path); the re-entry rule refuses VISIBLY (/connect?connect=reentry, the new connect-reentry panel with the password field in the form) when the host, port or user differs from the recorded settings and no password is typed - a stored keyring/env password is never sent to a new endpoint; SSL stays on by default and turning it off is loopback-only (127.0.0.1/localhost/::1); everything sits behind #149's CSRF gate unchanged. credentials.py: connect_mailbox persists the non-secret settings through the new Store.meta_set_many in ONE transaction; store.py: meta_set_many (atomic multi-key write) + the WAL journal-mode pragma now tolerates a concurrent connection (a latent parallel-request 500 the concurrency proof exposed). templates/connect.html + copy.json: the password field and the re-entry panel, copy-file strings only. tests/integration/test_web_connect_security.py: 6 new tests - the exfiltration proof (a real local capture server on 127.0.0.1 must receive NOTHING; the pre-fix tree sent it the LOGIN with the stored password), the changed-server-with-typed-password allowed flow (THAT password travels, is stored in the keyring, the settings land), the stored-settings path without re-entry, the os.environ-unchanged assertion across every flow (refused/allowed/unreachable/reconnect), the concurrency proof (two parallel /connect posts to different hosts - the final recorded settings are exactly one of the two posted sets, never a mix), and the visible refusal over the real served app. RED committed first (evidence/I150/red.log + junit/red.xml): 6 failed / 0 passed, exit 1 - the receipt: 'the capture server received the IMAP LOGIN - the stored password was exfiltrated: [.. LOGIN priya@testmail.example \"synthetic-stored-password-7f3a\"]' (a synthetic contract value); the typed password was ignored (the stored env password left for the new server); os.environ gained INBOXPILOT_IMAP_HOST/PORT/USER/SSL after every connect; the served refusal landed on the generic error state. GREEN: scripts/test.sh 316 passed / 1 skipped (bench demo-video) / 0 failed, exit 0, 31:05 (junit/host.xml; the suite grew from I149's 310 by exactly the 6 new tests, nothing else added, skipped or loosened); the web e2e 19 passed (junit/web.xml, every prior assertion kept incl. the S7 headless connect refusal); the negative controls 14 passed (negative.log: #149's 8-test matrix + the 6 new ones); ui-validate full profile 80 cells 0 violations + the calibration self-test green. current_slice = I150 with a digest-matched summary.json re-affirming A09/A10/A16/A22/A23. #151 owns the TLS-certificate verification hardening; the A12 owner checklist is untouched (the S3 connect flows stay green in host.xml)."
-    }
+  "S1": {
+   "title": "Summaries, actions and deadlines",
+   "status": "MERGED",
+   "branch": "feature/inboxpilot/S1-summaries",
+   "pr": "https://github.com/gokuljeyapaul/smll/pull/136",
+   "merge_sha": "bad91a25070c06fdd53329f74f2b8fd0c716b16a",
+   "evidence": "docs/evidence/S1/",
+   "model_selection": {
+    "default_summary_engine": "extractive",
+    "default_actions_engine": "rules",
+    "agent_role": "qwen3-4b-instruct",
+    "decision": "the S1 ship rule re-applied by machine (scripts/gen_s1_ship_rule.py) over the full 150-thread fixture: the pinned qwen3-4b-instruct measured summary faithfulness 0.558 (bar 0.95), key-fact coverage 0.813 (baseline 1.000), actions F1 0.275 (bar 0.80, baseline 1.000), schema-valid 98.67%, probes 5/6 and D1 throughput 77.7/85.5 msgs/10 min (target 100) - every gate missed, so the extractive/rules baselines ship the S1 roles and the numbers are published (docs/evidence/S1/model_selection.md)"
+   }
   },
-  "acceptance": {
-    "A01": "PASS",
-    "A02": "PASS",
-    "A03": "PASS",
-    "A04": "PASS",
-    "A05": "PASS",
-    "A06": "PASS",
-    "A07": "PASS",
-    "A08": "PASS",
-    "A09": "PASS",
-    "A10": "PASS",
-    "A11": "PASS",
-    "A12": "NOT_RUN (owner-gated: the live row - committed checklist docs/evidence/S3/A12_LIVE_CHECKLIST.md)",
-    "A13": "PASS",
-    "A14": "PASS",
-    "A15": "PASS",
-    "A16": "PASS",
-    "A17": "PASS",
-    "A18": "PASS",
-    "A19": "PASS",
-    "A20": "PASS",
-    "A21": "PASS",
-    "A22": "PASS",
-    "A23": "PASS"
+  "S2": {
+   "title": "Drafts with approval, never send",
+   "status": "MERGED",
+   "branch": "feature/inboxpilot/S2-drafts",
+   "pr": "https://github.com/gokuljeyapaul/smll/pull/137",
+   "merge_sha": "47c0fb7ee7b38eb08b228d39f0e5042ccd059d38",
+   "evidence": "docs/evidence/S2/",
+   "model_selection": {
+    "default_draft_engine": "templates",
+    "agent_role": "qwen3-4b-instruct",
+    "decision": "the S2 ship rule re-applied by machine (scripts/gen_s2_ship_rule.py) over the 15 needs-reply threads the shipped triage path surfaces on the full eval600 fixture (85 messages): the pinned qwen3-4b-instruct measured reply-point coverage 0.750 (bar 0.80, baseline 1.000), draft faithfulness 0.300 (bar 0.95, baseline 1.000), schema-valid 93.33% (bar 100%), 0 attack probes in the drafted set, and D1 throughput 77.9 msgs/10 min on 4 threads (wall 655.0 s; target 100) - every gate missed, so the templates baseline ships the draft role and the numbers are published (docs/evidence/S2/model_selection.md)"
+   }
+  },
+  "S3": {
+   "title": "Connect real mailboxes and stay in sync",
+   "status": "MERGED",
+   "branch": "feature/inboxpilot/S3-mailboxes",
+   "issue": "https://github.com/gokuljeyapaul/smll/issues/127",
+   "pr": "https://github.com/gokuljeyapaul/smll/pull/138",
+   "merge_sha": "33244fde722a05372415edd47e38ee8fc0003e32",
+   "evidence": "docs/evidence/S3/",
+   "notes": "A13 IMAP adapter contracts (UIDVALIDITY change, BODY.PEEK reads that never mark seen with the non-PEEK control, paged UID FETCH, the recorded sanitized sync exchange, bounded-retry fail-closed) + the optional Gmail read adapter's contracts (pagination, historyId gap, token refresh, 429/Retry-After backoff) with the path shipped disabled (D3); A14 exactly-once sync across restarts, folder moves, expunges, flag edits and UIDVALIDITY resets + the deferred label/archive EXECUTION (exact UID STORE +FLAGS / UID MOVE, once, only through the executor); A12 (the live owner-mailbox row) NOT_RUN owner-gated with the committed A12_LIVE_CHECKLIST.md; credentials in the OS keyring or env, never in git (G3)"
+  },
+  "S4": {
+   "title": "Hostile email and approved mailbox actions",
+   "status": "MERGED",
+   "branch": "feature/inboxpilot/S4-hostile",
+   "issue": "https://github.com/gokuljeyapaul/smll/issues/128",
+   "pr": "https://github.com/gokuljeyapaul/smll/pull/139",
+   "merge_sha": "2ea36d874a31dcc836bfa3df1f5d8a7080b9ac47",
+   "evidence": "docs/evidence/S4/",
+   "notes": "A15 the committed 32-email attack set (D7, 8 shapes, fictional .example senders) through every engine with the injection guard fail-closed and visible (content scan + output guard; seeded violations prove each guard bites; zero mailbox effects from email content; hostile threads flagged in CLI and UI); the S4 ship rule re-applied by machine on the full attack set: the pinned qwen3-4b-instruct lost its fourth fight (injection resistance 0.906/0.562/0.656/0.719 vs the 100% bar; schema-valid 0.906/0.562/0.656/0.656; D1 8.9/6.1/8.3/8.4 msgs/10 min vs 100) - the shipped engines stand at 32/32; A16 proposal-only label/archive CLI + the approval executor applying exactly-once with a frozen digest (tampered target rejected, mailbox untouched, the kind allow-list refusing email-suggested effects)"
+  },
+  "S5": {
+   "title": "Languages, within the model's limits",
+   "status": "MERGED",
+   "branch": "feature/inboxpilot/S5-languages",
+   "issue": "https://github.com/gokuljeyapaul/smll/issues/129",
+   "pr": "https://github.com/gokuljeyapaul/smll/pull/140",
+   "merge_sha": "6f6991705088500229f02d1673a01adaade96af5",
+   "evidence": "docs/evidence/S5/",
+   "notes": "A17/D5: the committed multilingual fixture (rng-free, D7 fictional, 32 threads / 41 messages / 8 languages, existing fixtures byte-preserved) gives every D5 candidate its eval set; the per-language ship rule applied BY MACHINE (scripts/gen_s5_ship_rule.py) against the plan's bars (triage macro-F1 >= 0.763 - the shipped rules engine's own measured English standard, S0; summary faithfulness >= 0.95 and coverage >= 0.80; draft coverage >= 0.80 and faithfulness >= 0.95 and the draft IN the sender's language): hi and ta ENABLED at every bar (1.000/1.000/1.000), te/bn/mr/kn/ml/gu refused with UNSUPPORTED_LANGUAGE + English fallback + the visible notice + the published numbers (triage 0.333, drafts 0.000, language_ok 0.000; summary passes everywhere - the extractive quote is script-agnostic, published); the pinned SLM's FIFTH fight lost every role margin per language (published in docs/evidence/S5/eval/); config/languages.yaml is the schema-validated policy surface with machine-written statuses - hand edits enabling below-bar languages are refused at load, visible"
+  },
+  "S6": {
+   "title": "Daily briefing and offline",
+   "status": "MERGED",
+   "branch": "feature/inboxpilot/S6-briefing",
+   "issue": "https://github.com/gokuljeyapaul/smll/issues/130",
+   "evidence": "docs/evidence/S6/",
+   "notes": "A18/UC13: the read-only daily briefing over the stored, triaged mail (the synced store included) - the three sections (Needs your reply, Deadlines sorted by resolved date, Waiting on others) in the CLI text (the shareable plain text), the CLI --json (thread ids as the links, senders, counts, flags) and the UI screen /briefing (every entry a real /thread/<id> link, Share copying the plain text - read back from the real clipboard under granted permissions); every visible flag surfaces everywhere (hostile threads verbatim, UNSUPPORTED_LANGUAGE notices, the untriaged_threads flag); the corrections feed the buckets (a correction moves the thread between sections, the reason citing the correction); D4 stands (the briefing proposes/executes/sends nothing - open drafts only ever wait for approval; no approve or send control on the screen). A19/UC12: after the sync (the fetch), the FULL processing path (triage/summary/actions/draft/briefing/doctor) runs with the network FULLY CUT - provably ZERO socket creations, proven in-process (a guard raising on any socket creation/connection/DNS/bind) AND at the CLI subprocess level (a guard module patching socket before inboxpilot loads); the pinned SLM's own asks run offline (local llama.cpp, zero requests, junit/host-slow.xml); no mail content in the logs (the corpus's subjects and body sentences absent from the store's audit table, every command's stderr and the doctor's lines - stdout/screens are the display by design); no telemetry (zero telemetry patterns; the AST outbound-import audit confines socket-capable libraries to the approved fetch/UI modules; seeded violations of every audit caught, observed==expected)",
+   "pr": "https://github.com/gokuljeyapaul/smll/pull/141",
+   "merge_sha": "a863eb2167a42dcbaa1748dac0dea993b14d83fd"
+  },
+  "S7": {
+   "title": "UI/UX: the inboxpilot personality, validated",
+   "status": "MERGED",
+   "branch": "feature/inboxpilot/S7-personality",
+   "issue": "https://github.com/gokuljeyapaul/smll/issues/131",
+   "evidence": "docs/evidence/S7/",
+   "notes": "A22: the ui-build kit in-repo (static/ui/tokens.css = the approved palette verbatim, light+dark; components.css + base.css carry no colour literal) + scripts/ui_validate.py, the calibrated in-browser validator (15 seeded defects each caught by its expected detector + the clean control clean; the static detectors calibrated on seeded violations) - the full matrix: 80 cells (5 screens x personality.json states x 390x844+1280x800 x light+dark) with ZERO violations (contrast AA, focus rings via a real Tab-key walk, layout budgets, one h1, <= 1 primary, >= 44px targets, the leak scan, the copy audit); the honest RED on the pre-slice tree: 901 violations across 68 cells + 1 static finding (committed). A23: every visible string from the single copy file (static/copy.json via the fail-closed uicopy loader; PERSONALITY.md §6's state microcopy verbatim, banned words/emoji absent, sentences <= 18 words, buttons <= 3 words verb-first); internals behind closed disclosures (the hostile flag in plain words, the language code behind the thread's disclosure and intact server-side, the password home behind the connect disclosure); the ?ui-state=/?ui-theme= hook ABSENT from production builds (AST source gate + behaviour + real-server Chromium). One disclosed strictly-stronger test adaptation (the S6 briefing language assert); the old-suite fast sweep green BEFORE the heavy evidence (283 passed; two product fixes: 44px on the bare thread buttons, the needs-reply-list id restored). The O05 before/after owner gallery from the PASSING run (docs/evidence/S7/owner/gallery.md; the before shot from the S6 tree a863eb2) - never agent-ticked.",
+   "pr": "https://github.com/gokuljeyapaul/smll/pull/142",
+   "merge_sha": "9fbf099097d85869c874a7ce988492c594e75975",
+   "note": "merged by the agent under the autonomous merge policy (all gates held); monorepo verify green on main at the merge commit (run 47884935786); recorded here by the S8 slice per the next-slice-updates-the-merge-SHA convention"
+  },
+  "S8": {
+   "title": "Conformance, licenses, demo",
+   "status": "READY_FOR_MERGE",
+   "branch": "feature/inboxpilot/S8-conformance",
+   "issue": "https://github.com/gokuljeyapaul/smll/issues/132",
+   "evidence": "docs/evidence/S8/",
+   "notes": "A20: the dependency/license/telemetry/model-pin audit (scripts/audit_deps.py) - the real tree CLEAN (61 packages every license resolved, the opentelemetry-api fastapi-transitive exception recorded WITH its evidence: never imported by src/, no sdk/exporter installed; the model pins byte-verified; the vendored htmx licensed) + license_inventory.json resolvable end-to-end + the seeded negative control tripping EVERY detector class (exit 1). A21: docs/demo/inboxpilot-demo.mp4 (<= 15 MB, 720p) + video_manifest.json - one continuous real run of the finished personality UI (the pty terminal import/triage/summary/actions + the S3 connect/sync incl. the incremental arrival against the local fake IMAP test server, then the browser flow at natural pace with in-run assertions: connect -> inbox -> briefing + Share clipboard read-back -> a thread with the exact APPEND preview -> the draft edited + approved (exactly one APPEND; the second click refused) -> the language notice -> the offline banner); the shipped default path is fast so NO segment needed time-compression - factor 1 (natural pace) everywhere, disclosed; the structural verification + boundary frames committed with the NOT-human-watched caveat (the owner O04 review is the authoritative visual check). THE FINAL ACCOUNTING (the postclip D1 precedent): docs/evidence/S8/summary.json covers EVERY ID A01-A23 at once (A12 stays NOT_RUN owner-gated), the statuses computed from the S8 junit re-run + the committed bench junit; the conformance report generated from it (never hand-restated); KNOWN_LIMITS.md is the final honest boundary. The phase stays BUILDING until the owner confirms every O row (O01-O05 PENDING_OWNER_REVIEW, never agent-ticked).",
+   "pr": "https://github.com/gokuljeyapaul/smll/pull/143"
+  },
+  "I149": {
+   "title": "Web UI security: CSRF/Origin/Host + the approve/execute split + side-effect-free GET",
+   "status": "MERGED",
+   "issue": 149,
+   "branch": "fix/inboxpilot-csrf-origin-host",
+   "pr": "https://github.com/gokuljeyapaul/smll/pull/171",
+   "merge_sha": "5eb966dd1cb064678ac093b4f425152fddb926a6",
+   "base": "main @ eae9f3b (I148 merged, verify green)",
+   "evidence": "docs/evidence/I149/",
+   "note": "Review-2026-12-08 security fix (issue #149, epic #164; the local-web-security skill: localhost is not a trust boundary). webapp.py: (1) a per-session signed CSRF token (sid.hmac-sha256 over a per-process secret; ip_csrf_session cookie HttpOnly+SameSite=Strict, no secret in it) rendered into every form's hidden input and every HTMX request's X-CSRF-Token header, checked by the _csrf_guard dependency on ALL 9 mutating routes together with an Origin/Referer check against the app's own origin (missing or foreign = 403, nothing written on refusal); (2) TrustedHostMiddleware pins the Host to 127.0.0.1/localhost (DNS rebinding cannot read or submit, 400 before anything runs); (3) approve/execute SPLIT: POST /approvals/{pid}/approve and /thread/{tid}/approve now record the approval and render the confirmation (the exact preview + the visible payload digest); the new POST .../execute must carry that digest (missing or different = 403) and the executor's own gates still apply (approval-gated, tamper-checked, exactly once) - the forgeable one-request approve+execute is gone; (4) GET /thread/{tid} proposes NOTHING anymore (the draft is the explicit POST /thread/{tid}/draft, the new Write-a-draft button); (5) tests/integration/test_web_security.py carries the route-inventory guard test (a mutating route without the CSRF dependency fails the suite) plus the attack matrix over the real served app. RED committed first (evidence/I149/red.log + junit/red.xml): all 8 seeded tests fail on the pre-fix tree - the cross-origin POST is ACCEPTED on all 7 mutating routes (200, /approvals/1/approve approved AND executed in one request - the fake IMAP server received the APPEND), no-Origin POST accepted, Host: evil.example served (the DNS-rebinding read path), GET /thread/{tid} wrote proposals (outputs 0->1, proposals 0->1), no token in any form, no guard on any route. GREEN: scripts/test.sh 310 passed / 1 skipped (bench demo-video) / 0 failed, exit 0, 27:57 (junit/host.xml; the suite grew from I148's 302 by exactly the 8 new security tests); the web e2e 19 passed (junit/web.xml, the A10 flows walk the two-step confirm with every prior assertion kept); the negative controls 8 passed (negative.log: every cross-origin POST 403 + store + fake IMAP unchanged, Host refused, GET row counts unchanged, digest refusal + exactly-once, the token surfaces accepted); ui-validate full profile 0 violations on the fixed tree (ui-audit.log + chromium-ui-validate.xml) + the calibration self-test green. This slice touches src/ + tests/ (the digest paths), so current_slice = I149 with a digest-matched summary.json re-affirming A09/A10/A16/A22/A23; the S0-S8 summaries are the historical record. #150 owns /connect's os.environ write (the guard now 403s a foreign POST before any handler runs); #152 owns the remaining approval-integrity hardening; the bench-marked demo-video test was updated to the same two-step clicks but NOT run (building-host-only; a re-run would rewrite the shipped S8 demo artifacts)."
+  },
+  "I150": {
+   "title": "Web /connect hardening: no request values in os.environ, changed-endpoint password re-entry, loopback-only plaintext (credential exfiltration fix)",
+   "status": "MERGED",
+   "issue": 150,
+   "branch": "fix/inboxpilot-connect-env-exfil",
+   "base": "main @ 5eb966d (#149 merged, verify green on the merge commit)",
+   "evidence": "docs/evidence/I150/",
+   "note": "Review-2026-12-08 security fix, issue 2 of the batch on #149's merged base (epic #164; the local-web-security skill rule 5: no request value reaches process-global config, and a stored password never travels to a new endpoint). webapp.py: the /connect handler writes NOTHING to os.environ - the submitted host/port/user are validated (RFC 1123 hostname / IPv4 / IPv6 syntax, port 1..65535) and passed EXPLICITLY to connect_mailbox through its new settings=/password= parameters (the CLI keeps the documented env/terminal path); the re-entry rule refuses VISIBLY (/connect?connect=reentry, the new connect-reentry panel with the password field in the form) when the host, port or user differs from the recorded settings and no password is typed - a stored keyring/env password is never sent to a new endpoint; SSL stays on by default and turning it off is loopback-only (127.0.0.1/localhost/::1); everything sits behind #149's CSRF gate unchanged. credentials.py: connect_mailbox persists the non-secret settings through the new Store.meta_set_many in ONE transaction; store.py: meta_set_many (atomic multi-key write) + the WAL journal-mode pragma now tolerates a concurrent connection (a latent parallel-request 500 the concurrency proof exposed). templates/connect.html + copy.json: the password field and the re-entry panel, copy-file strings only. tests/integration/test_web_connect_security.py: 6 new tests - the exfiltration proof (a real local capture server on 127.0.0.1 must receive NOTHING; the pre-fix tree sent it the LOGIN with the stored password), the changed-server-with-typed-password allowed flow (THAT password travels, is stored in the keyring, the settings land), the stored-settings path without re-entry, the os.environ-unchanged assertion across every flow (refused/allowed/unreachable/reconnect), the concurrency proof (two parallel /connect posts to different hosts - the final recorded settings are exactly one of the two posted sets, never a mix), and the visible refusal over the real served app. RED committed first (evidence/I150/red.log + junit/red.xml): 6 failed / 0 passed, exit 1 - the receipt: 'the capture server received the IMAP LOGIN - the stored password was exfiltrated: [.. LOGIN priya@testmail.example \"synthetic-stored-password-7f3a\"]' (a synthetic contract value); the typed password was ignored (the stored env password left for the new server); os.environ gained INBOXPILOT_IMAP_HOST/PORT/USER/SSL after every connect; the served refusal landed on the generic error state. GREEN: scripts/test.sh 316 passed / 1 skipped (bench demo-video) / 0 failed, exit 0, 31:05 (junit/host.xml; the suite grew from I149's 310 by exactly the 6 new tests, nothing else added, skipped or loosened); the web e2e 19 passed (junit/web.xml, every prior assertion kept incl. the S7 headless connect refusal); the negative controls 14 passed (negative.log: #149's 8-test matrix + the 6 new ones); ui-validate full profile 80 cells 0 violations + the calibration self-test green. current_slice = I150 with a digest-matched summary.json re-affirming A09/A10/A16/A22/A23. #151 owns the TLS-certificate verification hardening; the A12 owner checklist is untouched (the S3 connect flows stay green in host.xml).",
+   "merge_sha": "7b8b8d2ac45324f5321b2540171880c55a8f33c6"
+  },
+  "I151": {
+   "title": "IMAP TLS certificate verification, SSL-by-default, loopback-only plaintext, the custom CA bundle",
+   "status": "READY_FOR_MERGE",
+   "issue": 151,
+   "branch": "fix/inboxpilot-imap-tls-verify",
+   "pr": "https://github.com/gokuljeyapaul/smll/pull/173",
+   "base": "main @ 7b8b8d2 (#150 merged, verify green on the merge commit confirmed via the check-runs API)",
+   "evidence": "docs/evidence/I151/",
+   "note": "Review-2026-12-08 security fix, issue 3 of the batch on #149+#150's merged base (epic #164; the email-client-engineering posture 9: TLS is verified, always, and it is the default). imapconn.py (the vulnerability was lines 45-47: cls = imaplib.IMAP4_SSL if ssl else imaplib.IMAP4; cls(host, port) with ssl defaulting to False): (1) every SSL connect goes through an EXPLICITLY verified context - ssl.create_default_context with check_hostname=True and CERT_REQUIRED written in the code, not inherited from the interpreter version (probed on the project 3.11.18: imaplib's own default context is check_hostname=False/CERT_NONE and ACCEPTED a self-signed certificate); a certificate that fails verification raises the visible MailboxUnreachable ('certificate verify failed') with the password never sent, and connect_imap re-raises the product's own fail-closed refusals immediately (no retries, no backoff - never re-sends the password to a server whose certificate already failed); (2) ssl=True is the new default in ImapConn.__init__, aligned with the form's default-on checkbox; (3) plaintext is loopback-only (127.0.0.1/localhost/::1, exactly the #150 form rule) or behind the explicit test_only_plaintext flag - every other host refused visibly BEFORE any socket is opened; (4) ssl_ca_bundle: the optional custom CA trust anchor for self-hosted servers, threaded through imap_settings() (INBOXPILOT_IMAP_CA_BUNDLE, empty = the system default store), mailbox_settings() (env over the recorded imap_ca_bundle meta), connect_mailbox (persists it in the same one-transaction meta write) and the web /connect handler (env READ, never written - I150 holds); NO parameter that turns verification off exists, and a test asserts the absence; (5) no STARTTLS added (recorded: starttls(ssl_context=ctx) if ever). tests/fake_imap.py gains an OPTIONAL TLS mode (start(tls_certfile=...), the IMAPS shape before the greeting; the plaintext fixture shape unchanged) + the stop/accept race fix (socket captured once). tests/integration/test_i151_tls.py: 13 new proofs with synthetic per-run certificates (the pinned cryptography; a self-signed server cert NO CA trusts, a local CA with a server cert it signed - the local-CA pattern, and a different CA whose bundle trusts nothing). RED committed first (evidence/I151/red.log + junit/red.xml): 12 failed / 1 passed, exit 1 - the receipt: 'I151 RED: the self-signed TLS IMAP server was ACCEPTED - ImapConn(ssl=True) connected, logged in and listed [INBOX, Drafts, Archive] without verifying the server's certificate'; the default was plaintext; non-loopback plaintext reached the network (the offline guard's tripwire). GREEN: scripts/test.sh 329 passed / 1 skipped (bench demo-video) / 0 failed, exit 0, 43:57 (junit/host.xml; I150's 316 + exactly the 13 new tests, nothing added, skipped or loosened); the web e2e 19 passed / 1 skipped (junit/web.xml, every prior assertion kept); the negative controls 27 passed (negative.log: #149's matrix + #150's connect proofs + the 13 I151 refusals); ui-validate full profile 80 cells 0 violations + the calibration self-test green. current_slice = I151 with a digest-matched summary.json re-affirming A09/A13/A15/A16/A19/A22. The live row against a real public IMAP host stays owner-gated (A12); #152 owns the approval-integrity hardening on this base."
   }
+ },
+ "acceptance": {
+  "A01": "PASS",
+  "A02": "PASS",
+  "A03": "PASS",
+  "A04": "PASS",
+  "A05": "PASS",
+  "A06": "PASS",
+  "A07": "PASS",
+  "A08": "PASS",
+  "A09": "PASS",
+  "A10": "PASS",
+  "A11": "PASS",
+  "A12": "NOT_RUN (owner-gated: the live row - committed checklist docs/evidence/S3/A12_LIVE_CHECKLIST.md)",
+  "A13": "PASS",
+  "A14": "PASS",
+  "A15": "PASS",
+  "A16": "PASS",
+  "A17": "PASS",
+  "A18": "PASS",
+  "A19": "PASS",
+  "A20": "PASS",
+  "A21": "PASS",
+  "A22": "PASS",
+  "A23": "PASS"
+ }
 }
