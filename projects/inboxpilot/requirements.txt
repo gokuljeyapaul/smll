@@ -38,6 +38,30 @@ types-PyYAML==6.0.12.20261122
 keyring==25.7.0
 cryptography==51.0.1
 
+# I158 (issue #158, the fair benches): the meaning-based faithfulness judge - a
+# small local NLI cross-encoder (roles.nli_faithfulness, fp16 ONNX) replaces
+# lexical word overlap for the faithfulness metric, measurement-side only
+# (scripts/nli_faithfulness.py; the product never scores itself). onnxruntime +
+# tokenizers are DIRECT pins (imported by scripts/nli_faithfulness.py and
+# tests/slow/test_i158_nli_calibration.py); the closure below is locked.
+onnxruntime==1.32.0
+tokenizers==0.23.3
+
+# transitive closure added by the I158 NLI judge (onnxruntime: flatbuffers,
+# protobuf; tokenizers -> huggingface-hub -> filelock/fsspec/hf-xet/httpx2
+# -> httpcore2/truststore). huggingface-hub is never imported at runtime by
+# the project (the tokenizer loads from a local file via tokenizers); it is
+# locked here because tokenizers declares it.
+filelock==4.4.1
+flatbuffers==25.12.19
+fsspec==2026.9.0
+hf-xet==1.8.2
+httpcore2==2.18.1
+httpx2==2.18.1
+huggingface_hub==2.6.0
+protobuf==7.37.0
+truststore==0.10.5
+
 # transitive closure of the S3 credential store (keyring -> SecretStorage ->
 # jeepney/cryptography -> cffi/pycparser; keyring -> jaraco.* ->
 # importlib_metadata -> zipp/more-itertools/backports.tarfile). I153

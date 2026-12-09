@@ -110,3 +110,27 @@ def test_fair_split_gold_deadlines_follow_the_committed_convention():
                 assert a["deadline"] is not None or "by" not in body.lower(), (
                     t["root_message_id"], a)
     assert checked >= 15, f"expected a meaningful number of convention-checked deadlines ({checked})"
+
+
+def test_double_labelling_agreement_is_committed_and_recomputable():
+    """The agreement stats are real and machine-recomputed: the committed
+    agreement checker runs clean (idempotent - it rewrites the same bytes),
+    and the committed agreement.json carries the kappa, the span overlap and
+    every disagreement with both readings."""
+    import subprocess
+    before = (PROJECT_ROOT / "fixtures" / "fair_split" / "labelling"
+              / "agreement.json").read_bytes()
+    r = subprocess.run([sys.executable, "scripts/agreement_check.py"],
+                       cwd=str(PROJECT_ROOT), capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout + r.stderr
+    after = (PROJECT_ROOT / "fixtures" / "fair_split" / "labelling"
+             / "agreement.json").read_bytes()
+    assert before == after, "a fresh recompute must reproduce the committed agreement byte-for-byte"
+    agreement = json.loads(after.decode("utf-8"))
+    assert agreement["triage"]["cohens_kappa"] >= 0.8, (
+        "a kappa below 0.8 means the guide cannot be applied consistently - the "
+        "gold is not fit to decide a default")
+    assert agreement["actions"]["mean_task_token_overlap"] >= 0.4, agreement["actions"]
+    assert agreement["sample"]["n"] == 30
+    for row in agreement["actions"]["deadline_disagreements"]:
+        assert row["deadline_primary"] != row["deadline_second"], row

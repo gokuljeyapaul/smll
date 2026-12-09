@@ -25,7 +25,8 @@ fi
   scripts/gen_fair_split.py scripts/fair_corpus_needs_reply.py scripts/fair_corpus_action.py \
   scripts/fair_corpus_waiting.py scripts/fair_corpus_fyi.py scripts/fair_corpus_newsletter.py \
   scripts/fair_corpus_promotion.py scripts/nli_faithfulness.py scripts/agreement_check.py \
-  scripts/gen_i158_templated_nli.py scripts/gen_i158_ship_rule.py scripts/gen_i158_selection.py
+  scripts/gen_i158_templated_nli.py scripts/gen_i158_ship_rule.py scripts/gen_i158_selection.py \
+  scripts/gen_i158_summary.py
 .venv/bin/mypy --no-incremental --cache-dir="${TMPDIR:-/tmp}/inboxpilot-mypy-cache"
 if [ -d /opt/data/home/.cache/ms-playwright ]; then
   export PLAYWRIGHT_BROWSERS_PATH=/opt/data/home/.cache/ms-playwright

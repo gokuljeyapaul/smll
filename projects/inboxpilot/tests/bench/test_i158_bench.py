@@ -527,6 +527,23 @@ def test_i158_nli_score():
         print(f"i158-nli {name}: {after['nli_faithfulness']}")
 
 
+def test_i158_throughput_consistency():
+    """Every fair-split record's throughput must be the EXACT measured outcome,
+    recomputable from its recorded rounded walls (never a loosened metric), and
+    the D1 verdict consistent with the numbers."""
+    agent = _agent_candidate()
+    for name, role_key, wall_key in (("i158_triage", "triage", "total_wall_s"),
+                                     ("i158_s1", "summary", "summary_wall_s"),
+                                     ("i158_s1", "actions", "actions_wall_s"),
+                                     ("i158_s2", "draft", "draft_wall_s")):
+        for engine in ("baseline", agent):
+            record = json.loads((EV / f"{name}_{engine}.json").read_text(encoding="utf-8"))
+            wall = record["latency_s"][wall_key]
+            tput = record["throughput_msgs_per_10min_4threads"]
+            mpm = tput[role_key] if isinstance(tput, dict) else tput
+            assert mpm == round(record["n_messages"] / wall * 600.0, 1), (name, engine, mpm, wall)
+
+
 def test_i158_ship_rule():
     """Apply the plan's ship rule to BOTH splits' records by machine; the verdict
     (docs/evidence/I158/eval/ship_rule_i158.json) records the saturation alarms,
