@@ -267,6 +267,13 @@ def _thread_ctx(store: Store, tid: int, imap_configured: bool) -> dict[str, Any]
         "proposal": proposal, "draft_body": _draft_body(proposal) if proposal else "",
         "draft_refused": draft_refused, "imap": imap_configured,
     }
+    if proposal is not None:
+        # I152: the approve form carries the RENDERED payload digest, so the
+        # approve POST can prove the click matched the screen (a payload that
+        # changed between rendering and clicking is refused)
+        from inboxpilot.approve.proposer import payload_digest
+
+        ctx["proposal_digest"] = payload_digest(proposal.payload)
     ctx.update(_language_screen_fields(store, t.id))
     return ctx
 
@@ -309,8 +316,15 @@ def _approvals_ctx(store: Store, imap_configured: bool,
             synthetic.append(row)
         props = synthetic
     first_open_id = next((p.id for p in props if p.status == "proposed"), None)
+    from inboxpilot.approve.proposer import payload_digest
+
+    # I152: every proposed row's approve form carries its RENDERED payload
+    # digest (the POST must prove the click matched the screen)
+    digests = {int(p.id): payload_digest(p.payload) for p in props
+               if p.status == "proposed" and getattr(p, "payload", None) is not None}
     return {"copy": COPY, "proposals": props, "imap": imap_configured,
             "first_open_id": first_open_id,
+            "digests": digests,
             "open": [p for p in props if p.status == "proposed"]}
 
 
@@ -442,10 +456,13 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
 
     @app.post("/thread/{tid}/approve", response_class=HTMLResponse,
               dependencies=[Depends(_csrf_guard)])
-    def approve_thread(request: Request, tid: int) -> HTMLResponse:
+    def approve_thread(request: Request, tid: int, digest: str = Form("")) -> HTMLResponse:
         """Step 1 of the split (I149): record the approval and render the
         CONFIRMATION — the exact effect and its payload digest. Nothing
-        executes here (D4); the execute POST must carry the rendered digest."""
+        executes here (D4); the execute POST must carry the rendered digest.
+        I152: the approve POST itself is bound to the screen the user saw —
+        it must carry the RENDERED digest, matching the CURRENT payload (a
+        payload mutated between rendering and clicking is refused with 403)."""
         from inboxpilot.approve.executor import approve as do_approve
         from inboxpilot.approve.proposer import payload_digest
 
@@ -462,7 +479,11 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
             ctx["result"] = {"id": target.id, "status": "refused",
                              "reason": "already executed - exactly once"}
             return templates.TemplateResponse(request, "thread.html", ctx)
-        do_approve(store, [target.id])
+        if not digest or digest != payload_digest(target.payload):
+            raise HTTPException(
+                status_code=403,
+                detail="the approve request does not match the screen shown - refusing")
+        do_approve(store, [target.id], rendered_digests={target.id: digest})
         ctx = _thread_ctx(store, tid, bool(server_state["imap_configured"]))
         row = store.proposal(target.id)
         if row is None:
@@ -511,10 +532,12 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
 
     @app.post("/approvals/{pid}/approve", response_class=HTMLResponse,
               dependencies=[Depends(_csrf_guard)])
-    def approve_one(request: Request, pid: int) -> HTMLResponse:
+    def approve_one(request: Request, pid: int, digest: str = Form("")) -> HTMLResponse:
         """Step 1 of the split on the queue row (I149): record the approval and
         render the row's CONFIRMATION — its exact preview and payload digest.
-        Nothing executes here; the execute POST must carry the digest."""
+        Nothing executes here; the execute POST must carry the digest.
+        I152: the approve POST itself must carry the RENDERED digest, matching
+        the CURRENT payload (a stale or forged screen is refused with 403)."""
         from inboxpilot.approve.executor import approve as do_approve
         from inboxpilot.approve.proposer import payload_digest
 
@@ -523,7 +546,11 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
         if p is None:
             raise HTTPException(status_code=404,
                                 detail=COPY["states"]["not_found"]["title"])
-        do_approve(store, [pid])
+        if not digest or digest != payload_digest(p.payload):
+            raise HTTPException(
+                status_code=403,
+                detail="the approve request does not match the screen shown - refusing")
+        do_approve(store, [pid], rendered_digests={pid: digest})
         ctx = _approvals_ctx(store, bool(server_state["imap_configured"]))
         row = store.proposal(pid)
         if row is not None and row.status != "executed":

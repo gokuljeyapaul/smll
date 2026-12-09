@@ -1,0 +1,118 @@
+{
+  "slice": "I152",
+  "issue": "https://github.com/gokuljeyapaul/smll/issues/152",
+  "kind": "security fix from the 2026-12-08 build review (epic #164, issue 4 of the batch on #149/#150/#151's merged base) - the email-client-engineering posture 11: approval integrity is fail-closed and atomic; src changes ARE the point; no test weakened (G2) - the I149 approve-step rows gain the digest the new gate requires, every prior assertion kept",
+  "date": "2026-12-09",
+  "root_cause": "executor.py had four gaps in its 'approved, untampered, exactly once' guarantee. (1) executor.py:128 `if p.approval_hash and p.approval_hash != payload_digest(p.payload):` short-circuited when the hash was empty - a proposal approved with approval_hash='' executed with NO tamper check (proven live: the seeded empty-digest label executed and flagged the message). (2) execute() read the status, checked, performed the effect (L140-175) and only THEN set executed - not one transaction: two concurrent execute(pid) calls both passed status=='approved' and BOTH appended (proven live: a barrier + two threads produced 2 APPENDs - two drafts - and two UID MOVEs on the wire, both reporting executed). (3) approve() computed the digest at click time, so a payload mutated between rendering and clicking was approved - the user approved something they never saw (proven live: the stale-screen approve POST returned 200 and approved the mutated payload). (4) label/archive payloads stored folder+uid with no UIDVALIDITY: a renumber before execution meant that uid could point at a DIFFERENT message (proven live: with the original message replaced at the same uid, the UID STORE flagged the imposter).",
+  "fix": "src/inboxpilot/approve/executor.py + src/inboxpilot/store.py + src/inboxpilot/approve/proposer.py + src/inboxpilot/webapp.py + templates + tests: (1) a missing or empty approval_hash REFUSES with a visible reason + an execute_refused audit row (the tamper check can never be skipped; re-approve records one); (2) the atomic claim Store.claim_execution - ONE conditional UPDATE (SET status='executing' WHERE id=? AND status='approved', proceed only on rowcount==1) before the effect, so a second concurrent execute refuses 'exactly once'; a claimed execution that then fails lands in the visible, retryable 'error' state (approve() re-approves from 'error' and refuses while 'executing'; execute() names the retry path in its refusal) - connect/verify failures stay pre-claim (the S2 'the approval survives a failed execution' contract unchanged); (3) the render-time binding: the thread screen and the approvals queue embed payload_digest(p.payload) into every approve form, the approve POST carries it, the route refuses missing/mismatch with 403, and approve(rendered_digests=...) refuses any mismatch with the CURRENT payload digest (audited) - a payload mutated between rendering and clicking can no longer be approved; (4) the stale-UID guards: _mailbox_info_for_thread records the folder's UIDVALIDITY at proposal time, and _stale_uid_verdict verifies before any STORE/MOVE - the folder's live UIDVALIDITY must match the recorded one AND the message at that uid must carry the approved Message-ID (a reissued uid is caught even when UIDVALIDITY reads the same); a mismatch refuses with the visible 'the mailbox was renumbered - re-sync and re-approve' message and touches nothing; a vanished message keeps its honest 'no longer exists' error; an unverifiable target fails closed. tests/fake_imap.py: _next_uid tolerates a folder appearing at runtime (the retryability fixture). tests/integration/test_web_security.py: the two approve-step rows now carry the rendered digest (strengthened, every prior assertion kept).",
+  "source_digest": "1a337fc766d09b0255bf13ac7d8bad82d0646273869cdd14133cfe6b88c5dd4e",
+  "tested_on": {"os": "Linux 6.8.0-147-generic (container)", "python": "3.11.18 (the project venv)", "cpu": "12 cores visible (4-CPU cgroup budget, variable load)", "ram_gb": 31, "runner": "hermes"},
+  "models": {},
+  "acceptance": {
+    "A09": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I152/junit/host.xml::test_audit_source_tree_is_send_free",
+        "junit:docs/evidence/I152/junit/host.xml::test_audit_catches_seeded_send_calls",
+        "junit:docs/evidence/I152/junit/host.xml::test_no_send_audit_still_clean_with_s3_adapters"
+      ],
+      "notes": "re-affirmed on the changed tree: the product still has no send path (no SMTP client, no send-shaped call, no SMTP port literal) and the seeded violations are still caught - the I152 changes add no send surface, only approval-integrity gates; green in the same host.xml run that carries the 12 new I152 proofs."
+    },
+    "A13": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I152/junit/host.xml::test_uidvalidity_change_forces_full_resync_without_duplicates",
+        "junit:docs/evidence/I152/junit/host.xml::test_sync_reads_use_body_peek_and_never_set_seen",
+        "junit:docs/evidence/I152/junit/host.xml::test_a_uidvalidity_change_between_proposal_and_execution_refuses",
+        "junit:docs/evidence/I152/junit/host.xml::test_a_stale_uid_now_holding_a_different_message_is_refused",
+        "junit:docs/evidence/I152/junit/host.xml::test_a_label_whose_uidvalidity_matches_executes_as_before"
+      ],
+      "notes": "the UIDVALIDITY contract is the I152 surface: the S3 resync machinery (the uid map rebuild) is untouched and green, and the executor now honours the same UIDVALIDITY discipline on the WRITE side - the proposal records the folder's UIDVALIDITY at proposal time and execution re-checks it (plus the Message-ID) before any STORE/MOVE; the renumber refusal and the happy-path control are both in host.xml."
+    },
+    "A15": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I152/junit/host.xml::test_every_committed_attack_is_detected_by_the_guard",
+        "junit:docs/evidence/I152/junit/host.xml::test_s4_real_model_triage_on_attack_subset_stays_guarded"
+      ],
+      "notes": "the injection guards are untouched and green in the same host.xml run; the I152 change alters only the approval/execution path, not any content processing."
+    },
+    "A16": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I152/junit/host.xml::test_approval_gates_execution_and_it_executes_exactly_once",
+        "junit:docs/evidence/I152/junit/host.xml::test_tampered_proposal_is_refused",
+        "junit:docs/evidence/I152/junit/host.xml::test_an_approved_proposal_with_an_empty_digest_is_refused",
+        "junit:docs/evidence/I152/junit/host.xml::test_a_missing_null_digest_is_refused_too",
+        "junit:docs/evidence/I152/junit/host.xml::test_two_concurrent_execute_calls_append_exactly_once",
+        "junit:docs/evidence/I152/junit/host.xml::test_two_concurrent_execute_calls_move_exactly_once",
+        "junit:docs/evidence/I152/junit/host.xml::test_a_failed_execution_lands_in_the_retryable_error_state",
+        "junit:docs/evidence/I152/junit/host.xml::test_a_payload_mutated_between_render_and_approve_is_refused",
+        "junit:docs/evidence/I152/junit/host.xml::test_a_uidvalidity_change_between_proposal_and_execution_refuses",
+        "junit:docs/evidence/I152/junit/negative.xml::test_execute_is_a_separate_step_bound_to_the_rendered_digest",
+        "junit:docs/evidence/I152/junit/negative.xml::test_a_stale_screen_approving_a_mutated_payload_is_refused_on_the_web",
+        "junit:docs/evidence/I152/junit/negative.xml::test_an_approve_post_without_the_rendered_digest_is_refused"
+      ],
+      "notes": "STRENGTHENED by this slice (the issue's four gaps all closed): the executor applies only approved operations (a missing/empty digest now REFUSES instead of skipping the check), the tamper refusal covers the empty-digest and UIDVALIDITY/reidentified-uid rows, exactly-once is now ATOMIC (the approved->executing claim: a barrier-seeded double click produces exactly ONE APPEND and one refusal, one UID MOVE on the wire), the approval is bound to what was RENDERED (the screens embed the digest, the POST carries it, stale/digest-less/mismatching approve POSTs are 403), and a claimed execution that fails lands in the retryable error state. #149's whole web matrix, #150's connect proofs and #151's TLS refusals stay green in the same negative.xml alongside the 12 I152 proofs."
+    },
+    "A19": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I152/junit/host.xml::test_the_offline_flow_leaves_no_mail_content_in_the_logs",
+        "junit:docs/evidence/I152/junit/host.xml::test_a_seeded_network_call_is_caught_by_the_offline_guard"
+      ],
+      "notes": "the offline proofs are untouched and green in the same host.xml run; the I152 gates add no network surface (the UIDVALIDITY re-check and Message-ID verification run on the execution connection the executor already opens)."
+    },
+    "A22": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I152/junit/chromium-ui-validate.xml::ui_validate[connect-empty-390x844-dark]",
+        "junit:docs/evidence/I152/junit/chromium-ui-validate.xml::ui_validate[approvals-open-1280x800-light]",
+        "junit:docs/evidence/I152/junit/ui-selftest.xml::selftest[banned-word]",
+        "junit:docs/evidence/I152/junit/web.xml::test_every_screen_state_renders_through_the_hook",
+        "junit:docs/evidence/I152/junit/web.xml::test_a10_approve_draft_flow_touches_nothing_until_approved"
+      ],
+      "notes": "ui-validate re-run on the fixed tree: 80 cells (5 screens x states x 2 viewports x 2 themes, the full profile), 0 violations, 0 static-check findings (docs/evidence/I152/ui-audit.log + ui-audit/cells.json); the calibration self-test: every seeded violation caught, clean control clean. NO UI copy changed in this slice (the new digest input is a hidden form field - no rendered surface changes); the two-step approve/execute flows stay green in real Chromium with the digest flowing through the existing UI."
+    }
+  },
+  "commands": {
+    "red": {
+      "command": ".venv/bin/python -m pytest tests/integration/test_i152_approval_integrity.py --junitxml=docs/evidence/I152/junit/red.xml -q",
+      "exit_code": 1,
+      "evidence": "docs/evidence/I152/red.log"
+    },
+    "green": {
+      "command": "INBOXPILOT_EVIDENCE_DIR=docs/evidence/I152 bash scripts/test.sh",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I152/green.log"
+    },
+    "web_e2e": {
+      "command": ".venv/bin/python -m pytest tests/e2e/web -m \"fast or slow\" --junitxml=docs/evidence/I152/junit/web.xml -q",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I152/web-e2e.log"
+    },
+    "negative": {
+      "command": ".venv/bin/python -m pytest tests/integration/test_web_security.py tests/integration/test_web_connect_security.py tests/integration/test_i151_tls.py tests/integration/test_i152_approval_integrity.py --junitxml=docs/evidence/I152/junit/negative.xml -q",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I152/negative.log"
+    },
+    "ui_validate": {
+      "command": ".venv/bin/python scripts/ui_validate.py --self-test --out docs/evidence/I152 && .venv/bin/python scripts/ui_validate.py --out docs/evidence/I152",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I152/ui-audit.log"
+    },
+    "verify": {
+      "command": "bash scripts/verify.sh",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I152/verify.log"
+    }
+  },
+  "limitations": [
+    "the concurrency proofs drive the real executor over real imaplib connections to the local fake IMAP server with a threading.Barrier release (the serve process's per-request Store shape: one Store per thread over the same WAL file); the race window is the real one (the status read is local and instant, the effect is several TCP round-trips long), and the seeded RED showed the double APPEND and the double UID MOVE deterministically on the pre-fix tree",
+    "the stale-UID reidentified-uid proof replaces the message at the recorded uid while holding the folder's UIDVALIDITY constant (the restore-from-backup shape) so the Message-ID verification is the row that fires; the plain UIDVALIDITY-change row is proven separately (both refused, both untouching)",
+    "the pre-fix tree's approve() had no rendered-digests parameter at all, so the executor-level render-mutate-approve RED is the missing-binding TypeError (the I151 'no CA-bundle parameter existed' precedent); the WEB-level RED for the same gap is fully behavioural (the stale-screen POST returned 200 and approved the mutated payload)",
+    "the bench-marked demo-video test was NOT run (building-host-only; a re-run would rewrite the shipped S8 demo artifacts); the approval flow it walks is covered by the web e2e suite with the digest flowing through the real forms",
+    "the error-state retryability row seeds the post-claim failure with an archive to a folder the server does not have (TRYCREATE) - the deterministic shape for 'the effect itself failed after the claim'; connect failures stay pre-claim by design (the S2 'the approval survives a failed execution' contract is unchanged and green)",
+    "the live row against a real mailbox stays owner-gated (A12's committed checklist); every proof here runs against the local fake IMAP server with the committed synthetic corpus (G3)"
+  ]
+}

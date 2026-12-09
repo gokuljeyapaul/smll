@@ -133,7 +133,10 @@ class FakeImapServer:
 
     # -- mailbox mutation helpers (tests simulate the account's other clients) --
     def _next_uid(self, folder: str) -> int:
-        uid = self.next_uid[folder]
+        # I152: a folder that appears at runtime (a test simulating the admin
+        # creating the archive destination) starts its uid sequence at 1 -
+        # the dict grows with the folder list, never a KeyError
+        uid = self.next_uid.setdefault(folder, 1)
         self.next_uid[folder] = uid + 1
         return uid
 
