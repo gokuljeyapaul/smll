@@ -193,6 +193,7 @@
    "status": "READY_FOR_MERGE",
    "issue": 157,
    "branch": "docs/inboxpilot-ledger-closeout",
+   "pr": "https://github.com/gokuljeyapaul/smll/pull/178",
    "evidence": "docs/evidence/I157/",
    "note": "Review-2026-12-08 housekeeping (issue #157, epic #164): the delivered ledger brought in line with GitHub, every value read from the API (G1) - S8 MERGED at 540e8fe7a143efef8daf207c180929733fc646a8 (PR #143, main verify green run 47910572315), I154 MERGED at 2b659f7be26765c307d63781e7dad6502d1feb7a (PR #177, main verify green run 48354652812), I150's pr URL recorded (PR #172), the phase DELIVERED_PENDING_OWNER per the issue's unless-branch (the O rows O01-O05 and A12's live row await the owner's confirmation; the owner's explicit message flips it to COMPLETE - the folderchat #99 and postclip #60 precedent). The consistency gate tests/unit/test_i157_ledger_consistency.py pins it: every closed-out entry MERGED, its merge_sha an ancestor of main and equal to its PR's actual merge commit read from the GitHub API, the phase terminal, status.md in agreement. This entry stays READY_FOR_MERGE per the merge-bookkeeping rule: the close-out PR cannot contain its own future merge SHA - the DONE comment in issue #157 records it after the merge. The pr URL is added to this entry once the PR exists."
   }

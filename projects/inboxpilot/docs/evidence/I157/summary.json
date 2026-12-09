@@ -1,0 +1,57 @@
+{
+ "slice": "I157",
+ "issue": "https://github.com/gokuljeyapaul/smll/issues/157",
+ "kind": "Review-2026-12-08 housekeeping, the inboxpilot item of epic #164's queue (issue #157): inboxpilot is delivered (S0-S8 merged, the root README lists it as Built) but its machine-readable ledger said the opposite - S8 READY_FOR_MERGE (it merged as 540e8fe via PR #143), the phase BUILDING, I-entry status columns stale, the closed slice issues still carrying the queue's ready label. Ledgers are what agents resume from; a stale one invites duplicate work. This slice brings the ledger in line with GitHub (every value read from the API, G1) and adds the consistency gate that keeps it there.",
+ "date": "2026-12-10",
+ "root_cause": "The per-slice convention records each slice's merge SHA in the NEXT slice's ledger update (the root AGENTS.md merge-bookkeeping rule: a PR cannot contain its own future SHA). S8 was the final plan slice - it had no successor, so its READY_FOR_MERGE row and the BUILDING phase were left standing when the project was delivered; the security batch's last entry (I154) hit the same gap, and I150's entry had never carried its pr URL at all. Nothing re-checked the ledger against GitHub after the last merge.",
+ "fix": "(1) milestone-status.json: S8 -> MERGED at 540e8fe7a143efef8daf207c180929733fc646a8 (PR #143, main verify green run 47910572315, read from GitHub); I154 -> MERGED at 2b659f7be26765c307d63781e7dad6502d1feb7a (PR #177, run 48354652812); I150's pr URL recorded (PR #172); the phase -> DELIVERED_PENDING_OWNER per the issue's unless-branch (the O rows O01-O05 and A12's live row await the owner's confirmation - the owner's explicit message flips it to COMPLETE, the folderchat #99 / postclip #60 precedent; recorded in the owner_decision field); current_slice -> I157 with its entry. (2) docs/status.md: the S8 slice-table row MERGED with the SHA + run id; the phase line and the next-action line pointing at the owner rows, A12's live checklist and the review queue's open issues (#156, #158-#163); every I-entry section's Status line closed out as MERGED with its squash SHA + main-verify run id. (3) The consistency gate tests/unit/test_i157_ledger_consistency.py (the issue's acceptance, made permanent): every S0-S8 slice MERGED with a full 40-hex merge_sha; the phase terminal; every closed-out entry MERGED, its recorded merge_sha an ancestor of main (git merge-base --is-ancestor) AND equal to its PR's actual merge commit fetched from the GitHub API; docs/status.md carrying the same merge SHAs as the JSON; the current slice tracked with its PR URL and exempt from the merge checks (the merge-bookkeeping rule). (4) scripts/plan_lint.py: the known-phase set extended with DELIVERED_PENDING_OWNER (the issue's unless-branch; every other rule unchanged). (5) GitHub-side: the ready label removed from the closed slice issues #124-#132 (receipts: label-cleanup.txt); the epic #133 close-out comment (the per-slice proof table) posts with the DONE comment after the merge - the epic stays OPEN for the owner.",
+ "source_digest": "0e3e7f87ce06b00d3ca57a7af21cb672d04a39e5413a4ccd95948ab4b64c484f",
+ "tested_on": {
+  "os": "Linux 6.8.0-147-generic (container)",
+  "python": "3.11.18 (the project venv)",
+  "cpu": "12 cores visible (4-CPU cgroup budget, variable load)",
+  "ram_gb": 31,
+  "runner": "hermes"
+ },
+ "models": {},
+ "acceptance": {},
+ "commands": {
+  "red": {
+   "command": ".venv/bin/python -m pytest tests/unit/test_i157_ledger_consistency.py --junitxml=docs/evidence/I157/junit/red.xml -q",
+   "exit_code": 1,
+   "evidence": "docs/evidence/I157/red.log",
+   "note": "4 failed / 0 passed on the stale ledger, every failure behavioural: S8 READY_FOR_MERGE with no merge_sha; the phase BUILDING; S8 + I150 (MERGED without its pr URL) in the git/GitHub check; status.md's S8 row + I-sections stale"
+  },
+  "green": {
+   "command": ".venv/bin/python -m pytest tests/unit/test_i157_ledger_consistency.py --junitxml=docs/evidence/I157/junit/green.xml -q",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I157/green.log",
+   "note": "4 passed / 0 failed on the corrected ledger; 16 PRs' merge commits read from the GitHub API and matched, every recorded SHA an ancestor of main"
+  },
+  "verify": {
+   "command": "bash scripts/verify.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I157/verify.log",
+   "note": "plan lint + evidence integrity incl. this summary's source_digest against the working tree"
+  },
+  "label_cleanup": {
+   "command": "gh issue edit <124..132> --remove-label ready (from the repo cwd)",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I157/label-cleanup.txt",
+   "note": "the ready label removed from all 9 closed slice issues #124-#132; each row shows before/after labels + the issue state"
+  },
+  "github_receipts": {
+   "command": "gh api repos/gokuljeyapaul/smll/pulls/<n> + actions/runs?head_sha=<merge_sha> (17 PRs)",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I157/github-receipts.json",
+   "note": "every PR number, merge SHA, merge state and main-verify run id read from the GitHub API - the receipts behind the ledger corrections and the epic #133 proof table"
+  }
+ },
+ "limitations": [
+  "the gate's GitHub-API arm needs api.github.com reachability; on rate limiting it fails LOUDLY with the fix spelled out (export GITHUB_TOKEN or run while gh is authenticated) - it is never skipped (G2)",
+  "the ancestor check reads the local git history (CI checks out with fetch-depth: 0, so both arms run there); a shallow local clone would fail the check honestly, never pass it",
+  "the I157 entry itself stays READY_FOR_MERGE per the merge-bookkeeping rule - the close-out PR cannot contain its own future merge SHA; the DONE comment in issue #157 records it after the merge (the folderchat I147 precedent)",
+  "the full-suite regression is the CI monorepo / verify on the PR head (no product code touched; src/ unchanged), not a local full re-run",
+  "the closed security-batch issues #149-#155 also still carry the ready label - out of this issue's named scope (#124-#132), noted for the queue"
+ ]
+}
