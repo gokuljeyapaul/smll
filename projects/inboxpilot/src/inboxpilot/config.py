@@ -82,6 +82,10 @@ def imap_settings() -> dict[str, object]:
         "user": os.environ.get("INBOXPILOT_IMAP_USER", ""),
         "password": os.environ.get("INBOXPILOT_IMAP_PASSWORD", ""),
         "ssl": os.environ.get("INBOXPILOT_IMAP_SSL", "1") not in ("0", "false", "no"),
+        # I151: the optional custom CA bundle path for self-hosted mail servers
+        # (a trust anchor added to the VERIFIED context - never a switch that
+        # turns verification off); empty = the system default trust store.
+        "ca_bundle": os.environ.get("INBOXPILOT_IMAP_CA_BUNDLE", "").strip(),
         "drafts_folder": os.environ.get("INBOXPILOT_DRAFTS_FOLDER", "Drafts"),
     }
 

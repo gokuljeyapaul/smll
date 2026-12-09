@@ -154,7 +154,10 @@ def connect_mailbox(store_path: Path | str, store_password_in_keyring: bool = Tr
     meta = {"imap_host": str(settings["host"]),
             "imap_port": str(settings["port"]),
             "imap_user": user,
-            "imap_ssl": "1" if settings["ssl"] else "0"}
+            "imap_ssl": "1" if settings["ssl"] else "0",
+            # I151: the optional custom CA bundle path persists with the other
+            # non-secret settings (the same one-transaction write)
+            "imap_ca_bundle": str(settings.get("ca_bundle") or "")}
     if folders:
         meta["sync_folders"] = folders
     store.meta_set_many(meta)

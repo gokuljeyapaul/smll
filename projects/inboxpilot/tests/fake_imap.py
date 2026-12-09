@@ -92,16 +92,20 @@ class FakeImapServer:
         return self
 
     def stop(self) -> None:
-        if self._srv is not None:
-            self._srv.close()
-            self._srv = None
+        srv, self._srv = self._srv, None
+        if srv is not None:
+            srv.close()
         self._thread = None
 
     def _accept_loop(self) -> None:
-        assert self._srv is not None
+        # capture the socket ONCE: stop() nulls self._srv while this loop may
+        # be between the liveness check and accept() (a latent AttributeError
+        # race the I151 two-servers-per-test shape exposed)
+        srv = self._srv
+        assert srv is not None
         while True:
             try:
-                conn, _ = self._srv.accept()
+                conn, _ = srv.accept()
             except OSError:
                 return  # closed -> shutdown
             if self.drop_next_n > 0:
