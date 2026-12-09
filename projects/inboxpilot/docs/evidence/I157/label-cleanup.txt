@@ -1,0 +1,12 @@
+# I157 label cleanup - the 'ready' label removed from the CLOSED slice issues #124-#132
+# (ready is for queue-pick; a closed issue carrying it pollutes the pick rule - issue #157)
+# command: gh issue edit <n> --remove-label ready (run from the repo cwd)
+issue #124: before=[slice,ready,inboxpilot] after=[CLOSED | slice,inboxpilot] rc=0
+issue #125: before=[slice,ready,inboxpilot] after=[CLOSED | slice,inboxpilot] rc=0
+issue #126: before=[slice,ready,inboxpilot] after=[CLOSED | slice,inboxpilot] rc=0
+issue #127: before=[slice,ready,inboxpilot] after=[CLOSED | slice,inboxpilot] rc=0
+issue #128: before=[slice,ready,inboxpilot] after=[CLOSED | slice,inboxpilot] rc=0
+issue #129: before=[slice,ready,inboxpilot] after=[CLOSED | slice,inboxpilot] rc=0
+issue #130: before=[slice,ready,inboxpilot] after=[CLOSED | slice,inboxpilot] rc=0
+issue #131: before=[slice,ready,inboxpilot] after=[CLOSED | slice,inboxpilot] rc=0
+issue #132: before=[slice,ready,inboxpilot] after=[CLOSED | slice,inboxpilot] rc=0

@@ -42,7 +42,11 @@ REQUIRED = [
     "Autonomy and merge policy",
     "Risks",
 ]
-PHASES = {"PLAN_ONLY", "BUILDING", "COMPLETE"}
+# DELIVERED_PENDING_OWNER (issue #157's unless-branch): every slice merged, the
+# O rows and A12's live row awaiting the owner's confirmation — the owner's
+# explicit message flips the phase to COMPLETE (the folderchat #134 precedent
+# records the owner decision in the ledger).
+PHASES = {"PLAN_ONLY", "BUILDING", "COMPLETE", "DELIVERED_PENDING_OWNER"}
 PALETTE_KEYS = {"bg", "surface", "surface-2", "text", "muted", "border", "accent", "accent-text",
                 "accent-soft", "danger", "danger-soft", "success"}
 PERSONALITY_KEYS = {"project", "promise", "tone", "voice", "words", "leak_allow", "palette", "type", "radius",

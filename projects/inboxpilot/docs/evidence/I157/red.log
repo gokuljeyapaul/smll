@@ -1,0 +1,158 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_every_delivered_slice_is_merged_with_a_full_merge_sha __________
+
+    @pytest.mark.fast
+    def test_every_delivered_slice_is_merged_with_a_full_merge_sha() -> None:
+        ledger = _load_ledger()
+        problems = []
+        for sid in SLICE_IDS:
+            entry = ledger["slices"].get(sid)
+            if entry is None:
+                problems.append(f"{sid}: missing from milestone-status.json slices")
+                continue
+            if entry.get("status") != "MERGED":
+                problems.append(
+                    f"{sid}: status {entry.get('status')!r} — inboxpilot is delivered (S0–S8 merged); "
+                    "the resume ledger must record every slice as MERGED"
+                )
+            if not SHA_RE.fullmatch(entry.get("merge_sha", "")):
+                problems.append(f"{sid}: no full 40-hex merge_sha recorded")
+>       assert not problems, "the ledger disagrees with the delivery:\n" + "\n".join(problems)
+E       AssertionError: the ledger disagrees with the delivery:
+E         S8: status 'READY_FOR_MERGE' — inboxpilot is delivered (S0–S8 merged); the resume ledger must record every slice as MERGED
+E         S8: no full 40-hex merge_sha recorded
+E       assert not ["S8: status 'READY_FOR_MERGE' — inboxpilot is delivered (S0–S8 merged); the resume ledger must record every slice as MERGED", 'S8: no full 40-hex merge_sha recorded']
+
+tests/unit/test_i157_ledger_consistency.py:136: AssertionError
+_________________ test_the_phase_is_a_terminal_delivery_phase __________________
+
+    @pytest.mark.fast
+    def test_the_phase_is_a_terminal_delivery_phase() -> None:
+        phase = _load_ledger().get("phase")
+>       assert phase in TERMINAL_PHASES, (
+            f"phase {phase!r} is a build-phase record, but every slice is merged — the delivered ledger "
+            "carries DELIVERED_PENDING_OWNER until the owner confirms the O rows (issue #157's "
+            "unless-branch) and the owner flips it to COMPLETE"
+        )
+E       AssertionError: phase 'BUILDING' is a build-phase record, but every slice is merged — the delivered ledger carries DELIVERED_PENDING_OWNER until the owner confirms the O rows (issue #157's unless-branch) and the owner flips it to COMPLETE
+E       assert 'BUILDING' in {'COMPLETE', 'DELIVERED_PENDING_OWNER'}
+
+tests/unit/test_i157_ledger_consistency.py:142: AssertionError
+_____ test_every_closed_out_slice_matches_its_github_pr_and_lands_on_main ______
+
+    @pytest.mark.fast
+    def test_every_closed_out_slice_matches_its_github_pr_and_lands_on_main() -> None:
+        ledger = _load_ledger()
+        slices: dict = ledger["slices"]
+        current = ledger["current_slice"]
+        problems: list[str] = []
+        if current not in slices:
+            pytest.fail(f"current_slice {current!r} has no entry in milestone-status.json slices")
+        if "pr" not in slices[current]:
+            problems.append(f"{current} (the current slice): no pr URL recorded")
+    
+        # local checks first (git history; no API cost), then the authoritative
+        # GitHub read for every entry that passes them
+        api_checked: list[tuple[str, str, str, str]] = []
+        for sid, entry in slices.items():
+            if sid == current:
+                continue
+            status = entry.get("status")
+            if status != "MERGED":
+                problems.append(
+                    f"{sid}: status {status!r} — every closed-out slice must be MERGED (only the current "
+                    f"in-flight slice may be {ledger['slices'][current].get('status')!r})"
+                )
+                continue
+            match = PR_RE.search(entry.get("pr", ""))
+            if not match:
+                problems.append(f"{sid}: MERGED but no pull-request URL recorded")
+                continue
+            sha = entry.get("merge_sha", "")
+            if not SHA_RE.fullmatch(sha):
+                problems.append(f"{sid}: MERGED but no full 40-hex merge_sha recorded")
+                continue
+            if not _is_ancestor(sha, _main_ref()):
+                problems.append(f"{sid}: merge_sha {sha} is not an ancestor of {_main_ref()}")
+                continue
+            api_checked.append((sid, f"{match.group(1)}/{match.group(2)}/pulls/{match.group(3)}", sha, match.group(3)))
+    
+        for sid, api_path, sha, pr_number in api_checked:
+            data = _github_get_json(f"/repos/{api_path}")
+            if data.get("state") != "closed" or not data.get("merged"):
+                problems.append(f"{sid}: PR #{pr_number} is not merged on GitHub (state={data.get('state')!r})")
+            elif data.get("merge_commit_sha") != sha:
+                problems.append(
+                    f"{sid}: recorded merge_sha {sha} != GitHub's merge commit "
+                    f"{data.get('merge_commit_sha')} for PR #{pr_number}"
+                )
+>       assert not problems, "the ledger disagrees with git/GitHub:\n" + "\n".join(problems)
+E       AssertionError: the ledger disagrees with git/GitHub:
+E         S8: status 'READY_FOR_MERGE' — every closed-out slice must be MERGED (only the current in-flight slice may be 'READY_FOR_MERGE')
+E         I150: MERGED but no pull-request URL recorded
+E       assert not ["S8: status 'READY_FOR_MERGE' — every closed-out slice must be MERGED (only the current in-flight slice may be 'READY_FOR_MERGE')", 'I150: MERGED but no pull-request URL recorded']
+
+tests/unit/test_i157_ledger_consistency.py:195: AssertionError
+____________________ test_status_md_agrees_with_the_ledger _____________________
+
+    @pytest.mark.fast
+    def test_status_md_agrees_with_the_ledger() -> None:
+        ledger = _load_ledger()
+        slices: dict = ledger["slices"]
+        current = ledger["current_slice"]
+        text = _status_md()
+        problems: list[str] = []
+    
+        for sid in SLICE_IDS:
+            sha = slices.get(sid, {}).get("merge_sha", "")
+            row = re.search(rf"(?m)^\| {re.escape(sid)} \|.*$", text)
+            if not row:
+                problems.append(f"status.md: no slice-table row for {sid}")
+                continue
+            if "MERGED" not in row.group(0):
+                problems.append(f"status.md: the {sid} slice-table row does not say MERGED")
+            if sha and sha not in row.group(0):
+                problems.append(f"status.md: the {sid} slice-table row does not carry the ledger merge_sha {sha}")
+    
+        for sid, entry in slices.items():
+            if sid == current or not sid.startswith("I"):
+                continue
+            section = re.search(rf"(?ms)^### {re.escape(sid)}\b.*?(?=^### |\Z)", text)
+            if not section:
+                problems.append(f"status.md: no section for {sid}")
+                continue
+            status = re.search(r"(?m)^- \*\*Status:\*\* `([^`]+)`", section.group(0))
+            if not status:
+                problems.append(f"status.md: the {sid} section has no Status line")
+                continue
+            if status.group(1) != "MERGED":
+                problems.append(f"status.md: the {sid} section says {status.group(1)!r}, the ledger says MERGED")
+            sha = entry.get("merge_sha", "")
+            if sha and sha not in section.group(0):
+                problems.append(f"status.md: the {sid} section does not carry the merge_sha {sha}")
+    
+>       assert not problems, "docs/status.md disagrees with the ledger:\n" + "\n".join(problems)
+E       AssertionError: docs/status.md disagrees with the ledger:
+E         status.md: the S8 slice-table row does not say MERGED
+E         status.md: the I149 section says 'READY_FOR_MERGE', the ledger says MERGED
+E         status.md: the I149 section does not carry the merge_sha 5eb966dd1cb064678ac093b4f425152fddb926a6
+E         status.md: the I150 section says 'READY_FOR_MERGE', the ledger says MERGED
+E         status.md: the I150 section does not carry the merge_sha 7b8b8d2ac45324f5321b2540171880c55a8f33c6
+E         status.md: the I151 section says 'READY_FOR_MERGE', the ledger says MERGED
+E         status.md: the I151 section does not carry the merge_sha 861d7e20fdddc1a1923d0f52778af0b329a25cde
+E         status.md: the I152 section says 'READY_FOR_MERGE', the ledger says MERGED
+E         status.md: the I152 section does not carry the merge_sha f42567dd1db9fef1dcddf0094f1f262afa7c3d5c
+E         status.md: the I153 section says 'READY_FOR_MERGE', the ledger says MERGED
+E         status.md: the I153 section does not carry the merge_sha dea283c3de5112f38a9466218e4d34f9c7e3a99a
+E         status.md: the I155 section says 'READY_FOR_MERGE', the ledger says MERGED
+E         status.md: the I155 section does not carry the merge_sha 2feb2f34341732d31ddf16a8bda8298b6c2c5c5f
+E       assert not ['status.md: the S8 slice-table row does not say MERGED', "status.md: the I149 section says 'READY_FOR_MERGE', the led...2ac45324f5321b2540171880c55a8f33c6', "status.md: the I151 section says 'READY_FOR_MERGE', the ledger says MERGED", ...]
+
+tests/unit/test_i157_ledger_consistency.py:234: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_i157_ledger_consistency.py::test_every_delivered_slice_is_merged_with_a_full_merge_sha
+FAILED tests/unit/test_i157_ledger_consistency.py::test_the_phase_is_a_terminal_delivery_phase
+FAILED tests/unit/test_i157_ledger_consistency.py::test_every_closed_out_slice_matches_its_github_pr_and_lands_on_main
+FAILED tests/unit/test_i157_ledger_consistency.py::test_status_md_agrees_with_the_ledger
+4 failed in 10.31s
