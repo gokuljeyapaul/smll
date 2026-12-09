@@ -1,0 +1,130 @@
+{
+  "slice": "I154",
+  "issue": "https://github.com/gokuljeyapaul/smll/issues/154",
+  "kind": "security fix from the 2026-12-08 build review (epic #164, the LAST issue of the inboxpilot security batch on #149/#150/#151/#152/#153/#155's merged base) - two correctness bugs on the approval path: the keyring password ignored on every approval execution, and the CLI approve crash AFTER a successful label/archive effect; src changes ARE the point; no test weakened (G2), #152's atomic gates untouched (additive resolver only)",
+  "date": "2026-12-09",
+  "root_cause": "Bug 1: the documented `connect` flow stores the app password in the OS keyring and persists only the non-secret settings in the store's meta, but every mailbox-touching execution built its IMAP connection from ENV VARS ONLY - ImapConn.from_env -> config.imap_settings reads INBOXPILOT_IMAP_PASSWORD and nothing else (config.py's env-only dict), and the executor's default connection (_open_connection with no injected factory), both web execute routes, the CLI approve pre-flight + execute factory and sync_mailbox's default factory all went through it. With no env password the approval failed to log in ('LOGIN invalid credentials') although the password was stored; with no env host at all the path refused before even reading the store's recorded settings. Bug 2: cli.py's approve command printed f\"APPEND to {done.payload['folder']}\" for EVERY executed proposal, but label payloads carry mailbox/label and archive payloads carry mailbox/archive_folder (executor.py) - so a SUCCESSFUL label/archive execution applied the STORE/MOVE and then died with KeyError: 'folder', a non-zero exit AFTER the mailbox effect had already happened.",
+  "fix": "src/inboxpilot/credentials.py + imapconn.py + approve/executor.py + cli.py + webapp.py + sync.py + tests/integration/test_i154_keyring_approve.py (10 tests): (1) ONE settings resolver, credentials.resolve_mailbox(store): the non-secret settings from the store's recorded `connect` state with the per-field env override KEPT (the S3/CI contract, byte-identical semantics - the env host wins when set, the recorded state is the fallback), and the password from the OS KEYRING first, then the documented env var (get_mailbox_password; a stale env password loses to the keyring's real one). Fail-closed and visible on every gap: no recorded host, no user and no password each raise a RuntimeError naming the problem - never an empty-string login attempt. All THREE callers harmonized through it: sync (mailbox_settings delegates; sync_mailbox's default factory), the web approval path (both execute routes - the resolver READS os.environ and never writes it, the I150 invariant re-proven by the web test's env-unchanged assertion), and the CLI (approve's pre-flight connect + its execute factory). ImapConn.from_settings is the one constructor every path shares; from_env stays the env-only CI shape. The executor's default connection (no injected factory) resolves through it - #152's atomic claim/verify gates untouched, additive only. (2) executor.describe_execution(kind, payload): the ONE per-kind success-line source - label returns the executor's exact UID STORE describe text, archive the exact UID MOVE describe text, save_draft 'APPEND to <folder>' (the pre-fix draft shape, byte-identical) - and both the executor's own describe/audit/imap_response and the CLI's printout come from it, so the two can never drift apart. The CLI line per kind: '#N approved and executed: UID STORE <uid> +FLAGS (\"<label>\") on <folder> completed (never sent)' / 'UID MOVE <uid> to <archive_folder> (from <folder>) completed (never sent)' / 'APPEND to <folder> completed (never sent)'.",
+  "source_digest": "1b38d9ddfb0ffb45f47217bed3339800b13fa0b80d05917dd24ce35da18b2c78",
+  "tested_on": {
+    "os": "Linux 6.8.0-147-generic (container)",
+    "python": "3.11.18 (the project venv)",
+    "cpu": "12 cores visible (4-CPU cgroup budget, variable load)",
+    "ram_gb": 31,
+    "runner": "hermes"
+  },
+  "models": {},
+  "acceptance": {
+    "A09": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I154/junit/host.xml::test_audit_source_tree_is_send_free",
+        "junit:docs/evidence/I154/junit/host.xml::test_audit_catches_seeded_send_calls",
+        "junit:docs/evidence/I154/junit/host.xml::test_every_bypass_shape_trips_its_expected_ast_detector",
+        "junit:docs/evidence/I154/junit/host.xml::test_the_demo_flow_records_no_send_egress",
+        "junit:docs/evidence/I154/junit/host.xml::test_the_sync_fetch_flow_records_only_loopback_imap",
+        "junit:docs/evidence/I154/junit/host.xml::test_the_approval_flow_records_only_loopback_imap"
+      ],
+      "notes": "re-affirmed on the changed tree, all three I155 layers intact: the regex/AST/scope scans are green on the new resolver + describe code and the runtime egress rows re-recorded during this slice's green run (egress-demo.json: 0 records; egress-sync.json + egress-approval.json: loopback IMAP only - the approve flow's real APPEND lands exactly once through the resolver-sourced connection; egress-seeded.json: the calibration trips). No send surface added: the resolver only names hosts/ports already in the settings, and the new CLI lines are terminal text."
+    },
+    "A10": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I154/junit/web.xml::test_a10_approve_draft_flow_touches_nothing_until_approved",
+        "junit:docs/evidence/I154/junit/web.xml::test_a10_label_proposal_shows_exact_preview_and_gates",
+        "junit:docs/evidence/I154/junit/web.xml::test_a10_label_with_synced_mailbox_executes_store_once",
+        "junit:docs/evidence/I154/junit/host.xml::test_the_web_execute_route_resolves_the_keyring_password"
+      ],
+      "notes": "the web approval UI keeps every A10 promise through the resolver change (the full web e2e re-ran green in real Chromium: 19 passed, 1 skipped bench), and the NEW in-process row proves the web execute route lands the label through the resolver-sourced connection with the patched keyring holding the password and no env password - writing nothing to os.environ around the request (the I150 invariant)."
+    },
+    "A11": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I154/junit/host.xml::test_append_draft_lands_in_the_drafts_folder",
+        "junit:docs/evidence/I154/junit/host.xml::test_cli_approve_of_a_draft_keeps_the_append_line",
+        "junit:docs/evidence/I154/junit/host.xml::test_approval_gates_execution_and_it_executes_exactly_once"
+      ],
+      "notes": "the approved-draft APPEND contract is untouched and green, and the draft kind's CLI success line stays byte-identical ('APPEND to <folder> completed (never sent)') - the fix only adds the label/archive lines the pre-fix print crashed on."
+    },
+    "A15": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I154/junit/host.xml::test_every_committed_attack_is_detected_by_the_guard",
+        "junit:docs/evidence/I154/junit/host.xml::test_s4_real_model_triage_on_attack_subset_stays_guarded"
+      ],
+      "notes": "the injection guards are untouched and green in the same host.xml run (real-model rows included); this slice adds no data path - credential resolution + CLI printout only."
+    },
+    "A16": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I154/junit/host.xml::test_the_keyring_stored_password_executes_the_approved_label",
+        "junit:docs/evidence/I154/junit/host.xml::test_execute_resolves_the_settings_and_password_from_the_store_and_keyring",
+        "junit:docs/evidence/I154/junit/host.xml::test_the_keyring_password_wins_over_a_stale_env_password",
+        "junit:docs/evidence/I154/junit/host.xml::test_cli_approve_of_a_label_exits_zero_and_prints_the_store_line",
+        "junit:docs/evidence/I154/junit/host.xml::test_cli_approve_of_an_archive_prints_the_move_line",
+        "junit:docs/evidence/I154/junit/host.xml::test_no_password_anywhere_is_refused_visibly_and_nothing_connects",
+        "junit:docs/evidence/I154/junit/host.xml::test_cli_approve_without_any_password_fails_closed_with_the_visible_error",
+        "junit:docs/evidence/I154/junit/negative.xml::test_execute_is_a_separate_step_bound_to_the_rendered_digest",
+        "junit:docs/evidence/I154/junit/negative.xml::test_two_concurrent_execute_calls_append_exactly_once",
+        "junit:docs/evidence/I154/junit/negative.xml::test_a_stale_screen_approving_a_mutated_payload_is_refused_on_the_web"
+      ],
+      "notes": "the executor's gates are untouched (the whole #152 integrity suite green in negative.xml: the rendered-digest binding, the atomic exactly-once claim, the stale-screen refusal; #150's capture-server re-entry proof green in the same run) and the approval path now RESOLVES its credential honestly: the keyring-sourced execution logs in and applies exactly once, the CLI label/archive runs exit 0 with the per-kind STORE/MOVE lines, and the fail-closed negatives prove that with NEITHER the keyring NOR the env holding a password the refusal is visible ('no mailbox password for <user> in the OS keyring or INBOXPILOT_IMAP_PASSWORD'), no connection is even opened, and the approval stands unexecuted - in-process and over a real CLI subprocess."
+    },
+    "A19": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I154/junit/host.xml::test_the_offline_cli_flow_is_zero_request",
+        "junit:docs/evidence/I154/junit/host.xml::test_the_offline_flow_leaves_no_mail_content_in_the_logs",
+        "junit:docs/evidence/I154/junit/host.xml::test_the_processing_tree_has_no_telemetry_and_no_outbound_imports"
+      ],
+      "notes": "the offline proofs are untouched and green in the same host.xml run; the resolver changes nothing about the offline posture (it opens a connection only on the sync/approve paths, exactly as before)."
+    },
+    "A20": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I154/junit/host.xml::test_a20_audit_clean_on_the_real_tree",
+        "junit:docs/evidence/I154/junit/host.xml::test_i153_the_gate_is_clean_on_the_real_tree",
+        "junit:docs/evidence/I154/junit/host.xml::test_i153_the_seeded_fake_unused_pin_trips_the_gate"
+      ],
+      "notes": "the dependency/license audit is CLEAN on the changed tree (audit_deps.txt, exit 0 - no dependency touched) and the I153 unused-dependency gate is green in the same host.xml run with its seeded control."
+    }
+  },
+  "commands": {
+    "red": {
+      "command": ".venv/bin/python -m pytest tests/integration/test_i154_keyring_approve.py --junitxml=docs/evidence/I154/junit/red.xml -q",
+      "exit_code": 1,
+      "evidence": "docs/evidence/I154/red.log"
+    },
+    "green": {
+      "command": "INBOXPILOT_EVIDENCE_DIR=docs/evidence/I154 bash scripts/test.sh",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I154/green.log"
+    },
+    "web_e2e": {
+      "command": ".venv/bin/python -m pytest tests/e2e/web -m \"fast or slow\" --junitxml=docs/evidence/I154/junit/web.xml -q",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I154/web-e2e.log"
+    },
+    "negative": {
+      "command": ".venv/bin/python -m pytest tests/integration/test_web_security.py tests/integration/test_web_connect_security.py tests/integration/test_i151_tls.py tests/integration/test_i152_approval_integrity.py --junitxml=docs/evidence/I154/junit/negative.xml -q",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I154/negative.log"
+    },
+    "a20_audit": {
+      "command": ".venv/bin/python scripts/audit_deps.py",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I154/audit_deps.txt"
+    },
+    "verify": {
+      "command": "bash scripts/verify.sh",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I154/verify.log"
+    }
+  },
+  "limitations": [
+    "the resolver's keyring half is proven against a patched in-memory keyring backend in-process (the owner's desktop-machine shape - the CI host resolves keyring's fail backend) and against the REAL fail backend over a real CLI subprocess (the documented headless refusal is exactly the fail-closed negative's shape); the live row against the owner's real mailbox stays owner-gated (A12)",
+    "the resolver keeps the S3 env-override precedence for the non-secret settings (the env host/port/user/ssl/ca_bundle win over the recorded connect state when set - the CI shape); the password order is the issue's own (keyring first, then the env var), proven by the stale-env-password row",
+    "ui-validate was NOT re-run: the new success lines are TERMINAL output, not UI copy - no template, copy-file or rendered surface is touched (the web e2e re-ran green on the unchanged UI)",
+    "the bench-marked demo-video test was NOT run (building-host-only; a re-run would rewrite the shipped S8 demo artifacts)"
+  ]
+}
