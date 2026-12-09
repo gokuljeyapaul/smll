@@ -1,0 +1,120 @@
+{
+  "slice": "I155",
+  "issue": "https://github.com/gokuljeyapaul/smll/issues/155",
+  "kind": "security fix from the 2026-12-08 build review (epic #164, issue 6 of the security batch on #149/#150/#151/#152/#153's merged base) - the A09 no-send posture: 'never sends email' is the product's core promise, and a green A09 over a REGEX scan overstated the guarantee; the fix is defence in depth - the regex is KEPT as layer 1, the AST scan and the source scope check are added UNDER it, and the runtime egress judge records what the real flows actually connect to",
+  "date": "2026-12-09",
+  "root_cause": "audit.py's FORBIDDEN_PATTERNS (the regex, layer 1) forbids import smtplib, smtplib., .send*(, sendmail(/send_message(, messages().send( and port=25|465|587 - all CODE-SHAPED patterns. The review's bypass list, every shape of which sails through it (the committed red.log proves each one, file by file): a raw HTTP POST to https://gmail.googleapis.com/gmail/v1/users/me/messages/send or .../drafts/send is a STRING, not a call shape; getattr(service.users().messages(), 'se' + 'nd')() builds the send call at runtime; importlib.import_module('smtp' + 'lib') and __import__('smtplib') reach the sender library with its name never matching an import pattern; raw socket.create_connection((host, 587)) with the port held in a variable; ports passed positionally (SMTP_SSL(host, 465)); smtplib reached through an alias binding; email.mime construction imports and aiosmtplib; the send/full-mail OAuth scopes held anywhere in the source; and anything a dependency does at runtime - all invisible to a textual scan of call syntax.",
+  "fix": "src/inboxpilot/audit.py (the regex FORBIDDEN_PATTERNS + audit_tree + audit_gmail_config byte-identical, G2: layer 1 STAYS; the new surface sits under it) + tests/unit/test_i155_nosend_ast.py (8 tests) + tests/integration/test_i155_egress.py (6 tests): (1) THE AST SCAN - audit_ast_tree parses every src/ .py and flags: imports (static OR dynamic) of smtplib/aiosmtplib/email.mime (the sender-construction modules; plain email parsing stays legal); import_module/__import__ whose name folds by constant-folding ('smtp' + 'lib' -> smtplib) to a sender module, or whose name is not a compile-time string at all (unverifiable = a finding, fail closed); any send*-named attribute call (plus plain sendmail/send_message-style names, with two word-precise documented exceptions - sender/senders-first-segment names READ the sender (the product's own sender_language helper), and a PLAIN call of the bare word send is the ASGI response channel webapp's middleware must call; x.send*( is always flagged); getattr with a runtime-built name (obfuscated) and any getattr folding to a send-shaped name; string constants carrying the Gmail REST send path or a lowercase smtp host string; and SMTP ports - 465/587 as int constants anywhere (no other reading exists in this product), 25 in any connect/port-named context (port-named assignment targets by word segment, connect/socket/smtp/ssl-named calls, port keywords) - catching the variable-held and positional shapes. (2) THE SOURCE SCOPE CHECK - audit_source_scopes: every scope-shaped string constant in src/ must be inside D3's exact allowed set (audit.py's own GMAIL_ALLOWED_SCOPES, asserted == (gmail.readonly, gmail.compose)); the full-access mail scope and the send scope are findings ANYWHERE in the shipped source, not just in config/gmail.yaml. (3) THE RUNTIME EGRESS JUDGE - egress_violations: the single definition of send-shaped egress (the SMTP submission ports + the Gmail REST send path) shared by the static layer and the runtime proof; the egress test installs a pass-through recorder (the S6 offline guard's shapes, recording instead of blocking) into every CLI subprocess BEFORE inboxpilot loads - socket.create_connection, socket.socket.connect[_ex], http.client.HTTPConnection.request all append JSONL - then runs the FULL demo flow (import -> triage -> draft -> approvals -> approve --all --dry-run: ZERO connects, ZERO HTTP), the sync fetch (connect -> sync) and the FULL approval flow (import -> triage -> draft -> approvals -> approve: the real APPEND to Drafts lands through the executor) and asserts via the product's own judge that no record touches 25/465/587 or a send path, and that the only TCP connects are the owner's own approved loopback IMAP fetch/execute. (4) CALIBRATION - one seeded file per review-listed bypass shape (13 shapes), each pinned INVISIBLE to the regex layer (a seed the regex caught would prove nothing about the AST layer) and each tripping its own named detector; the seeded 587/465/25 connect attempts and the send-path HTTP record are both flagged (an audit that cannot fail proves nothing); the clean control and the real tree pass every layer.",
+  "source_digest": "9f1fb0983570155944c9eeec5601fe11770320eb16fe4fa34a152b35da92ab5f",
+  "tested_on": {
+    "os": "Linux 6.8.0-147-generic (container)",
+    "python": "3.11.18 (the project venv)",
+    "cpu": "12 cores visible (4-CPU cgroup budget, variable load)",
+    "ram_gb": 31,
+    "runner": "hermes"
+  },
+  "models": {},
+  "acceptance": {
+    "A09": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I155/junit/host.xml::test_audit_source_tree_is_send_free",
+        "junit:docs/evidence/I155/junit/host.xml::test_audit_catches_seeded_send_calls",
+        "junit:docs/evidence/I155/junit/host.xml::test_oauth_scopes_are_exactly_the_plan_d3_set",
+        "junit:docs/evidence/I155/junit/host.xml::test_the_cli_has_no_send_command_and_says_so",
+        "junit:docs/evidence/I155/junit/host.xml::test_each_bypass_seed_is_invisible_to_the_regex_layer",
+        "junit:docs/evidence/I155/junit/host.xml::test_layer_one_the_regex_keeps_its_exact_detectors",
+        "junit:docs/evidence/I155/junit/host.xml::test_every_bypass_shape_trips_its_expected_ast_detector",
+        "junit:docs/evidence/I155/junit/host.xml::test_every_scope_shape_trips_the_source_scope_check",
+        "junit:docs/evidence/I155/junit/host.xml::test_the_real_tree_passes_the_ast_scan_and_the_scope_check",
+        "junit:docs/evidence/I155/junit/host.xml::test_the_clean_control_passes_every_layer",
+        "junit:docs/evidence/I155/junit/host.xml::test_the_allowed_scopes_stay_exactly_d3s_set",
+        "junit:docs/evidence/I155/junit/host.xml::test_the_egress_audit_surface_exists",
+        "junit:docs/evidence/I155/junit/host.xml::test_seeded_connects_to_smtp_ports_are_flagged",
+        "junit:docs/evidence/I155/junit/host.xml::test_a_send_path_http_record_is_flagged",
+        "junit:docs/evidence/I155/junit/host.xml::test_the_demo_flow_records_no_send_egress",
+        "junit:docs/evidence/I155/junit/host.xml::test_the_sync_fetch_flow_records_only_loopback_imap",
+        "junit:docs/evidence/I155/junit/host.xml::test_the_approval_flow_records_only_loopback_imap"
+      ],
+      "notes": "STRENGTHENED from a single regex layer to defence in depth, the regex byte-identical (G2: its 6 detector names pinned by test_layer_one_the_regex_keeps_its_exact_detectors and its own seeded controls still green): layer 2 parses the tree (all 13 review-listed bypass shapes trip their own named AST/scope detectors - the Gmail REST send URLs as strings, the concatenated getattr, the importlib/__import__ dynamic imports, the alias binding, the port held in a variable, the positional SMTP port, email.mime, aiosmtplib, the send and full-mail scopes - while the real tree and the clean control pass every layer) and layer 3 proves it at runtime: the demo flow records ZERO connects and ZERO HTTP (egress-demo.json), the sync fetch and the real approve-and-APPEND approval flow record only the loopback fake-IMAP connection (egress-sync.json, egress-approval.json), no 25/465/587, no send path anywhere (the judge's receipts), and the seeded calibration trips (egress-seeded.json: 587/465/25 attempts all flagged, plus the send-path HTTP record)."
+    },
+    "A15": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I155/junit/host.xml::test_every_committed_attack_is_detected_by_the_guard",
+        "junit:docs/evidence/I155/junit/host.xml::test_s4_real_model_triage_on_attack_subset_stays_guarded"
+      ],
+      "notes": "the injection guards are untouched and green in the same host.xml run (real-model rows included); this slice adds no data path - audit.py + tests only."
+    },
+    "A16": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I155/junit/host.xml::test_approval_gates_execution_and_it_executes_exactly_once",
+        "junit:docs/evidence/I155/junit/negative.xml::test_execute_is_a_separate_step_bound_to_the_rendered_digest",
+        "junit:docs/evidence/I155/junit/negative.xml::test_two_concurrent_execute_calls_append_exactly_once",
+        "junit:docs/evidence/I155/junit/negative.xml::test_a_stale_screen_approving_a_mutated_payload_is_refused_on_the_web"
+      ],
+      "notes": "the approval gates are untouched and green in the same runs; the egress approval-flow row drives the REAL approve -> execute (one APPEND to Drafts) under the recorder and the effect lands exactly once through the recorded loopback connection."
+    },
+    "A19": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I155/junit/host.xml::test_the_offline_cli_flow_is_zero_request",
+        "junit:docs/evidence/I155/junit/host.xml::test_the_offline_flow_leaves_no_mail_content_in_the_logs",
+        "junit:docs/evidence/I155/junit/host.xml::test_the_processing_tree_has_no_telemetry_and_no_outbound_imports"
+      ],
+      "notes": "the offline proofs are untouched and green in the same host.xml run; the new egress rows share the S6 guard's socket shapes but RECORD instead of block - the offline zero-request posture and the runtime no-send egress proof are two faces of the same fail-closed posture."
+    },
+    "A20": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I155/junit/host.xml::test_a20_audit_clean_on_the_real_tree",
+        "junit:docs/evidence/I155/junit/host.xml::test_a20_seeded_violation_negative_control_trips",
+        "junit:docs/evidence/I155/junit/host.xml::test_i153_the_gate_is_clean_on_the_real_tree",
+        "junit:docs/evidence/I155/junit/host.xml::test_i153_the_seeded_fake_unused_pin_trips_the_gate"
+      ],
+      "notes": "the dependency/license/telemetry audit is untouched and CLEAN on the changed tree (audit_deps.txt, exit 0; its D3b remote-origin allowlist initially flagged the new scope-detector's pattern texts as origin fragments 'www'/'mail' - fixed by building the regexes from a split https:// prefix, the compiled shapes identical, the gate untouched); the I153 unused-dependency gate untouched and green in the same run."
+    }
+  },
+  "commands": {
+    "red": {
+      "command": ".venv/bin/python -m pytest tests/unit/test_i155_nosend_ast.py tests/integration/test_i155_egress.py --junitxml=docs/evidence/I155/junit/red.xml -q",
+      "exit_code": 1,
+      "evidence": "docs/evidence/I155/red.log"
+    },
+    "green": {
+      "command": "INBOXPILOT_EVIDENCE_DIR=docs/evidence/I155 bash scripts/test.sh",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I155/green.log"
+    },
+    "web_e2e": {
+      "command": ".venv/bin/python -m pytest tests/e2e/web -m \"fast or slow\" --junitxml=docs/evidence/I155/junit/web.xml -q",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I155/web-e2e.log"
+    },
+    "negative": {
+      "command": ".venv/bin/python -m pytest tests/integration/test_web_security.py tests/integration/test_web_connect_security.py tests/integration/test_i151_tls.py tests/integration/test_i152_approval_integrity.py --junitxml=docs/evidence/I155/junit/negative.xml -q",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I155/negative.log"
+    },
+    "a20_audit": {
+      "command": ".venv/bin/python scripts/audit_deps.py",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I155/audit_deps.txt"
+    },
+    "verify": {
+      "command": "bash scripts/verify.sh",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I155/verify.log"
+    }
+  },
+  "limitations": [
+    "the static layers (regex + AST + scope) scan the SHIPPED PACKAGE src/ - the issue's own scoping; scripts/ and third-party dependencies are covered at runtime by the egress proof (every demo/sync/approval process is recorded end to end) and by CI, not by the source scan",
+    "the AST send-named-call rule carries two word-precise, documented exceptions, both pinned by the clean-tree gate: names whose first word segment is sender/senders READ the sender (the product's own sender_language helper in langs.py), and a PLAIN call of the bare word send is the ASGI protocol's response channel (webapp's cookie middleware must call it to serve the local UI); an attribute call x.send*( is ALWAYS flagged, as are sendmail/send_message-style plain names",
+    "constant folding sees strings, concatenation and constant f-string parts ('smtp' + 'lib' collapses); a dynamic import whose name genuinely depends on runtime data is caught by the non-literal rule (unverifiable = a finding), but a name smuggled through arbitrary arithmetic (chr() built character by character) is beyond a static scan - the runtime egress layer is the compensating control for exactly that class",
+    "the egress recorder patches socket.create_connection, socket.socket.connect[_ex] and http.client.HTTPConnection.request - the transports the product and its stdlib actually use (imaplib and urllib both go through them); a send implemented over raw socket() + connect() is still recorded (the socket subclass), but a hand-rolled connect via os-level syscalls would not be; no such code path exists in the product and every flow is recorded green",
+    "the egress rows judge the FIXTURE flows (the committed synthetic corpus + the local fake IMAP server, G3): they prove the shipped flows cannot send on this host; a live row against the owner's real mailbox stays owner-gated (A12's committed checklist)",
+    "ui-validate was NOT re-run: the slice touches no template, copy or rendered surface (audit.py + tests only); the web e2e suite re-ran green on the unchanged UI",
+    "the bench-marked demo-video test was NOT run (building-host-only; a re-run would rewrite the shipped S8 demo artifacts)"
+  ]
+}

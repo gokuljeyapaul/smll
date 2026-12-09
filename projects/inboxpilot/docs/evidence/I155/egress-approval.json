@@ -1,0 +1,30 @@
+{
+  "note": "the full approval flow (import->triage->draft->approvals->approve: the real APPEND to Drafts on 127.0.0.1:44755): loopback IMAP only, no SMTP port, no send path - the never-sends receipt",
+  "record_count": 4,
+  "records": [
+    {
+      "kind": "connect",
+      "what": "create_connection",
+      "host": "127.0.0.1",
+      "port": 44755
+    },
+    {
+      "kind": "connect",
+      "what": "socket.connect",
+      "host": "127.0.0.1",
+      "port": 44755
+    },
+    {
+      "kind": "connect",
+      "what": "create_connection",
+      "host": "127.0.0.1",
+      "port": 44755
+    },
+    {
+      "kind": "connect",
+      "what": "socket.connect",
+      "host": "127.0.0.1",
+      "port": 44755
+    }
+  ]
+}
