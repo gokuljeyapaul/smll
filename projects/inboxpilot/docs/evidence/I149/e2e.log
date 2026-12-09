@@ -1,0 +1,7 @@
+# I149 e2e — the CLI e2e flows (import/triage/summary/drafts/connect/sync/briefing/approvals) on the fixed tree
+
+Command: .venv/bin/python -m pytest tests/e2e --ignore=tests/e2e/web -m "fast or slow" --junitxml=docs/evidence/I149/junit/e2e.xml -q
+Exit: 0 — 30 passed in 51.52s (the web e2e has its own receipt: web-e2e.log + junit/web.xml)
+
+..............................                                           [100%]
+30 passed in 51.52s

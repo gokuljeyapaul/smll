@@ -1,0 +1,17 @@
+# I149 web e2e regression — the existing browser flows in real Chromium against the local fake IMAP server, with the CSRF token flowing through the forms and the HTMX header
+
+Command: .venv/bin/python -m pytest tests/e2e/web -m "fast or slow" --junitxml=docs/evidence/I149/junit/web.xml -q
+Exit: 0 — 19 passed, 1 skipped (bench demo-video), 43.58s
+
+The A10 flows now walk the issue-mandated two-step: approve renders the exact effect + its payload
+digest (nothing touched), the execute POST carries the digest, the effect happens exactly once,
+and the second approval is refused; opening a thread proposes nothing (the explicit Write-a-draft
+POST drafts it). Every prior assertion kept: nothing touches the mailbox until approved, the
+exact APPEND/UID STORE preview before any approval, the fail-closed label refusal visible, no
+send affordance, the archive bulk-confirm proposes and never executes, the theme toggle, the
+language notices, the copy-file buttons.
+
+s...................                                                     [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/web/test_demo_video_s8.py: bench runs on the building host only (INBOXPILOT_RUN_BENCH=1)
+19 passed, 1 skipped in 43.58s

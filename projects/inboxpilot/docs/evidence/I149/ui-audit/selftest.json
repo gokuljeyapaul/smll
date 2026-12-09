@@ -1,0 +1,267 @@
+{
+ "results": [
+  {
+   "page": "bad-contrast",
+   "expected": "contrast",
+   "caught": true,
+   "checks_fired": [
+    "contrast"
+   ],
+   "violations": [
+    {
+     "check": "contrast",
+     "detail": "2.75:1 < 4.5 on \"Nothing here yet\""
+    }
+   ]
+  },
+  {
+   "page": "banned-word",
+   "expected": "banned",
+   "caught": true,
+   "checks_fired": [
+    "banned",
+    "copy"
+   ],
+   "violations": [
+    {
+     "check": "banned",
+     "detail": "\"Seamless\" in \"Seamless inbox magic\""
+    },
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Seamless inbox magic\" <p>"
+    }
+   ]
+  },
+  {
+   "page": "leak-paths",
+   "expected": "leak",
+   "caught": true,
+   "checks_fired": [
+    "copy",
+    "leak"
+   ],
+   "violations": [
+    {
+     "check": "leak",
+     "detail": "internal evidence path visible: \"docs/evidence\""
+    },
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"docs/evidence/S7/ui-audit/cells.json\" <p>"
+    }
+   ]
+  },
+  {
+   "page": "no-focus-ring",
+   "expected": "focus",
+   "caught": true,
+   "checks_fired": [
+    "focus"
+   ],
+   "violations": [
+    {
+     "check": "focus",
+     "detail": "no focus ring on A#.skip-link (outline none 3px)"
+    },
+    {
+     "check": "focus",
+     "detail": "no focus ring on A#.brand (outline none 3px)"
+    },
+    {
+     "check": "focus",
+     "detail": "no focus ring on BUTTON#.btn primary (outline none 3px)"
+    },
+    {
+     "check": "focus",
+     "detail": "no focus ring on BUTTON#.btn (outline none 3px)"
+    },
+    {
+     "check": "focus",
+     "detail": "no focus ring on BUTTON#.btn ghost (outline none 3px)"
+    },
+    {
+     "check": "focus",
+     "detail": "no focus ring on INPUT#. (outline none 3px)"
+    }
+   ]
+  },
+  {
+   "page": "tall-page",
+   "expected": "layout_height",
+   "caught": true,
+   "checks_fired": [
+    "layout_height"
+   ],
+   "violations": [
+    {
+     "check": "layout_height",
+     "detail": "page height 1356px > budget 1200px"
+    }
+   ]
+  },
+  {
+   "page": "non-copy-string",
+   "expected": "copy",
+   "caught": true,
+   "checks_fired": [
+    "copy"
+   ],
+   "violations": [
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Everything is absolutely fine here\" <p>"
+    }
+   ]
+  },
+  {
+   "page": "emoji-marker",
+   "expected": "emoji",
+   "caught": true,
+   "checks_fired": [
+    "copy",
+    "emoji"
+   ],
+   "violations": [
+    {
+     "check": "emoji",
+     "detail": "\u26a0 Tried to instruct"
+    },
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"\u26a0 Tried to instruct\" <span>"
+    }
+   ]
+  },
+  {
+   "page": "long-sentence",
+   "expected": "sentence",
+   "caught": true,
+   "checks_fired": [
+    "copy",
+    "sentence"
+   ],
+   "violations": [
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Your mail was read and sorted and filed and checked and measured and reviewed an\" <p>"
+    },
+    {
+     "check": "sentence",
+     "detail": "27 words (>18): \"Your mail was read and sorted and filed and checked and measured and r\""
+    }
+   ]
+  },
+  {
+   "page": "two-primaries",
+   "expected": "primary",
+   "caught": true,
+   "checks_fired": [
+    "primary"
+   ],
+   "violations": [
+    {
+     "check": "primary",
+     "detail": "2 primary actions (max 1)"
+    }
+   ]
+  },
+  {
+   "page": "noun-button",
+   "expected": "button_verb",
+   "caught": true,
+   "checks_fired": [
+    "button_verb"
+   ],
+   "violations": [
+    {
+     "check": "button_verb",
+     "detail": "not verb-first: \"Inbox\""
+    }
+   ]
+  },
+  {
+   "page": "long-button",
+   "expected": "button_words",
+   "caught": true,
+   "checks_fired": [
+    "button_words",
+    "copy"
+   ],
+   "violations": [
+    {
+     "check": "copy",
+     "detail": "not in the copy file: \"Save everything right now\" <button>"
+    },
+    {
+     "check": "button_words",
+     "detail": "4 words: \"Save everything right now\""
+    }
+   ]
+  },
+  {
+   "page": "missing-h1",
+   "expected": "h1",
+   "caught": true,
+   "checks_fired": [
+    "h1"
+   ],
+   "violations": [
+    {
+     "check": "h1",
+     "detail": "0 h1 elements (exactly 1 required)"
+    }
+   ]
+  },
+  {
+   "page": "small-target",
+   "expected": "touch_target",
+   "caught": true,
+   "checks_fired": [
+    "touch_target"
+   ],
+   "violations": [
+    {
+     "check": "touch_target",
+     "detail": "button# height 30px < 44px"
+    }
+   ]
+  },
+  {
+   "page": "overflow-page",
+   "expected": "layout_overflow",
+   "caught": true,
+   "checks_fired": [
+    "layout_overflow"
+   ],
+   "violations": [
+    {
+     "check": "layout_overflow",
+     "detail": "horizontal overflow: scrollWidth 2016 > viewport 1280"
+    }
+   ]
+  },
+  {
+   "page": "attr-copy",
+   "expected": "copy",
+   "caught": true,
+   "checks_fired": [
+    "copy"
+   ],
+   "violations": [
+    {
+     "check": "copy",
+     "detail": "attribute placeholder not in the copy file: \"Type your deepest thoughts here\""
+    }
+   ]
+  },
+  {
+   "page": "clean",
+   "expected": "(none)",
+   "caught": true,
+   "checks_fired": [],
+   "violations": []
+  }
+ ],
+ "ok": true
+}

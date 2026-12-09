@@ -1,0 +1,109 @@
+{
+ "slice": "I149",
+ "issue": "https://github.com/gokuljeyapaul/smll/issues/149",
+ "kind": "security fix from the 2026-12-08 build review (epic #164) - the local-web-security skill: localhost is not a trust boundary; src changes ARE the point; no test weakened (G2)",
+ "date": "2026-12-09",
+ "root_cause": "The local web UI trusted every request that reached 127.0.0.1: any page in the user's browser could submit a plain HTML form to every mutating route (no CORS preflight applies); a DNS-rebinding page could also read the GET responses (the mail summaries). POST /approvals/{pid}/approve (and /thread/{tid}/approve) approved AND executed in one forgeable request (a real IMAP APPEND / STORE on the real mailbox) with sequential proposal ids; GET /thread/{tid} wrote draft proposals to the store just by being viewed; nothing checked Origin, Host or any token.",
+ "fix": "webapp.py: (1) _CsrfSessionMiddleware mints the per-session ip_csrf_session cookie (HttpOnly, SameSite=Strict, no secret in it) + the signed token (sid.hmac-sha256 over a per-process secret) rendered into every form's hidden input and every HTMX request's X-CSRF-Token header; the _csrf_guard dependency checks token + Origin/Referer against the app's own origin on ALL 9 mutating routes (missing or foreign = 403, no Origin/Referer at all = 403, nothing written on refusal); (2) TrustedHostMiddleware(allowed_hosts=['127.0.0.1','localhost']) defeats DNS rebinding (a foreign Host is 400 before anything runs, the read path included); (3) the approve/execute split: the approve POST records the approval and renders the confirmation (the exact preview + the visible payload digest); the new execute POST must carry that digest (missing or different = 403) and the executor's own gates still apply (approval-gated, tamper-checked, exactly once); (4) GET /thread/{tid} is side-effect free (the draft is the explicit POST /thread/{tid}/draft, the new Write-a-draft button); (5) tests/integration/test_web_security.py: the route-inventory guard test (a mutating route without the CSRF dependency fails the suite) + the attack matrix over the real served app with the fake IMAP server as the mailbox-unchanged control.",
+ "source_digest": "d2dc825321d1a20b8fe9d662d810cdbf4df039e25471fee65d81151c0dea86ed",
+ "tested_on": {
+  "os": "Linux 6.8.0-147-generic (container)",
+  "python": "3.11.18 (the project venv)",
+  "cpu": "12 cores visible (4-CPU cgroup budget, variable load)",
+  "ram_gb": 31,
+  "runner": "hermes"
+ },
+ "models": {},
+ "acceptance": {
+  "A09": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I149/junit/host.xml::test_audit_source_tree_is_send_free",
+    "junit:docs/evidence/I149/junit/host.xml::test_audit_catches_seeded_send_calls",
+    "junit:docs/evidence/I149/junit/host.xml::test_no_send_audit_still_clean_with_s3_adapters"
+   ],
+   "notes": "re-affirmed on the changed tree: the product still has no send path (no SMTP client, no send-shaped call, no SMTP port literal) and the seeded violations are still caught - the I149 changes add no send surface; the A15 injection guards and the A19 offline proofs are likewise untouched and green in the same host.xml run (test_every_committed_attack_is_detected_by_the_guard, test_s4_real_model_triage_on_attack_subset_stays_guarded, test_the_offline_flow_leaves_no_mail_content_in_the_logs)."
+  },
+  "A10": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I149/junit/web.xml::test_a10_approve_draft_flow_touches_nothing_until_approved",
+    "junit:docs/evidence/I149/junit/web.xml::test_a10_label_proposal_shows_exact_preview_and_gates",
+    "junit:docs/evidence/I149/junit/web.xml::test_a10_label_with_synced_mailbox_executes_store_once",
+    "junit:docs/evidence/I149/junit/web.xml::test_a10_label_without_mailbox_info_stays_fail_closed_visible",
+    "junit:docs/evidence/I149/junit/host.xml::test_execute_is_a_separate_step_bound_to_the_rendered_digest",
+    "junit:docs/evidence/I149/junit/host.xml::test_the_approvals_queue_confirms_with_the_digest_too"
+   ],
+   "notes": "the approval UI keeps every A10 promise through the I149 split: the exact preview before any approval, nothing touches the mailbox until approved (and the approve step alone still touches nothing - only the execute POST does), the effect happens exactly once, the second approval is refused, the fail-closed label refusal stays visible. The flows now walk the two-step confirm the issue mandates, with the CSRF token flowing through the forms and the HTMX header."
+  },
+  "A16": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I149/junit/host.xml::test_approval_gates_execution_and_it_executes_exactly_once",
+    "junit:docs/evidence/I149/junit/host.xml::test_tampered_proposal_is_refused",
+    "junit:docs/evidence/I149/junit/host.xml::test_execute_is_a_separate_step_bound_to_the_rendered_digest",
+    "junit:docs/evidence/I149/junit/host.xml::test_a_cross_origin_post_to_every_mutating_route_is_refused_and_changes_nothing"
+   ],
+   "notes": "the executor's gates are untouched and green, and the web layer now carries its own: every non-GET route is CSRF+Origin-guarded (the route-inventory test holds it), and the execute POST is bound to the rendered payload digest (missing/different digest = 403; a replay is visibly refused with no second effect). The deeper integrity hardening (render-time vs frozen digest, the empty-digest edge, non-atomic execute, UIDVALIDITY) is issue #152 on this base."
+  },
+  "A22": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I149/junit/chromium-ui-validate.xml::ui_validate[inbox-list-390x844-light]",
+    "junit:docs/evidence/I149/junit/chromium-ui-validate.xml::ui_validate[thread-draft-390x844-light]",
+    "junit:docs/evidence/I149/junit/chromium-ui-validate.xml::ui_validate[approvals-open-1280x800-dark]",
+    "junit:docs/evidence/I149/junit/ui-selftest.xml::selftest[banned-word]",
+    "junit:docs/evidence/I149/junit/web.xml::test_every_screen_state_renders_through_the_hook"
+   ],
+   "notes": "ui-validate re-run on the fixed tree: 80 cells (5 screens x states x 2 viewports x 2 themes, the full profile), 0 violations, 0 static-check findings (docs/evidence/I149/ui-audit.log + ui-audit/cells.json); the calibration self-test: every seeded violation caught, the clean control clean. The new confirm/propose surfaces carry copy-file strings only and break no structural rule (one h1, one primary action per screen state, 44px targets)."
+  },
+  "A23": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I149/junit/host.xml::test_every_required_state_is_present_with_the_exact_microcopy",
+    "junit:docs/evidence/I149/junit/host.xml::test_the_hook_is_behaviourally_absent_without_the_env",
+    "junit:docs/evidence/I149/junit/host.xml::test_the_hook_import_is_source_gated_to_test_builds",
+    "junit:docs/evidence/I149/junit/web.xml::test_the_populated_screen_copy_comes_from_the_copy_file",
+    "junit:docs/evidence/I149/junit/chromium-ui-validate.xml::ui_validate[connect-empty-390x844-dark]"
+   ],
+   "notes": "every visible string still comes from the single copy file (the I149 additions included: propose_draft/propose_notice/confirm_note/confirm_digest_label/confirm_cancel on thread + the confirm set on approvals - all within the voice budgets, no banned word, no emoji), the ?ui-state= hook stays absent from production builds (source + behaviour), and the copy audit over every cell is clean."
+  }
+ },
+ "commands": {
+  "red": {
+   "command": ".venv/bin/python -m pytest tests/integration/test_web_security.py -m \"fast or slow\" --junitxml=docs/evidence/I149/junit/red.xml -q",
+   "exit_code": 1,
+   "evidence": "docs/evidence/I149/red.log"
+  },
+  "green": {
+   "command": "INBOXPILOT_EVIDENCE_DIR=docs/evidence/I149 bash scripts/test.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I149/green.log"
+  },
+  "web_e2e": {
+   "command": ".venv/bin/python -m pytest tests/e2e/web -m \"fast or slow\" --junitxml=docs/evidence/I149/junit/web.xml -q",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I149/web-e2e.log"
+  },
+  "negative": {
+   "command": ".venv/bin/python -m pytest tests/integration/test_web_security.py --junitxml=docs/evidence/I149/junit/negative.xml -q",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I149/negative.log"
+  },
+  "ui_validate": {
+   "command": ".venv/bin/python scripts/ui_validate.py --self-test --out docs/evidence/I149 && .venv/bin/python scripts/ui_validate.py --out docs/evidence/I149",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I149/ui-audit.log"
+  },
+  "verify": {
+   "command": "bash scripts/verify.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I149/verify.log"
+  }
+ },
+ "limitations": [
+  "the bench-marked demo-video test (test_a21_real_end_to_end_demo_recorded) was updated to the same two-step clicks proven green in the fast web e2e but NOT run: bench runs are building-host-only and re-running it would rewrite the shipped S8 demo artifacts",
+  "the preflight build bar read 'free disk >= 20 GB (have 19)': the regenerable caches were purged (pip/uv) and every remaining large artifact is another project's pinned model cache or the shared Playwright browsers (out of G3 scope); this run downloads nothing (venv + the pinned 2.4 GB model + Chromium already on disk) - recorded honestly rather than route-around-purged",
+  "/connect's os.environ write is issue #150's scope (the CSRF gate now refuses a foreign POST before any handler runs, but the same-origin path is #150's to harden); the full approval-integrity digest binding is issue #152's scope on this base"
+ ]
+}

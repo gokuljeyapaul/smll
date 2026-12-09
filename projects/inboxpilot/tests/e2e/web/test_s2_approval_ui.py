@@ -85,6 +85,10 @@ def test_a10_approve_draft_flow_touches_nothing_until_approved(pw_browser, ui_en
     # the inbox groups needs-reply threads first
     assert page.locator("#needs-reply-list a.thread-link").count() >= 1
     page.locator("#needs-reply-list a.thread-link").first.click()
+    # the view proposes nothing (I149: GET never writes) - the explicit POST does
+    assert page.locator("#draft-text").count() == 0, \
+        "opening a thread must not write a proposal (the side-effect-free view)"
+    page.click("#propose-draft")
     page.wait_for_selector("#draft-box", timeout=20_000)
 
     # no send affordance anywhere on the thread screen
@@ -102,6 +106,13 @@ def test_a10_approve_draft_flow_touches_nothing_until_approved(pw_browser, ui_en
     page.click("#save-draft-edit")
     page.wait_for_selector("#imap-preview:has-text('Edited in the browser')")
     page.click("#approve-draft")
+    # I149: approve and execute are two steps - the confirmation renders the
+    # exact effect and its payload digest, and only the execute POST runs it
+    page.wait_for_selector("#confirm-execute")
+    assert page.locator("#confirm-digest").inner_text().strip(), \
+        "the confirmation shows the payload digest it will check"
+    assert fake_imap.appends == [], "the approve step alone touches nothing"
+    page.click("#confirm-execute")
     page.wait_for_selector("#draft-status-approved", timeout=30_000)
     assert len(fake_imap.appends) == 1, "exactly one APPEND after approval"
 
@@ -151,6 +162,9 @@ def test_a10_label_proposal_shows_exact_preview_and_gates(pw_browser, ui_env, mo
         "the label's execution boundary is visible, not silent"
     assert fake_imap.commands == [], "viewing and previewing touch nothing"
     row.locator("button.approve-btn").click()
+    # I149: the two-step confirm - approve renders the digest-bound
+    # confirmation; the confirm click executes it
+    row.locator("button.confirm-btn").click()
     page.wait_for_selector(f"#proposal-{pid} .status-approved", timeout=10_000)
     note = row.locator(".exec-note").inner_text(timeout=10_000)
     assert "did not come from a connected mailbox" in note, note

@@ -110,9 +110,11 @@ def _http(method, url, data=None, headers=None, timeout=60):
         req.add_header("Content-Type", "application/x-www-form-urlencoded")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.read().decode("utf-8", "replace"), dict(r.headers)
+            return r.status, r.read().decode("utf-8", "replace"), \
+                {k.lower(): v for k, v in r.headers.items()}
     except urllib.error.HTTPError as e:
-        return e.code, e.read().decode("utf-8", "replace"), dict(e.headers)
+        return e.code, e.read().decode("utf-8", "replace"), \
+            {k.lower(): v for k, v in e.headers.items()}
 
 
 class _Session:
@@ -125,7 +127,7 @@ class _Session:
     def get(self, path):
         status, body, headers = _http("GET", self.base + path)
         if status == 200 and not self.cookie:
-            sc = headers.get("Set-Cookie", "")
+            sc = headers.get("set-cookie", "")
             first = sc.split(";")[0]
             if "=" in first:
                 self.cookie = first.strip()
@@ -397,12 +399,31 @@ def test_execute_is_a_separate_step_bound_to_the_rendered_digest(fake_imap, seed
         server.stop()
 
 
-def test_the_approvals_queue_confirms_with_the_digest_too(fake_imap, seeded_db):
-    """The same two-step on the approvals queue row: approve renders the row's
-    confirmation (exact preview + digest); execute without or with a wrong
-    digest is refused; with it, the label executes exactly once."""
-    _, _, label_pid = _ids(seeded_db)
-    server = _start_ui(fake_imap, seeded_db)
+def test_the_approvals_queue_confirms_with_the_digest_too(corpus_imap, tmp_path):
+    """The same two-step on the approvals queue row, against a SYNCED label
+    (the payload carries the mailbox info, so execution really STOREs): the
+    approve step renders the row's confirmation (exact preview + digest);
+    execute without or with a wrong digest is refused; with it, the label
+    executes exactly once."""
+    from inboxpilot.approve.proposer import propose_label
+    from inboxpilot.imapconn import ImapConn
+    from inboxpilot.store import Store
+    from inboxpilot.sync import sync_mailbox
+
+    db = tmp_path / "sec-queue.sqlite"
+    store = Store(db)
+
+    def _factory():
+        return ImapConn("127.0.0.1", corpus_imap.port, corpus_imap.credentials["user"],
+                        corpus_imap.credentials["password"], ssl=False)
+
+    sync_mailbox(store, _factory, folders=["INBOX", "Archive"])
+    thread = next(t for t in store.threads() if t.bucket == "needs_reply")
+    label_pid = propose_label(store, thread, "needs-a-reply")
+    row = store.proposal(label_pid)
+    assert row is not None and row.payload["mailbox"]["uid"] > 0, \
+        "the synced label carries the IMAP uid it will operate on"
+    server = _start_ui(corpus_imap, db)
     try:
         sess = _Session(server.base)
         sess.get("/approvals")
@@ -413,19 +434,20 @@ def test_the_approvals_queue_confirms_with_the_digest_too(fake_imap, seeded_db):
         m = re.search(r'name="digest" value="([^"]+)"', body)
         assert m, "the confirmation renders the payload digest"
         digest = m.group(1)
-        _mailbox_untouched(fake_imap)
+        assert corpus_imap.stores == [] and corpus_imap.moves == [], \
+            "the approve step touched nothing"
         status, _, _ = sess.post(f"/approvals/{label_pid}/execute")
         assert status == 403, "execute without the digest is refused"
         status, _, _ = sess.post(f"/approvals/{label_pid}/execute",
                                  data={"digest": "f" * 64})
         assert status == 403, "execute with a different digest is refused"
+        assert corpus_imap.stores == [], "the refused executes touched nothing"
         status, body, _ = sess.post(f"/approvals/{label_pid}/execute",
                                     data={"digest": digest})
         assert status == 200, "the executed step renders"
-        from inboxpilot.store import Store
-
-        assert Store(seeded_db).proposal(label_pid).status == "executed"
-        assert len(fake_imap.stores) == 1, "exactly one STORE on the synced path"
+        assert Store(db).proposal(label_pid).status == "executed"
+        assert len(corpus_imap.stores) == 1 and "+FLAGS" in corpus_imap.stores[0], \
+            "exactly one STORE executed"
     finally:
         server.stop()
 

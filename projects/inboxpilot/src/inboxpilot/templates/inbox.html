@@ -7,7 +7,7 @@
 <section class="panel" id="sync-error">
   <p><strong>{{ copy.states.error.title }}</strong></p>
   <p class="muted">{{ copy.states.error.body }}</p>
-  <form method="post" action="/sync"><button class="btn" type="submit">{{ copy.states.error.action }}</button></form>
+  <form method="post" action="/sync"><input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><button class="btn" type="submit">{{ copy.states.error.action }}</button></form>
 </section>
 {% elif sync_quiet %}
 <p class="status ok" id="sync-done" role="status">{{ copy.states.success.title }}</p>
@@ -17,6 +17,7 @@
 <p class="status ok" id="archive-done" role="status">{{ copy.inbox.archive_proposed }}</p>
 {% endif %}
 <form method="post" action="/sync" id="sync-form">
+  <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
   <button id="sync-now" class="btn primary" type="submit">{{ copy.inbox.sync }}</button>
 </form>
 {% if empty %}
@@ -48,6 +49,7 @@
       <p><strong>{{ copy.states.confirm_destructive.title }}</strong></p>
       <p class="muted">{{ copy.states.confirm_destructive.body }}</p>
       <form method="post" action="/archive/{{ bucket }}">
+        <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
         <button class="btn" type="submit">{{ copy.states.confirm_destructive.action }}</button>
       </form>
       <button class="btn ghost" type="button" data-dismiss="confirm-{{ bucket }}">{{ copy.states.confirm_destructive.cancel }}</button>

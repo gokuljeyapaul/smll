@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/static/ui/tokens.css">
   <link rel="stylesheet" href="/static/ui/components.css">
   <link rel="stylesheet" href="/static/base.css">
+  <meta name="csrf-token" content="{{ request.state.csrf_token }}">
   <script src="/static/vendor/htmx.min.js" defer></script>
 </head>
 <body{% if ui_state %} data-ui-state="{{ ui_state }}"{% endif %}>
@@ -35,6 +36,14 @@
   <footer>{{ copy.chrome.footer }}</footer>
   <script>
     (function () {
+      // every HTMX request carries the page's CSRF token in the header
+      // (I149: the same signed token the forms carry in their hidden input)
+      document.body.addEventListener('htmx:configRequest', function (e) {
+        var m = document.querySelector('meta[name="csrf-token"]');
+        if (m && m.getAttribute('content')) {
+          e.detail.headers['X-CSRF-Token'] = m.getAttribute('content');
+        }
+      });
       var root = document.documentElement;
       var btn = document.getElementById('theme-toggle');
       var setLabel = function (dark) {

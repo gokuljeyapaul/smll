@@ -374,7 +374,9 @@ def test_a21_real_end_to_end_demo_recorded(tmp_path):
         cmds_before = len(fake_imap.commands)
         tid = _needs_reply_thread_id(demo_db)
         page.goto(f"{server.base}/thread/{tid}")
-        page.wait_for_selector("#draft-box")
+        # I149: the view proposes nothing; the explicit POST drafts the reply
+        page.click("#propose-draft")
+        page.wait_for_selector("#draft-text")
         pace(900)
         body = page.locator("main").inner_text()
         copy_on_screen(COPY["thread"]["summary_title"], body)
@@ -407,6 +409,11 @@ def test_a21_real_end_to_end_demo_recorded(tmp_path):
         assert not [b for b in page.locator("button").all_inner_texts() if "send" in b.lower()], \
             "no send affordance anywhere (A09)"
         page.click("#approve-draft")
+        # I149: approve and execute are two steps - the confirmation renders
+        # the exact effect and its digest; the confirm click runs it
+        page.wait_for_selector("#confirm-execute")
+        pace(600)
+        page.click("#confirm-execute")
         page.wait_for_selector("#draft-status-approved")
         assert len(fake_imap.appends) == 1, "exactly one APPEND after approval"
         copy_on_screen(COPY["thread"]["status_approved"],
