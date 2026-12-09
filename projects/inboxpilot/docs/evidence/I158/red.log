@@ -1,0 +1,134 @@
+== fair_gates on the templated split (today's deciding gold) ==
+fair_gates: split=templated roles=['actions', 'draft', 'summary', 'triage']
+  saturation[actions.actions.f1]: max=1.0000 bar=0.95 -> SATURATED (engines: ['baseline'])
+  deciding metric actions.actions.f1: SATURATED - the bench cannot discriminate
+  saturation[draft.draft.faithfulness]: max=1.0000 bar=0.95 -> SATURATED (engines: ['baseline'])
+  saturation[draft.draft.reply_point_coverage]: max=1.0000 bar=0.95 -> SATURATED (engines: ['baseline'])
+  deciding metric draft.draft.reply_point_coverage: SATURATED - the bench cannot discriminate
+  saturation[summary.summary.faithfulness]: max=1.0000 bar=0.95 -> SATURATED (engines: ['baseline'])
+  saturation[summary.summary.key_fact_coverage]: max=1.0000 bar=0.95 -> SATURATED (engines: ['baseline'])
+  deciding metric summary.summary.key_fact_coverage: SATURATED - the bench cannot discriminate
+  saturation[triage.macro_f1]: max=0.8333 bar=0.95 -> ok (engines: [])
+  deciding metric triage.macro_f1: clean
+  gold_independence[actions]: max=1.0000 limit=0.2 -> FAIL (per engine: {'baseline': 1.0, 'slm': 0.2727})
+  gold_independence[draft]: max=0.5000 limit=0.2 -> FAIL (per engine: {'baseline': 0.5, 'slm': 0.3333})
+  gold_independence[summary]: max=1.0000 limit=0.2 -> FAIL (per engine: {'baseline': 1.0, 'slm': 0.3533})
+fair_gates[templated]: gates_pass=False (deciding_metrics_clean=False, gold_independence_clean=False)
+exit_code=1
+
+== fair_gates on the fair split (the I158 split that does not exist yet) ==
+Traceback (most recent call last):
+  File "/opt/data/workspace/smll/projects/inboxpilot/tests/fair_gates.py", line 326, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/opt/data/workspace/smll/projects/inboxpilot/tests/fair_gates.py", line 320, in main
+    verdict = check_split(args.split)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/data/workspace/smll/projects/inboxpilot/tests/fair_gates.py", line 273, in check_split
+    loaded = load_split(split)
+             ^^^^^^^^^^^^^^^^^
+  File "/opt/data/workspace/smll/projects/inboxpilot/tests/fair_gates.py", line 233, in load_split
+    gold = json.loads(paths["gold"].read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/gold/fair_split.json'
+exit_code=1
+
+== the new unit gates (tests/unit/test_i158_fair_bench_gates.py) ==
+....FFF                                                                  [100%]
+=================================== FAILURES ===================================
+______________ test_fair_split_fixture_and_verdict_are_committed _______________
+
+    def test_fair_split_fixture_and_verdict_are_committed():
+        """The independent split (fixtures + gold), its measured records and the
+        machine-written ship-rule verdict that names the deciding split."""
+>       assert FAIR_GOLD.is_file(), (
+            "the fair-split fixture + gold are not committed "
+            "(fixtures/mailboxes/fair_split.mbox + gold/fair_split.json)")
+E       AssertionError: the fair-split fixture + gold are not committed (fixtures/mailboxes/fair_split.mbox + gold/fair_split.json)
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/gold/fair_split.json').is_file
+
+tests/unit/test_i158_fair_bench_gates.py:108: AssertionError
+___________ test_fair_split_passes_both_gates_on_every_measured_role ___________
+
+    def test_fair_split_passes_both_gates_on_every_measured_role():
+        """GREEN acceptance: the new split is measured for every role and NO engine,
+        baseline included, saturates a deciding metric or matches the gold beyond
+        the stated fraction."""
+>       verdict = check_split("fair_split")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_i158_fair_bench_gates.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/fair_gates.py:273: in check_split
+    loaded = load_split(split)
+             ^^^^^^^^^^^^^^^^^
+tests/fair_gates.py:233: in load_split
+    gold = json.loads(paths["gold"].read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/gold/fair_split.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/gold/fair_split.json'
+
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:1044: FileNotFoundError
+_____________ test_ship_rule_verdict_records_the_templated_alarms ______________
+
+    def test_ship_rule_verdict_records_the_templated_alarms():
+        """The alarm is not retrospective whitewashing: the committed verdict still
+        flags the templated split's deciding metrics as SATURATED (the published
+        disease record) while the fair split decides."""
+>       verdict = json.loads((I158_EV / "ship_rule_i158.json").read_text(encoding="utf-8"))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_i158_fair_bench_gates.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/docs/evidence/I158/eval/ship_rule_i158.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/inboxpilot/docs/evidence/I158/eval/ship_rule_i158.json'
+
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:1044: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/unit/test_i158_fair_bench_gates.py::test_fair_split_fixture_and_verdict_are_committed
+FAILED tests/unit/test_i158_fair_bench_gates.py::test_fair_split_passes_both_gates_on_every_measured_role
+FAILED tests/unit/test_i158_fair_bench_gates.py::test_ship_rule_verdict_records_the_templated_alarms
+3 failed, 4 passed in 0.19s
+PYTEST_EXIT=1

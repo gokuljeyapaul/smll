@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="7" time="0.200" timestamp="2026-12-09T18:21:08.757812+00:00" hostname="093d7639f793"><testcase classname="tests.unit.test_i158_fair_bench_gates" name="test_saturation_alarm_fires_on_the_templated_split" time="0.016" /><testcase classname="tests.unit.test_i158_fair_bench_gates" name="test_templated_triage_is_not_saturated_and_the_alarm_stays_silent" time="0.005" /><testcase classname="tests.unit.test_i158_fair_bench_gates" name="test_gold_independence_fires_on_the_templated_split" time="0.026" /><testcase classname="tests.unit.test_i158_fair_bench_gates" name="test_check_split_templated_fails_both_gates" time="0.025" /><testcase classname="tests.unit.test_i158_fair_bench_gates" name="test_fair_split_fixture_and_verdict_are_committed" time="0.000"><failure message="AssertionError: the fair-split fixture + gold are not committed (fixtures/mailboxes/fair_split.mbox + gold/fair_split.json)&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/gold/fair_split.json').is_file">def test_fair_split_fixture_and_verdict_are_committed():
+        """The independent split (fixtures + gold), its measured records and the
+        machine-written ship-rule verdict that names the deciding split."""
+&gt;       assert FAIR_GOLD.is_file(), (
+            "the fair-split fixture + gold are not committed "
+            "(fixtures/mailboxes/fair_split.mbox + gold/fair_split.json)")
+E       AssertionError: the fair-split fixture + gold are not committed (fixtures/mailboxes/fair_split.mbox + gold/fair_split.json)
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/gold/fair_split.json').is_file
+
+tests/unit/test_i158_fair_bench_gates.py:108: AssertionError</failure></testcase><testcase classname="tests.unit.test_i158_fair_bench_gates" name="test_fair_split_passes_both_gates_on_every_measured_role" time="0.000"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/gold/fair_split.json'">def test_fair_split_passes_both_gates_on_every_measured_role():
+        """GREEN acceptance: the new split is measured for every role and NO engine,
+        baseline included, saturates a deciding metric or matches the gold beyond
+        the stated fraction."""
+&gt;       verdict = check_split("fair_split")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_i158_fair_bench_gates.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/fair_gates.py:273: in check_split
+    loaded = load_split(split)
+             ^^^^^^^^^^^^^^^^^
+tests/fair_gates.py:233: in load_split
+    gold = json.loads(paths["gold"].read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/gold/fair_split.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/inboxpilot/fixtures/mailboxes/gold/fair_split.json'
+
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:1044: FileNotFoundError</failure></testcase><testcase classname="tests.unit.test_i158_fair_bench_gates" name="test_ship_rule_verdict_records_the_templated_alarms" time="0.000"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/inboxpilot/docs/evidence/I158/eval/ship_rule_i158.json'">def test_ship_rule_verdict_records_the_templated_alarms():
+        """The alarm is not retrospective whitewashing: the committed verdict still
+        flags the templated split's deciding metrics as SATURATED (the published
+        disease record) while the fair split decides."""
+&gt;       verdict = json.loads((I158_EV / "ship_rule_i158.json").read_text(encoding="utf-8"))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_i158_fair_bench_gates.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/data/workspace/smll/projects/inboxpilot/docs/evidence/I158/eval/ship_rule_i158.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/inboxpilot/docs/evidence/I158/eval/ship_rule_i158.json'
+
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:1044: FileNotFoundError</failure></testcase></testsuite></testsuites>
