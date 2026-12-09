@@ -1,0 +1,379 @@
+FFFFFFFFFFF.                                                             [100%]
+=================================== FAILURES ===================================
+__________ test_an_approved_proposal_with_an_empty_digest_is_refused ___________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7c9e98959210>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7c9e986dbba0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-30/test_an_approved_proposal_with0')
+
+    def test_an_approved_proposal_with_an_empty_digest_is_refused(
+            corpus_imap, imap_conn_factory, tmp_path):
+        """A proposal approved with approval_hash="" executed on the pre-fix tree
+        (the `if p.approval_hash and ...` short-circuit skipped the tamper check
+        entirely). It must be REFUSED, audited, and touch nothing."""
+        from inboxpilot.approve.executor import approve, execute
+        from inboxpilot.approve.proposer import propose_label
+    
+        store = _synced(tmp_path, imap_conn_factory)
+        thread = _needs_reply_thread(store)
+        pid = propose_label(store, thread, "needs-a-reply")
+        approve(store, [pid])
+        # the tamper check's blind spot: the approval hash is empty
+        store.conn.execute("UPDATE proposals SET approval_hash='' WHERE id=?", (pid,))
+        store.conn.commit()
+        assert store.proposal(pid).approval_hash == ""
+        corpus_imap.reset_log()
+        result = execute(store, pid, imap_conn=imap_conn_factory)
+>       assert result["status"] == "refused", result
+E       AssertionError: {'id': 1, 'status': 'executed', 'reason': '', 'imap_response': 'UID STORE 2 +FLAGS ("needs-a-reply") on INBOX: OK'}
+E       assert 'executed' == 'refused'
+E         
+E         - refused
+E         + executed
+
+tests/integration/test_i152_approval_integrity.py:82: AssertionError
+__________________ test_a_missing_null_digest_is_refused_too ___________________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7c9e988e9e90>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7c9e943699e0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-30/test_a_missing_null_digest_is_0')
+
+    def test_a_missing_null_digest_is_refused_too(corpus_imap, imap_conn_factory, tmp_path):
+        """The NULL shape of the same blind spot: a missing hash is not a pass."""
+        from inboxpilot.approve.executor import approve, execute
+        from inboxpilot.approve.proposer import propose_label
+    
+        store = _synced(tmp_path, imap_conn_factory)
+        thread = _needs_reply_thread(store)
+        pid = propose_label(store, thread, "needs-a-reply")
+        approve(store, [pid])
+        store.conn.execute("UPDATE proposals SET approval_hash=NULL WHERE id=?", (pid,))
+        store.conn.commit()
+        corpus_imap.reset_log()
+        result = execute(store, pid, imap_conn=imap_conn_factory)
+>       assert result["status"] == "refused" and "no approval digest" in result["reason"], result
+E       AssertionError: {'id': 1, 'status': 'executed', 'reason': '', 'imap_response': 'UID STORE 2 +FLAGS ("needs-a-reply") on INBOX: OK'}
+E       assert ('executed' == 'refused'
+E         
+E         - refused
+E         + executed)
+
+tests/integration/test_i152_approval_integrity.py:104: AssertionError
+____________ test_two_concurrent_execute_calls_append_exactly_once _____________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x7c9e947a25d0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-30/test_two_concurrent_execute_ca0')
+
+    def test_two_concurrent_execute_calls_append_exactly_once(fake_imap, tmp_path):
+        """The acceptance row: two concurrent execute(pid) calls (threads, a
+        barrier) must produce exactly ONE APPEND on the fake IMAP server. On the
+        pre-fix tree both threads passed status=='approved' and BOTH appended
+        (two drafts)."""
+        from inboxpilot.approve.executor import approve, execute
+        from inboxpilot.approve.proposer import propose_drafts
+        from inboxpilot.mailparse import parse_mbox
+        from inboxpilot.store import Store
+        from inboxpilot.triage.engine import triage_db
+    
+        db = tmp_path / "i152-race.sqlite"
+        store = Store(db)
+        store.import_messages(parse_mbox(DEMO_MBOX))
+        triage_db(db, engine="rules")
+        pid = propose_drafts(store)[0]
+        approve(store, [pid])
+        fake_imap.reset_log()
+    
+        barrier = threading.Barrier(2)
+        results: dict[int, dict] = {}
+        died: dict[int, BaseException] = {}
+    
+        def worker(slot: int) -> None:
+            try:
+                per_thread_store = Store(db)  # the serve process's per-request shape
+                barrier.wait()
+                results[slot] = execute(per_thread_store, pid,
+                                        imap_conn=lambda: _conn(fake_imap))
+            except BaseException as err:  # noqa: BLE001 - a dead thread must not false-pass
+                died[slot] = err
+    
+        threads = [threading.Thread(target=worker, args=(i,)) for i in (0, 1)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=60)
+        assert not died, f"both workers must complete (a worker died: {died})"
+        assert len(results) == 2, f"both workers must return (got {results})"
+>       assert len(fake_imap.appends) == 1, \
+            f"exactly ONE APPEND - saw {len(fake_imap.appends)} (a double draft)"
+E       AssertionError: exactly ONE APPEND - saw 2 (a double draft)
+E       assert 2 == 1
+E        +  where 2 = len([{'folder': 'Drafts', 'flags': ['\\Draft'], 'internaldate': '09-Dec-2026 09:58:15 +0000', 'data': b'From: Priya Nair <...aft\r\nContent-Type: text/plain; charset="utf-8"\r\nContent-Transfer-Encoding: 7bit\r\nMIME-Version: 1.0\r\n\r\n\r\n'}])
+E        +    where [{'folder': 'Drafts', 'flags': ['\\Draft'], 'internaldate': '09-Dec-2026 09:58:15 +0000', 'data': b'From: Priya Nair <...aft\r\nContent-Type: text/plain; charset="utf-8"\r\nContent-Transfer-Encoding: 7bit\r\nMIME-Version: 1.0\r\n\r\n\r\n'}] = <fake_imap.FakeImapServer object at 0x7c9e947a25d0>.appends
+
+tests/integration/test_i152_approval_integrity.py:148: AssertionError
+_____________ test_two_concurrent_execute_calls_move_exactly_once ______________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7c9e94306450>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7c9e9436afc0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-30/test_two_concurrent_execute_ca1')
+
+    def test_two_concurrent_execute_calls_move_exactly_once(
+            corpus_imap, imap_conn_factory, tmp_path):
+        """The MOVE shape of the same race: two concurrent archive executions send
+        exactly one UID MOVE on the wire and produce one executed + one refused
+        (on the pre-fix tree both reported executed and both MOVEs hit the
+        wire)."""
+        from inboxpilot.approve.executor import approve, execute
+        from inboxpilot.approve.proposer import propose_archive
+    
+        store = _synced(tmp_path, imap_conn_factory)
+        thread = _needs_reply_thread(store)
+        pid = propose_archive(store, thread, archive_folder="Archive")
+        approve(store, [pid])
+        corpus_imap.reset_log()
+    
+        barrier = threading.Barrier(2)
+        results: dict[int, dict] = {}
+        died: dict[int, BaseException] = {}
+    
+        def worker(slot: int) -> None:
+            try:
+                from inboxpilot.store import Store
+    
+                per_thread_store = Store(tmp_path / "i152.sqlite")
+                barrier.wait()
+                results[slot] = execute(per_thread_store, pid,
+                                        imap_conn=lambda: _conn(corpus_imap))
+            except BaseException as err:  # noqa: BLE001
+                died[slot] = err
+    
+        threads = [threading.Thread(target=worker, args=(i,)) for i in (0, 1)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=60)
+        assert not died, f"both workers must complete (a worker died: {died})"
+        assert len(results) == 2, results
+        move_cmds = [c for c in corpus_imap.commands if c.startswith("UID MOVE ")]
+>       assert len(move_cmds) == 1, \
+            f"exactly ONE UID MOVE on the wire - saw {len(move_cmds)}: {move_cmds}"
+E       AssertionError: exactly ONE UID MOVE on the wire - saw 2: ['UID MOVE 2 Archive', 'UID MOVE 2 Archive']
+E       assert 2 == 1
+E        +  where 2 = len(['UID MOVE 2 Archive', 'UID MOVE 2 Archive'])
+
+tests/integration/test_i152_approval_integrity.py:196: AssertionError
+__________ test_a_failed_execution_lands_in_the_retryable_error_state __________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7c9e98abc050>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7c9e9436b2e0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-30/test_a_failed_execution_lands_0')
+
+    def test_a_failed_execution_lands_in_the_retryable_error_state(
+            corpus_imap, imap_conn_factory, tmp_path):
+        """The claim brackets the effect: an effect that fails AFTER the claim must
+        leave the visible 'error' state (retryable by a fresh approval) - never
+        quietly back in 'approved' where a re-click could double-apply. The seeded
+        failure: an archive to a folder the server does not have (TRYCREATE)."""
+        from inboxpilot.approve.executor import approve, execute
+        from inboxpilot.approve.proposer import propose_archive
+    
+        store = _synced(tmp_path, imap_conn_factory)
+        thread = _needs_reply_thread(store)
+        pid = propose_archive(store, thread, archive_folder="Missing")
+        approve(store, [pid])
+        corpus_imap.reset_log()
+        result = execute(store, pid, imap_conn=imap_conn_factory)
+        assert result["status"] == "error", result
+>       assert store.proposal(pid).status == "error", \
+            "a claimed execution that failed lands in the retryable error state"
+E       AssertionError: a claimed execution that failed lands in the retryable error state
+E       assert 'approved' == 'error'
+E         
+E         - error
+E         + approved
+
+tests/integration/test_i152_approval_integrity.py:219: AssertionError
+_________ test_a_payload_mutated_between_render_and_approve_is_refused _________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7c9e989eb0d0>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7c9e9436a2a0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-30/test_a_payload_mutated_between0')
+
+    def test_a_payload_mutated_between_render_and_approve_is_refused(
+            corpus_imap, imap_conn_factory, tmp_path):
+        """The executor-level binding: approve() must refuse an approval whose
+        rendered digest no longer matches the CURRENT payload (the user approved
+        something they never saw)."""
+        from inboxpilot.approve.executor import approve
+        from inboxpilot.approve.proposer import payload_digest, propose_label
+    
+        store = _synced(tmp_path, imap_conn_factory)
+        thread = _needs_reply_thread(store)
+        pid = propose_label(store, thread, "needs-a-reply")
+        rendered = payload_digest(store.proposal(pid).payload)  # what the screen shows
+        # the payload changes between rendering and the click
+        payload = dict(store.proposal(pid).payload)
+        payload["mailbox"] = dict(payload["mailbox"])
+        payload["mailbox"]["uid"] = payload["mailbox"]["uid"] + 1
+        store.update_proposal_payload(pid, payload, store.proposal(pid).preview)
+>       results = approve(store, [pid], rendered_digests={pid: rendered})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: approve() got an unexpected keyword argument 'rendered_digests'
+
+tests/integration/test_i152_approval_integrity.py:252: TypeError
+___________ test_the_screens_embed_the_digest_into_the_approve_forms ___________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x7c9e9421a2d0>
+seeded_db = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-30/test_the_screens_embed_the_dig0/sec-seeded.sqlite')
+
+    def test_the_screens_embed_the_digest_into_the_approve_forms(fake_imap, seeded_db):
+        """The screen side of the binding: the thread screen and the approvals
+        queue embed payload_digest(p.payload) into every approve form, so the POST
+        can carry what was rendered."""
+        tid, _, _ = _ids(seeded_db)
+        server = _start_ui(fake_imap, seeded_db)
+        try:
+            sess = _Session(server.base)
+            status, body, _ = sess.get(f"/thread/{tid}")
+            assert status == 200
+            approve_block = re.search(
+                r'<form method="post" action="/thread/\d+/approve">(.*?)</form>',
+                body, re.S)
+            assert approve_block, "the thread screen renders the approve form"
+>           assert re.search(r'name="digest" value="[0-9a-f]{64}"', approve_block.group(1)), \
+                "the approve form carries the rendered payload digest"
+E               AssertionError: the approve form carries the rendered payload digest
+E               assert None
+E                +  where None = <function search at 0x7c9e997702c0>('name="digest" value="[0-9a-f]{64}"', '\n      <input type="hidden" name="csrf_token" value="RAG2y1b4k3UU1QRzi6fRgJc5xvvnh85-.295c5248cdb7b902cb68d2c4bd85c3e2">\n      <button id="approve-draft" class="primary" type="submit">Save to Drafts</button>\n    ')
+E                +    where <function search at 0x7c9e997702c0> = re.search
+E                +    and   '\n      <input type="hidden" name="csrf_token" value="RAG2y1b4k3UU1QRzi6fRgJc5xvvnh85-.295c5248cdb7b902cb68d2c4bd85c3e2">\n      <button id="approve-draft" class="primary" type="submit">Save to Drafts</button>\n    ' = <built-in method group of re.Match object at 0x7c9e9434fbe0>(1)
+E                +      where <built-in method group of re.Match object at 0x7c9e9434fbe0> = <re.Match object; span=(3431, 3697), match='<form method="post" action="/thread/4/approve">\n>.group
+
+tests/integration/test_i152_approval_integrity.py:275: AssertionError
+____ test_a_stale_screen_approving_a_mutated_payload_is_refused_on_the_web _____
+
+fake_imap = <fake_imap.FakeImapServer object at 0x7c9e943e8310>
+seeded_db = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-30/test_a_stale_screen_approving_0/sec-seeded.sqlite')
+
+    def test_a_stale_screen_approving_a_mutated_payload_is_refused_on_the_web(
+            fake_imap, seeded_db):
+        """The web-level binding (the attack: render a screen, mutate the payload
+        behind the user's back, then let the click land): the approve POST carries
+        the RENDERED digest; the route refuses the mismatch with 403 and the
+        proposal is not approved. On the pre-fix tree the POST approved the
+        mutated payload - the user approved something they never saw."""
+        from inboxpilot.approve.proposer import update_draft_text
+        from inboxpilot.store import Store
+    
+        tid, draft_pid, _ = _ids(seeded_db)
+        server = _start_ui(fake_imap, seeded_db)
+        try:
+            sess = _Session(server.base)
+            # the rendered screen's approve form carries the digest the user saw
+            status, body, _ = sess.get(f"/thread/{tid}")
+            m = re.search(r'name="digest" value="([0-9a-f]{64})"', body)
+>           assert m, "the rendered screen embeds the digest"
+E           AssertionError: the rendered screen embeds the digest
+E           assert None
+
+tests/integration/test_i152_approval_integrity.py:306: AssertionError
+_________ test_an_approve_post_without_the_rendered_digest_is_refused __________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x7c9e942cc410>
+seeded_db = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-30/test_an_approve_post_without_t0/sec-seeded.sqlite')
+
+    def test_an_approve_post_without_the_rendered_digest_is_refused(fake_imap, seeded_db):
+        """Fail-closed: the approve step without ANY digest (a forged form) is
+        refused with 403 - the binding must be carried, not optional."""
+        tid, _, _ = _ids(seeded_db)
+        server = _start_ui(fake_imap, seeded_db)
+        try:
+            sess = _Session(server.base)
+            sess.get(f"/thread/{tid}")
+            status, _, _ = sess.post(f"/thread/{tid}/approve")
+>           assert status == 403, f"a digest-less approve POST must be 403 (got {status})"
+E           AssertionError: a digest-less approve POST must be 403 (got 200)
+E           assert 200 == 403
+
+tests/integration/test_i152_approval_integrity.py:330: AssertionError
+_______ test_a_uidvalidity_change_between_proposal_and_execution_refuses _______
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7c9e943507d0>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7c9e94247100>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-30/test_a_uidvalidity_change_betw0')
+
+    def test_a_uidvalidity_change_between_proposal_and_execution_refuses(
+            corpus_imap, imap_conn_factory, tmp_path):
+        """The folder's UIDs were reissued after the approval: executing the
+        recorded uid could hit a DIFFERENT message. The execution must refuse with
+        the visible renumber message and the message at that uid stays untouched.
+        On the pre-fix tree the STORE ran and flagged whatever lived at that uid."""
+        from inboxpilot.approve.executor import approve, execute
+        from inboxpilot.approve.proposer import propose_label
+    
+        store = _synced(tmp_path, imap_conn_factory)
+        thread = _needs_reply_thread(store)
+        pid = propose_label(store, thread, "needs-a-reply")
+        payload = store.proposal(pid).payload
+>       assert payload["mailbox"].get("uidvalidity"), \
+            "the proposal records the folder's UIDVALIDITY at proposal time"
+E       AssertionError: the proposal records the folder's UIDVALIDITY at proposal time
+E       assert None
+E        +  where None = <built-in method get of dict object at 0x7c9e94296b00>('uidvalidity')
+E        +    where <built-in method get of dict object at 0x7c9e94296b00> = {'folder': 'INBOX', 'message_id': '<s3-kickoff-reply@testmail.example>', 'uid': 2}.get
+
+tests/integration/test_i152_approval_integrity.py:350: AssertionError
+_________ test_a_stale_uid_now_holding_a_different_message_is_refused __________
+
+corpus_imap = <fake_imap.FakeImapServer object at 0x7c9e94227f50>
+imap_conn_factory = <function imap_conn_factory.<locals>._factory at 0x7c9e94247560>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-30/test_a_stale_uid_now_holding_a0')
+
+    def test_a_stale_uid_now_holding_a_different_message_is_refused(
+            corpus_imap, imap_conn_factory, tmp_path):
+        """The Message-ID verification: uid N still 'exists' but now names a
+        DIFFERENT message (the renumber happened without the folder's UIDVALIDITY
+        changing - e.g. a restore from backup). The execution must verify the
+        message by Message-ID and refuse. On the pre-fix tree the STORE flagged
+        the wrong message."""
+        from inboxpilot.approve.executor import approve, execute
+        from inboxpilot.approve.proposer import propose_label
+    
+        store = _synced(tmp_path, imap_conn_factory)
+        thread = _needs_reply_thread(store)
+        pid = propose_label(store, thread, "needs-a-reply")
+        payload = store.proposal(pid).payload
+        uid = payload["mailbox"]["uid"]
+        approve(store, [pid])
+        # the message at that uid is replaced by a different one (same uidvalidity)
+        imposter = (b"Message-ID: <imposter@renumber.example>\r\n"
+                    b"From: mallory@renumber.example\r\nSubject: not your message\r\n"
+                    b"\r\nA different message entirely.\r\n")
+        corpus_imap.mailboxes["INBOX"] = [
+            m for m in corpus_imap.mailboxes["INBOX"] if m["uid"] != uid]
+        corpus_imap.mailboxes["INBOX"].append(
+            {"uid": uid, "flags": [], "internaldate": "07-Dec-2026 09:00:00 +0000",
+             "data": imposter, "msgid": "<imposter@renumber.example>"})
+        corpus_imap.reset_log()
+        result = execute(store, pid, imap_conn=imap_conn_factory)
+>       assert result["status"] == "refused", result
+E       AssertionError: {'id': 1, 'status': 'executed', 'reason': '', 'imap_response': 'UID STORE 2 +FLAGS ("needs-a-reply") on INBOX: OK'}
+E       assert 'executed' == 'refused'
+E         
+E         - refused
+E         + executed
+
+tests/integration/test_i152_approval_integrity.py:394: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_i152_approval_integrity.py::test_an_approved_proposal_with_an_empty_digest_is_refused
+FAILED tests/integration/test_i152_approval_integrity.py::test_a_missing_null_digest_is_refused_too
+FAILED tests/integration/test_i152_approval_integrity.py::test_two_concurrent_execute_calls_append_exactly_once
+FAILED tests/integration/test_i152_approval_integrity.py::test_two_concurrent_execute_calls_move_exactly_once
+FAILED tests/integration/test_i152_approval_integrity.py::test_a_failed_execution_lands_in_the_retryable_error_state
+FAILED tests/integration/test_i152_approval_integrity.py::test_a_payload_mutated_between_render_and_approve_is_refused
+FAILED tests/integration/test_i152_approval_integrity.py::test_the_screens_embed_the_digest_into_the_approve_forms
+FAILED tests/integration/test_i152_approval_integrity.py::test_a_stale_screen_approving_a_mutated_payload_is_refused_on_the_web
+FAILED tests/integration/test_i152_approval_integrity.py::test_an_approve_post_without_the_rendered_digest_is_refused
+FAILED tests/integration/test_i152_approval_integrity.py::test_a_uidvalidity_change_between_proposal_and_execution_refuses
+FAILED tests/integration/test_i152_approval_integrity.py::test_a_stale_uid_now_holding_a_different_message_is_refused
+11 failed, 1 passed in 11.74s
