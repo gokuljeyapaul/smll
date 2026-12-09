@@ -10,6 +10,13 @@
   <a class="btn" href="/connect">{{ copy.states.error.action }}</a>
 </section>
 {% endif %}
+{% if connect_reentry %}
+<section class="panel" id="connect-reentry">
+  <p><strong>{{ copy.connect.reentry_title }}</strong></p>
+  <p class="muted">{{ copy.connect.reentry_body }}</p>
+  <a class="btn" href="/connect">{{ copy.states.error.action }}</a>
+</section>
+{% endif %}
 {% if connected %}
 <section class="panel" id="connected">
   <p><strong>{{ copy.connect.connected_title }}</strong></p>
@@ -25,6 +32,9 @@
     <input class="field" id="host" name="host" required placeholder="{{ copy.connect.host_hint }}">
     <label for="user">{{ copy.connect.user_label }}</label>
     <input class="field" id="user" name="user" required>
+    <label for="password">{{ copy.connect.password_label }}</label>
+    <input class="field" id="password" name="password" type="password" autocomplete="off">
+    <p class="muted">{{ copy.connect.password_hint }}</p>
     <button class="btn primary" type="submit">{{ copy.states.empty.action }}</button>
   </form>
   <details class="disclosure" id="server-settings">

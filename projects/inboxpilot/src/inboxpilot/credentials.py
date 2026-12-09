@@ -99,30 +99,44 @@ def password_source(user: str) -> str:
 
 def connect_mailbox(store_path: Path | str, store_password_in_keyring: bool = True,
                     retry_attempts: int = 3, retry_delay: float = 1.0,
-                    folders: str | None = None
+                    folders: str | None = None,
+                    settings: dict[str, object] | None = None,
+                    password: str | None = None
                     ) -> dict[str, Any]:
     """The `connect` product path: verify the mailbox by connecting (bounded
     retries) and listing folders, persist the NON-secret settings in the
     store's meta, and store the password in the OS keyring (refused visibly on
     a headless host unless --no-keyring chose the env path). Returns the report
-    the CLI prints (the password itself never appears in it - G3)."""
+    the CLI prints (the password itself never appears in it - G3).
+
+    I150 (issue #150): the WEB path passes the validated request settings and
+    the password EXPLICITLY (``settings=``/``password=``) - no request value
+    ever reaches the process environment; the CLI keeps the env/terminal
+    path (both None). The settings persist in ONE store transaction so two
+    concurrent connects can never interleave into a mixed row."""
     from inboxpilot.config import imap_settings
     from inboxpilot.imapconn import connect_imap
     from inboxpilot.store import Store
 
-    settings = imap_settings()
+    settings = dict(settings) if settings is not None else dict(imap_settings())
     user = str(settings["user"])
-    password = os.environ.get(PASSWORD_ENV, "").strip()
-    if not password and not sys.stdin.isatty():
-        raise MailboxCredentialsError(
-            f"no app password available: set {PASSWORD_ENV} or run connect on a "
-            "terminal to be prompted (credentials never appear on the command line)")
-    if not password and sys.stdin.isatty():
-        import getpass
+    if password is not None:
+        password = str(password).strip()
+        if not password:
+            raise MailboxCredentialsError("no app password provided - connect refused")
+    else:
+        password = os.environ.get(PASSWORD_ENV, "").strip()
+        if not password and not sys.stdin.isatty():
+            raise MailboxCredentialsError(
+                f"no app password available: set {PASSWORD_ENV} or run connect on a "
+                "terminal to be prompted (credentials never appear on the command line)")
+        if not password and sys.stdin.isatty():
+            import getpass
 
-        password = getpass.getpass(f"App password for {user}: ").strip()
-    if not password:
-        raise MailboxCredentialsError("no app password provided - connect refused")
+            password = getpass.getpass(f"App password for {user}: ").strip()
+        if not password:
+            raise MailboxCredentialsError("no app password provided - connect refused")
+    settings["password"] = password
 
     stored_note = "environment (INBOXPILOT_IMAP_PASSWORD) - not stored in the OS keyring"
     if store_password_in_keyring:
@@ -137,12 +151,13 @@ def connect_mailbox(store_path: Path | str, store_password_in_keyring: bool = Tr
 
     store = Store(store_path)
     store.init_schema()
-    store.meta_set("imap_host", str(settings["host"]))
-    store.meta_set("imap_port", str(settings["port"]))
-    store.meta_set("imap_user", user)
-    store.meta_set("imap_ssl", "1" if settings["ssl"] else "0")
+    meta = {"imap_host": str(settings["host"]),
+            "imap_port": str(settings["port"]),
+            "imap_user": user,
+            "imap_ssl": "1" if settings["ssl"] else "0"}
     if folders:
-        store.meta_set("sync_folders", folders)
+        meta["sync_folders"] = folders
+    store.meta_set_many(meta)
     store.record_audit("connect", f"mailbox {user}@{settings['host']}:{settings['port']} "
                                    f"verified; password stored in: {stored_note}")
     return {"folders": folder_list, "password_stored_in_keyring": store_password_in_keyring,

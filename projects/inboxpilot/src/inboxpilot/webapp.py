@@ -20,6 +20,15 @@ missing or foreign is 403); ``TrustedHostMiddleware`` pins the Host header to
 confirmation screen renders the exact effect and its payload digest, and the
 execute POST must carry that digest (a stale or forged screen is refused).
 
+I150 (issue #150, the same skill's rule 5): no request value reaches
+process-global config, and a stored password never travels to a new
+endpoint. POST /connect writes NOTHING to ``os.environ`` — the submitted
+host/port/user are validated (hostname syntax, port range) and passed
+explicitly to ``connect_mailbox``, which persists the non-secret settings in
+the store in one transaction. When the endpoint differs from the recorded
+settings the password must be typed in the same form (the visible re-entry
+refusal otherwise); TLS is the default and plaintext a loopback-only choice.
+
 The ``?ui-state=`` / ``?ui-theme=`` hook exists ONLY in test builds
 (``INBOXPILOT_UI_STATES=1``, read per request, the import lazy);
 tests/unit/test_personality_static.py asserts both the behaviour and the
@@ -64,6 +73,26 @@ _SID_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
 # the Host allowlist: the app binds 127.0.0.1, so these two names (any port —
 # TrustedHost matches the host part) are the only addresses it answers to.
 _ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+# I150: the /connect form's TLS-off choice is legal only on these hosts (the
+# fake test server's plaintext shape); every other host must keep TLS.
+_LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
+_HOSTNAME_LABEL_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+_IPV4_RE = re.compile(r"^(?:\d{1,3}\.){3}\d{1,3}$")
+
+
+def _valid_imap_host(host: str) -> bool:
+    """A syntactically valid IMAP hostname (I150): an RFC 1123 name (each
+    label alphanumeric/hyphen, no leading/trailing hyphen), an IPv4 literal,
+    or an IPv6 literal - and nothing else. A value carrying a scheme, a
+    slash, userinfo or an embedded port never names a host and is refused
+    before any connection is attempted."""
+    if not host or len(host) > 253:
+        return False
+    if ":" in host:  # an IPv6 literal: hex digits and colons, at least two colons
+        return host.count(":") >= 2 and re.fullmatch(r"[0-9A-Fa-f:]+", host) is not None
+    if _IPV4_RE.fullmatch(host):
+        return all(0 <= int(octet) <= 255 for octet in host.split("."))
+    return all(_HOSTNAME_LABEL_RE.fullmatch(label) for label in host.split("."))
 
 
 class _CsrfSigner:
@@ -288,16 +317,20 @@ def _approvals_ctx(store: Store, imap_configured: bool,
 def _connect_ctx(store: Store, connect_result: str = "") -> dict[str, Any]:
     """The connect screen's context: the recorded non-secret settings (never
     the password — G3) when a mailbox is connected; the form otherwise. The
-    server settings and the password home live behind disclosures (§8/§9)."""
+    server settings and the password home live behind disclosures (§8/§9).
+    I150: ``connect=reentry`` is the visible refusal for a changed endpoint
+    without password re-entry — the form renders with it, so the user can
+    type the password for the new server right there."""
     store.init_schema()
     host = store.meta_get("imap_host") or ""
-    connected = bool(host) and connect_result != "error"
+    connected = bool(host) and connect_result not in ("error", "reentry")
     user = store.meta_get("imap_user") or ""
     port = store.meta_get("imap_port") or "993"
     settings_line = f"{user}@{host}:{port}" if connected else ""
     return {"copy": COPY, "connected": connected,
             "settings_line": settings_line,
-            "connect_error": connect_result == "error"}
+            "connect_error": connect_result == "error",
+            "connect_reentry": connect_result == "reentry"}
 
 
 def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> FastAPI:
@@ -550,22 +583,57 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
               dependencies=[Depends(_csrf_guard)])
     def connect_submit(host: str = Form(...), user: str = Form(...),
                        port: int = Form(993), ssl: str | None = Form(None),
-                       folders: str = Form("INBOX")) -> RedirectResponse:
+                       password: str = Form(""), folders: str = Form("INBOX")
+                       ) -> RedirectResponse:
         """Verify and record the mailbox through the product's own connect
         path (bounded retries, LIST check; the NON-secret settings persist in
         the store, the password only in the keyring/env — G3). Failures are
-        the visible error state, never silent."""
-        from inboxpilot.credentials import MailboxCredentialsError, connect_mailbox
+        the visible error state, never silent.
+
+        I150 (issue #150, the local-web-security rule 5 — behind the I149
+        gate): NO request value ever reaches ``os.environ`` or a module
+        global. The submitted host/port/user are VALIDATED (hostname syntax,
+        port range), the settings travel EXPLICITLY to the connect path, and
+        the recorded settings stay in the store. A stored password is never
+        sent to a different endpoint: when the host, port or user differs
+        from the recorded settings the password must be typed in this form —
+        the refusal for a changed endpoint without it is the visible
+        re-entry state. TLS is the default (the form's checkbox); turning it
+        off is a loopback-only choice (the fake test server's plaintext
+        shape)."""
+        from inboxpilot.credentials import MailboxCredentialsError, connect_mailbox, get_mailbox_password
         from inboxpilot.imapconn import MailboxUnreachable
 
-        os.environ["INBOXPILOT_IMAP_HOST"] = host
-        os.environ["INBOXPILOT_IMAP_PORT"] = str(port)
-        os.environ["INBOXPILOT_IMAP_USER"] = user
-        os.environ["INBOXPILOT_IMAP_SSL"] = "1" if ssl else "0"
+        host = host.strip().lower()
+        user = user.strip()
+        if not _valid_imap_host(host) or not user or not 1 <= port <= 65535:
+            return RedirectResponse("/connect?connect=error", status_code=303)
+        use_ssl = bool(ssl)
+        if not use_ssl and host not in _LOOPBACK_HOSTS:
+            return RedirectResponse("/connect?connect=error", status_code=303)
+        store = _store()
+        store.init_schema()
+        recorded_host = (store.meta_get("imap_host") or "").strip().lower()
+        recorded_port = (store.meta_get("imap_port") or "").strip()
+        recorded_user = (store.meta_get("imap_user") or "").strip()
+        endpoint_changed = bool(recorded_host) and (
+            (host, str(port), user) != (recorded_host, recorded_port, recorded_user))
+        typed = password.strip()
+        if endpoint_changed and not typed:
+            # never reuse a stored password for a new endpoint: refuse visibly
+            return RedirectResponse("/connect?connect=reentry", status_code=303)
+        if not typed:
+            try:
+                typed = str(get_mailbox_password(user)).strip()
+            except LookupError:
+                return RedirectResponse("/connect?connect=error", status_code=303)
+        settings = {"host": host, "port": port, "user": user, "password": typed,
+                    "ssl": use_ssl,
+                    "drafts_folder": os.environ.get("INBOXPILOT_DRAFTS_FOLDER", "Drafts")}
         try:
             connect_mailbox(str(server_state["db_path"]),
-                             store_password_in_keyring=True,
-                             folders=folders or None)
+                            store_password_in_keyring=True,
+                            folders=folders or None, settings=settings, password=typed)
         except (MailboxCredentialsError, MailboxUnreachable, RuntimeError, ValueError):
             return RedirectResponse("/connect?connect=error", status_code=303)
         return RedirectResponse("/connect?connect=ok", status_code=303)

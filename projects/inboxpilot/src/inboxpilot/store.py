@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import json
 import sqlite3
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -170,7 +171,27 @@ class Store:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(str(self.path))
         self.conn.row_factory = sqlite3.Row
-        self.conn.execute("PRAGMA journal_mode=WAL")
+        self._ensure_wal()
+
+    def _ensure_wal(self) -> None:
+        """WAL lets concurrent requests read while one writes (I150: the serve
+        process really does construct Store objects from parallel request
+        threads). Setting the journal mode needs a brief file lock, and the
+        busy handler does not apply to that PRAGMA - when a concurrent
+        connection already holds the lock the file is already in WAL (the
+        mode persists in the file), so the refusal is retried a moment and
+        then tolerated: never a user-visible error for a idempotent pragma."""
+        last_err: sqlite3.OperationalError | None = None
+        for _ in range(40):
+            try:
+                self.conn.execute("PRAGMA journal_mode=WAL")
+                return
+            except sqlite3.OperationalError as err:  # pragma: no cover - timing
+                last_err = err
+                time.sleep(0.05)
+        if last_err is not None and self.conn.execute(
+                "PRAGMA journal_mode").fetchone()[0].lower() != "wal":
+            raise last_err  # pragma: no cover - a non-WAL file that stayed locked
 
     def init_schema(self) -> None:
         self.conn.executescript(SCHEMA)
@@ -501,6 +522,18 @@ class Store:
             "INSERT INTO meta(key, value) VALUES (?,?) "
             "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, value))
         self.conn.commit()
+
+    def meta_set_many(self, pairs: dict[str, str]) -> None:
+        """Several meta keys in ONE transaction (I150: two concurrent
+        connects must never interleave their writes into a mixed settings
+        row - either the whole set lands or none of it does)."""
+        self.init_schema()
+        with self.conn:
+            for key, value in pairs.items():
+                self.conn.execute(
+                    "INSERT INTO meta(key, value) VALUES (?,?) "
+                    "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                    (key, value))
 
     def meta_get(self, key: str) -> str | None:
         self.init_schema()
