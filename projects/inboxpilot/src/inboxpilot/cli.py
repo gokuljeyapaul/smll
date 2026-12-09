@@ -664,7 +664,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(prop_row.preview)
             return 0
         from inboxpilot.approve.executor import approve as record_approvals
-        from inboxpilot.approve.executor import execute_many
+        from inboxpilot.approve.executor import describe_execution, execute_many
+        from inboxpilot.credentials import resolve_mailbox
         from inboxpilot.imapconn import ImapConn
 
         approvals = record_approvals(store, ids, note="cli batch" if args.all else "cli")
@@ -674,20 +675,31 @@ def main(argv: list[str] | None = None) -> int:
                   f"{refused_approval[0]['reason']}", file=sys.stderr)
             return 1
         try:
-            ImapConn.from_env().logout()
+            # I154: the pre-flight connect resolves through the ONE settings
+            # resolver (the recorded `connect` state + the keyring-first,
+            # env-second password) - a keyring-stored password works here
+            # exactly as it does in sync and the web approval flow
+            ImapConn.from_settings(resolve_mailbox(store)).logout()
         except Exception as err:  # noqa: BLE001 - fail closed, visible (nothing touched)
             for ap in approvals:
                 if ap["status"] == "approved":
                     print(f"#{ap['id']} approved (recorded) - not executed: {err}", file=sys.stderr)
             print(f"error: {err}", file=sys.stderr)
             return 1
-        approve_results = execute_many(store, ids, imap_conn=lambda: ImapConn.from_env())
+        approve_results = execute_many(
+            store, ids, imap_conn=lambda: ImapConn.from_settings(resolve_mailbox(store)))
         failures = [res for res in approve_results if res["status"] in ("refused", "error")]
         for res in approve_results:
             if res["status"] == "executed":
                 done = store.proposal(res["id"])
                 assert done is not None, "executed implies it exists"
-                print(f"#{res['id']} approved and executed: APPEND to {done.payload['folder']} "
+                # I154: the per-kind success line from the executor's own
+                # describe text - APPEND to <folder> / UID STORE ... +FLAGS
+                # (...) / UID MOVE ... - so the CLI and the executor can
+                # never drift apart (label/archive payloads have no 'folder'
+                # key; the pre-fix print crashed after the effect)
+                print(f"#{res['id']} approved and executed: "
+                      f"{describe_execution(done.kind, done.payload)} "
                       f"completed (never sent)")
             else:
                 print(f"#{res['id']} not executed: {res['reason']}", file=sys.stderr)

@@ -501,6 +501,7 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
         still apply (approval-gated, tamper-checked, exactly once)."""
         from inboxpilot.approve.executor import execute
         from inboxpilot.approve.proposer import payload_digest
+        from inboxpilot.credentials import resolve_mailbox
         from inboxpilot.imapconn import ImapConn
 
         store = _store()
@@ -515,8 +516,14 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
             raise HTTPException(
                 status_code=403,
                 detail="the execute request does not match the confirmation shown - refusing")
-        conn_factory: Any = (ImapConn.from_env if server_state["imap_configured"]
-                             else (lambda: None))  # no mailbox: fail closed, visibly
+        # I154: the connection resolves through the ONE settings resolver -
+        # the recorded `connect` state + the keyring-first, env-second
+        # password (READ only: nothing here ever writes os.environ, the
+        # I150 invariant); no mailbox still fails closed, visibly
+        conn_factory: Any = (
+            (lambda: ImapConn.from_settings(resolve_mailbox(store)))
+            if server_state["imap_configured"]
+            else (lambda: None))  # no mailbox: fail closed, visibly
         result = execute(store, target.id, imap_conn=conn_factory)
         ctx = _thread_ctx(store, tid, bool(server_state["imap_configured"]))
         ctx["result"] = result
@@ -566,6 +573,7 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
         the executor's own gates intact — approval-gated, exactly once."""
         from inboxpilot.approve.executor import execute
         from inboxpilot.approve.proposer import payload_digest
+        from inboxpilot.credentials import resolve_mailbox
         from inboxpilot.imapconn import ImapConn
 
         store = _store()
@@ -577,8 +585,11 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
             raise HTTPException(
                 status_code=403,
                 detail="the execute request does not match the confirmation shown - refusing")
+        # I154: the same ONE settings resolver as the thread screen and the
+        # CLI (the recorded `connect` state + the keyring-first password;
+        # env READ only, never written - the I150 invariant)
         if server_state["imap_configured"]:
-            conn_factory: Any = ImapConn.from_env
+            conn_factory: Any = (lambda: ImapConn.from_settings(resolve_mailbox(store)))  # noqa: E731 - the resolver factory, like the thread screen's
         else:
             conn_factory = lambda: None  # noqa: E731 - no mailbox: fail closed, visibly
         execute(store, pid, imap_conn=conn_factory)

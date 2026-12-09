@@ -288,7 +288,13 @@ def sync_mailbox(store: Store, imap_conn: Callable[[], ImapConn] | None = None,
     try:
         factory = conn_factory or imap_conn
         if factory is None:
-            factory = ImapConn.from_env
+            # I154: the default connection resolves through the ONE settings
+            # resolver (the recorded `connect` state + the keyring-first,
+            # env-second password) - the same source sync_from_settings, the
+            # web approval flow and the CLI use, never env vars alone
+            from inboxpilot.credentials import resolve_mailbox
+
+            factory = lambda: ImapConn.from_settings(resolve_mailbox(store))  # noqa: E731
         conn = factory()
         if conn is None:
             raise RuntimeError("no mailbox is connected (the IMAP settings are not set) - "
@@ -330,43 +336,16 @@ def sync_from_settings(store: Store, folders: list[str] | None = None,
 def mailbox_settings(store: Store) -> dict[str, object]:
     """The connection settings: the recorded `connect` state (store meta), with
     the environment overriding (tests/CI use env vars - the synthetic pair).
-    Fails closed with the visible error when nothing is configured."""
-    host = os.environ.get("INBOXPILOT_IMAP_HOST", "").strip()
-    port = os.environ.get("INBOXPILOT_IMAP_PORT", "").strip()
-    user = os.environ.get("INBOXPILOT_IMAP_USER", "").strip()
-    ssl = os.environ.get("INBOXPILOT_IMAP_SSL", "").strip()
-    ca_bundle = os.environ.get("INBOXPILOT_IMAP_CA_BUNDLE", "").strip()
-    if not host:
-        host = store.meta_get("imap_host") or ""
-        port = port or (store.meta_get("imap_port") or "")
-        user = user or (store.meta_get("imap_user") or "")
-        ssl = ssl or (store.meta_get("imap_ssl") or "")
-        ca_bundle = ca_bundle or (store.meta_get("imap_ca_bundle") or "")
-    if not host:
-        raise RuntimeError("no mailbox is connected: set INBOXPILOT_IMAP_HOST or run "
-                           "`inboxpilot connect` first (credentials live in the OS "
-                           "keyring or env vars, never in git)")
-    if not user:
-        raise RuntimeError("no mailbox user configured (INBOXPILOT_IMAP_USER or `connect`)")
-    password = os.environ.get("INBOXPILOT_IMAP_PASSWORD", "").strip() or _keyring_password(user)
-    if not password:
-        raise RuntimeError(
-            f"no mailbox password for {user!r} in the OS keyring or "
-            "INBOXPILOT_IMAP_PASSWORD (G3: credentials live there, never in git)")
-    return {"host": host, "port": int(port or 993), "user": user, "password": password,
-            "ssl": (ssl or "1") not in ("0", "false", "no"),
-            # I151: the recorded custom CA bundle (the env overrides, the
-            # recorded `connect` state is the fallback)
-            "ca_bundle": ca_bundle}
+    Fails closed with the visible error when nothing is configured.
 
+    I154 (issue #154): the resolution itself lives in ONE place -
+    ``credentials.resolve_mailbox`` - so sync, the web approval flow and the
+    CLI share it (the password comes from the OS keyring FIRST, then the
+    documented env var; the pre-fix sync-only copy read the env password
+    before the keyring). Kept as the sync-side name the S3 contracts test."""
+    from inboxpilot.credentials import resolve_mailbox
 
-def _keyring_password(user: str) -> str:
-    from inboxpilot.credentials import MailboxCredentialsError, get_mailbox_password
-
-    try:
-        return get_mailbox_password(user, allow_env=False)
-    except (LookupError, MailboxCredentialsError):
-        return ""
+    return dict(resolve_mailbox(store))
 
 
 __all__ = ["DEFAULT_BATCH_SIZE", "FolderSyncReport", "MailboxUnreachable", "SyncReport",

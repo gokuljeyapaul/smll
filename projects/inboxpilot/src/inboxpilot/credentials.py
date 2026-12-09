@@ -6,13 +6,22 @@ the password does NOT. On a headless host keyring resolves to its fail backend
 and the product refuses to store credentials - VISIBLY, by design (the
 folderchat lesson: no silent plaintext fallback). The INBOXPILOT_IMAP_PASSWORD
 env var stays the documented test/CI path (the synthetic contract pair only)
-and is read, never written, by this module."""
+and is read, never written, by this module.
+
+I154 (issue #154): ``resolve_mailbox`` is THE settings resolver for every
+mailbox-touching product path (sync, the web approval flow, the CLI): the
+recorded non-secret settings plus the keyring-first, env-second password -
+the pre-fix approval path read env vars only and ignored the stored keyring
+password. It reads the environment; it never writes it (the I150 invariant)."""
 from __future__ import annotations
 
 import os
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:  # the store is a type-only import: no runtime cycle
+    from inboxpilot.store import Store
 
 KEYRING_SERVICE = "inboxpilot"
 
@@ -95,6 +104,54 @@ def password_source(user: str) -> str:
     if os.environ.get(PASSWORD_ENV, "").strip():
         return "env"
     return "none"
+
+
+def resolve_mailbox(store: Store) -> dict[str, Any]:
+    """I154 (issue #154): THE settings resolver for every mailbox-touching
+    product path - sync, the web approval flow and the CLI. Non-secret
+    settings come from the store's recorded `connect` state, with the
+    environment overriding per field (tests/CI point the product at the
+    fake server through env vars - the S3 contract); the password comes
+    from the OS KEYRING first, then the documented env var
+    (``get_mailbox_password``) - the pre-fix approval path built its
+    connection from env vars only, so the documented connect flow's stored
+    keyring password was silently ignored and the execution failed to log
+    in although the password was stored.
+
+    Fail-closed and VISIBLE on every gap: no recorded host, no user and no
+    password each raise a RuntimeError naming the problem (the callers
+    surface it; nothing is silently skipped, no plaintext fallback). The
+    resolver only ever READS the environment - it writes nothing (the I150
+    invariant: no request value reaches process-global state, and this
+    function is what the web approval path calls)."""
+    host = os.environ.get("INBOXPILOT_IMAP_HOST", "").strip()
+    port = os.environ.get("INBOXPILOT_IMAP_PORT", "").strip()
+    user = os.environ.get("INBOXPILOT_IMAP_USER", "").strip()
+    ssl = os.environ.get("INBOXPILOT_IMAP_SSL", "").strip()
+    ca_bundle = os.environ.get("INBOXPILOT_IMAP_CA_BUNDLE", "").strip()
+    if not host:
+        host = store.meta_get("imap_host") or ""
+        port = port or (store.meta_get("imap_port") or "")
+        user = user or (store.meta_get("imap_user") or "")
+        ssl = ssl or (store.meta_get("imap_ssl") or "")
+        ca_bundle = ca_bundle or (store.meta_get("imap_ca_bundle") or "")
+    if not host:
+        raise RuntimeError("no mailbox is connected: set INBOXPILOT_IMAP_HOST or run "
+                           "`inboxpilot connect` first (credentials live in the OS "
+                           "keyring or env vars, never in git)")
+    if not user:
+        raise RuntimeError("no mailbox user configured (INBOXPILOT_IMAP_USER or `connect`)")
+    try:
+        password = get_mailbox_password(user)
+    except LookupError as err:
+        # the visible fail-closed shape the sync path has always had: the
+        # missing password is the error, never an empty-string login attempt
+        raise RuntimeError(str(err)) from err
+    return {"host": host, "port": int(port or 993), "user": user, "password": password,
+            "ssl": (ssl or "1") not in ("0", "false", "no"),
+            # I151: the recorded custom CA bundle (the env overrides, the
+            # recorded `connect` state is the fallback)
+            "ca_bundle": ca_bundle}
 
 
 def connect_mailbox(store_path: Path | str, store_password_in_keyring: bool = True,

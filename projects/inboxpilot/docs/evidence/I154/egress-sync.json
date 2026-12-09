@@ -1,0 +1,30 @@
+{
+  "note": "the fetch flow (connect -> sync to the corpus fake IMAP on 127.0.0.1:34403): loopback-only, no SMTP port, no send path",
+  "record_count": 4,
+  "records": [
+    {
+      "kind": "connect",
+      "what": "create_connection",
+      "host": "127.0.0.1",
+      "port": 34403
+    },
+    {
+      "kind": "connect",
+      "what": "socket.connect",
+      "host": "127.0.0.1",
+      "port": 34403
+    },
+    {
+      "kind": "connect",
+      "what": "create_connection",
+      "host": "127.0.0.1",
+      "port": 34403
+    },
+    {
+      "kind": "connect",
+      "what": "socket.connect",
+      "host": "127.0.0.1",
+      "port": 34403
+    }
+  ]
+}
