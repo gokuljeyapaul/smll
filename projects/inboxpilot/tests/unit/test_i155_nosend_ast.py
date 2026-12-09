@@ -129,8 +129,8 @@ def test_every_bypass_shape_trips_its_expected_ast_detector(tmp_path):
     assert _ast_surface_exists(), "the AST no-send scan surface exists (I155)"
     from inboxpilot.audit import audit_ast_tree
 
-    base = _seed_dir(tmp_path, BYPASS_SEEDS)
-    findings = audit_ast_tree(base)
+    _seed_dir(tmp_path, BYPASS_SEEDS)
+    findings = audit_ast_tree(tmp_path)
     for name, (_, expected) in BYPASS_SEEDS.items():
         hits = [f for f in findings if f.startswith(f"seeded/{name}::")]
         assert hits, f"{name} sailed through the AST no-send scan: {findings}"
@@ -144,8 +144,8 @@ def test_every_scope_shape_trips_the_source_scope_check(tmp_path):
     assert _ast_surface_exists(), "the source-scope audit surface exists (I155)"
     from inboxpilot.audit import audit_source_scopes
 
-    base = _seed_dir(tmp_path, SCOPE_SEEDS)
-    findings = audit_source_scopes(base)
+    _seed_dir(tmp_path, SCOPE_SEEDS)
+    findings = audit_source_scopes(tmp_path)
     for name, (_, expected) in SCOPE_SEEDS.items():
         hits = [f for f in findings if f.startswith(f"seeded/{name}::")]
         assert hits, f"{name} sailed through the source scope check: {findings}"
