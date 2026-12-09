@@ -1,0 +1,28 @@
+audit_deps (S8 — A20) — real tree
+python 3.11.18; root /opt/data/workspace/smll/projects/inboxpilot
+D1+D2 dependency/license inventory: 59 installed packages (55 direct pins from requirements.txt)
+      32  MIT
+       8  Apache-2.0
+       7  BSD-3-Clause
+       2  MPL-2.0
+       1  (this project; no license declared in pyproject.toml)
+       1  Apache-2.0 OR BSD-2-Clause
+       1  Apache-2.0 OR BSD-3-Clause
+       1  BSD
+       1  BSD-2-Clause
+       1  BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+       1  MIT AND PSF-2.0
+       1  MIT-0
+       1  MPL-2.0 AND MIT
+       1  PSF-2.0
+D3a telemetry deps: 0 hits (none beyond the documented opentelemetry-api exception)
+    exception evidence: opentelemetry-api never imported by src/ (import scan)
+    exception evidence: no opentelemetry sdk/exporter/instrumentation installed
+D3b network posture: remote origins referenced in src/: ['gmail.googleapis.com', 'www.googleapis.com']
+    allowlist: ['127.0.0.1', 'gmail.googleapis.com', 'localhost', 'www.googleapis.com']; static-layer + marker violations: 0
+D4 model pins: 1 role(s) checked structurally; 1 cached role artifact(s) byte-verified (1 hash+size OK); every candidate pin structurally checked; problems: 0
+    role agent: lmstudio-community/Qwen3-4B-Instruct-2507-GGUF @ 4edb920b6f14e3b9284d4502a6485103d72cde05 (Apache-2.0)
+D5 vendored assets: ['htmx.min.js']; LICENSES.md present
+wrote docs/evidence/I153/license_inventory.json
+
+audit_deps: CLEAN — D1 pins installed, D2 all licenses resolvable, D3 no telemetry and network posture exact, D4 pins well-formed and cached weights byte-verified, D5 vendored assets licensed.

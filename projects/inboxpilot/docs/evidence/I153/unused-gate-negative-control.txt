@@ -1,0 +1,7 @@
+audit_unused_deps (I153 — the unused-dependency gate) — SEEDED-VIOLATION NEGATIVE CONTROL
+python 3.11.18; root /opt/data/workspace/smll/projects/inboxpilot
+
+VIOLATIONS FOUND (1):
+  - U1: top-level requirement acme-unused-fake-plugin==1.2.3 is imported nowhere in src/scripts/tests and carries no allow-list reason — an unused third-party pin is pure supply-chain risk (its install hooks run on every setup, on every machine and CI runner, for no benefit)
+
+seeded negative control: the fake unused pin TRIPPED the gate; the imported pin, the transitive-closure lock and the allow-listed pin were all correctly NOT flagged.

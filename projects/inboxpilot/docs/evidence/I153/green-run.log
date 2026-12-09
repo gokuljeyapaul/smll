@@ -1,0 +1,30 @@
+[I153 2026-12-09T11:46:59Z] stage 1: FRESH venv (preflight first - delete only after it passes, the I148 lesson)
+[I153 2026-12-09T11:47:00Z] stage 1 FAILED: preflight
+[I153 2026-12-09T11:50:23Z] stage 1: FRESH venv (preflight first - delete only after it passes, the I148 lesson)
+[I153 2026-12-09T11:50:24Z] stage 1 FAILED: preflight
+[I153 2026-12-09T11:50:49Z] stage 1: FRESH venv (the old .venv is the artifact this run REPLACES; on this host
+[I153 2026-12-09T11:50:49Z] stage 1: the 20 GiB preflight bar counts its own 432 MB against the tree (int(19.98 GiB)=19).
+[I153 2026-12-09T11:50:49Z] stage 1: per the I148 lesson's own alternative, the deletion runs as its own recorded
+[I153 2026-12-09T11:50:49Z] stage 1: pre-gate stage here - the venv is regenerable via the proven setup.sh (I148/I152 fresh-venv receipts).
+[I153 2026-12-09T11:50:49Z] stage 1: .venv removed (recorded pre-gate decision); running preflight
+[I153 2026-12-09T11:50:50Z] stage 1: preflight OK; running setup.sh (env -u PIP_EXTRA_INDEX_URL, constraints-locked)
+[I153 2026-12-09T11:54:56Z] stage 1 FAILED: setup.sh
+[I153 2026-12-09T11:55:09Z] stage 1: FRESH venv (the old .venv is the artifact this run REPLACES; on this host
+[I153 2026-12-09T11:55:09Z] stage 1: the 20 GiB preflight bar counts its own 432 MB against the tree (int(19.98 GiB)=19).
+[I153 2026-12-09T11:55:09Z] stage 1: per the I148 lesson's own alternative, the deletion runs as its own recorded
+[I153 2026-12-09T11:55:09Z] stage 1: pre-gate stage here - the venv is regenerable via the proven setup.sh (I148/I152 fresh-venv receipts).
+[I153 2026-12-09T11:55:10Z] stage 1: .venv removed (recorded pre-gate decision); running preflight
+[I153 2026-12-09T11:55:10Z] stage 1: preflight OK; running setup.sh (env -u PIP_EXTRA_INDEX_URL, constraints-locked)
+[I153 2026-12-09T11:55:46Z] stage 1: OK - fresh venv built, pip check clean (see fresh-venv.log)
+[I153 2026-12-09T11:55:46Z] stage 2: FULL suite from the fresh venv (INBOXPILOT_EVIDENCE_DIR=docs/evidence/I153 bash scripts/test.sh)
+[I153 2026-12-09T12:37:51Z] stage 2: OK - 346 passed, 1 skipped, 25 deselected in 2516.86s (0:41:56)
+[I153 2026-12-09T12:37:51Z] stage 3: the security-spine negative matrix (#149/#150/#151/#152 suites)
+[I153 2026-12-09T12:38:25Z] stage 3: OK - 39 passed in 32.80s
+[I153 2026-12-09T12:38:25Z] stage 4: web e2e in real Chromium (tests/e2e/web)
+[I153 2026-12-09T12:39:13Z] stage 4: OK - 19 passed, 1 skipped in 46.79s
+[I153 2026-12-09T12:39:13Z] stage 5: audit receipts (A20 real + seeded control; the I153 gate real + seeded control)
+[I153 2026-12-09T12:39:19Z] stage 5: OK - A20 real CLEAN + its control trips; the I153 gate CLEAN + its control trips
+[I153 2026-12-09T12:39:19Z] stage 6: versions.json (the fresh venv's recorded closure)
+gen_versions: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/I153/versions.json
+[I153 2026-12-09T12:39:34Z] stage 6: OK - docs/evidence/I153/versions.json written
+[I153 2026-12-09T12:39:34Z] ALL STAGES GREEN
