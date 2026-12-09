@@ -338,7 +338,13 @@ def test_the_web_execute_route_resolves_the_keyring_password(
     keyring password (no env password), the effect lands exactly once, and
     the request writes NOTHING to os.environ (the I150 invariant)."""
     from test_web_connect_security import (  # the I150 in-process ASGI harness
-        _assert_env_unchanged, _env_snapshot, _make_app, _RawSession, _seed_connected)
+        _assert_env_unchanged,
+        _env_snapshot,
+        _make_app,
+        _RawSession,
+        _seed_connected,
+    )
+
     from inboxpilot.approve.proposer import payload_digest, propose_label
 
     _clear_imap_env(monkeypatch)
