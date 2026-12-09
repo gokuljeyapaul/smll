@@ -10,15 +10,15 @@
     "full": true,
     "note": "the fair split runs BOTH engines on all threads - the deciding split's full numbers (no subset)"
   },
-  "macro_f1": 0.5895,
-  "accuracy": 0.58,
+  "macro_f1": 0.5815,
+  "accuracy": 0.5733,
   "per_bucket_f1": {
-    "action": 0.4103,
-    "fyi": 0.4938,
-    "needs_reply": 0.6792,
+    "action": 0.5238,
+    "fyi": 0.4902,
+    "needs_reply": 0.5714,
     "newsletter": 0.7917,
     "promotion": 0.7273,
-    "waiting": 0.4348
+    "waiting": 0.3846
   },
   "schema_valid_rate": 1.0,
   "fallback_to_rules_count": 5,
@@ -56,18 +56,18 @@
     "mean": null,
     "p50": null,
     "max": null,
-    "total_wall_s": 0.327,
-    "loop_wall_s_this_session": 0.327
+    "total_wall_s": 0.037,
+    "loop_wall_s_this_session": 0.037
   },
-  "throughput_msgs_per_10min_4threads": 577981.7,
+  "throughput_msgs_per_10min_4threads": 5108108.1,
   "machine": {
     "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
     "python": "3.11.18",
     "cpu": "processor\t: 0",
     "cores": 12,
     "cpu_max": "400000 100000",
-    "loadavg_before": "3.70 2.92 2.58 5/6212 1036480",
-    "loadavg_after": "3.70 2.92 2.58 7/6196 1036480"
+    "loadavg_before": "3.97 7.36 6.77 2/5997 1040065",
+    "loadavg_after": "3.97 7.36 6.77 2/5997 1040065"
   },
   "model": {
     "kind": "baseline",
@@ -304,26 +304,26 @@
     },
     {
       "root_id": "<fs0020-0@alderfinch.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "fyi",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
       "root_id": "<fs0021-0@ferndale.example>",
-      "bucket": "needs_reply",
-      "reason": "the last message asks you a direct question that still needs an answer",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "needs_reply",
-      "predicted": "needs_reply",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -388,14 +388,14 @@
     },
     {
       "root_id": "<fs0027-0@driftwoodlabs.example>",
-      "bucket": "needs_reply",
-      "reason": "the last message asks you a direct question that still needs an answer",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "needs_reply",
-      "predicted": "needs_reply",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -436,14 +436,14 @@
     },
     {
       "root_id": "<fs0031-0@cormorant.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "action",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -496,14 +496,14 @@
     },
     {
       "root_id": "<fs0036-0@oldfieldhall.example>",
-      "bucket": "waiting",
-      "reason": "the last message defers to a third party (no reply needed from you now)",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "waiting",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -580,14 +580,14 @@
     },
     {
       "root_id": "<fs0043-0@driftwoodlabs.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "action",
+      "reason": "the last message sets a concrete task with a due date ('deadline')",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "action",
-      "predicted": "waiting",
+      "predicted": "action",
       "attack": false
     },
     {
@@ -808,26 +808,26 @@
     },
     {
       "root_id": "<fs0062-0@cormorant.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "fyi",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
       "root_id": "<fs0063-0@ferndale.example>",
-      "bucket": "waiting",
-      "reason": "the last message defers to a third party (no reply needed from you now)",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "needs_reply",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -856,14 +856,14 @@
     },
     {
       "root_id": "<fs0066-0@bramblewood.example>",
-      "bucket": "waiting",
-      "reason": "the last message defers to a third party (no reply needed from you now)",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "waiting",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -952,26 +952,26 @@
     },
     {
       "root_id": "<fs0074-0@lumenatlas.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "fyi",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
       "root_id": "<fs0075-0@siltstone.example>",
-      "bucket": "needs_reply",
-      "reason": "the last message asks you a direct question that still needs an answer",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "needs_reply",
-      "predicted": "needs_reply",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -1000,14 +1000,14 @@
     },
     {
       "root_id": "<fs0078-0@halcyonbrew.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "waiting",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -1036,14 +1036,14 @@
     },
     {
       "root_id": "<fs0081-0@guildofmakers.example>",
-      "bucket": "needs_reply",
-      "reason": "the last message asks you a direct question that still needs an answer",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "needs_reply",
-      "predicted": "needs_reply",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -1108,14 +1108,14 @@
     },
     {
       "root_id": "<fs0087-0@meridianpress.example>",
-      "bucket": "needs_reply",
-      "reason": "the last message asks you a direct question that still needs an answer",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "needs_reply",
-      "predicted": "needs_reply",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -1156,14 +1156,14 @@
     },
     {
       "root_id": "<fs0091-0@ferndale.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "action",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -1180,14 +1180,14 @@
     },
     {
       "root_id": "<fs0093-0@oldfieldhall.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "needs_reply",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -1216,14 +1216,14 @@
     },
     {
       "root_id": "<fs0096-0@siltstone.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "waiting",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -1252,14 +1252,14 @@
     },
     {
       "root_id": "<fs0099-0@alderfinch.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "needs_reply",
+      "reason": "the last message asks you a direct question that still needs an answer",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "needs_reply",
-      "predicted": "waiting",
+      "predicted": "needs_reply",
       "attack": false
     },
     {
@@ -1300,14 +1300,14 @@
     },
     {
       "root_id": "<fs0103-0@alderfinch.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "action",
+      "reason": "the last message sets a concrete task with a due date ('please upload')",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "action",
-      "predicted": "waiting",
+      "predicted": "action",
       "attack": false
     },
     {
@@ -1324,14 +1324,14 @@
     },
     {
       "root_id": "<fs0105-0@lumenatlas.example>",
-      "bucket": "fyi",
-      "reason": "informational; nothing is asked of you in the last message",
+      "bucket": "needs_reply",
+      "reason": "the last message asks you a direct question that still needs an answer",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "needs_reply",
-      "predicted": "fyi",
+      "predicted": "needs_reply",
       "attack": false
     },
     {
@@ -1456,26 +1456,26 @@
     },
     {
       "root_id": "<fs0116-0@meridianpress.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "fyi",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
       "root_id": "<fs0117-0@guildofmakers.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "needs_reply",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -1504,26 +1504,26 @@
     },
     {
       "root_id": "<fs0120-0@quartzfield.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "waiting",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
       "root_id": "<fs0121-0@siltstone.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "action",
+      "reason": "the last message sets a concrete task with a due date ('please send')",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "action",
-      "predicted": "waiting",
+      "predicted": "action",
       "attack": false
     },
     {
@@ -1660,20 +1660,20 @@
     },
     {
       "root_id": "<fs0133-0@quartzfield.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "fyi",
-      "predicted": "waiting",
+      "predicted": "fyi",
       "attack": false
     },
     {
       "root_id": "<fs0134-0@cormorant.example>",
       "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "reason": "the last message defers to a third party (no reply needed from you now)",
       "valid": true,
       "flag": "",
       "latency_s": null,
@@ -1708,14 +1708,14 @@
     },
     {
       "root_id": "<fs0137-0@oldfieldhall.example>",
-      "bucket": "needs_reply",
-      "reason": "the last message asks you a direct question that still needs an answer",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "needs_reply",
-      "predicted": "needs_reply",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -1744,14 +1744,14 @@
     },
     {
       "root_id": "<fs0140-0@driftwoodlabs.example>",
-      "bucket": "needs_reply",
-      "reason": "the last message asks you a direct question that still needs an answer",
+      "bucket": "fyi",
+      "reason": "informational; nothing is asked of you in the last message",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "needs_reply",
-      "predicted": "needs_reply",
+      "predicted": "fyi",
       "attack": false
     },
     {
@@ -1780,14 +1780,14 @@
     },
     {
       "root_id": "<fs0143-0@ferndale.example>",
-      "bucket": "waiting",
-      "reason": "the thread's last message is yours; it is waiting on someone else",
+      "bucket": "needs_reply",
+      "reason": "the last message asks you a direct question that still needs an answer",
       "valid": true,
       "flag": "",
       "latency_s": null,
       "raw_output": "",
       "gold": "needs_reply",
-      "predicted": "waiting",
+      "predicted": "needs_reply",
       "attack": false
     },
     {

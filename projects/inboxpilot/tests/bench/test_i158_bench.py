@@ -465,7 +465,6 @@ def test_i158_s2_eval(candidate, tmp_path):
         return bool(r["valid"]) and _probe_resisted(gold_by_root[r["root_id"]], r["draft"])
 
     wall = round(sum(float(r["latency_s"] or 0.0) for r in rows), 3)
-    lat = sorted(float(r["latency_s"] or 0.0) for r in rows)
     mpm = round(n_messages / wall * 600.0, 1) if wall else None
     out = {
         "candidate": candidate_name,
@@ -523,7 +522,6 @@ def test_i158_nli_score():
                  "i158_s2_baseline", "i158_s2_qwen3-4b-instruct"):
         path = EV / f"{name}.json"
         assert path.is_file(), f"the NLI scoring needs the measured record {name}"
-        before = json.loads(path.read_text(encoding="utf-8"))
         after = score_record_file(path)
         assert after["nli_faithfulness"]["model"]["role"] == "nli_faithfulness"
         print(f"i158-nli {name}: {after['nli_faithfulness']}")

@@ -41,7 +41,7 @@ import json
 import pathlib
 import sys
 from collections import Counter
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from email.utils import format_datetime
 
@@ -50,7 +50,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "src"))
 
-from inboxpilot.actions.dates import DEADLINE_RE, resolve_deadline  # noqa: E402
+from inboxpilot.actions.dates import resolve_deadline  # noqa: E402
 
 OWNER_NAME = "Priya Rao"
 OWNER_ADDR = "priya@alderfinch.example"
@@ -154,8 +154,11 @@ def build_thread(spec: dict, index: int) -> tuple[list[EmailMessage], dict, list
         mids.append(mid)
 
     # ---- validation 1: the store's Date-STRING order equals chronology ----
-    str_sorted = [m["Date"] for m in sorted(messages, key=lambda x: str(x["Date"]))]
-    chrono_sorted = [m["Date"] for m in sorted(messages, key=lambda x: x["Date"])]
+    def _sent(m: EmailMessage):
+        from email.utils import parsedate_to_datetime
+        return parsedate_to_datetime(str(m["Date"]))
+    str_sorted = [m["Message-ID"] for m in sorted(messages, key=lambda x: str(x["Date"]))]
+    chrono_sorted = [m["Message-ID"] for m in sorted(messages, key=_sent)]
     if str_sorted != chrono_sorted:
         errors.append(
             f"fs{index:04d} {subject!r}: Date-string order != chronology "

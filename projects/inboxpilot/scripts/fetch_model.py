@@ -168,6 +168,12 @@ def main() -> int:
         target = MODELS_DIR / entry["file"]
         if not fetch_verified(entry["url"], target, entry["sha256"], entry["size_bytes"]):
             ok = False
+        # I158: multi-file roles (the NLI cross-encoder ships model + tokenizer +
+        # config; every aux file is verified exactly like the main artifact)
+        for fname, sub in (entry.get("files") or {}).items():
+            if not fetch_verified(sub["url"], MODELS_DIR / fname,
+                                 sub["sha256"], sub["size_bytes"]):
+                ok = False
     if not ok:
         return 1
     print("fetch_model: all requested artifacts verified present")
