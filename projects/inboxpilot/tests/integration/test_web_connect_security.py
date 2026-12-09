@@ -152,7 +152,14 @@ class _RawSession:
             elif message["type"] == "http.response.body":
                 out["body"] += message.get("body", b"")
 
-        asyncio.run(self.app(scope, receive, send))
+        # drive from a dedicated thread: an ambient event loop left running in
+        # the main thread by an earlier suite member would refuse asyncio.run
+        # (and the app's sync endpoints run in a threadpool either way)
+        driver = threading.Thread(
+            target=lambda: asyncio.run(self.app(scope, receive, send)))
+        driver.start()
+        driver.join(timeout=60)
+        assert not driver.is_alive(), "the ASGI call did not finish in 60s"
         head = {k.decode("latin-1").lower(): v.decode("latin-1", "replace")
                 for k, v in out["headers"]}
         return int(out["status"]), out["body"].decode("utf-8", "replace"), head
@@ -436,6 +443,8 @@ def test_concurrent_connects_never_mix_the_stored_settings(
             t.start()
         for t in threads:
             t.join(timeout=60)
+        assert set(results) == {"a", "b"}, \
+            f"both connects must complete to prove the no-mix contract: {results}"
         _assert_env_unchanged(env, "the concurrent connects")
         for tag, status in results.items():
             assert status == 303, f"the {tag} connect completed (got {status})"

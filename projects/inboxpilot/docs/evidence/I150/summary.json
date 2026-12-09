@@ -1,0 +1,110 @@
+{
+ "slice": "I150",
+ "issue": "https://github.com/gokuljeyapaul/smll/issues/150",
+ "kind": "security fix from the 2026-12-08 build review (epic #164, issue 2 of the batch on #149's merged base) - the local-web-security skill rule 5: no request value reaches process-global config, and a stored password never travels to a new endpoint; src changes ARE the point; no test weakened (G2)",
+ "date": "2026-12-09",
+ "root_cause": "POST /connect (webapp.py, the pre-#150 handler) copied the submitted host/port/user/SSL into os.environ (INBOXPILOT_IMAP_HOST/PORT/USER/SSL) and then called connect_mailbox(..., store_password_in_keyring=True), which logged in with the password. A forged SAME-ORIGIN post (the #149 CSRF gate refuses only the foreign request - an attacker's page riding the user's session carries the app's own token) could name an attacker's server with SSL off: the user's stored mailbox password left for it in clear text, and the values STAYED in os.environ so every later sync read the attacker's host too. The env write was also a correctness bug: concurrent requests raced through one process-global dict (and the four per-key meta writes could interleave into a mixed settings row).",
+ "fix": "webapp.py + credentials.py + store.py + templates/connect.html + static/copy.json: (1) the /connect handler writes NOTHING to os.environ - the submitted host/port/user are validated (RFC 1123 hostname / IPv4 / IPv6 syntax, port 1..65535; a value carrying a scheme, slash, userinfo or embedded port is refused before any connection) and travel EXPLICITLY to connect_mailbox through the new settings=/password= parameters (the CLI keeps the env/terminal path: both None); (2) the re-entry rule: when the host, port or user differs from the store's recorded settings, the password must be typed in the same form - never is a stored keyring/env password sent to a new endpoint; the refusal without it is the VISIBLE re-entry state (/connect?connect=reentry renders the new connect-reentry panel with the password field right there); (3) SSL is on by default (the form's checkbox) and turning it off is a loopback-only choice (127.0.0.1/localhost/::1) - non-loopback plaintext is refused; (4) connect_mailbox persists the non-secret settings through the new Store.meta_set_many in ONE transaction, so two concurrent connects can never interleave into a mixed row; (5) Store.__init__ tolerates the WAL journal-mode PRAGMA racing a concurrent connection (the serve process constructs Store objects from parallel request threads - a latent 500, exposed and fixed by the concurrency proof); (6) the connect form gains the password field (copy.json: password_label/password_hint/reentry_title/reentry_body, all within the voice budgets) and everything sits behind #149's CSRF gate unchanged. The TLS-certificate verification hardening is #151's scope on this base.",
+ "source_digest": "cff3c356fddab8cc73d38a481fc123c9b7bdd3b7e7633c927aad17685602eb03",
+ "tested_on": {
+  "os": "Linux 6.8.0-147-generic (container)",
+  "python": "3.11.18 (the project venv)",
+  "cpu": "12 cores visible (4-CPU cgroup budget, variable load)",
+  "ram_gb": 31,
+  "runner": "hermes"
+ },
+ "models": {},
+ "acceptance": {
+  "A09": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I150/junit/host.xml::test_audit_source_tree_is_send_free",
+    "junit:docs/evidence/I150/junit/host.xml::test_audit_catches_seeded_send_calls",
+    "junit:docs/evidence/I150/junit/host.xml::test_no_send_audit_still_clean_with_s3_adapters"
+   ],
+   "notes": "re-affirmed on the changed tree: the product still has no send path (no SMTP client, no send-shaped call, no SMTP port literal) and the seeded violations are still caught - the I150 changes add no send surface; the A15 injection guards and the A19 offline proofs are likewise untouched and green in the same host.xml run (test_every_committed_attack_is_detected_by_the_guard, test_s4_real_model_triage_on_attack_subset_stays_guarded, test_the_offline_flow_leaves_no_mail_content_in_the_logs)."
+  },
+  "A10": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I150/junit/web.xml::test_a10_approve_draft_flow_touches_nothing_until_approved",
+    "junit:docs/evidence/I150/junit/web.xml::test_a10_label_proposal_shows_exact_preview_and_gates",
+    "junit:docs/evidence/I150/junit/web.xml::test_a10_label_with_synced_mailbox_executes_store_once",
+    "junit:docs/evidence/I150/junit/web.xml::test_a10_label_without_mailbox_info_stays_fail_closed_visible",
+    "junit:docs/evidence/I150/junit/host.xml::test_execute_is_a_separate_step_bound_to_the_rendered_digest"
+   ],
+   "notes": "the approval UI keeps every A10 promise through the I150 change: the exact preview before any approval, nothing touches the mailbox until the executed step, exactly once, the two-step confirm with the digest, all in real Chromium with the CSRF token flowing through the forms - and the connect screen's own flows stay in the same green web.xml run (the headless S7 connect refusal test_connect_refuses_visibly_where_the_keyring_cannot_store included: the fresh-connect path still fails closed and visibly, no settings recorded)."
+  },
+  "A16": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I150/junit/host.xml::test_approval_gates_execution_and_it_executes_exactly_once",
+    "junit:docs/evidence/I150/junit/host.xml::test_tampered_proposal_is_refused",
+    "junit:docs/evidence/I150/junit/host.xml::test_execute_is_a_separate_step_bound_to_the_rendered_digest",
+    "junit:docs/evidence/I150/junit/negative.xml::test_a_cross_origin_post_to_every_mutating_route_is_refused_and_changes_nothing",
+    "junit:docs/evidence/I150/junit/negative.xml::test_a_same_origin_connect_to_a_capture_server_is_refused_and_the_password_never_leaves"
+   ],
+   "notes": "the executor's gates are untouched and green, and the credential path now carries its own: the cross-origin matrix still 403s every mutating route (/connect included) with nothing written, and the NEW same-origin gate holds - a changed endpoint without password re-entry is refused visibly, the capture server receives not one IMAP line, no credential is stored, and the recorded settings still name the user's own mailbox (negative.xml). The deeper approval-integrity hardening remains #152's scope on this base."
+  },
+  "A22": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I150/junit/chromium-ui-validate.xml::ui_validate[connect-empty-390x844-dark]",
+    "junit:docs/evidence/I150/junit/chromium-ui-validate.xml::ui_validate[connect-error-1280x800-light]",
+    "junit:docs/evidence/I150/junit/ui-selftest.xml::selftest[banned-word]",
+    "junit:docs/evidence/I150/junit/web.xml::test_every_screen_state_renders_through_the_hook"
+   ],
+   "notes": "ui-validate re-run on the fixed tree: 80 cells (5 screens x states x 2 viewports x 2 themes, the full profile), 0 violations, 0 static-check findings (docs/evidence/I150/ui-audit.log + ui-audit/cells.json); the calibration self-test: every seeded violation caught, the clean control clean. The connect form's new password field and the reentry panel carry copy-file strings only and break no structural rule (the connect cells include the password field's label/hint - one h1, one primary action per screen state, 44px targets, the height budget)."
+  },
+  "A23": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/I150/junit/host.xml::test_every_required_state_is_present_with_the_exact_microcopy",
+    "junit:docs/evidence/I150/junit/host.xml::test_the_hook_is_behaviourally_absent_without_the_env",
+    "junit:docs/evidence/I150/junit/host.xml::test_the_hook_import_is_source_gated_to_test_builds",
+    "junit:docs/evidence/I150/junit/web.xml::test_the_populated_screen_copy_comes_from_the_copy_file",
+    "junit:docs/evidence/I150/junit/chromium-ui-validate.xml::ui_validate[connect-empty-390x844-light]"
+   ],
+   "notes": "every visible string still comes from the single copy file - the I150 additions included (connect.password_label/password_hint/reentry_title/reentry_body - all within the voice budgets, no banned word, no emoji, the copy audit over every cell clean); the ?ui-state= hook stays absent from production builds (source + behaviour)."
+  }
+ },
+ "commands": {
+  "red": {
+   "command": ".venv/bin/python -m pytest tests/integration/test_web_connect_security.py -m \"fast or slow\" --junitxml=docs/evidence/I150/junit/red.xml -q",
+   "exit_code": 1,
+   "evidence": "docs/evidence/I150/red.log"
+  },
+  "green": {
+   "command": "INBOXPILOT_EVIDENCE_DIR=docs/evidence/I150 bash scripts/test.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I150/green.log"
+  },
+  "web_e2e": {
+   "command": ".venv/bin/python -m pytest tests/e2e/web -m \"fast or slow\" --junitxml=docs/evidence/I150/junit/web.xml -q",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I150/web-e2e.log"
+  },
+  "negative": {
+   "command": ".venv/bin/python -m pytest tests/integration/test_web_security.py tests/integration/test_web_connect_security.py --junitxml=docs/evidence/I150/junit/negative.xml -q",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I150/negative.log"
+  },
+  "ui_validate": {
+   "command": ".venv/bin/python scripts/ui_validate.py --self-test --out docs/evidence/I150 && .venv/bin/python scripts/ui_validate.py --out docs/evidence/I150",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I150/ui-audit.log"
+  },
+  "verify": {
+   "command": "bash scripts/verify.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/I150/verify.log"
+  }
+ },
+ "limitations": [
+  "the exfiltration and allowed-flow proofs run the real app object over raw ASGI (the full TrustedHost pin + CSRF session + guard stack, real imaplib over real sockets to the real fake-IMAP capture servers, a real file-backed keyring backend installed over keyring's own API - the CI host has no desktop keyring, the owner's machine does, and that is the shape in which the exfiltration completed on the pre-fix tree); the uvicorn HTTP layer is covered by the served-refusal test over the real serve subprocess and the whole web e2e suite",
+  "the capture-server exfiltration receipt lives in the RED log (docs/evidence/I150/red.log): the pre-fix tree sent 'LOGIN priya@testmail.example \"synthetic-stored-password-7f3a\"' to the capture server - a synthetic contract value, never a real credential",
+  "the TLS-certificate verification hardening (connect refusing a bad certificate rather than imaplib's default) is issue #151's scope on this base; this slice enforces the SSL-default-on + loopback-only-plaintext form semantics the issue assigns here",
+  "the bench-marked demo-video test (test_a21_real_end_to_end_demo_recorded) was NOT run (bench runs are building-host-only and re-running would rewrite the shipped S8 demo artifacts); the connect screen it walks is unchanged in its flow (host/user, the S7/S8 paths stay green in the fast web e2e)",
+  "the first full-suite run failed 4 of the new tests on an ambient event loop left in the main thread by an earlier suite member (asyncio.run cannot nest); the harness now drives each ASGI call from a dedicated thread, which is order-independent, and the full suite re-run is green (the failure and the fix are recorded here honestly)"
+ ]
+}
