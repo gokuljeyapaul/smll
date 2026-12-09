@@ -24,6 +24,14 @@ folder's UIDVALIDITY must still match the one recorded at proposal time AND
 the message at that uid must still carry the approved Message-ID - a
 renumbered mailbox refuses with the visible "re-sync and re-approve" message
 and touches nothing.
+
+I154 (issue #154): the default connection (no injected factory) resolves
+through ``credentials.resolve_mailbox`` - the recorded `connect` settings
+plus the KEYRING-first, env-second password - so an approval executes with
+the password the documented connect flow stored, and ``describe_execution``
+is the ONE per-kind success-line source the executor's audit/imap_response
+and the CLI print share (label payloads carry mailbox/label, archive
+payloads mailbox/archive_folder - never a bare 'folder' key).
 """
 from __future__ import annotations
 
@@ -87,12 +95,37 @@ def approve(store: Store, proposal_ids: list[int], note: str = "",
     return results
 
 
-def _open_connection(imap_conn: Callable[[], ImapConn | None] | None) -> ImapConn:
+def describe_execution(kind: str, payload: Mapping[str, Any]) -> str:
+    """I154 (issue #154): the per-kind success line, ONE source shared by the
+    executor's own describe text and the CLI's printout so the two can never
+    drift apart. The pre-fix CLI read ``payload['folder']`` for EVERY
+    executed kind - label payloads carry mailbox/label and archive payloads
+    carry mailbox/archive_folder, so a SUCCESSFUL label/archive execution
+    ended in ``KeyError: 'folder'`` after the mailbox effect had already
+    happened. Label/archive return the exact describe text the executor
+    records in its audit trail and imap_response; save_draft returns the
+    APPEND line (the pre-fix draft shape, unchanged)."""
+    mailbox = dict(payload.get("mailbox") or {})
+    if kind == "label":
+        return (f"UID STORE {mailbox.get('uid')} +FLAGS "
+                f"(\"{payload.get('label', '')}\") on {mailbox.get('folder')}")
+    if kind == "archive":
+        dest = str(payload.get("archive_folder", "Archive"))
+        return f"UID MOVE {mailbox.get('uid')} to {dest} (from {mailbox.get('folder')})"
+    return f"APPEND to {payload.get('folder', '')}"
+
+
+def _open_connection(store: Store, imap_conn: Callable[[], ImapConn | None] | None) -> ImapConn:
     """The connection for one execution: the injected factory (the tests' fake
-    server) or the recorded env/keyring settings. A factory that yields
-    nothing is the visible fail-closed no-connection error."""
+    server) or the RESOLVED product settings - the recorded `connect` state
+    with the keyring-first, env-second password (``credentials.resolve_
+    mailbox``, I154: the pre-fix default read env vars only, so a keyring-
+    stored password was silently ignored). A factory that yields nothing is
+    the visible fail-closed no-connection error."""
     if imap_conn is None:
-        return ImapConn.from_env()
+        from inboxpilot.credentials import resolve_mailbox
+
+        return ImapConn.from_settings(resolve_mailbox(store))
     conn = imap_conn()
     if conn is None:
         raise RuntimeError("no mailbox is connected (the IMAP settings are not set)")
@@ -203,7 +236,7 @@ def _execute_mailbox_effect(store: Store, p: Any, proposal_id: int,
     conn = None
     claimed = False
     try:
-        conn = _open_connection(imap_conn)
+        conn = _open_connection(store, imap_conn)
         # I152 (gap 4): verify the target BEFORE claiming or touching anything
         verdict, detail = _stale_uid_verdict(conn, mailbox)
         if verdict != "ok":
@@ -307,26 +340,27 @@ def execute(store: Store, proposal_id: int,
     payload = p.payload
     if p.kind == "label":
         mailbox = payload.get("mailbox") or {}
-        label = payload["label"]
         return _execute_mailbox_effect(
             store, p, proposal_id, imap_conn, "STORE",
-            run=lambda c: c.uid_store_flags(mailbox["folder"], mailbox["uid"], [label]),
-            describe=f"UID STORE {mailbox.get('uid')} +FLAGS (\"{label}\") on "
-                     f"{mailbox.get('folder')}")
+            run=lambda c: c.uid_store_flags(mailbox["folder"], mailbox["uid"],
+                                            [payload["label"]]),
+            # I154: the describe text comes from the ONE per-kind source the
+            # CLI also prints - the two can never drift apart
+            describe=describe_execution(p.kind, payload))
     if p.kind == "archive":
-        mailbox = payload.get("mailbox") or {}
-        dest = payload.get("archive_folder", "Archive")
         return _execute_mailbox_effect(
             store, p, proposal_id, imap_conn, "MOVE",
-            run=lambda c: c.uid_move(mailbox["folder"], mailbox["uid"], dest),
-            describe=f"UID MOVE {mailbox.get('uid')} to {dest} (from {mailbox.get('folder')})")
+            run=lambda c: c.uid_move(payload["mailbox"]["folder"],
+                                     payload["mailbox"]["uid"],
+                                     payload.get("archive_folder", "Archive")),
+            describe=describe_execution(p.kind, payload))
 
     # save_draft (the S2 APPEND path)
     conn = None
     try:
         # pre-claim: a failed connect leaves the approval standing (the
         # retryable boundary starts at the atomic claim, I152)
-        conn = _open_connection(imap_conn)
+        conn = _open_connection(store, imap_conn)
     except RuntimeError as err:
         return _record_effect_failure(store, proposal_id, False, str(err))
     except Exception as err:  # noqa: BLE001 - any IMAP failure stays visible

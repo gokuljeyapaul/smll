@@ -152,11 +152,23 @@ class ImapConn:
             pass
 
     @classmethod
+    def from_settings(cls, settings: dict[str, Any]) -> ImapConn:
+        """I154: build the session from RESOLVED settings - the recorded
+        `connect` state + the keyring/env password (``credentials.
+        resolve_mailbox``) or any settings dict of the same shape. The one
+        constructor every product path (sync, web approval, CLI) shares, so
+        the resolution lives in ONE place."""
+        return cls(str(settings["host"]), int(str(settings["port"])),
+                   str(settings["user"]), str(settings["password"]),
+                   ssl=bool(settings["ssl"]),
+                   ssl_ca_bundle=(str(settings.get("ca_bundle") or "") or None))
+
+    @classmethod
     def from_env(cls) -> ImapConn:
-        s = imap_settings()
-        return cls(str(s["host"]), int(str(s["port"])), str(s["user"]),
-                   str(s["password"]), ssl=bool(s["ssl"]),
-                   ssl_ca_bundle=(str(s.get("ca_bundle") or "") or None))
+        """The env-only shape (the CI/tests contract; the settings identical
+        to ``imap_settings``). The product paths resolve through
+        ``credentials.resolve_mailbox`` instead (I154)."""
+        return cls.from_settings(imap_settings())
 
     # ------------------------------------------------------------ S3: the read side
     def list_folders(self) -> list[str]:
