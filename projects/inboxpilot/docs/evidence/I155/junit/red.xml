@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="14" time="0.137" timestamp="2026-12-09T13:49:18.212465+00:00" hostname="093d7639f793"><testcase classname="tests.unit.test_i155_nosend_ast" name="test_the_ast_and_scope_audit_surface_exists" time="0.003"><failure message="AssertionError: the I155 AST no-send + source-scope audit surface exists&#10;assert False&#10; +  where False = _ast_surface_exists()">def test_the_ast_and_scope_audit_surface_exists():
+        """The I155 surface: the AST scan + the source scope check (layer 2)."""
+&gt;       assert _ast_surface_exists(), \
+            "the I155 AST no-send + source-scope audit surface exists"
+E       AssertionError: the I155 AST no-send + source-scope audit surface exists
+E       assert False
+E        +  where False = _ast_surface_exists()
+
+tests/unit/test_i155_nosend_ast.py:105: AssertionError</failure></testcase><testcase classname="tests.unit.test_i155_nosend_ast" name="test_each_bypass_seed_is_invisible_to_the_regex_layer" time="0.014" /><testcase classname="tests.unit.test_i155_nosend_ast" name="test_every_bypass_shape_trips_its_expected_ast_detector" time="0.001"><failure message="AssertionError: the AST no-send scan surface exists (I155)&#10;assert False&#10; +  where False = _ast_surface_exists()">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_every_bypass_shape_trips_0')
+
+    def test_every_bypass_shape_trips_its_expected_ast_detector(tmp_path):
+        """The calibration: every review-listed bypass shape trips its own named
+        AST detector - not merely 'some finding'."""
+&gt;       assert _ast_surface_exists(), "the AST no-send scan surface exists (I155)"
+E       AssertionError: the AST no-send scan surface exists (I155)
+E       assert False
+E        +  where False = _ast_surface_exists()
+
+tests/unit/test_i155_nosend_ast.py:129: AssertionError</failure></testcase><testcase classname="tests.unit.test_i155_nosend_ast" name="test_every_scope_shape_trips_the_source_scope_check" time="0.001"><failure message="AssertionError: the source-scope audit surface exists (I155)&#10;assert False&#10; +  where False = _ast_surface_exists()">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_every_scope_shape_trips_t0')
+
+    def test_every_scope_shape_trips_the_source_scope_check(tmp_path):
+        """The review's step 2: the send scope and the full-access scope can
+        never appear in the product source - not only in the config."""
+&gt;       assert _ast_surface_exists(), "the source-scope audit surface exists (I155)"
+E       AssertionError: the source-scope audit surface exists (I155)
+E       assert False
+E        +  where False = _ast_surface_exists()
+
+tests/unit/test_i155_nosend_ast.py:144: AssertionError</failure></testcase><testcase classname="tests.unit.test_i155_nosend_ast" name="test_the_real_tree_passes_the_ast_scan_and_the_scope_check" time="0.000"><failure message="AssertionError: the AST no-send scan surface exists (I155)&#10;assert False&#10; +  where False = _ast_surface_exists()">def test_the_real_tree_passes_the_ast_scan_and_the_scope_check():
+        """The clean-tree gate: the real src/ carries none of the shapes above."""
+&gt;       assert _ast_surface_exists(), "the AST no-send scan surface exists (I155)"
+E       AssertionError: the AST no-send scan surface exists (I155)
+E       assert False
+E        +  where False = _ast_surface_exists()
+
+tests/unit/test_i155_nosend_ast.py:158: AssertionError</failure></testcase><testcase classname="tests.unit.test_i155_nosend_ast" name="test_the_clean_control_passes_every_layer" time="0.001"><failure message="AssertionError: the AST no-send scan surface exists (I155)&#10;assert False&#10; +  where False = _ast_surface_exists()">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_the_clean_control_passes_0')
+
+    def test_the_clean_control_passes_every_layer(tmp_path):
+        """The no-false-positive control: a clean file next to the violations
+        stays clean on the regex layer AND the AST layer AND the scope check."""
+&gt;       assert _ast_surface_exists(), "the AST no-send scan surface exists (I155)"
+E       AssertionError: the AST no-send scan surface exists (I155)
+E       assert False
+E        +  where False = _ast_surface_exists()
+
+tests/unit/test_i155_nosend_ast.py:171: AssertionError</failure></testcase><testcase classname="tests.unit.test_i155_nosend_ast" name="test_layer_one_the_regex_keeps_its_exact_detectors" time="0.000" /><testcase classname="tests.unit.test_i155_nosend_ast" name="test_the_allowed_scopes_stay_exactly_d3s_set" time="0.000"><failure message="AssertionError: the source-scope audit surface exists (I155)&#10;assert False&#10; +  where False = _ast_surface_exists()">def test_the_allowed_scopes_stay_exactly_d3s_set():
+        """The scope check asserts D3's exact allowed set - the AST layer and the
+        config check share it (audit_gmail_config's existing contract)."""
+&gt;       assert _ast_surface_exists(), "the source-scope audit surface exists (I155)"
+E       AssertionError: the source-scope audit surface exists (I155)
+E       assert False
+E        +  where False = _ast_surface_exists()
+
+tests/unit/test_i155_nosend_ast.py:198: AssertionError</failure></testcase><testcase classname="tests.integration.test_i155_egress" name="test_the_egress_audit_surface_exists" time="0.000"><failure message="AssertionError: the I155 egress audit surface exists&#10;assert False&#10; +  where False = _egress_surface_exists()">def test_the_egress_audit_surface_exists():
+        """The I155 surface: the product's own egress judge (layer 3)."""
+&gt;       assert _egress_surface_exists(), "the I155 egress audit surface exists"
+E       AssertionError: the I155 egress audit surface exists
+E       assert False
+E        +  where False = _egress_surface_exists()
+
+tests/integration/test_i155_egress.py:144: AssertionError</failure></testcase><testcase classname="tests.integration.test_i155_egress" name="test_seeded_connects_to_smtp_ports_are_flagged" time="0.001"><failure message="AssertionError: the egress audit surface exists (I155)&#10;assert False&#10; +  where False = _egress_surface_exists()">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_seeded_connects_to_smtp_p0')
+
+    def test_seeded_connects_to_smtp_ports_are_flagged(tmp_path):
+        """The egress audit CAN fail: a subprocess under the recorder connects
+        to 127.0.0.1 on 587/465/25 (all refused - nothing listens there; the
+        ATTEMPT is the violation, exactly the shape a hidden send path would
+        produce) and every port is flagged by the product's own judge."""
+&gt;       assert _egress_surface_exists(), "the egress audit surface exists (I155)"
+E       AssertionError: the egress audit surface exists (I155)
+E       assert False
+E        +  where False = _egress_surface_exists()
+
+tests/integration/test_i155_egress.py:152: AssertionError</failure></testcase><testcase classname="tests.integration.test_i155_egress" name="test_a_send_path_http_record_is_flagged" time="0.000"><failure message="AssertionError: the egress audit surface exists (I155)&#10;assert False&#10; +  where False = _egress_surface_exists()">def test_a_send_path_http_record_is_flagged():
+        """The URL half of the judge: a recorded HTTP request to the Gmail REST
+        send path is a violation, not just SMTP ports."""
+&gt;       assert _egress_surface_exists(), "the egress audit surface exists (I155)"
+E       AssertionError: the egress audit surface exists (I155)
+E       assert False
+E        +  where False = _egress_surface_exists()
+
+tests/integration/test_i155_egress.py:186: AssertionError</failure></testcase><testcase classname="tests.integration.test_i155_egress" name="test_the_demo_flow_records_no_send_egress" time="0.001"><failure message="AssertionError: the egress audit surface exists (I155)&#10;assert False&#10; +  where False = _egress_surface_exists()">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_the_demo_flow_records_no_0')
+
+    def test_the_demo_flow_records_no_send_egress(tmp_path):
+        """The full demo flow (demo.sh's S2 shape) as real CLI subprocesses under
+        the recorder: import -&gt; triage -&gt; draft -&gt; approvals -&gt; approve --all
+        --dry-run. The fixture flow needs no network at all - the receipt is the
+        EMPTY connect list, and no SMTP port or send path anywhere."""
+&gt;       assert _egress_surface_exists(), "the egress audit surface exists (I155)"
+E       AssertionError: the egress audit surface exists (I155)
+E       assert False
+E        +  where False = _egress_surface_exists()
+
+tests/integration/test_i155_egress.py:209: AssertionError</failure></testcase><testcase classname="tests.integration.test_i155_egress" name="test_the_sync_fetch_flow_records_only_loopback_imap" time="0.006"><failure message="AssertionError: the egress audit surface exists (I155)&#10;assert False&#10; +  where False = _egress_surface_exists()">corpus_env = &lt;fake_imap.FakeImapServer object at 0x7df1481aa9d0&gt;
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_the_sync_fetch_flow_recor0')
+
+    def test_the_sync_fetch_flow_records_only_loopback_imap(corpus_env, tmp_path):
+        """The S3 fetch demo (demo.sh's connect -&gt; sync) under the recorder: the
+        only connects are the owner's own approved IMAP fetch to the local fake
+        server - never an SMTP port, never a send path, never HTTP."""
+&gt;       assert _egress_surface_exists(), "the egress audit surface exists (I155)"
+E       AssertionError: the egress audit surface exists (I155)
+E       assert False
+E        +  where False = _egress_surface_exists()
+
+tests/integration/test_i155_egress.py:241: AssertionError</failure></testcase><testcase classname="tests.integration.test_i155_egress" name="test_the_approval_flow_records_only_loopback_imap" time="0.001"><failure message="AssertionError: the egress audit surface exists (I155)&#10;assert False&#10; +  where False = _egress_surface_exists()">imap_env = &lt;fake_imap.FakeImapServer object at 0x7df148012a50&gt;
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_the_approval_flow_records0')
+
+    def test_the_approval_flow_records_only_loopback_imap(imap_env, tmp_path):
+        """The full approval flow as recorded CLI subprocesses: import -&gt; triage
+        -&gt; draft -&gt; approvals -&gt; approve (the REAL execution: the APPEND lands in
+        Drafts on the fake IMAP server, through the executor, exactly once). The
+        connect list must contain the loopback IMAP connection (the recorder is
+        alive and the effect really happened) and nothing else - no SMTP port, no
+        send path: approving a draft files it, never sends it."""
+&gt;       assert _egress_surface_exists(), "the egress audit surface exists (I155)"
+E       AssertionError: the egress audit surface exists (I155)
+E       assert False
+E        +  where False = _egress_surface_exists()
+
+tests/integration/test_i155_egress.py:273: AssertionError</failure></testcase></testsuite></testsuites>
