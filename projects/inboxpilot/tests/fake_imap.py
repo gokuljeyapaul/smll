@@ -21,6 +21,12 @@ log itself is the negative control. Unknown commands answer BAD and are
 recorded too. `drop_next_n` closes the first N accepted connections before the
 greeting (bounded-retry/backoff contracts); message mutation helpers let tests
 simulate arrivals, moves, flag edits, expunges and UIDVALIDITY resets.
+
+I151 (issue #151) adds an OPTIONAL TLS mode: ``start(tls_certfile=...)`` wraps
+every accepted connection with that certificate before the greeting (the IMAPS
+shape), so the TLS-verification proofs run against the same contract dialect.
+The plaintext shape every existing fixture uses is unchanged (loopback,
+``ssl=False``) - the product's loopback allowance keeps them working.
 """
 from __future__ import annotations
 
@@ -28,6 +34,7 @@ import json
 import pathlib
 import re
 import socket
+import ssl
 import threading
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -59,10 +66,22 @@ class FakeImapServer:
         self.drop_next_n = 0                   # close this many connections pre-greeting
         self._srv: socket.socket | None = None
         self._thread: threading.Thread | None = None
+        self._tls_ctx: ssl.SSLContext | None = None
         self.port = 0
 
     # -- lifecycle ----------------------------------------------------------
-    def start(self) -> FakeImapServer:
+    def start(self, tls_certfile: str | None = None,
+              tls_keyfile: str | None = None) -> FakeImapServer:
+        """Start listening on 127.0.0.1 (an ephemeral port). With
+        ``tls_certfile`` the server speaks IMAPS: every accepted connection is
+        wrapped with that certificate (cert+key may live in one PEM; the key
+        may also ride separately via ``tls_keyfile``) BEFORE the greeting, so
+        a client that does not verify certificates still logs in - the I151
+        proofs' premise. Without it the server is the plaintext shape every
+        existing fixture speaks (loopback, ssl=False)."""
+        if tls_certfile:
+            self._tls_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            self._tls_ctx.load_cert_chain(tls_certfile, tls_keyfile)
         self._srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self._srv.bind(("127.0.0.1", 0))
@@ -93,6 +112,19 @@ class FakeImapServer:
                 except OSError:
                     pass
                 continue
+            if self._tls_ctx is not None:
+                # the I151 IMAPS shape: the handshake runs BEFORE the greeting.
+                # A client that never sends a ClientHello must not hold the
+                # thread forever - the 10s handshake timeout fails it fast.
+                try:
+                    conn.settimeout(10)
+                    conn = self._tls_ctx.wrap_socket(conn, server_side=True)
+                except (OSError, ssl.SSLError):
+                    try:
+                        conn.close()
+                    except OSError:
+                        pass
+                    continue
             threading.Thread(target=self._serve_client, args=(conn,), daemon=True).start()
 
     # -- mailbox mutation helpers (tests simulate the account's other clients) --

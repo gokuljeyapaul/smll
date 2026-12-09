@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="13" time="2.017" timestamp="2026-12-09T08:20:46.937506+00:00" hostname="093d7639f793"><testcase classname="tests.integration.test_i151_tls" name="test_self_signed_tls_imap_server_is_refused" time="0.352"><failure message="Failed: I151 RED: the self-signed TLS IMAP server was ACCEPTED - ImapConn(ssl=True) connected, logged in and listed ['INBOX', 'Drafts', 'Archive'] without verifying the server's certificate (imaplib's default context does no verification: the password and mail were one network hop from capture)">selfsigned_imap = &lt;fake_imap.FakeImapServer object at 0x70d7afc3e110&gt;
+
+    def test_self_signed_tls_imap_server_is_refused(selfsigned_imap):
+        """The issue's RED line verbatim: a local TLS IMAP server with a
+        self-signed certificate. Post-fix ``ImapConn(..., ssl=True)`` must REFUSE
+        it with a visible ``certificate verify failed`` error, and the LOGIN (the
+        password) must never reach the server. On the pre-fix tree this test FAILS
+        with the receipt below - the connection is accepted."""
+        from inboxpilot.imapconn import ImapConn, MailboxUnreachable
+    
+        creds = _creds(selfsigned_imap)
+        err: Exception | None = None
+        conn = None
+        try:
+            conn = ImapConn("127.0.0.1", selfsigned_imap.port, creds["user"],
+                            creds["password"], ssl=True)
+        except Exception as e:  # noqa: BLE001 - the refusal is the expected path
+            err = e
+        if conn is not None:
+            folders = conn.list_folders()
+            conn.logout()
+&gt;           pytest.fail("I151 RED: the self-signed TLS IMAP server was ACCEPTED - "
+                        f"ImapConn(ssl=True) connected, logged in and listed {folders} without "
+                        "verifying the server's certificate (imaplib's default context does no "
+                        "verification: the password and mail were one network hop from capture)")
+E           Failed: I151 RED: the self-signed TLS IMAP server was ACCEPTED - ImapConn(ssl=True) connected, logged in and listed ['INBOX', 'Drafts', 'Archive'] without verifying the server's certificate (imaplib's default context does no verification: the password and mail were one network hop from capture)
+
+tests/integration/test_i151_tls.py:196: Failed</failure></testcase><testcase classname="tests.integration.test_i151_tls" name="test_tls_is_the_default_and_it_is_verified" time="0.002"><failure message="AssertionError: ImapConn.__init__ must default to ssl=True (the issue's fix item 2)&#10;assert False is True">ca_signed_imap = &lt;fake_imap.FakeImapServer object at 0x70d7afb3d510&gt;
+tls_material = {'selfsigned_cert': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/selfsigned.pem', 'ca_bundle': '/opt/.../ca-signed.pem', 'other_ca_bundle': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/other-ca-bundle.pem'}
+
+    def test_tls_is_the_default_and_it_is_verified(ca_signed_imap, tls_material):
+        """The fix's item 2: ``ssl=True`` is the DEFAULT in ``ImapConn.__init__``
+        (aligning the connection class with the form's default-on checkbox), and
+        the default connection is a VERIFIED TLS one - connecting with no ``ssl``
+        choice at all reaches the CA-signed server over verified TLS, not
+        plaintext."""
+        from inboxpilot.imapconn import ImapConn
+    
+        default = inspect.signature(ImapConn.__init__).parameters["ssl"].default
+&gt;       assert default is True, "ImapConn.__init__ must default to ssl=True (the issue's fix item 2)"
+E       AssertionError: ImapConn.__init__ must default to ssl=True (the issue's fix item 2)
+E       assert False is True
+
+tests/integration/test_i151_tls.py:214: AssertionError</failure></testcase><testcase classname="tests.integration.test_i151_tls" name="test_plaintext_is_refused_for_non_loopback_hosts_before_any_connection" time="0.001"><failure message="AssertionError: network access attempted while offline">offline = None
+
+    def test_plaintext_is_refused_for_non_loopback_hosts_before_any_connection(offline):
+        """The fix's item 3: plaintext is a loopback-only shape. A non-loopback
+        host with SSL off is refused with a VISIBLE error BEFORE any socket is
+        opened (the offline guard's tripwire proves no connection was attempted -
+        the refusal must not depend on the network answering)."""
+        from inboxpilot.imapconn import ImapConn, MailboxUnreachable
+    
+        with pytest.raises(MailboxUnreachable, match="plaintext"):
+&gt;           ImapConn("mail.example.test", 143, "user@example.test", "pw", ssl=False)
+
+tests/integration/test_i151_tls.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/inboxpilot/imapconn.py:47: in __init__
+    self._imap: imaplib.IMAP4 | imaplib.IMAP4_SSL = cls(host, port)
+                                                    ^^^^^^^^^^^^^^^
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/imaplib.py:205: in __init__
+    self.open(host, port, timeout)
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/imaplib.py:315: in open
+    self.sock = self._create_socket(timeout)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/imaplib.py:305: in _create_socket
+    return socket.create_connection(address)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:78: in &lt;lambda&gt;
+    lambda *a, **kw: (_ for _ in ()).throw(AssertionError("network access attempted while offline")))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = &lt;tuple_iterator object at 0x70d7af626b30&gt;
+
+&gt;   lambda *a, **kw: (_ for _ in ()).throw(AssertionError("network access attempted while offline")))
+E   AssertionError: network access attempted while offline
+
+tests/conftest.py:78: AssertionError</failure></testcase><testcase classname="tests.integration.test_i151_tls" name="test_the_plaintext_test_only_flag_permits_the_attempt" time="0.001"><failure message="TypeError: ImapConn.__init__() got an unexpected keyword argument 'test_only_plaintext'">offline = None
+
+    def test_the_plaintext_test_only_flag_permits_the_attempt(offline):
+        """The fix's item 3's escape hatch: an EXPLICIT test-only flag permits a
+        non-loopback plaintext ATTEMPT (a test server bound to another interface).
+        With the flag the refusal is gone and the connection attempt begins - the
+        offline guard's tripwire fires; without it (the test above) the attempt
+        never starts."""
+        from inboxpilot.imapconn import ImapConn
+    
+        with pytest.raises(AssertionError, match="network access attempted"):
+&gt;           ImapConn("mail.example.test", 143, "user@example.test", "pw", ssl=False,
+                     test_only_plaintext=True)
+E           TypeError: ImapConn.__init__() got an unexpected keyword argument 'test_only_plaintext'
+
+tests/integration/test_i151_tls.py:244: TypeError</failure></testcase><testcase classname="tests.integration.test_i151_tls" name="test_the_plaintext_allowance_is_exactly_the_loopback_set" time="0.001"><failure message="ImportError: cannot import name '_is_loopback_host' from 'inboxpilot.imapconn' (/opt/data/workspace/smll/projects/inboxpilot/src/inboxpilot/imapconn.py)">fake_imap = &lt;fake_imap.FakeImapServer object at 0x70d7afdf9690&gt;
+
+    def test_the_plaintext_allowance_is_exactly_the_loopback_set(fake_imap):
+        """The loopback allowance keeps every fake-server fixture working: a real
+        plaintext connection to 127.0.0.1 still connects, and the allowance is
+        exactly the set the /connect form enforces (127.0.0.1, localhost, ::1) -
+        nothing else, not even adjacent loopback octets."""
+&gt;       from inboxpilot.imapconn import ImapConn, _is_loopback_host
+E       ImportError: cannot import name '_is_loopback_host' from 'inboxpilot.imapconn' (/opt/data/workspace/smll/projects/inboxpilot/src/inboxpilot/imapconn.py)
+
+tests/integration/test_i151_tls.py:253: ImportError</failure></testcase><testcase classname="tests.integration.test_i151_tls" name="test_a_server_trusted_via_the_configured_ca_bundle_connects" time="0.002"><failure message="TypeError: ImapConn.__init__() got an unexpected keyword argument 'ssl_ca_bundle'">ca_signed_imap = &lt;fake_imap.FakeImapServer object at 0x70d7af983550&gt;
+tls_material = {'selfsigned_cert': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/selfsigned.pem', 'ca_bundle': '/opt/.../ca-signed.pem', 'other_ca_bundle': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/other-ca-bundle.pem'}
+
+    def test_a_server_trusted_via_the_configured_ca_bundle_connects(ca_signed_imap, tls_material):
+        """The issue's GREEN line: a server whose certificate is trusted via the
+        configured CA bundle CONNECTS - the self-hosted shape (a locally-generated
+        CA in the bundle path), verified end to end through the real imaplib TLS
+        stack."""
+        from inboxpilot.imapconn import ImapConn
+    
+        creds = _creds(ca_signed_imap)
+&gt;       conn = ImapConn("127.0.0.1", ca_signed_imap.port, creds["user"], creds["password"],
+                        ssl=True, ssl_ca_bundle=tls_material["ca_bundle"])
+E       TypeError: ImapConn.__init__() got an unexpected keyword argument 'ssl_ca_bundle'
+
+tests/integration/test_i151_tls.py:273: TypeError</failure></testcase><testcase classname="tests.integration.test_i151_tls" name="test_a_bundle_that_does_not_trust_the_server_still_refuses" time="0.002"><failure message="TypeError: ImapConn.__init__() got an unexpected keyword argument 'ssl_ca_bundle'">ca_signed_imap = &lt;fake_imap.FakeImapServer object at 0x70d7af6e14d0&gt;
+tls_material = {'selfsigned_cert': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/selfsigned.pem', 'ca_bundle': '/opt/.../ca-signed.pem', 'other_ca_bundle': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/other-ca-bundle.pem'}
+
+    def test_a_bundle_that_does_not_trust_the_server_still_refuses(ca_signed_imap, tls_material):
+        """The bundle is a TRUST ANCHOR, not a bypass: a configured CA bundle that
+        did not sign the server's certificate still refuses with the visible
+        certificate error, and the LOGIN never reaches the server."""
+        from inboxpilot.imapconn import ImapConn, MailboxUnreachable
+    
+        creds = _creds(ca_signed_imap)
+        with pytest.raises(MailboxUnreachable, match="certificate verify failed"):
+&gt;           ImapConn("127.0.0.1", ca_signed_imap.port, creds["user"], creds["password"],
+                     ssl=True, ssl_ca_bundle=tls_material["other_ca_bundle"])
+E           TypeError: ImapConn.__init__() got an unexpected keyword argument 'ssl_ca_bundle'
+
+tests/integration/test_i151_tls.py:288: TypeError</failure></testcase><testcase classname="tests.integration.test_i151_tls" name="test_an_unusable_ca_bundle_fails_closed_visibly" time="0.002"><failure message="TypeError: ImapConn.__init__() got an unexpected keyword argument 'ssl_ca_bundle'">ca_signed_imap = &lt;fake_imap.FakeImapServer object at 0x70d7af980990&gt;
+
+    def test_an_unusable_ca_bundle_fails_closed_visibly(ca_signed_imap):
+        """A configured bundle path that does not exist is a VISIBLE fail-closed
+        error, never a crash and never a silent fallback to no verification."""
+        from inboxpilot.imapconn import ImapConn, MailboxUnreachable
+    
+        creds = _creds(ca_signed_imap)
+        with pytest.raises(MailboxUnreachable, match="CA bundle"):
+&gt;           ImapConn("127.0.0.1", ca_signed_imap.port, creds["user"], creds["password"],
+                     ssl=True, ssl_ca_bundle="/nonexistent/i151-bundle.pem")
+E           TypeError: ImapConn.__init__() got an unexpected keyword argument 'ssl_ca_bundle'
+
+tests/integration/test_i151_tls.py:300: TypeError</failure></testcase><testcase classname="tests.integration.test_i151_tls" name="test_connect_imap_threads_the_bundle_and_never_retries_a_cert_failure" time="0.217"><failure message="Failed: DID NOT RAISE MailboxUnreachable">ca_signed_imap = &lt;fake_imap.FakeImapServer object at 0x70d7afc16610&gt;
+selfsigned_imap = &lt;fake_imap.FakeImapServer object at 0x70d7afc16a10&gt;
+tls_material = {'selfsigned_cert': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/selfsigned.pem', 'ca_bundle': '/opt/.../ca-signed.pem', 'other_ca_bundle': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/other-ca-bundle.pem'}
+
+    def test_connect_imap_threads_the_bundle_and_never_retries_a_cert_failure(
+            ca_signed_imap, selfsigned_imap, tls_material):
+        """The settings-dict path end to end: ``connect_imap`` threads the
+        configured CA bundle into the verified context (the CA-signed server
+        connects on the first attempt), and a certificate failure is NOT transient
+        - the bounded-retry loop refuses visibly on the FIRST attempt and burns no
+        backoff sleeps (the password is never re-sent to a server whose
+        certificate already failed verification)."""
+        from inboxpilot.imapconn import MailboxUnreachable, connect_imap
+    
+        creds = _creds(ca_signed_imap)
+        good = {"host": "127.0.0.1", "port": ca_signed_imap.port, "user": creds["user"],
+                "password": creds["password"], "ssl": True, "ca_bundle": tls_material["ca_bundle"]}
+        conn, used = connect_imap(good, attempts=2, delay=0.01)
+        assert used == 1 and "INBOX" in conn.list_folders()
+        conn.logout()
+    
+        bad = dict(good, port=selfsigned_imap.port)
+        sleeps: list[float] = []
+&gt;       with pytest.raises(MailboxUnreachable, match="certificate verify failed"):
+E       Failed: DID NOT RAISE MailboxUnreachable
+
+tests/integration/test_i151_tls.py:324: Failed</failure></testcase><testcase classname="tests.integration.test_i151_tls" name="test_imap_settings_and_from_env_carry_the_ca_bundle" time="0.004"><failure message="KeyError: 'ca_bundle'">ca_signed_imap = &lt;fake_imap.FakeImapServer object at 0x70d7ae1ec210&gt;
+tls_material = {'selfsigned_cert': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/selfsigned.pem', 'ca_bundle': '/opt/.../ca-signed.pem', 'other_ca_bundle': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/other-ca-bundle.pem'}
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x70d7ae1ec490&gt;
+
+    def test_imap_settings_and_from_env_carry_the_ca_bundle(ca_signed_imap, tls_material,
+                                                            monkeypatch):
+        """The env settings surface (the documented test/CI path): the optional
+        CA bundle travels as ``INBOXPILOT_IMAP_CA_BUNDLE`` (empty = the system
+        default trust store), and ``ImapConn.from_env`` - the full product path -
+        connects over verified TLS through it."""
+        from inboxpilot.config import imap_settings
+        from inboxpilot.imapconn import ImapConn
+    
+        creds = _creds(ca_signed_imap)
+        for key, value in (("INBOXPILOT_IMAP_HOST", "127.0.0.1"),
+                           ("INBOXPILOT_IMAP_PORT", str(ca_signed_imap.port)),
+                           ("INBOXPILOT_IMAP_USER", creds["user"]),
+                           ("INBOXPILOT_IMAP_PASSWORD", creds["password"])):
+            monkeypatch.setenv(key, value)
+        monkeypatch.setenv("INBOXPILOT_IMAP_CA_BUNDLE", tls_material["ca_bundle"])
+        settings = imap_settings()
+&gt;       assert settings["ca_bundle"] == tls_material["ca_bundle"], \
+               ^^^^^^^^^^^^^^^^^^^^^
+            "the optional CA bundle is a settings key (INBOXPILOT_IMAP_CA_BUNDLE)"
+E       KeyError: 'ca_bundle'
+
+tests/integration/test_i151_tls.py:348: KeyError</failure></testcase><testcase classname="tests.integration.test_i151_tls" name="test_connect_mailbox_persists_the_bundle_and_mailbox_settings_reads_it" time="0.664"><failure message="AssertionError: the CA bundle persists with the other non-secret settings&#10;assert None == '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/local-ca-bundle.pem'&#10; +  where None = meta_get('imap_ca_bundle')&#10; +    where meta_get = &lt;inboxpilot.store.Store object at 0x70d7ad870f90&gt;.meta_get">ca_signed_imap = &lt;fake_imap.FakeImapServer object at 0x70d7afc04410&gt;
+tls_material = {'selfsigned_cert': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/selfsigned.pem', 'ca_bundle': '/opt/.../ca-signed.pem', 'other_ca_bundle': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/other-ca-bundle.pem'}
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-21/test_connect_mailbox_persists_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x70d7afc069d0&gt;
+
+    def test_connect_mailbox_persists_the_bundle_and_mailbox_settings_reads_it(
+            ca_signed_imap, tls_material, tmp_path, monkeypatch):
+        """The recorded-settings surface: ``connect_mailbox`` persists the
+        non-secret CA bundle path as ``imap_ca_bundle`` (one transaction with the
+        other settings), and ``mailbox_settings`` reads it back - the recorded
+        value when the env is silent, the env value when it is set."""
+        from inboxpilot.credentials import connect_mailbox
+        from inboxpilot.store import Store
+        from inboxpilot.sync import mailbox_settings
+    
+        creds = _creds(ca_signed_imap)
+        db = tmp_path / "i151-store.sqlite"
+        settings = {"host": "127.0.0.1", "port": ca_signed_imap.port, "user": creds["user"],
+                    "password": creds["password"], "ssl": True,
+                    "ca_bundle": tls_material["ca_bundle"], "drafts_folder": "Drafts"}
+        report = connect_mailbox(str(db), store_password_in_keyring=False,
+                                 settings=settings, password=creds["password"])
+        assert report["folders"], "the CA-trusted server connected through the connect path"
+        store = Store(db)
+&gt;       assert store.meta_get("imap_ca_bundle") == tls_material["ca_bundle"], \
+            "the CA bundle persists with the other non-secret settings"
+E       AssertionError: the CA bundle persists with the other non-secret settings
+E       assert None == '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/local-ca-bundle.pem'
+E        +  where None = meta_get('imap_ca_bundle')
+E        +    where meta_get = &lt;inboxpilot.store.Store object at 0x70d7ad870f90&gt;.meta_get
+
+tests/integration/test_i151_tls.py:377: AssertionError</failure></testcase><testcase classname="tests.integration.test_i151_tls" name="test_no_switch_that_turns_verification_off_exists" time="0.006" /><testcase classname="tests.integration.test_i151_tls" name="test_web_connect_verifies_tls_and_threads_the_env_ca_bundle" time="0.498"><failure message="AssertionError: assert ('1' == '1'&#10;  &#10;    1 and '' == '/opt/data/ca...ca-bundle.pem'&#10;  &#10;  - /opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/local-ca-bundle.pem)">ca_signed_imap = &lt;fake_imap.FakeImapServer object at 0x70d79c01d5d0&gt;
+selfsigned_imap = &lt;fake_imap.FakeImapServer object at 0x70d79c01dd10&gt;
+tls_material = {'selfsigned_cert': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/selfsigned.pem', 'ca_bundle': '/opt/.../ca-signed.pem', 'other_ca_bundle': '/opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/other-ca-bundle.pem'}
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-21/test_web_connect_verifies_tls_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x70d79c91e590&gt;
+
+    def test_web_connect_verifies_tls_and_threads_the_env_ca_bundle(
+            ca_signed_imap, selfsigned_imap, tls_material, tmp_path, monkeypatch):
+        """The web path end to end: behind #149's CSRF gate, the /connect form
+        (TLS on by default) connects to a TLS server whose certificate the
+        configured CA bundle trusts and records the settings (``imap_ssl``=1,
+        ``imap_ca_bundle``=the bundle); the SAME form naming a SELF-SIGNED server
+        is refused visibly (the error state) with NOTHING recorded and no LOGIN
+        reaching it. RED on the pre-fix tree: the self-signed server is ACCEPTED
+        there, so the refusal assertion fails."""
+        from inboxpilot.webapp import create_app
+    
+        db = tmp_path / "i151-web.sqlite"
+        app = create_app(str(db), imap_configured=True)
+        keyring_backend = _FileKeyring(tmp_path / "i151-keyring.json")
+        keyring_backend.install()
+        try:
+            # the env CA bundle is READ by the web path (never written - I150 holds)
+            monkeypatch.setenv("INBOXPILOT_IMAP_CA_BUNDLE", tls_material["ca_bundle"])
+            sess = _RawSession(app)
+            assert sess.get("/connect")[0] == 200 and sess.token, "the session and token mint"
+            creds = _creds(ca_signed_imap)
+    
+            status, _, headers = sess.post("/connect", data={
+                "host": "127.0.0.1", "port": str(ca_signed_imap.port), "user": creds["user"],
+                "password": creds["password"], "folders": "INBOX", "ssl": "on"})
+            assert status == 303 and headers.get("location") == "/connect?connect=ok", \
+                "the CA-trusted TLS server connects through the web form"
+            recorded = _recorded_settings(db)
+&gt;           assert recorded["imap_ssl"] == "1" and recorded["imap_ca_bundle"] == tls_material["ca_bundle"]
+E           AssertionError: assert ('1' == '1'
+E             
+E               1 and '' == '/opt/data/ca...ca-bundle.pem'
+E             
+E             - /opt/data/cache/scratch/pytest-of-hermes/pytest-21/i151-tls0/local-ca-bundle.pem)
+
+tests/integration/test_i151_tls.py:582: AssertionError</failure></testcase></testsuite></testsuites>
