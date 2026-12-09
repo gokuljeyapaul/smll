@@ -1,0 +1,315 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_a_same_origin_connect_to_a_capture_server_is_refused_and_the_password_never_leaves _
+
+fake_imap = <fake_imap.FakeImapServer object at 0x774d587de210>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-5/test_a_same_origin_connect_to_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774d5878b690>
+usable_keyring = <test_web_connect_security._file_keyring.<locals>._Backend object at 0x774d56d0f550>
+
+    def test_a_same_origin_connect_to_a_capture_server_is_refused_and_the_password_never_leaves(
+            fake_imap, tmp_path, monkeypatch, usable_keyring):
+        """THE exfiltration proof (the RED receipt). A mailbox is connected (the
+        store's recorded settings point at the live fake server) and the app
+        password is stored (the env home, the documented test/CI path). A
+        same-origin POST - the #149 gate's own token, an attacker's page riding
+        the user's session - retargets /connect at a capture server on another
+        local port, SSL off, no password re-entry.
+    
+        The fixed contract: the request is REFUSED VISIBLY (the re-entry state),
+        the capture server receives NOTHING (not one IMAP line, above all no
+        LOGIN carrying the stored password), nothing is persisted and no
+        credential is touched - a stored password may never travel to an endpoint
+        it was not stored for."""
+        creds = _contract_creds()
+        capture = _second_server(fake_imap)
+        try:
+            db = tmp_path / "exfil.sqlite"
+            _seed_connected(db, "127.0.0.1", fake_imap.port, creds["user"])
+            monkeypatch.setenv("INBOXPILOT_IMAP_PASSWORD", _STORED_PW)
+            sess = _RawSession(_make_app(db))
+            sess.get("/")
+            assert sess.cookie and sess.token, "the session cookie and token are minted"
+            env = _env_snapshot()
+            status, _, headers = sess.post("/connect", data={
+                "host": "127.0.0.1", "port": str(capture.port), "user": creds["user"]})
+>           assert capture.raw_commands == [], (
+                "the capture server received the IMAP LOGIN - the stored password "
+                f"was exfiltrated to {capture.port}: {capture.raw_commands!r}")
+E               AssertionError: the capture server received the IMAP LOGIN - the stored password was exfiltrated to 40921: ['IMOL0 CAPABILITY', 'IMOL1 LOGIN priya@testmail.example "synthetic-stored-password-7f3a"', 'DCPE0 CAPABILITY', 'DCPE1 LOGIN priya@testmail.example "synthetic-stored-password-7f3a"', 'KHGI0 CAPABILITY', 'KHGI1 LOGIN priya@testmail.example "synthetic-stored-password-7f3a"']
+E               assert ['IMOL0 CAPAB...ssword-7f3a"'] == []
+E                 
+E                 Left contains 6 more items, first extra item: 'IMOL0 CAPABILITY'
+E                 Use -v to get more diff
+
+tests/integration/test_web_connect_security.py:269: AssertionError
+_ test_a_changed_server_with_the_password_in_the_form_connects_with_that_password _
+
+fake_imap = <fake_imap.FakeImapServer object at 0x774d587dded0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-5/test_a_changed_server_with_the0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774d557f5e50>
+usable_keyring = <test_web_connect_security._file_keyring.<locals>._Backend object at 0x774d557f42d0>
+
+    def test_a_changed_server_with_the_password_in_the_form_connects_with_that_password(
+            fake_imap, tmp_path, monkeypatch, usable_keyring):
+        """The design's allowed flow: the user deliberately changes the server and
+        types the app password for IT in the same form. THAT password - never the
+        stored one - is what travels to the new endpoint; the new settings and
+        the password land in the store/keyring, and no process-global state
+        moves."""
+        creds = _contract_creds()
+        new_server = _second_server(fake_imap)
+        try:
+            db = tmp_path / "changed.sqlite"
+            _seed_connected(db, "127.0.0.1", fake_imap.port, creds["user"])
+            monkeypatch.setenv("INBOXPILOT_IMAP_PASSWORD", _OLD_PW)
+            sess = _RawSession(_make_app(db))
+            sess.get("/")
+            env = _env_snapshot()
+            status, _, headers = sess.post("/connect", data={
+                "host": "127.0.0.1", "port": str(new_server.port), "user": creds["user"],
+                "password": creds["password"], "folders": "INBOX"})
+            logins = _logins(new_server)
+>           assert logins and creds["password"] in logins[0], (
+                "the new server must receive the LOGIN with the password TYPED FOR "
+                f"IT in the form (the stored one must never leave): received {logins!r}")
+E               AssertionError: the new server must receive the LOGIN with the password TYPED FOR IT in the form (the stored one must never leave): received ['PDDF1 LOGIN priya@testmail.example "synthetic-old-password-4b2c"', 'MAHG1 LOGIN priya@testmail.example "synthetic-old-password-4b2c"', 'HBJC1 LOGIN priya@testmail.example "synthetic-old-password-4b2c"']
+E               assert (['PDDF1 LOGIN priya@testmail.example "synthetic-old-password-4b2c"', 'MAHG1 LOGIN priya@testmail.example "synthetic-old-password-4b2c"', 'HBJC1 LOGIN priya@testmail.example "synthetic-old-password-4b2c"'] and 'synthetic-app-password-000' in 'PDDF1 LOGIN priya@testmail.example "synthetic-old-password-4b2c"')
+
+tests/integration/test_web_connect_security.py:316: AssertionError
+____________ test_the_stored_settings_path_connects_without_reentry ____________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x774d557f4190>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-5/test_the_stored_settings_path_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774d54e153d0>
+usable_keyring = <test_web_connect_security._file_keyring.<locals>._Backend object at 0x774d54e15d90>
+
+    def test_the_stored_settings_path_connects_without_reentry(
+            fake_imap, tmp_path, monkeypatch, usable_keyring):
+        """The unchanged endpoint needs no re-entry: the same host/port/user POST
+        connects through the STORED password sources (the keyring, then the
+        documented env home) - the S3 connect contract - and still writes nothing
+        to os.environ."""
+        creds = _contract_creds()
+        db = tmp_path / "same.sqlite"
+        _seed_connected(db, "127.0.0.1", fake_imap.port, creds["user"])
+        monkeypatch.setenv("INBOXPILOT_IMAP_PASSWORD", creds["password"])
+        sess = _RawSession(_make_app(db))
+        sess.get("/")
+        env = _env_snapshot()
+        status, _, headers = sess.post("/connect", data={
+            "host": "127.0.0.1", "port": str(fake_imap.port), "user": creds["user"]})
+>       _assert_env_unchanged(env, "the same-settings connect")
+
+tests/integration/test_web_connect_security.py:352: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+before = {'INBOXPILOT_IMAP_HOST': '127.0.0.1', 'INBOXPILOT_IMAP_PORT': '46701', 'INBOXPILOT_IMAP_USER': 'priya@testmail.example', 'INBOXPILOT_IMAP_SSL': '0', ...}
+label = 'the same-settings connect'
+
+    def _assert_env_unchanged(before: dict[str, str], label: str) -> None:
+        after = _env_snapshot()
+>       assert after == before, (
+            f"{label}: a /connect request changed the process environment "
+            f"(before: {before}, after: {after}) - request values must never "
+            "reach os.environ")
+E       AssertionError: the same-settings connect: a /connect request changed the process environment (before: {'INBOXPILOT_IMAP_HOST': '127.0.0.1', 'INBOXPILOT_IMAP_PORT': '46701', 'INBOXPILOT_IMAP_USER': 'priya@testmail.example', 'INBOXPILOT_IMAP_SSL': '0', 'INBOXPILOT_IMAP_PASSWORD': 'synthetic-app-password-000'}, after: {'INBOXPILOT_IMAP_HOST': '127.0.0.1', 'INBOXPILOT_IMAP_PORT': '36413', 'INBOXPILOT_IMAP_USER': 'priya@testmail.example', 'INBOXPILOT_IMAP_SSL': '0', 'INBOXPILOT_IMAP_PASSWORD': 'synthetic-app-password-000'}) - request values must never reach os.environ
+E       assert {'INBOXPILOT_...SL': '0', ...} == {'INBOXPILOT_...SL': '0', ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'INBOXPILOT_IMAP_PORT': '36413'} != {'INBOXPILOT_IMAP_PORT': '46701'}
+E         Use -v to get more diff
+
+tests/integration/test_web_connect_security.py:214: AssertionError
+____________ test_os_environ_is_unchanged_across_every_connect_flow ____________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x774d54e15b10>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-5/test_os_environ_is_unchanged_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774d54dd1a50>
+usable_keyring = <test_web_connect_security._file_keyring.<locals>._Backend object at 0x774d54e1cbd0>
+
+    def test_os_environ_is_unchanged_across_every_connect_flow(
+            fake_imap, tmp_path, monkeypatch, usable_keyring):
+        """The acceptance's env assertion across the flows: refused (changed
+        endpoint, no re-entry), allowed (changed endpoint, typed password),
+        unreachable (a dead local port), and the stored-settings reconnect - the
+        process environment is identical after each, whatever the outcome."""
+        creds = _contract_creds()
+        other = _second_server(fake_imap)
+        with _free_port() as dead_port:
+            try:
+                db = tmp_path / "flows.sqlite"
+                _seed_connected(db, "127.0.0.1", fake_imap.port, creds["user"])
+                monkeypatch.setenv("INBOXPILOT_IMAP_PASSWORD", creds["password"])
+                sess = _RawSession(_make_app(db))
+                sess.get("/")
+                # the last flow re-connects whatever endpoint is recorded by then
+                flows = [
+                    ("refused", {"host": "127.0.0.1", "port": str(other.port),
+                                 "user": creds["user"]}, "/connect?connect=reentry"),
+                    ("allowed", {"host": "127.0.0.1", "port": str(other.port),
+                                 "user": creds["user"],
+                                 "password": creds["password"]}, "/connect?connect=ok"),
+                    ("unreachable", {"host": "127.0.0.1", "port": str(dead_port),
+                                     "user": creds["user"], "password": creds["password"],
+                                     "ssl": "on"}, "/connect?connect=error"),
+                    ("stored-settings", {"host": "127.0.0.1", "port": str(other.port),
+                                         "user": creds["user"]}, "/connect?connect=ok"),
+                ]
+                for label, data, expect in flows:
+                    env = _env_snapshot()
+                    status, _, headers = sess.post("/connect", data=data)
+>                   _assert_env_unchanged(env, f"the {label} flow")
+
+tests/integration/test_web_connect_security.py:394: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+before = {'INBOXPILOT_IMAP_HOST': '127.0.0.1', 'INBOXPILOT_IMAP_PORT': '36413', 'INBOXPILOT_IMAP_USER': 'priya@testmail.example', 'INBOXPILOT_IMAP_SSL': '0', ...}
+label = 'the refused flow'
+
+    def _assert_env_unchanged(before: dict[str, str], label: str) -> None:
+        after = _env_snapshot()
+>       assert after == before, (
+            f"{label}: a /connect request changed the process environment "
+            f"(before: {before}, after: {after}) - request values must never "
+            "reach os.environ")
+E       AssertionError: the refused flow: a /connect request changed the process environment (before: {'INBOXPILOT_IMAP_HOST': '127.0.0.1', 'INBOXPILOT_IMAP_PORT': '36413', 'INBOXPILOT_IMAP_USER': 'priya@testmail.example', 'INBOXPILOT_IMAP_SSL': '0', 'INBOXPILOT_IMAP_PASSWORD': 'synthetic-app-password-000'}, after: {'INBOXPILOT_IMAP_HOST': '127.0.0.1', 'INBOXPILOT_IMAP_PORT': '46469', 'INBOXPILOT_IMAP_USER': 'priya@testmail.example', 'INBOXPILOT_IMAP_SSL': '0', 'INBOXPILOT_IMAP_PASSWORD': 'synthetic-app-password-000'}) - request values must never reach os.environ
+E       assert {'INBOXPILOT_...SL': '0', ...} == {'INBOXPILOT_...SL': '0', ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'INBOXPILOT_IMAP_PORT': '46469'} != {'INBOXPILOT_IMAP_PORT': '36413'}
+E         Use -v to get more diff
+
+tests/integration/test_web_connect_security.py:214: AssertionError
+____________ test_concurrent_connects_never_mix_the_stored_settings ____________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x774d54daa2d0>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-5/test_concurrent_connects_never0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774d54d88ad0>
+usable_keyring = <test_web_connect_security._file_keyring.<locals>._Backend object at 0x774d54d89050>
+
+    def test_concurrent_connects_never_mix_the_stored_settings(
+            fake_imap, tmp_path, monkeypatch, usable_keyring):
+        """The correctness bug the env write also was: two parallel /connect posts
+        to different endpoints must not cross-contaminate - each settings set
+        travels with its own request, the store row is written in ONE
+        transaction, and the final recorded settings are exactly one of the two
+        posted sets, never a mix."""
+        creds = _contract_creds()
+        second = _second_server(fake_imap)
+        try:
+            db = tmp_path / "concurrent.sqlite"
+            monkeypatch.setenv("INBOXPILOT_IMAP_PASSWORD", creds["password"])
+            app = _make_app(db)
+            sets = {
+                "a": {"host": "127.0.0.1", "port": str(fake_imap.port),
+                      "user": creds["user"], "password": creds["password"],
+                      "folders": "INBOX"},
+                "b": {"host": "localhost", "port": str(second.port),
+                      "user": creds["user"], "password": creds["password"],
+                      "folders": "Archive"},
+            }
+            results: dict[str, int] = {}
+    
+            def _post(tag: str, data: dict) -> None:
+                sess = _RawSession(app)
+                sess.get("/")
+                status, _, _ = sess.post("/connect", data=data)
+                results[tag] = status
+    
+            env = _env_snapshot()
+            threads = [threading.Thread(target=_post, args=(t, d))
+                       for t, d in sets.items()]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(timeout=60)
+>           _assert_env_unchanged(env, "the concurrent connects")
+
+tests/integration/test_web_connect_security.py:439: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+before = {'INBOXPILOT_IMAP_HOST': '127.0.0.1', 'INBOXPILOT_IMAP_PORT': '46469', 'INBOXPILOT_IMAP_USER': 'priya@testmail.example', 'INBOXPILOT_IMAP_SSL': '0', ...}
+label = 'the concurrent connects'
+
+    def _assert_env_unchanged(before: dict[str, str], label: str) -> None:
+        after = _env_snapshot()
+>       assert after == before, (
+            f"{label}: a /connect request changed the process environment "
+            f"(before: {before}, after: {after}) - request values must never "
+            "reach os.environ")
+E       AssertionError: the concurrent connects: a /connect request changed the process environment (before: {'INBOXPILOT_IMAP_HOST': '127.0.0.1', 'INBOXPILOT_IMAP_PORT': '46469', 'INBOXPILOT_IMAP_USER': 'priya@testmail.example', 'INBOXPILOT_IMAP_SSL': '0', 'INBOXPILOT_IMAP_PASSWORD': 'synthetic-app-password-000'}, after: {'INBOXPILOT_IMAP_HOST': 'localhost', 'INBOXPILOT_IMAP_PORT': '38989', 'INBOXPILOT_IMAP_USER': 'priya@testmail.example', 'INBOXPILOT_IMAP_SSL': '0', 'INBOXPILOT_IMAP_PASSWORD': 'synthetic-app-password-000'}) - request values must never reach os.environ
+E       assert {'INBOXPILOT_...SL': '0', ...} == {'INBOXPILOT_...SL': '0', ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'INBOXPILOT_IMAP_PORT': '38989'} != {'INBOXPILOT_IMAP_PORT': '46469'}
+E         {'INBOXPILOT_IMAP_HOST': 'localhost'} != {'INBOXPILOT_IMAP_HOST': '127.0.0.1'}
+E         Use -v to get more diff
+
+tests/integration/test_web_connect_security.py:214: AssertionError
+________ test_the_refusal_is_visible_on_the_real_served_connect_screen _________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x774d54e26a10>
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-5/test_the_refusal_is_visible_on0')
+
+    def test_the_refusal_is_visible_on_the_real_served_connect_screen(
+            fake_imap, tmp_path):
+        """The same refusal over the real served app (the I149 subprocess
+        pattern): the changed endpoint without password re-entry lands on the
+        re-entry state - visible on the served screen - and the IMAP server
+        receives not one line."""
+        from test_web_security import _Session, _start_ui
+    
+        class _NoFollow(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ARG002
+                raise urllib.error.HTTPError(newurl, code, msg, headers, fp)
+    
+        def _post_nofollow(url, data, headers):
+            body = urllib.parse.urlencode(data).encode("utf-8")
+            req = urllib.request.Request(url, data=body, method="POST")
+            for k, v in headers.items():
+                req.add_header(k, v)
+            req.add_header("Content-Type", "application/x-www-form-urlencoded")
+            opener = urllib.request.build_opener(_NoFollow)
+            try:
+                with opener.open(req, timeout=60) as r:
+                    return r.status, {k.lower(): v for k, v in r.headers.items()}
+            except urllib.error.HTTPError as e:
+                return e.code, {k.lower(): v for k, v in e.headers.items()}
+    
+        creds = _contract_creds()
+        db = tmp_path / "served-refusal.sqlite"
+        _seed_connected(db, "127.0.0.1", fake_imap.port, creds["user"])
+        server = _start_ui(fake_imap, db)
+        try:
+            sess = _Session(server.base)
+            sess.get("/")
+            assert sess.cookie and sess.token, "the served app mints the session"
+            status, headers = _post_nofollow(server.base + "/connect", {
+                "host": "127.0.0.1", "port": str(fake_imap.port + 1),
+                "user": creds["user"], _CSRF_FIELD: sess.token},
+                {"Origin": server.base, "Cookie": sess.cookie})
+            assert status == 303, f"the served refusal redirects (got {status})"
+>           assert headers.get("location") == "/connect?connect=reentry", \
+                (f"the changed endpoint is refused visibly on the served app "
+                 f"(got {headers.get('location')!r})")
+E                AssertionError: the changed endpoint is refused visibly on the served app (got '/connect?connect=error')
+E                assert '/connect?connect=error' == '/connect?connect=reentry'
+E                  
+E                  - /connect?connect=reentry
+E                  ?                   ---- ^
+E                  + /connect?connect=error
+E                  ?                  +  ^^
+
+tests/integration/test_web_connect_security.py:496: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_web_connect_security.py::test_a_same_origin_connect_to_a_capture_server_is_refused_and_the_password_never_leaves
+FAILED tests/integration/test_web_connect_security.py::test_a_changed_server_with_the_password_in_the_form_connects_with_that_password
+FAILED tests/integration/test_web_connect_security.py::test_the_stored_settings_path_connects_without_reentry
+FAILED tests/integration/test_web_connect_security.py::test_os_environ_is_unchanged_across_every_connect_flow
+FAILED tests/integration/test_web_connect_security.py::test_concurrent_connects_never_mix_the_stored_settings
+FAILED tests/integration/test_web_connect_security.py::test_the_refusal_is_visible_on_the_real_served_connect_screen
+6 failed in 9.38s
