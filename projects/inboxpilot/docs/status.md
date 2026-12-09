@@ -251,7 +251,7 @@ Findings from the 2026-12-08 build review of the completed projects (epic [#164]
 
 ### I152 — inboxpilot approval integrity: empty-digest refusal, the atomic executing claim, the rendered-digest binding, the UIDVALIDITY re-check + Message-ID verification (issue #152)
 
-- **Delivered at:** 2026-12-09 (branch `fix/inboxpilot-approval-integrity`, PR `Closes #152`)
+- **Delivered at:** 2026-12-09 (branch `fix/inboxpilot-approval-integrity`, PR [#174](https://github.com/gokuljeyapaul/smll/pull/174) `Closes #152`)
 - **Status:** `READY_FOR_MERGE`
 - **Scope:** the 2026-12-08 review's inboxpilot security finding [#152](https://github.com/gokuljeyapaul/smll/issues/152) (epic #164), issue 4 of the security batch on **#149/#150/#151's merged base** (`main` @ `861d7e2`, verify green on the merge commit confirmed via the check-runs API), per the `email-client-engineering` posture 11: **approval integrity is fail-closed and atomic.** No test weakened (G2) — the I149 approve-step rows gained the digest their assertions already described; the security spine (A09 no-send, A13 sync contracts, A15 injection flags, A16 approval gates, A19 offline) is green in the same runs; #153/#154/#155 own the remaining review findings on this base.
 - **The four gaps (each demonstrated live in the committed RED):**
