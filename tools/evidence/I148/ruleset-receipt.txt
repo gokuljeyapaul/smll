@@ -9,3 +9,13 @@ $ gh api repos/gokuljeyapaul/smll/branches/main --jq .protection
 
 $ gh api repos/gokuljeyapaul/smll/commits/3e0b80e8eb350bd76cecb74d5c4c340db988e6c3/check-runs --jq ".check_runs[] | {name, conclusion}"
 {"conclusion":"success","name":"verify"}
+
+## AFTER (2026-12-09, PR #169 merged as fdfb26358571b248d5a7f6b1232edaccb6fc07c2)
+$ gh api repos/gokuljeyapaul/smll/rulesets
+[]  <- still no repository rulesets configured
+
+$ gh api repos/gokuljeyapaul/smll/branches/main --jq .protection
+{"protection":{"enabled":true,"required_status_checks":{"checks":[{"app_id":15368,"context":"verify"}],"contexts":["verify"],"enforcement_level":"everyone"}}}
+
+$ gh api repos/gokuljeyapaul/smll/commits/fdfb26358571b248d5a7f6b1232edaccb6fc07c2/check-runs (main's post-merge verify check)
+(recorded by the tail-2 watcher in scheduled-run-receipt.txt when it completes)

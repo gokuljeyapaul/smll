@@ -2,4 +2,23 @@
 test: phase=COMPLETE
 All checks passed!
 Success: no issues found in 25 source files
-...............................................
+......................................................ssss.............. [ 25%]
+...s.s.................................................................. [ 51%]
+........................................................................ [ 77%]
+................................................................         [100%]
+=============================== warnings summary ===============================
+tests/e2e/test_offline_ask.py::test_a16_ask_passages_mode_offline_after_sync
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/web/test_conv_ui.py:115: O05 screenshots are captured by the final evidence run (FOLDERCHAT_CONV_OWNER_DIR)
+SKIPPED [1] tests/e2e/web/test_demo_video.py: bench runs on the building host only (FOLDERCHAT_RUN_BENCH=1)
+SKIPPED [1] tests/e2e/web/test_demo_video_r2.py: bench runs on the building host only (FOLDERCHAT_RUN_BENCH=1)
+SKIPPED [1] tests/e2e/web/test_demo_video_r3.py: bench runs on the building host only (FOLDERCHAT_RUN_BENCH=1)
+SKIPPED [1] tests/e2e/web/test_ui_design.py:244: O06 after-gallery captured by the final evidence run (FOLDERCHAT_UI_OWNER_DIR)
+SKIPPED [1] tests/eval/test_retrieval_eval.py:36: full eval is a building-host bench run
+274 passed, 6 skipped, 8 deselected, 1 warning in 3244.14s (0:54:04)
+test: OK
+[2026-12-09T00:57:35Z] STAGE fc-test EXIT_CODE=0

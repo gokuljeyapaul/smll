@@ -9,3 +9,47 @@ GitHub registers workflows from the DEFAULT branch only, so a workflow file that
 exists solely on a feature branch cannot be dispatched yet — the first real
 workflow_dispatch run necessarily fires on main right after the merge. The
 post-merge run is appended to this file with per-project conclusions.
+
+## THE REAL RUN (post-merge, on main) — 2026-12-09T01:52:45Z
+$ gh workflow run scheduled-full-verify.yml --ref main -> run 48208493230 (workflow_dispatch, branch main)
+
+$ gh api repos/gokuljeyapaul/smll/actions/runs/48208493230 --jq {status, conclusion}
+{"status":"completed","conclusion":"success","html_url":"https://github.com/gokuljeyapaul/smll/actions/runs/48208493230","run_started_at":"2026-12-09T01:52:45Z","updated_at":"2026-12-09T02:39:31Z"}
+
+## Per-job conclusions (the matrix: one job per project, fail-fast disabled)
+$ gh api repos/gokuljeyapaul/smll/actions/runs/48208493230/jobs
+list projects                           | success | 01:52:49Z -> 01:53:03Z
+verify coaching-privacy-pipeline        | success | 01:53:07Z -> 02:05:25Z
+verify folderchat                       | success | 01:53:05Z -> 02:23:14Z
+verify inboxpilot                       | success | 01:53:06Z -> 02:11:13Z
+verify postclip                         | success | 01:53:05Z -> 02:39:20Z
+verify receiptledger                    | success | 01:53:06Z -> 01:53:22Z
+verify tickerpulse                      | success | 01:53:05Z -> 01:53:42Z
+verify voicenote                        | success | 01:53:05Z -> 01:53:21Z
+report results + file bug issues        | success | 02:39:22Z -> 02:39:30Z
+
+## The report job's per-project RESULT lines (verbatim from its log, job 147999816573)
+full-verify per-project results:
+RESULT coaching-privacy-pipeline: success
+RESULT folderchat: success
+RESULT inboxpilot: success
+RESULT postclip: success
+RESULT receiptledger: success
+RESULT tickerpulse: success
+RESULT voicenote: success
+full-verify OK: every project from-scratch setup/test/demo/verify passed; no bug issues to file.
+
+## Main after the merge (PR #169 squash -> fdfb26358571b248d5a7f6b1232edaccb6fc07c2)
+$ gh api repos/gokuljeyapaul/smll/commits/fdfb263.../check-runs
+verify: completed success started=2026-12-09T01:47:15Z completed=2026-12-09T02:48:57Z
+
+## PR-head receipt (the final head 73f4ceb, merged into fdfb263)
+PR-VERIFY head=73f4ceb6 conclusion=success started=2026-12-09T00:40:58Z completed=2026-12-09T01:44:52Z
+
+## Honest outcome note
+The first real run is GREEN because #145/#146/#147 landed first — exactly what
+issue #148 predicted ("expected to be red until the coaching/postclip/folderchat
+issues land"). The run re-verified every COMPLETE project from scratch (models
+re-downloaded on ephemeral runners: postclip 46m, folderchat 30m, coaching 12m,
+inboxpilot 18m) plus the three PLAN_ONLY projects (~15-37s each). No project is
+red; had any been, the report job would have opened/updated its bug issue.

@@ -1,0 +1,18 @@
+[2026-12-09T01:03:13Z] STAGE ip-test START (existing fresh constrained venv, built 00:34:07Z by the parallel stage; full scripts/test.sh)
+test: phase=BUILDING
+scripts/test.sh: line 19: .venv/bin/ruff: No such file or directory
+[2026-12-09T01:03:13Z] STAGE ip-test EXIT_CODE=127
+[2026-12-09T01:28:48Z] STAGE ip-test-r3 START (full scripts/test.sh on the fresh constrained venv)
+test: phase=BUILDING
+All checks passed!
+Success: no issues found in 45 source files
+..............................s......................................... [ 23%]
+........................................................................ [ 47%]
+........................................................................ [ 71%]
+........................................................................ [ 95%]
+...............                                                          [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/web/test_demo_video_s8.py: bench runs on the building host only (INBOXPILOT_RUN_BENCH=1)
+302 passed, 1 skipped, 25 deselected in 1941.26s (0:32:21)
+test: OK
+[2026-12-09T02:01:17Z] STAGE ip-test-r3 EXIT_CODE=0

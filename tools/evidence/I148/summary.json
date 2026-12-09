@@ -2,12 +2,12 @@
   "slice": "I148",
   "issue": "https://github.com/gokuljeyapaul/smll/issues/148",
   "kind": "build-health fix from the 2026-12-08 review (epic #164): shared-tooling change (scheduled full-verify workflow + transitive dep locks), not a feature slice; no test skipped or loosened anywhere",
-  "scope": "(1) verify_changed_projects.py gains --all (verify EVERY project, no change detection), --only NAME (one project = one matrix shard so one failure cannot hide another) and --list-only (one JSON line for matrix generation; never runs a script); the default changed-project mode — the required `verify` check — is byte-identical (regression test). (2) NEW separate workflow .github/workflows/scheduled-full-verify.yml (name `scheduled / full-verify`): weekly cron 17 3 * * 1 + workflow_dispatch, matrix job per project (fail-fast disabled), 60-min/job timeout over the 45-min per-project plan bar. (3) Its report job (if: always) prints per-project results and opens or updates exactly ONE open issue labelled bug + <project> per failing project via REST with the workflow's GITHUB_TOKEN — issues: write is the only write scope (actions: read lists the run's own jobs). (4) scripts/constraints.txt for folderchat (89 pins) + inboxpilot (55 pins), frozen from each project's known-green venv, wired into setup.sh via pip install -c on every resolve (the #145 coaching pattern); postclip already installs via npm ci from its committed v3 lockfile (receipt).",
+  "scope": "(1) verify_changed_projects.py gains --all (verify EVERY project, no change detection), --only NAME (one project = one matrix shard so one failure cannot hide another) and --list-only (one JSON line for matrix generation; never runs a script); the default changed-project mode \u2014 the required `verify` check \u2014 is byte-identical (regression test). (2) NEW separate workflow .github/workflows/scheduled-full-verify.yml (name `scheduled / full-verify`): weekly cron 17 3 * * 1 + workflow_dispatch, matrix job per project (fail-fast disabled), 60-min/job timeout over the 45-min per-project plan bar. (3) Its report job (if: always) prints per-project results and opens or updates exactly ONE open issue labelled bug + <project> per failing project via REST with the workflow's GITHUB_TOKEN \u2014 issues: write is the only write scope (actions: read lists the run's own jobs). (4) scripts/constraints.txt for folderchat (89 pins) + inboxpilot (55 pins), frozen from each project's known-green venv, wired into setup.sh via pip install -c on every resolve (the #145 coaching pattern); postclip already installs via npm ci from its committed v3 lockfile (receipt).",
   "date": "2026-12-09",
   "red": {
     "command": "python3 -m unittest discover -s tools/tests -t tools/tests -v",
     "exit_code": 1,
-    "result": "2 failed / 11 passed: the CLI anchor failed with the real output — '--all --list-only' printed 'monorepo verify: no project directories touched; nothing to run.' (the flag does not exist on main; the script parses no argv) and an unknown flag exited 0 instead of 2. The intended failure (missing behavior), not an import error; list-only never ran a project script.",
+    "result": "2 failed / 11 passed: the CLI anchor failed with the real output \u2014 '--all --list-only' printed 'monorepo verify: no project directories touched; nothing to run.' (the flag does not exist on main; the script parses no argv) and an unknown flag exited 0 instead of 2. The intended failure (missing behavior), not an import error; list-only never ran a project script.",
     "evidence": "red.log"
   },
   "green": {
@@ -21,7 +21,7 @@
   },
   "required_check_receipt": {
     "before": "gh api repos/gokuljeyapaul/smll/rulesets -> []; branch protection: required_status_checks.contexts=[\"verify\"] (app_id 15368, GitHub Actions), enforcement_level=everyone; check-runs on main @ 3e0b80e: name=verify conclusion=success",
-    "after": "re-read post-merge and recorded in scheduled-run-receipt.txt / ruleset-receipt.txt (append)",
+    "after": "gh api repos/gokuljeyapaul/smll/rulesets -> []; branch protection: required_status_checks.contexts=[\"verify\"] (app_id 15368), enforcement_level=everyone \u2014 IDENTICAL before and after; monorepo-ci.yml byte-untouched in the PR diff; main's verify on the merge commit: completed success 01:47:15Z->02:48:57Z",
     "evidence": "ruleset-receipt.txt"
   },
   "scheduled_workflow": {
@@ -30,13 +30,31 @@
     "triggers": "schedule weekly (cron 17 3 * * 1) + workflow_dispatch",
     "matrix": "one job per project from --all --list-only; fail-fast disabled; timeout-minutes 60",
     "report_job": "prints RESULT <project>: <conclusion> lines; files ONE bug+<project> issue per failure (REST, issues: write only)",
-    "dispatch_before_merge": "gh workflow run scheduled-full-verify.yml --ref ci/scheduled-full-verify -> HTTP 404 'workflow not found on the default branch' (GitHub registers workflows from main only; recorded honestly in scheduled-run-receipt.txt). The first REAL dispatch fires on main right after the merge; per-project conclusions land in the issue #148 done-comment and the closeout evidence commit."
+    "dispatch_before_merge": "gh workflow run scheduled-full-verify.yml --ref ci/scheduled-full-verify -> HTTP 404 'workflow not found on the default branch' (GitHub registers workflows from main only; recorded honestly in scheduled-run-receipt.txt). The first REAL dispatch fires on main right after the merge; per-project conclusions land in the issue #148 done-comment and the closeout evidence commit.",
+    "first_real_run": {
+      "run_id": 48208493230,
+      "url": "https://github.com/gokuljeyapaul/smll/actions/runs/48208493230",
+      "dispatched": "gh workflow run scheduled-full-verify.yml --ref main (2026-12-09T01:52:45Z, post-merge)",
+      "conclusion": "success",
+      "per_project": {
+        "coaching-privacy-pipeline": "success",
+        "folderchat": "success",
+        "inboxpilot": "success",
+        "postclip": "success",
+        "receiptledger": "success",
+        "tickerpulse": "success",
+        "voicenote": "success"
+      },
+      "report_job": "success \u2014 printed the 7 RESULT lines; 'full-verify OK: every project's from-scratch setup/test/demo/verify passed; no bug issues to file.'",
+      "workflow_list": "scheduled / full-verify | .github/workflows/scheduled-full-verify.yml | active",
+      "note": "green exactly as issue #148 predicted once #145/#146/#147 landed; any red would have been the signal working and reported, none was found"
+    }
   },
   "constraints": {
     "folderchat": {
       "pins": 89,
       "freeze_diff": "all 89 pins satisfied exactly by the fresh venv, 0 extra packages (freeze-diff.txt)",
-      "notes": "the source venv carried 18 host-history packages unreachable from requirements.txt (mypy --install-types stubs, uvicorn[standard] extras) — documented, not pinned; torch keeps its deliberate +cpu local tag (requirements.txt declares the CPU wheel index)",
+      "notes": "the source venv carried 18 host-history packages unreachable from requirements.txt (mypy --install-types stubs, uvicorn[standard] extras) \u2014 documented, not pinned; torch keeps its deliberate +cpu local tag (requirements.txt declares the CPU wheel index)",
       "fresh_venv": "rm -rf .venv + constrained setup.sh exit 0 (Python 3.13.5, PIP_EXTRA_INDEX_URL unset; round-1 playwright failure was the platform's unwritable ambient PLAYWRIGHT_BROWSERS_PATH, not the constraints)",
       "evidence": "projects/folderchat/docs/evidence/I148/ (constraints-source-freeze.txt, fresh-venv-freeze.txt, freeze-diff.txt, setup-fresh-venv.log, versions.json, verify.log)"
     },
@@ -65,10 +83,15 @@
   "git_reference": {
     "branch": "ci/scheduled-full-verify",
     "pr": "https://github.com/gokuljeyapaul/smll/pull/169",
-    "state": "READY_FOR_MERGE"
+    "state": "MERGED (squash) as fdfb26358571b248d5a7f6b1232edaccb6fc07c2 at 2026-12-09T01:47:08Z",
+    "pr_head_verified": "73f4ceb657ac833f0ba01de391cf6d2eacd47c93 - monorepo / verify conclusion=success 00:40:58Z->01:44:52Z",
+    "local_suites": {
+      "folderchat": "scripts/test.sh on the fresh constrained venv: 274 passed / 6 skipped / 0 failed in 3244.14s, exit 0 (junit 280 testcases, 0 errors/failures); verify.sh exit 0",
+      "inboxpilot": "scripts/test.sh on the fresh constrained venv: 302 passed / 1 skipped / 0 failed in 1941.26s, exit 0 (junit 303 testcases, 0 errors/failures); verify.sh exit 0"
+    }
   },
   "limitations": [
-    "The pre-merge workflow_dispatch is impossible on GitHub (workflows register from the default branch only — the 404 is the receipt); the first real run fires on main post-merge, recorded in the done-comment and the closeout commit.",
+    "The pre-merge workflow_dispatch is impossible on GitHub (workflows register from the default branch only \u2014 the 404 is the receipt); the first real run fires on main post-merge, recorded in the done-comment and the closeout commit.",
     "The local full suites from the fresh venvs run on the contended reference host (4-CPU cgroup, shared with the platform); the authoritative from-scratch suite execution is the required check on the PR head and on main after the merge.",
     "The scheduled workflow's cron cadence (weekly, Mondays 03:17 UTC) follows the issue's 'weekly unless the owner says otherwise'; the owner can change it in one line.",
     "--all covers all seven project directories including the three PLAN_ONLY ones by design (their plan-only scripts pass quickly; a missing scripts dir fails, never PASS)."
