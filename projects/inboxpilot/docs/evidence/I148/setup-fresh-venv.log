@@ -11,3 +11,233 @@ preflight (build)
   [OK] huggingface.co reachable
 BLOCKED: 1 required prerequisite(s) missing
 [2026-12-09T00:01:38Z] STAGE ip-setup EXIT_CODE=1
+[2026-12-09T00:24:33Z] STAGE ip-setup-par START (round 2, parallel branch: no tests in this run)
+setup: phase=BUILDING
+preflight (build)
+  [OK] python3 >= 3.9
+  [OK] python3 >= 3.11
+  [OK] git
+  [OK] free disk >= 20 GB (have 20)
+  [info:PRESENT] RAM: 31.3 GB
+  [info:PRESENT] CPU cores: 12
+  [OK] pypi.org reachable
+  [OK] huggingface.co reachable
+preflight OK
+Collecting llama-cpp-python==0.3.38 (from -r requirements.txt (line 7))
+  Downloading llama_cpp_python-0.3.38.tar.gz (79.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 79.4/79.4 MB 44.1 MB/s  0:00:01
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Installing backend dependencies: started
+  Installing backend dependencies: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting gguf==0.19.0 (from -r requirements.txt (line 8))
+  Downloading gguf-0.19.0-py3-none-any.whl.metadata (4.1 kB)
+Collecting pytest==9.2.0 (from -r requirements.txt (line 9))
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting ruff==0.17.6 (from -r requirements.txt (line 10))
+  Downloading ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (20 kB)
+Collecting mypy==2.4.1 (from -r requirements.txt (line 11))
+  Downloading mypy-2.4.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+Collecting fastapi==0.165.0 (from -r requirements.txt (line 19))
+  Downloading fastapi-0.165.0-py3-none-any.whl.metadata (27 kB)
+Collecting uvicorn==0.55.0 (from -r requirements.txt (line 20))
+  Downloading uvicorn-0.55.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting python-multipart==0.0.34 (from -r requirements.txt (line 21))
+  Downloading python_multipart-0.0.34-py3-none-any.whl.metadata (6.3 kB)
+Collecting playwright==1.65.2 (from -r requirements.txt (line 22))
+  Downloading playwright-1.65.2-py3-none-manylinux1_x86_64.whl.metadata (3.3 kB)
+Collecting opentelemetry-api==1.45.2 (from -r requirements.txt (line 23))
+  Downloading opentelemetry_api-1.45.2-py3-none-any.whl.metadata (1.4 kB)
+Collecting types-PyYAML==6.0.12.20261122 (from -r requirements.txt (line 24))
+  Downloading types_pyyaml-6.0.12.20261122-py3-none-any.whl.metadata (1.8 kB)
+Collecting keyring==25.7.0 (from -r requirements.txt (line 31))
+  Downloading keyring-25.7.0-py3-none-any.whl.metadata (21 kB)
+Collecting SecretStorage==3.5.0 (from -r requirements.txt (line 32))
+  Downloading secretstorage-3.5.0-py3-none-any.whl.metadata (4.0 kB)
+Collecting jeepney==0.9.0 (from -r requirements.txt (line 33))
+  Downloading jeepney-0.9.0-py3-none-any.whl.metadata (1.2 kB)
+Collecting cryptography==51.0.1 (from -r requirements.txt (line 34))
+  Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.5 kB)
+Collecting cffi==2.1.1 (from -r requirements.txt (line 35))
+  Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+Collecting pycparser==3.12 (from -r requirements.txt (line 36))
+  Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Collecting jaraco.classes==3.4.0 (from -r requirements.txt (line 37))
+  Downloading jaraco.classes-3.4.0-py3-none-any.whl.metadata (2.6 kB)
+Collecting jaraco.context==6.1.2 (from -r requirements.txt (line 38))
+  Downloading jaraco_context-6.1.2-py3-none-any.whl.metadata (4.2 kB)
+Collecting jaraco.functools==4.6.0 (from -r requirements.txt (line 39))
+  Downloading jaraco_functools-4.6.0-py3-none-any.whl.metadata (2.9 kB)
+Collecting importlib_metadata==10.2.0 (from -r requirements.txt (line 40))
+  Downloading importlib_metadata-10.2.0-py3-none-any.whl.metadata (4.6 kB)
+Collecting zipp==4.1.2 (from -r requirements.txt (line 41))
+  Downloading zipp-4.1.2-py3-none-any.whl.metadata (3.6 kB)
+Collecting more-itertools==11.2.1 (from -r requirements.txt (line 42))
+  Downloading more_itertools-11.2.1-py3-none-any.whl.metadata (42 kB)
+Collecting backports.tarfile==1.2.0 (from -r requirements.txt (line 43))
+  Downloading backports.tarfile-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+Collecting lazy-importer==0.1.0 (from -r requirements.txt (line 44))
+  Downloading lazy_importer-0.1.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting annotated-doc==0.0.7 (from -r requirements.txt (line 49))
+  Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+Collecting annotated-types==0.8.0 (from -r requirements.txt (line 50))
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting anyio==4.16.0 (from -r requirements.txt (line 51))
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting click==8.5.1 (from -r requirements.txt (line 52))
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting greenlet==3.5.6 (from -r requirements.txt (line 53))
+  Downloading greenlet-3.5.6-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting h11==0.16.0 (from -r requirements.txt (line 54))
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting pydantic==2.14.4 (from -r requirements.txt (line 55))
+  Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+Collecting pydantic_core==2.50.5 (from -r requirements.txt (line 56))
+  Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Collecting starlette==1.10.0 (from -r requirements.txt (line 57))
+  Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+Collecting typing-inspection==0.4.5 (from -r requirements.txt (line 58))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Collecting ast_serialize==0.13.1 (from -r requirements.txt (line 63))
+  Downloading ast_serialize-0.13.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (1.4 kB)
+Collecting certifi==2026.11.20 (from -r requirements.txt (line 64))
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting charset_normalizer==3.5.3 (from -r requirements.txt (line 65))
+  Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting diskcache==5.6.3 (from -r requirements.txt (line 66))
+  Downloading diskcache-5.6.3-py3-none-any.whl.metadata (20 kB)
+Collecting idna==3.21 (from -r requirements.txt (line 67))
+  Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+Collecting iniconfig==2.3.1 (from -r requirements.txt (line 68))
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting Jinja2==3.1.6 (from -r requirements.txt (line 69))
+  Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting librt==0.17.0 (from -r requirements.txt (line 70))
+  Downloading librt-0.17.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (1.3 kB)
+Collecting MarkupSafe==3.0.4 (from -r requirements.txt (line 71))
+  Downloading markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Collecting mypy_extensions==1.2.0 (from -r requirements.txt (line 72))
+  Downloading mypy_extensions-1.2.0-py3-none-any.whl.metadata (1.1 kB)
+Collecting numpy==2.4.6 (from -r requirements.txt (line 73))
+  Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Requirement already satisfied: packaging==26.4 in ./.venv/lib/python3.11/site-packages (from -r requirements.txt (line 74)) (26.4)
+Collecting pathspec==1.1.1 (from -r requirements.txt (line 75))
+  Using cached pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+Collecting pluggy==1.7.0 (from -r requirements.txt (line 76))
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting Pygments==2.21.0 (from -r requirements.txt (line 77))
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting PyYAML==6.0.4 (from -r requirements.txt (line 78))
+  Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Collecting requests==2.34.2 (from -r requirements.txt (line 79))
+  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting tqdm==4.70.1 (from -r requirements.txt (line 80))
+  Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting typing_extensions==4.16.0 (from -r requirements.txt (line 81))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting urllib3==2.8.0 (from -r requirements.txt (line 82))
+  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Downloading gguf-0.19.0-py3-none-any.whl (118 kB)
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (10.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.6/10.6 MB 21.7 MB/s  0:00:00
+Downloading mypy-2.4.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (15.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.4/15.4 MB 39.8 MB/s  0:00:00
+Downloading ast_serialize-0.13.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 10.6 MB/s  0:00:00
+Downloading fastapi-0.165.0-py3-none-any.whl (159 kB)
+Downloading uvicorn-0.55.0-py3-none-any.whl (87 kB)
+Downloading python_multipart-0.0.34-py3-none-any.whl (32 kB)
+Downloading playwright-1.65.2-py3-none-manylinux1_x86_64.whl (53.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 53.5/53.5 MB 40.6 MB/s  0:00:01
+Downloading greenlet-3.5.6-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (624 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 624.4/624.4 kB 4.4 MB/s  0:00:00
+Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+Downloading types_pyyaml-6.0.12.20261122-py3-none-any.whl (21 kB)
+Downloading keyring-25.7.0-py3-none-any.whl (39 kB)
+Downloading secretstorage-3.5.0-py3-none-any.whl (15 kB)
+Downloading jeepney-0.9.0-py3-none-any.whl (49 kB)
+Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 43.6 MB/s  0:00:00
+Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Downloading jaraco.classes-3.4.0-py3-none-any.whl (6.8 kB)
+Downloading jaraco_context-6.1.2-py3-none-any.whl (7.9 kB)
+Downloading jaraco_functools-4.6.0-py3-none-any.whl (11 kB)
+Downloading importlib_metadata-10.2.0-py3-none-any.whl (34 kB)
+Downloading zipp-4.1.2-py3-none-any.whl (10 kB)
+Downloading more_itertools-11.2.1-py3-none-any.whl (74 kB)
+Downloading backports.tarfile-1.2.0-py3-none-any.whl (30 kB)
+Downloading lazy_importer-0.1.0-py3-none-any.whl (12 kB)
+Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 79.4 MB/s  0:00:00
+Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+Downloading diskcache-5.6.3-py3-none-any.whl (45 kB)
+Downloading idna-3.21-py3-none-any.whl (69 kB)
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Downloading librt-0.17.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (604 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 604.6/604.6 kB 15.0 MB/s  0:00:00
+Downloading markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Downloading mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 21.1 MB/s  0:00:00
+Using cached pathspec-1.1.1-py3-none-any.whl (57 kB)
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 12.3 MB/s  0:00:00
+Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 7.8 MB/s  0:00:00
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Building wheels for collected packages: llama-cpp-python
+  Building wheel for llama-cpp-python (pyproject.toml): started
+  Building wheel for llama-cpp-python (pyproject.toml): still running...
+  Building wheel for llama-cpp-python (pyproject.toml): still running...
+  Building wheel for llama-cpp-python (pyproject.toml): still running...
+  Building wheel for llama-cpp-python (pyproject.toml): still running...
+  Building wheel for llama-cpp-python (pyproject.toml): still running...
+  Building wheel for llama-cpp-python (pyproject.toml): still running...
+  Building wheel for llama-cpp-python (pyproject.toml): finished with status 'done'
+  Created wheel for llama-cpp-python: filename=llama_cpp_python-0.3.38-py3-none-linux_x86_64.whl size=30294779 sha256=89a4e82284a27263f6c0cddac649ac115d7c5d524245339c7d898875c377da66
+  Stored in directory: /opt/data/home/.cache/pip/wheels/18/b8/9f/290f65b11a6ebd50cf9ba8df7a421f054c2cf3863a977166a1
+Successfully built llama-cpp-python
+Installing collected packages: zipp, urllib3, typing_extensions, types-PyYAML, tqdm, ruff, PyYAML, python-multipart, Pygments, pycparser, pluggy, pathspec, numpy, mypy_extensions, more-itertools, MarkupSafe, lazy-importer, jeepney, iniconfig, idna, h11, greenlet, diskcache, click, charset_normalizer, certifi, backports.tarfile, ast_serialize, annotated-types, annotated-doc, uvicorn, typing-inspection, requests, pytest, pydantic_core, playwright, opentelemetry-api, librt, Jinja2, jaraco.functools, jaraco.context, jaraco.classes, importlib_metadata, cffi, anyio, starlette, pydantic, mypy, llama-cpp-python, gguf, cryptography, SecretStorage, fastapi, keyring
+
+Successfully installed Jinja2-3.1.6 MarkupSafe-3.0.4 PyYAML-6.0.4 Pygments-2.21.0 SecretStorage-3.5.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 ast_serialize-0.13.1 backports.tarfile-1.2.0 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 click-8.5.1 cryptography-51.0.1 diskcache-5.6.3 fastapi-0.165.0 gguf-0.19.0 greenlet-3.5.6 h11-0.16.0 idna-3.21 importlib_metadata-10.2.0 iniconfig-2.3.1 jaraco.classes-3.4.0 jaraco.context-6.1.2 jaraco.functools-4.6.0 jeepney-0.9.0 keyring-25.7.0 lazy-importer-0.1.0 librt-0.17.0 llama-cpp-python-0.3.38 more-itertools-11.2.1 mypy-2.4.1 mypy_extensions-1.2.0 numpy-2.4.6 opentelemetry-api-1.45.2 pathspec-1.1.1 playwright-1.65.2 pluggy-1.7.0 pycparser-3.12 pydantic-2.14.4 pydantic_core-2.50.5 pytest-9.2.0 python-multipart-0.0.34 requests-2.34.2 ruff-0.17.6 starlette-1.10.0 tqdm-4.70.1 types-PyYAML-6.0.12.20261122 typing-inspection-0.4.5 typing_extensions-4.16.0 urllib3-2.8.0 uvicorn-0.55.0 zipp-4.1.2
+Obtaining file:///opt/data/workspace/smll/projects/inboxpilot
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: inboxpilot
+  Building editable for inboxpilot (pyproject.toml): started
+  Building editable for inboxpilot (pyproject.toml): finished with status 'done'
+  Created wheel for inboxpilot: filename=inboxpilot-0.1.0-0.editable-py3-none-any.whl size=1569 sha256=58735c868afd7c59a6c5a2e1a9f5af8ee6688cb4519fd5ff9839382a23c0ec5a
+  Stored in directory: /opt/data/cache/scratch/pip-ephem-wheel-cache-zhl0z_h0/wheels/82/96/06/0c13b5d6aabb6d199ee41f4c81f7dabb75442627b3e482e110
+Successfully built inboxpilot
+Installing collected packages: inboxpilot
+Successfully installed inboxpilot-0.1.0
+fetch_model: Qwen3-4B-Instruct-2507-Q4_K_M.gguf already present and VERIFIED
+fetch_model: all requested artifacts verified present
+setup: OK
+[2026-12-09T00:34:07Z] STAGE ip-setup-par EXIT_CODE=0

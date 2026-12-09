@@ -1,0 +1,33 @@
+{
+  "slice": "I148",
+  "issue": "https://github.com/gokuljeyapaul/smll/issues/148",
+  "purpose": "fresh-setup reproducibility receipt (review 2026-12-08): versions of the venv created by scripts/setup.sh WITH the new -c scripts/constraints.txt wiring",
+  "fresh_venv_proof": {
+    "created_at_utc": "2026-12-09 00:02:47Z (round 1 built the full venv 23:56-00:01; round 2 completed the idempotent re-run)",
+    "procedure": "venv deleted and rebuilt by the constrained setup (round 1: pip -c installs + editable + fetch_model all green, only the playwright step hit the platform's ambient PLAYWRIGHT_BROWSERS_PATH=/opt/hermes/tools, root-owned and unwritable; round 2: idempotent setup re-run with PLAYWRIGHT_BROWSERS_PATH=/opt/data/home/.cache/ms-playwright, exit 0 \u2014 both in setup-fresh-venv.log), FOLDERCHAT_PYTHON=/usr/bin/python3.13 (3.13.5 = the evidence interpreter), PIP_EXTRA_INDEX_URL unset to mirror CI (requirements.txt itself declares the CPU wheel index for torch==2.15.0+cpu)",
+    "python": "Python 3.13.5",
+    "pip": "26.3",
+    "pip_index": "plain PyPI + the requirements.txt-declared https://download.pytorch.org/whl/cpu for torch (CI-mirroring)"
+  },
+  "constraints_check": {
+    "constraints_file": "scripts/constraints.txt",
+    "pins": 89,
+    "violations": 0,
+    "note": "all 89 pins satisfied exactly by the fresh venv, 0 extra packages (freeze-diff.txt); the source venv also carried 18 host-history packages unreachable from requirements.txt (mypy --install-types stubs, uvicorn[standard] extras) \u2014 documented and NOT pinned; full host freeze preserved in constraints-source-freeze.txt",
+    "diff_full": "fresh-venv-freeze.txt vs scripts/constraints.txt: no version differs, no constrained package missing"
+  },
+  "key_versions": {
+    "torch": "2.15.0+cpu",
+    "torch_note": "the deliberate CPU-only pin: requirements.txt pins torch==2.15.0+cpu and declares the CPU wheel index, so CI resolves identically",
+    "transformers": "5.24.1",
+    "numpy": "2.5.5",
+    "fastapi": "0.165.0",
+    "uvicorn": "0.55.0",
+    "playwright": "1.65.2",
+    "mypy": "2.4.1",
+    "ruff": "0.17.6",
+    "llama-cpp-python": "0.3.38",
+    "sentence-transformers": "6.3.0"
+  },
+  "key_versions_probe": "probed via the venv's own `pip freeze` under a clean environment. An earlier probe run through a parent process whose PYTHONPATH leaked the automation platform's own site-packages misreported fastapi/uvicorn (it read the PLATFORM's versions); the venv on disk was never anything but the constrained versions (the pip freeze captured before any test activity agrees, and pip list under the clean environment re-probes identically)."
+}
