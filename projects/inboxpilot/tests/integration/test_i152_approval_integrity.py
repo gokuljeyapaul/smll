@@ -31,11 +31,34 @@ import re
 import threading
 
 import pytest
+from test_web_security import _ids, _Session, _start_ui
 
 from conftest import DEMO_MBOX
-from test_web_security import _Session, _ids, _start_ui, seeded_db
 
 pytestmark = pytest.mark.fast
+
+
+@pytest.fixture
+def seeded_db(tmp_path):
+    """Demo mailbox imported, triaged, with one draft proposal and one label
+    proposal waiting (the I149 web-security module's same approval-target
+    shape, defined locally so the fixture resolution stays in-module)."""
+    from inboxpilot.approve.proposer import propose_drafts, propose_label
+    from inboxpilot.drafts.engine import draft_db
+    from inboxpilot.mailparse import parse_mbox
+    from inboxpilot.store import Store
+    from inboxpilot.triage.engine import triage_db
+
+    db = tmp_path / "i152-seeded.sqlite"
+    store = Store(db)
+    store.import_messages(parse_mbox(DEMO_MBOX))
+    triage_db(db, engine="rules")
+    draft_db(db, engine="templates")
+    propose_drafts(store)
+    bulk = [t for t in store.threads() if t.bucket in ("newsletter", "promotion")]
+    assert bulk, "the demo mailbox has bulk threads to label"
+    propose_label(store, bulk[0], "newsletters")
+    return db
 
 
 def _conn(fake_imap):

@@ -30,6 +30,7 @@
   {% elif p.status == "proposed" %}
   <form method="post" action="/approvals/{{ p.id }}/approve">
     <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+    <input type="hidden" name="digest" value="{{ digests[p.id] }}">
     <button class="approve-btn{% if p.id == first_open_id and not confirm_pid %} primary{% endif %}" type="submit">{{ copy.approvals.approve }}</button>
   </form>
   {% elif p.imap_response %}

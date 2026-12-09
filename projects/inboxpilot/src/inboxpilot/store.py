@@ -501,6 +501,20 @@ class Store:
                               (self._payload_to_json(payload), preview, proposal_id))
         self.conn.commit()
 
+    def claim_execution(self, proposal_id: int) -> bool:
+        """I152 (issue #152, the exactly-once claim): ONE conditional update
+        moves an approved proposal to 'executing' - the UPDATE's WHERE clause
+        is the atomic gate, so two near-simultaneous execute calls cannot both
+        pass (SQLite serializes the writes; exactly one rowcount is 1). The
+        caller proceeds to the mailbox effect ONLY on True; False means another
+        execution claimed it first - refuse, exactly once."""
+        self.init_schema()
+        cur = self.conn.execute(
+            "UPDATE proposals SET status='executing' WHERE id=? AND status='approved'",
+            (proposal_id,))
+        self.conn.commit()
+        return cur.rowcount == 1
+
     def record_audit(self, kind: str, detail: str) -> None:
         """Every proposal outcome lands here (the store's audit trail)."""
         self.init_schema()

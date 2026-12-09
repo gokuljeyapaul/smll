@@ -75,13 +75,20 @@ def _mailbox_info_for_thread(store: Store, thread_id: int) -> dict[str, Any] | N
     """The mailbox coordinates of the thread's LAST message (a synced message
     carries folder + uid). None for an .mbox-imported thread - the fail-closed
     boundary. A vanished message (expunged since the last sync) is not a valid
-    execution target either."""
+    execution target either.
+
+    I152: the folder's UIDVALIDITY rides along at proposal time, so execution
+    can prove the uid still names this message before any STORE/MOVE (a
+    UIDVALIDITY change reissues every uid - the recorded one could point at a
+    DIFFERENT message)."""
     msgs = store.thread_messages(thread_id)
     for m in reversed(msgs):
         info = store.mailbox_info(m.message_id)
         if info is not None and not info.get("vanished_at"):
+            state = store.sync_state(info["folder"])
             return {"folder": info["folder"], "uid": info["uid"],
-                    "message_id": m.message_id}
+                    "message_id": m.message_id,
+                    "uidvalidity": str(state["uidvalidity"]) if state else ""}
     return None
 
 

@@ -63,6 +63,7 @@
     <pre class="preview" id="imap-preview" data-dyn>{{ proposal.preview }}</pre>
     <form method="post" action="/thread/{{ t.id }}/approve">
       <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+      <input type="hidden" name="digest" value="{{ proposal_digest }}">
       <button id="approve-draft" class="primary" type="submit">{{ copy.thread.approve_draft }}</button>
     </form>
     {% endif %}

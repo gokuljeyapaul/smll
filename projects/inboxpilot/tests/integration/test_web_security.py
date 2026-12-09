@@ -363,8 +363,14 @@ def test_execute_is_a_separate_step_bound_to_the_rendered_digest(fake_imap, seed
         sess = _Session(server.base)
         sess.get("/")
         assert sess.cookie and sess.token, "the page set the session cookie and rendered a token"
+        # I152: the rendered thread screen embeds the payload digest into the
+        # approve form itself - the approve POST carries what was shown
+        _, screen, _ = sess.get(f"/thread/{tid}")
+        m_approve = re.search(r'name="digest" value="([0-9a-f]{64})"', screen)
+        assert m_approve, "the approve form carries the rendered payload digest"
         # step 1: approve renders the confirmation (the exact effect + digest)
-        status, body, _ = sess.post(f"/thread/{tid}/approve")
+        status, body, _ = sess.post(f"/thread/{tid}/approve",
+                                    data={"digest": m_approve.group(1)})
         assert status == 200, f"the approve step renders (got {status})"
         m = re.search(r'name="digest" value="([^"]+)"', body)
         assert m, "the confirmation screen renders the payload digest into the execute form"
@@ -428,7 +434,13 @@ def test_the_approvals_queue_confirms_with_the_digest_too(corpus_imap, tmp_path)
         sess = _Session(server.base)
         sess.get("/approvals")
         assert sess.token, "the approvals screen rendered a token"
-        status, body, _ = sess.post(f"/approvals/{label_pid}/approve")
+        # I152: the row's approve form carries its rendered payload digest
+        status, qbody, _ = sess.get("/approvals")
+        assert status == 200
+        m_row = re.search(r'name="digest" value="([0-9a-f]{64})"', qbody)
+        assert m_row, "the queue's approve form carries the rendered digest"
+        status, body, _ = sess.post(f"/approvals/{label_pid}/approve",
+                                    data={"digest": m_row.group(1)})
         assert status == 200 and 'name="digest"' in body, \
             "the queue's approve step renders the digest-bound confirmation"
         m = re.search(r'name="digest" value="([^"]+)"', body)

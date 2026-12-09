@@ -7,10 +7,29 @@ UID STORE +FLAGS and an approved archive the exact UID MOVE against the
 connected mailbox - but ONLY when the proposal carries the synced message's
 mailbox info; a proposal without it (an .mbox-imported thread), a vanished
 message or no connection fails CLOSED with a visible reason, never a silent
-no-op. Every outcome lands in the store's audit log."""
+no-op. Every outcome lands in the store's audit log.
+
+I152 (issue #152, the email-client-engineering posture 11): approval integrity
+is fail-closed and atomic. A missing or empty approval_hash REFUSES (the
+tamper check is never skipped - the pre-fix `if p.approval_hash and ...` let a
+proposal approved with an empty hash execute unchecked). The approved ->
+executing claim is ONE conditional UPDATE before the effect, so two
+near-simultaneous execute calls cannot both pass (exactly one APPEND, exactly
+one MOVE); a claimed execution that then fails lands in the visible,
+retryable 'error' state - never quietly back in 'approved', where a re-click
+could double-apply. The approval is bound to what the SCREEN rendered: the
+POST carries the rendered digest and a payload mutated between rendering and
+clicking is refused. And label/archive VERIFY the target before acting: the
+folder's UIDVALIDITY must still match the one recorded at proposal time AND
+the message at that uid must still carry the approved Message-ID - a
+renumbered mailbox refuses with the visible "re-sync and re-approve" message
+and touches nothing.
+"""
 from __future__ import annotations
 
-from collections.abc import Callable
+import email
+import email.policy
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from inboxpilot.approve.proposer import payload_digest
@@ -18,9 +37,16 @@ from inboxpilot.imapconn import ImapConn
 from inboxpilot.store import Store
 
 
-def approve(store: Store, proposal_ids: list[int], note: str = "") -> list[dict[str, Any]]:
+def approve(store: Store, proposal_ids: list[int], note: str = "",
+            rendered_digests: Mapping[int, str] | None = None) -> list[dict[str, Any]]:
     """Record the user's approval (individually or as a reviewed batch, D4).
-    The payload's digest is frozen at approval time for the tamper check."""
+    The payload's digest is frozen at approval time for the tamper check.
+
+    I152: when ``rendered_digests`` is given (the web approve step), the
+    approval is bound to what the SCREEN rendered: each proposal's carried
+    digest must equal the CURRENT payload digest - a payload that changed
+    between rendering and clicking is REFUSED (the user never approves
+    something they did not see)."""
     results: list[dict[str, Any]] = []
     for pid in proposal_ids:
         p = store.proposal(pid)
@@ -33,10 +59,26 @@ def approve(store: Store, proposal_ids: list[int], note: str = "") -> list[dict[
                             "reason": "already executed - exactly once"})
             store.record_audit("approve_refused", f"proposal {pid} already executed")
             continue
+        if p.status == "executing":
+            # I152: an in-flight execution owns the proposal - approving under
+            # it could stomp the claim and double-apply the effect
+            results.append({"id": pid, "status": "refused",
+                            "reason": "an execution is already in flight - exactly once"})
+            store.record_audit("approve_refused", f"proposal {pid} already executing")
+            continue
         if p.status == "approved":
             results.append({"id": pid, "status": "approved",
                             "reason": "already approved (not yet executed)"})
             continue
+        if rendered_digests is not None:
+            shown = str(rendered_digests.get(pid) or "")
+            if shown != payload_digest(p.payload):
+                reason = ("the payload changed between the rendered screen and this "
+                          "approval - refusing (digest mismatch); open the screen "
+                          "again and re-approve")
+                results.append({"id": pid, "status": "refused", "reason": reason})
+                store.record_audit("approve_refused", f"proposal {pid}: {reason}")
+                continue
         digest = payload_digest(p.payload)
         store.set_proposal_status(pid, "approved", approval_hash=digest)
         store.record_audit("approved", f"proposal {pid} ({p.kind}) approved by the user"
@@ -45,13 +87,104 @@ def approve(store: Store, proposal_ids: list[int], note: str = "") -> list[dict[
     return results
 
 
+def _open_connection(imap_conn: Callable[[], ImapConn | None] | None) -> ImapConn:
+    """The connection for one execution: the injected factory (the tests' fake
+    server) or the recorded env/keyring settings. A factory that yields
+    nothing is the visible fail-closed no-connection error."""
+    if imap_conn is None:
+        return ImapConn.from_env()
+    conn = imap_conn()
+    if conn is None:
+        raise RuntimeError("no mailbox is connected (the IMAP settings are not set)")
+    return conn
+
+
+def _norm_message_id(value: Any) -> str:
+    """Message-IDs compare with their angle brackets, tolerantly: the stored
+    form and the wire form both arrive as '<id>' (a bare one is normalized)."""
+    text = str(value or "").strip()
+    if text and not text.startswith("<"):
+        text = f"<{text}>"
+    return text
+
+
+def _message_id_of(raw: bytes) -> str:
+    """The Message-ID header of the fetched bytes (empty when unreadable - the
+    caller treats an unrecognizable message as unverifiable, never a pass)."""
+    try:
+        msg = email.message_from_bytes(raw, policy=email.policy.default)
+        return str(msg.get("Message-ID") or "").strip()
+    except Exception:  # noqa: BLE001 - an unreadable header must never crash the gate
+        return ""
+
+
+def _stale_uid_verdict(conn: ImapConn, mailbox: dict[str, Any]) -> tuple[str, str]:
+    """I152 (gap 4): prove the recorded uid still names the approved message
+    BEFORE any STORE/MOVE - two read-only checks against the live folder. The
+    folder's UIDVALIDITY must equal the one recorded at proposal time (a change
+    means every uid may have been reissued), and the message at that uid must
+    still carry the approved Message-ID (a reissued uid caught even when the
+    UIDVALIDITY reads the same, e.g. a restore from backup).
+
+    Returns ('ok', '') or the verdict + its visible reason: 'renumbered' and
+    'reidentified' are refusals (the approval record stands); 'unverifiable'
+    refuses fail-closed (no recorded Message-ID to check against); 'vanished'
+    is the honest error (the message is gone, nothing was touched)."""
+    folder = str(mailbox.get("folder") or "")
+    uid = int(mailbox.get("uid") or 0)
+    uv_now, _ = conn.folder_status(folder)
+    recorded_uv = str(mailbox.get("uidvalidity") or "")
+    if not recorded_uv or str(uv_now) != recorded_uv:
+        return ("renumbered",
+                f"the mailbox was renumbered - re-sync and re-approve (folder "
+                f"{folder} was UIDVALIDITY {recorded_uv or '<not recorded>'} when you "
+                f"approved; it is {uv_now or '<unknown>'} now, so uid {uid} may point "
+                f"at a different message)")
+    want = _norm_message_id(mailbox.get("message_id"))
+    if not want:
+        return ("unverifiable",
+                f"the proposal does not record the message's Message-ID, so uid {uid} "
+                f"in {folder} cannot be verified against the approved message - "
+                f"re-sync and re-approve (fail closed, nothing was touched)")
+    fetched = conn.uid_fetch(folder, [uid])
+    if not fetched:
+        return ("vanished",
+                f"the message {want} no longer exists on the server (vanished or "
+                f"moved) - {folder} uid {uid} fetched nothing; the approval stays "
+                f"recorded and nothing was touched")
+    got = _norm_message_id(_message_id_of(fetched[0].raw))
+    if got != want:
+        return ("reidentified",
+                f"the mailbox was renumbered - re-sync and re-approve ({folder} uid "
+                f"{uid} now holds a DIFFERENT message ({got or '<no Message-ID>'}, "
+                f"expected {want}) - refusing to touch it)")
+    return ("ok", "")
+
+
+def _record_effect_failure(store: Store, proposal_id: int, claimed: bool,
+                           reason: str) -> dict[str, Any]:
+    """A failed effect is ALWAYS visible + audited. When the atomic claim had
+    already happened (I152), the proposal moves to the retryable 'error' state -
+    never quietly back to 'approved', where a re-click could double-apply."""
+    store.record_audit("execute_error", f"proposal {proposal_id}: {reason}")
+    store.set_proposal_response(proposal_id, reason)
+    if claimed:
+        store.set_proposal_status(proposal_id, "error")
+    return {"id": proposal_id, "status": "error", "reason": reason}
+
+
 def _execute_mailbox_effect(store: Store, p: Any, proposal_id: int,
                              imap_conn: Callable[[], ImapConn | None] | None,
                              op: str, run: Callable[[ImapConn], tuple[str, list[Any]]],
                              describe: str) -> dict[str, Any]:
     """The label/archive execution core: the payload MUST carry the synced
     message's mailbox info; the connection comes from the factory (env/keyring
-    settings, or the injected test server). Any refusal is visible + audited."""
+    settings, or the injected test server). Any refusal is visible + audited.
+
+    I152: the target is VERIFIED before the claim (the recorded UIDVALIDITY
+    still matches and the message at that uid is the approved Message-ID);
+    the claim is atomic (one conditional UPDATE, exactly one execution); a
+    claimed execution that then fails lands in the retryable 'error' state."""
     mailbox = p.payload.get("mailbox") or {}
     if not (mailbox.get("folder") and mailbox.get("uid")):
         reason = ("refused: this thread's messages did not come from a connected "
@@ -68,13 +201,29 @@ def _execute_mailbox_effect(store: Store, p: Any, proposal_id: int,
         store.set_proposal_response(proposal_id, reason)
         return {"id": proposal_id, "status": "refused", "reason": reason}
     conn = None
+    claimed = False
     try:
-        if imap_conn is None:
-            conn = ImapConn.from_env()
-        else:
-            conn = imap_conn()
-            if conn is None:
-                raise RuntimeError("no mailbox is connected (the IMAP settings are not set)")
+        conn = _open_connection(imap_conn)
+        # I152 (gap 4): verify the target BEFORE claiming or touching anything
+        verdict, detail = _stale_uid_verdict(conn, mailbox)
+        if verdict != "ok":
+            if verdict == "vanished":
+                store.record_audit("execute_error", f"proposal {proposal_id}: {detail}")
+                store.set_proposal_response(proposal_id, detail)
+                return {"id": proposal_id, "status": "error", "reason": detail}
+            reason = f"refused: {detail}"
+            store.record_audit("execute_refused", f"proposal {proposal_id}: {reason}")
+            store.set_proposal_response(proposal_id, reason)
+            return {"id": proposal_id, "status": "refused", "reason": reason}
+        # I152 (gap 2): the atomic claim - only ONE execution ever applies this
+        # effect (the conditional UPDATE is the gate; a second concurrent
+        # execute gets rowcount 0 and refuses)
+        if not store.claim_execution(proposal_id):
+            reason = "another execution already claimed this proposal - exactly once"
+            store.record_audit("execute_refused", f"proposal {proposal_id}: {reason}")
+            store.set_proposal_response(proposal_id, reason)
+            return {"id": proposal_id, "status": "refused", "reason": reason}
+        claimed = True
         typ, data = run(conn)
         if typ != "OK":
             raise RuntimeError(f"IMAP {op} refused: {data!r}")
@@ -86,14 +235,10 @@ def _execute_mailbox_effect(store: Store, p: Any, proposal_id: int,
                 "IMAP STORE touched nothing: the message no longer exists on the "
                 "server (vanished or moved) - the approval stays recorded")
     except RuntimeError as err:
-        store.record_audit("execute_error", f"proposal {proposal_id}: {err}")
-        store.set_proposal_response(proposal_id, str(err))
-        return {"id": proposal_id, "status": "error", "reason": str(err)}
+        return _record_effect_failure(store, proposal_id, claimed, str(err))
     except Exception as err:  # noqa: BLE001 - any IMAP failure stays visible
-        reason = f"{type(err).__name__}: {err}"
-        store.record_audit("execute_error", f"proposal {proposal_id}: {reason}")
-        store.set_proposal_response(proposal_id, reason)
-        return {"id": proposal_id, "status": "error", "reason": reason}
+        return _record_effect_failure(store, proposal_id, claimed,
+                                      f"{type(err).__name__}: {err}")
     finally:
         if conn is not None:
             conn.logout()
@@ -107,9 +252,12 @@ def _execute_mailbox_effect(store: Store, p: Any, proposal_id: int,
 def execute(store: Store, proposal_id: int,
             imap_conn: Callable[[], ImapConn | None] | None = None) -> dict[str, Any]:
     """Execute ONE approved proposal via the IMAP connection factory. Never
-    touches the mailbox unless the proposal is approved, untampered and of a
-    kind this executor owns (save_draft | label | archive - D3's APPEND/STORE/
-    MOVE). All refusals/errors are visible + audited."""
+    touches the mailbox unless the proposal is approved, UNTAMPERED (the
+    recorded digest matches the payload - a missing or empty one REFUSES,
+    I152) and of a kind this executor owns (save_draft | label | archive -
+    D3's APPEND/STORE/MOVE); and exactly ONE execution ever applies the effect
+    (the atomic approved -> executing claim, I152). All refusals/errors are
+    visible + audited."""
     p = store.proposal(proposal_id)
     if p is None:
         store.record_audit("execute_refused", f"unknown proposal id {proposal_id}")
@@ -120,12 +268,33 @@ def execute(store: Store, proposal_id: int,
         store.record_audit("execute_refused", f"proposal {proposal_id}: {reason}")
         store.set_proposal_response(proposal_id, reason)
         return {"id": proposal_id, "status": "refused", "reason": reason}
+    if p.status == "executing":
+        # I152: the claim is held by a live execution - exactly once
+        reason = "an execution is already in flight - exactly once"
+        store.record_audit("execute_refused", f"proposal {proposal_id}: {reason}")
+        store.set_proposal_response(proposal_id, reason)
+        return {"id": proposal_id, "status": "refused", "reason": reason}
+    if p.status == "error":
+        # I152: a claimed execution that failed - retryable by a FRESH approval
+        reason = ("the last execution attempt failed - re-approve to retry; nothing "
+                  "touches the mailbox without your approval")
+        store.record_audit("execute_refused", f"proposal {proposal_id}: {reason}")
+        return {"id": proposal_id, "status": "refused", "reason": reason}
     if p.status != "approved":
         reason = (f"not approved yet (status {p.status}) - nothing touches the mailbox "
                   f"without your approval")
         store.record_audit("execute_refused", f"proposal {proposal_id}: {reason}")
         return {"id": proposal_id, "status": "refused", "reason": reason}
-    if p.approval_hash and p.approval_hash != payload_digest(p.payload):
+    if not p.approval_hash:
+        # I152 (gap 1): a missing or empty digest REFUSES - the tamper check is
+        # never skipped (the pre-fix `if p.approval_hash and ...` short-circuit
+        # let a proposal approved with approval_hash="" execute unchecked)
+        reason = ("no approval digest is recorded on this proposal - the tamper "
+                  "check can never be skipped; refusing (re-approve to record one)")
+        store.record_audit("execute_refused", f"proposal {proposal_id}: {reason}")
+        store.set_proposal_response(proposal_id, reason)
+        return {"id": proposal_id, "status": "refused", "reason": reason}
+    if p.approval_hash != payload_digest(p.payload):
         reason = ("tampered proposal: the payload changed after your approval - refusing")
         store.record_audit("execute_refused", f"proposal {proposal_id}: {reason}")
         store.set_proposal_response(proposal_id, reason)
@@ -152,33 +321,38 @@ def execute(store: Store, proposal_id: int,
             run=lambda c: c.uid_move(mailbox["folder"], mailbox["uid"], dest),
             describe=f"UID MOVE {mailbox.get('uid')} to {dest} (from {mailbox.get('folder')})")
 
-    # save_draft (the S2 APPEND path, unchanged)
+    # save_draft (the S2 APPEND path)
     conn = None
     try:
-        if imap_conn is None:
-            conn = ImapConn.from_env()
-        else:
-            conn = imap_conn()
-            if conn is None:
-                raise RuntimeError("no mailbox is connected (the IMAP settings are not set)")
-        typ, data = conn.append_draft(payload["folder"], payload["flags"],
-                                      payload["internaldate"], payload["rfc822"])
-        if typ != "OK":
-            raise RuntimeError(f"IMAP APPEND refused: {data!r}")
+        # pre-claim: a failed connect leaves the approval standing (the
+        # retryable boundary starts at the atomic claim, I152)
+        conn = _open_connection(imap_conn)
     except RuntimeError as err:
-        store.record_audit("execute_error", f"proposal {proposal_id}: {err}")
-        store.set_proposal_response(proposal_id, str(err))
-        return {"id": proposal_id, "status": "error", "reason": str(err)}
+        return _record_effect_failure(store, proposal_id, False, str(err))
     except Exception as err:  # noqa: BLE001 - any IMAP failure stays visible
-        reason = f"{type(err).__name__}: {err}"
-        store.record_audit("execute_error",
-                           f"proposal {proposal_id}: {reason}")
+        return _record_effect_failure(store, proposal_id, False, f"{type(err).__name__}: {err}")
+    # I152 (gap 2): the atomic claim - exactly one execution ever APPENDs (two
+    # near-simultaneous clicks must not produce two drafts)
+    if not store.claim_execution(proposal_id):
+        reason = "another execution already claimed this proposal - exactly once"
+        store.record_audit("execute_refused", f"proposal {proposal_id}: {reason}")
         store.set_proposal_response(proposal_id, reason)
-        return {"id": proposal_id, "status": "error",
-                "reason": reason}
+        conn.logout()
+        return {"id": proposal_id, "status": "refused", "reason": reason}
+    claimed = True
+    try:
+        try:
+            typ, data = conn.append_draft(payload["folder"], payload["flags"],
+                                          payload["internaldate"], payload["rfc822"])
+            if typ != "OK":
+                raise RuntimeError(f"IMAP APPEND refused: {data!r}")
+        except RuntimeError as err:
+            return _record_effect_failure(store, proposal_id, claimed, str(err))
+        except Exception as err:  # noqa: BLE001 - any IMAP failure stays visible
+            return _record_effect_failure(store, proposal_id, claimed,
+                                          f"{type(err).__name__}: {err}")
     finally:
-        if conn is not None:
-            conn.logout()
+        conn.logout()
     store.set_proposal_status(proposal_id, "executed",
                               imap_response=f"APPEND {data!r}"[:200])
     store.record_audit("executed",
