@@ -1,0 +1,225 @@
+# I149 RED — the seeded attacks all pass on today's code (main @ eae9f3b)
+
+Command:
+  .venv/bin/python -m pytest tests/integration/test_web_security.py -m "fast or slow" --junitxml=docs/evidence/I149/junit/red.xml -q
+  exit code: 1 (8 failed, 0 passed — every failure is a BEHAVIOURAL assertion failure, no import/collection error)
+
+What the failures prove on the pre-fix tree (the issue's threat, measured):
+  - cross-origin POST (Origin: http://evil.example, no token) to EVERY mutating route is ACCEPTED:
+    {'/approvals/1/approve': 200, '/archive/newsletter': 200, '/connect': 200, '/sync': 200,
+     '/thread/4/approve': 200, '/thread/4/draft': 200, '/thread/4/draft/edit': 200}
+    (the /thread/4/approve POST approved AND executed the draft in one request — the fake IMAP
+     server received the APPEND);
+  - a POST with NO Origin and NO Referer is accepted (200);
+  - GET / with Host: evil.example is served (200) — the DNS-rebinding read path is open;
+  - GET /thread/{tid} WROTE the store: outputs 0->1, proposals 0->1 (viewing a page creates
+    draft proposals — the row counts moved);
+  - no form carries a CSRF token, no session cookie is set, no HTMX header surface exists;
+  - no mutating route carries the CSRF guard (the route-inventory test fails on the first route).
+
+The full pytest output follows.
+
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+______ test_every_mutating_route_carries_the_csrf_guard_and_the_host_pin _______
+
+tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_every_mutating_route_carr0')
+
+    def test_every_mutating_route_carries_the_csrf_guard_and_the_host_pin(tmp_path):
+        """The inventory test: a mutating route without the CSRF guard FAILS here
+        (so later slices cannot forget it), and the app is wrapped by the
+        TrustedHost pin (DNS rebinding) plus the per-session token machinery."""
+        from starlette.middleware.trustedhost import TrustedHostMiddleware
+    
+        from inboxpilot import webapp
+        from inboxpilot.webapp import create_app
+    
+        app = create_app(tmp_path / "inventory.sqlite", imap_configured=False)
+        guarded = []
+        for r in app.routes:
+            methods = getattr(r, "methods", None) or set()
+            if not (methods & _MUTATING_METHODS):
+                continue
+            deps = [getattr(d, "dependency", None) for d in getattr(r, "dependencies", [])]
+>           assert any(d is webapp._csrf_guard for d in deps), \
+                f"{r.path} mutates without the CSRF guard - add dependencies=[Depends(_csrf_guard)]"
+E           AssertionError: /thread/{tid}/draft mutates without the CSRF guard - add dependencies=[Depends(_csrf_guard)]
+E           assert False
+E            +  where False = any(<generator object test_every_mutating_route_carries_the_csrf_guard_and_the_host_pin.<locals>.<genexpr> at 0x73a69d5309e0>)
+
+tests/integration/test_web_security.py:256: AssertionError
+_ test_a_cross_origin_post_to_every_mutating_route_is_refused_and_changes_nothing _
+
+fake_imap = <fake_imap.FakeImapServer object at 0x73a69d827410>
+seeded_db = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_a_cross_origin_post_to_ev0/sec-seeded.sqlite')
+
+    def test_a_cross_origin_post_to_every_mutating_route_is_refused_and_changes_nothing(
+            fake_imap, seeded_db):
+        """The attack: a page at evil.example submits a plain form POST to every
+        mutating route (no CORS preflight, no cookie, no token). Every one must be
+        refused with 403, and the store row counts + the fake IMAP command log
+        must be untouched."""
+        tid, draft_pid, label_pid = _ids(seeded_db)
+        server = _start_ui(fake_imap, seeded_db)
+        try:
+            before = _counts(seeded_db)
+            statuses = {}
+            for concrete in _mutating_paths(seeded_db, tid, draft_pid):
+                status, _, _ = _http("POST", server.base + concrete,
+                                     data=_attack_body(concrete),
+                                     headers={"Origin": "http://evil.example"})
+                statuses[concrete] = status
+            unrefused = {p: s for p, s in statuses.items() if s != 403}
+>           assert not unrefused, \
+                f"every cross-origin POST must be refused with 403 (got: {statuses})"
+E               AssertionError: every cross-origin POST must be refused with 403 (got: {'/approvals/1/approve': 200, '/archive/newsletter': 200, '/connect': 200, '/sync': 200, '/thread/4/approve': 200, '/thread/4/draft': 200, '/thread/4/draft/edit': 200})
+E               assert not {'/approvals/1/approve': 200, '/archive/newsletter': 200, '/connect': 200, '/sync': 200, ...}
+
+tests/integration/test_web_security.py:285: AssertionError
+___________ test_a_request_with_no_origin_and_no_referer_is_refused ____________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x73a69c2b4dd0>
+seeded_db = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_a_request_with_no_origin_0/sec-seeded.sqlite')
+
+    def test_a_request_with_no_origin_and_no_referer_is_refused(fake_imap, seeded_db):
+        """A forged POST stripped of both headers (the curl shape) is refused too:
+        missing is not trusted, only the app's own origin is."""
+        tid, draft_pid, _ = _ids(seeded_db)
+        server = _start_ui(fake_imap, seeded_db)
+        try:
+            before = _counts(seeded_db)
+            status, _, _ = _http("POST", server.base + f"/thread/{tid}/approve")
+>           assert status == 403, \
+                f"a POST with no Origin/Referer must be refused with 403 (got {status})"
+E               AssertionError: a POST with no Origin/Referer must be refused with 403 (got 200)
+E               assert 200 == 403
+
+tests/integration/test_web_security.py:302: AssertionError
+____________________ test_a_foreign_host_header_is_refused _____________________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x73a69e6a2e90>
+seeded_db = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_a_foreign_host_header_is_0/sec-seeded.sqlite')
+
+    def test_a_foreign_host_header_is_refused(fake_imap, seeded_db):
+        """DNS rebinding: the page's Host header (evil.example, resolving to
+        127.0.0.1) must be refused on every route - that is what stops a rebound
+        page from READING the mail summaries. localhost stays allowed (the app's
+        own address)."""
+        server = _start_ui(fake_imap, seeded_db)
+        try:
+            for path in ("/", "/approvals", "/briefing"):
+                status, _, _ = _http("GET", server.base + path, headers={"Host": "evil.example"})
+>               assert status in (400, 403), \
+                    f"GET {path} with Host: evil.example must be refused (got {status})"
+E                   AssertionError: GET / with Host: evil.example must be refused (got 200)
+E                   assert 200 in (400, 403)
+
+tests/integration/test_web_security.py:319: AssertionError
+________ test_get_on_every_route_leaves_the_store_row_counts_unchanged _________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x73a6953de710>
+plain_db = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_get_on_every_route_leaves0/sec-plain.sqlite')
+
+    def test_get_on_every_route_leaves_the_store_row_counts_unchanged(fake_imap, plain_db):
+        """Side-effect-free GET: rendering every screen (a view, a prefetch, a
+        crawler's walk) must not write proposals, outputs, threads or audit rows -
+        opening a needs-reply thread proposes nothing anymore."""
+        from inboxpilot.store import Store
+    
+        server = _start_ui(fake_imap, plain_db)
+        try:
+            tid = next(t.id for t in Store(plain_db).threads() if t.bucket == "needs_reply")
+            before = _counts(plain_db)
+            for path in ("/", f"/thread/{tid}", "/approvals", "/briefing",
+                         "/connect", "/healthz"):
+                status, _, _ = _http("GET", server.base + path)
+                assert status == 200, f"GET {path} renders (got {status})"
+            after = _counts(plain_db)
+>           assert after == before, \
+                f"GET wrote to the store: {after} != {before} (proposals/outputs/audit grew)"
+E               AssertionError: GET wrote to the store: {'threads': 12, 'messages': 36, 'outputs': 1, 'proposals': 1, 'corrections': 0, 'audit_log': 0} != {'threads': 12, 'messages': 36, 'outputs': 0, 'proposals': 0, 'corrections': 0, 'audit_log': 0} (proposals/outputs/audit grew)
+E               assert {'threads': 1...sals': 1, ...} == {'threads': 1...sals': 0, ...}
+E                 
+E                 Omitting 4 identical items, use -vv to show
+E                 Differing items:
+E                 {'proposals': 1} != {'proposals': 0}
+E                 {'outputs': 1} != {'outputs': 0}
+E                 Use -v to get more diff
+
+tests/integration/test_web_security.py:345: AssertionError
+_________ test_execute_is_a_separate_step_bound_to_the_rendered_digest _________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x73a69d432910>
+seeded_db = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_execute_is_a_separate_ste0/sec-seeded.sqlite')
+
+    def test_execute_is_a_separate_step_bound_to_the_rendered_digest(fake_imap, seeded_db):
+        """The split: approving renders the exact effect and its payload digest and
+        touches nothing; the execute POST must carry that digest - without it, or
+        with a different one, it is refused - and the effect happens exactly once
+        (a replay is refused with no second APPEND)."""
+        tid, draft_pid, _ = _ids(seeded_db)
+        server = _start_ui(fake_imap, seeded_db)
+        try:
+            sess = _Session(server.base)
+            sess.get("/")
+>           assert sess.cookie and sess.token, "the page set the session cookie and rendered a token"
+E           AssertionError: the page set the session cookie and rendered a token
+E           assert ('')
+E            +  where '' = <test_web_security._Session object at 0x73a69d4cc390>.cookie
+
+tests/integration/test_web_security.py:363: AssertionError
+____________ test_the_approvals_queue_confirms_with_the_digest_too _____________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x73a69e71aed0>
+seeded_db = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_the_approvals_queue_confi0/sec-seeded.sqlite')
+
+    def test_the_approvals_queue_confirms_with_the_digest_too(fake_imap, seeded_db):
+        """The same two-step on the approvals queue row: approve renders the row's
+        confirmation (exact preview + digest); execute without or with a wrong
+        digest is refused; with it, the label executes exactly once."""
+        _, _, label_pid = _ids(seeded_db)
+        server = _start_ui(fake_imap, seeded_db)
+        try:
+            sess = _Session(server.base)
+            sess.get("/approvals")
+>           assert sess.token, "the approvals screen rendered a token"
+E           AssertionError: the approvals screen rendered a token
+E           assert ''
+E            +  where '' = <test_web_security._Session object at 0x73a69d7ffb50>.token
+
+tests/integration/test_web_security.py:409: AssertionError
+_________ test_the_token_flows_through_every_form_and_the_htmx_header __________
+
+fake_imap = <fake_imap.FakeImapServer object at 0x73a69d669910>
+seeded_db = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-3/test_the_token_flows_through_e0/sec-seeded.sqlite')
+
+    def test_the_token_flows_through_every_form_and_the_htmx_header(fake_imap, seeded_db):
+        """The token reaches every form (plain HTML POST) and every HTMX request
+        (the X-CSRF-Token header); a same-origin POST carrying it still works -
+        the UI stays functional, only the web is locked out."""
+        tid, draft_pid, _ = _ids(seeded_db)
+        server = _start_ui(fake_imap, seeded_db)
+        try:
+            sess = _Session(server.base)
+            for path in ("/", "/approvals"):
+                status, body, _ = sess.get(path)
+                assert status == 200
+                forms = body.count("<form")
+                tokens = re.findall(rf'name="{_CSRF_FIELD}" value="([^"]+)"', body)
+>               assert forms == len(tokens) and forms > 0, \
+                    f"every form on {path} carries the CSRF token ({len(tokens)} of {forms})"
+E                   AssertionError: every form on / carries the CSRF token (0 of 3)
+E                   assert (3 == 0)
+E                    +  where 0 = len([])
+
+tests/integration/test_web_security.py:447: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_web_security.py::test_every_mutating_route_carries_the_csrf_guard_and_the_host_pin
+FAILED tests/integration/test_web_security.py::test_a_cross_origin_post_to_every_mutating_route_is_refused_and_changes_nothing
+FAILED tests/integration/test_web_security.py::test_a_request_with_no_origin_and_no_referer_is_refused
+FAILED tests/integration/test_web_security.py::test_a_foreign_host_header_is_refused
+FAILED tests/integration/test_web_security.py::test_get_on_every_route_leaves_the_store_row_counts_unchanged
+FAILED tests/integration/test_web_security.py::test_execute_is_a_separate_step_bound_to_the_rendered_digest
+FAILED tests/integration/test_web_security.py::test_the_approvals_queue_confirms_with_the_digest_too
+FAILED tests/integration/test_web_security.py::test_the_token_flows_through_every_form_and_the_htmx_header
+8 failed in 15.61s
