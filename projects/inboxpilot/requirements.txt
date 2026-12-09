@@ -4,6 +4,11 @@
 # in docs/evidence/<slice>/versions.json). The opentelemetry lesson from the sibling
 # project: an unpinned transitive broke fastapi on CI's fresh resolve - this file
 # carries the pins so every resolve is identical.
+# I153 (issue #153): every DIRECT pin must be imported somewhere in
+# src/scripts/tests or carry a documented allow-list reason in
+# scripts/audit_unused_deps.py (the unused-dependency gate); pins recorded
+# under a '# transitive closure' comment block are locks, exempt from the
+# import rule (locked by audit_deps.py D1 + scripts/constraints.txt).
 llama-cpp-python==0.3.38
 gguf==0.19.0
 pytest==9.2.0
@@ -28,10 +33,27 @@ types-PyYAML==6.0.12.20261122
 # Manager / a Linux desktop keyring via SecretStorage), never in git or logs;
 # on a headless host keyring resolves to the fail backend and the product
 # refuses to store credentials - visibly, by design (G3).
+# cryptography also carries I151's TLS certificate-verification test rows
+# (tests/integration/test_i151_tls.py imports it directly).
 keyring==25.7.0
+cryptography==51.0.1
+
+# transitive closure of the S3 credential store (keyring -> SecretStorage ->
+# jeepney/cryptography -> cffi/pycparser; keyring -> jaraco.* ->
+# importlib_metadata -> zipp/more-itertools/backports.tarfile). I153
+# (issue #153, the 2026-12-08 review): lazy-importer==0.1.0 is NOT a
+# top-level requirement - nothing in src/scripts/tests imports it (the
+# review's unused-dependency finding; it had sat in the direct block above
+# since S3's keyring-closure pinning, commit 1e04f07). It is
+# importlib_metadata's own transitive: its METADATA declares
+# "Requires-Dist: lazy-importer>=0.1; python_version < \"3.15\"", active on
+# the project's Python 3.11 (pip check clean; the fresh-venv resolve report
+# docs/evidence/I153/resolve-report.json installs it with the top-level pin
+# removed). The pin stays HERE - in the closure section, as the lock it is:
+# deleting it would leave a real transitive unpinned, the exact anti-pattern
+# the I148 constraints file exists to prevent.
 SecretStorage==3.5.0
 jeepney==0.9.0
-cryptography==51.0.1
 cffi==2.1.1
 pycparser==3.12
 jaraco.classes==3.4.0

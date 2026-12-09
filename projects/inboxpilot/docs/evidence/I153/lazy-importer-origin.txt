@@ -1,0 +1,75 @@
+I153 - the lazy-importer pin: origin, need, and disposition (issue #153)
+=======================================================================
+
+[1] ORIGIN - when and why it was added (git log -S lazy-importer -- projects/inboxpilot/requirements.txt)
+
+33244fde722a05372415edd47e38ee8fc0003e32 2026-12-06 inboxpilot S3 — Connect real mailboxes and stay in sync (A12 owner-gated, A13, A14) (#138)
+
+The adding commit's requirements.txt hunk (git show 1e04f07 -- projects/inboxpilot/requirements.txt):
+@@ -23,6 +23,26 @@ playwright==1.65.2
+ opentelemetry-api==1.45.2
+ types-PyYAML==6.0.12.20261122
+ 
++# S3 (connect real mailboxes, D3): the OS keyring credential store. The mailbox
++# app password lives in the OS keyring (macOS Keychain / Windows Credential
++# Manager / a Linux desktop keyring via SecretStorage), never in git or logs;
++# on a headless host keyring resolves to the fail backend and the product
++# refuses to store credentials - visibly, by design (G3).
++keyring==25.7.0
++SecretStorage==3.5.0
++jeepney==0.9.0
++cryptography==51.0.1
++cffi==2.1.1
++pycparser==3.12
++jaraco.classes==3.4.0
++jaraco.context==6.1.2
++jaraco.functools==4.6.0
++importlib_metadata==10.2.0
++zipp==4.1.2
++more-itertools==11.2.1
++backports.tarfile==1.2.0
++lazy-importer==0.1.0
++
+
+WHY: the S3 slice pinned keyring + its resolved closure into the DIRECT
+block in one commit ('pin keyring + closure for the D3 credential store');
+lazy-importer was swept in with that freeze as if it were a direct need -
+no code, script or test has ever imported it.
+
+[2] THE UNUSED-DEPENDENCY FINDING (the review + the I153 gate)
+
+grep -rn 'lazy_importer|lazy-importer' src scripts tests  ->  no matches (nothing imports it)
+
+The I153 gate on the pre-fix tree (docs/evidence/I153/red.log, exit 1):
+        flagged (imported nowhere, no allow-list reason): backports.tarfile==1.2.0, cffi==2.1.1, importlib_metadata==10.2.0, jaraco.classes==3.4.0, jaraco.context==6.1.2, jaraco.functools==4.6.0, jeepney==0.9.0, lazy-importer==0.1.0, more-itertools==11.2.1, pycparser==3.12, SecretStorage==3.5.0, zipp==4.1.2
+      - U1: top-level requirement lazy-importer==0.1.0 is imported nowhere in src/scripts/tests and carries no allow-list reason — an unused third-party pin is pure supply-chain risk (its install hooks run on every setup, on every machine and CI runner, for no benefit)
+
+[3] THE REAL TRANSITIVE NEED (the issue's unless-branch: 'if pip check or
+    the fresh-venv resolution shows a real need, document it and allow-list instead')
+
+-- importlib_metadata-10.2.0 METADATA (the project venv):
+   Requires-Dist: lazy-importer>=0.1; python_version < "3.15"
+
+-- pip show lazy-importer (Required-by):
+   Name: lazy-importer
+   Version: 0.1.0
+   Required-by: importlib_metadata
+
+-- pip check:
+   No broken requirements found.
+
+-- THE FRESH-RESOLVE PROOF: requirements.txt WITHOUT the lazy-importer line,
+   resolved fresh (--ignore-installed --dry-run --report, -c scripts/constraints.txt,
+   env -u PIP_EXTRA_INDEX_URL so the index matches CI) STILL installs it:
+   resolved packages: 55
+   lazy-importer in the resolve: [('lazy-importer', '0.1.0')]
+
+   the full report: docs/evidence/I153/resolve-report.json
+
+[4] DISPOSITION
+  - the TOP-LEVEL REQUIREMENT is removed: the pin moved out of the S3 direct
+    block (nothing in src/scripts/tests imports it; the gate red.log'd it).
+  - the LOCK stays, now documented as what it is - a transitive-closure lock:
+    requirements.txt's S3 closure section + scripts/constraints.txt. Deleting it
+    would leave importlib_metadata's real transitive unpinned - the exact
+    anti-pattern the I148 constraints file exists to prevent.

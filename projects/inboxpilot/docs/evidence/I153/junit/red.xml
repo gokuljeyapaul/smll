@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="5" time="1.675" timestamp="2026-12-09T11:46:00.942504+00:00" hostname="093d7639f793"><testcase classname="tests.unit.test_i153_unused_deps" name="test_i153_the_gate_is_clean_on_the_real_tree" time="0.554"><failure message="AssertionError: the unused-dependency gate must be CLEAN on the real tree; exit=1&#10;  ure supply-chain risk (its install hooks run on every setup, on every machine and CI runner, for no benefit)&#10;    - U1: top-level requirement jaraco.functools==4.6.0 is imported nowhere in src/scripts/tests and carries no allow-list reason — an unused third-party pin is pure supply-chain risk (its install hooks run on every setup, on every machine and CI runner, for no benefit)&#10;[+12 more lines; full report in element text]">def test_i153_the_gate_is_clean_on_the_real_tree():
+        proc = _run_gate()
+&gt;       assert proc.returncode == 0, (
+            f"the unused-dependency gate must be CLEAN on the real tree; "
+            f"exit={proc.returncode}\n{proc.stdout[-2000:]}\n{proc.stderr[-500:]}")
+E       AssertionError: the unused-dependency gate must be CLEAN on the real tree; exit=1
+E         ure supply-chain risk (its install hooks run on every setup, on every machine and CI runner, for no benefit)
+E           - U1: top-level requirement jaraco.functools==4.6.0 is imported nowhere in src/scripts/tests and carries no allow-list reason — an unused third-party pin is pure supply-chain risk (its install hooks run on every setup, on every machine and CI runner, for no benefit)
+E           - U1: top-level requirement jeepney==0.9.0 is imported nowhere in src/scripts/tests and carries no allow-list reason — an unused third-party pin is pure supply-chain risk (its install hooks run on every setup, on every machine and CI runner, for no benefit)
+E           - U1: top-level requirement lazy-importer==0.1.0 is imported nowhere in src/scripts/tests and carries no allow-list reason — an unused third-party pin is pure supply-chain risk (its install hooks run on every setup, on every machine and CI runner, for no benefit)
+E           - U1: top-level requirement more-itertools==11.2.1 is imported nowhere in src/scripts/tests and carries no allow-list reason — an unused third-party pin is pure supply-chain risk (its install hooks run on every setup, on every machine and CI runner, for no benefit)
+E           - U1: top-level requirement pycparser==3.12 is imported nowhere in src/scripts/tests and carries no allow-list reason — an unused third-party pin is pure supply-chain risk (its install hooks run on every setup, on every machine and CI runner, for no benefit)
+E           - U1: top-level requirement SecretStorage==3.5.0 is imported nowhere in src/scripts/tests and carries no allow-list reason — an unused third-party pin is pure supply-chain risk (its install hooks run on every setup, on every machine and CI runner, for no benefit)
+E           - U1: top-level requirement zipp==4.1.2 is imported nowhere in src/scripts/tests and carries no allow-list reason — an unused third-party pin is pure supply-chain risk (its install hooks run on every setup, on every machine and CI runner, for no benefit)
+E         
+E         audit_unused_deps: VIOLATIONS — see above.
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/data/workspace/smll/projects/inboxpilot/.venv/bin/python', '/opt/data/workspace/smll/proj...ery setup, on every machine and CI runner, for no benefit)\n\naudit_unused_deps: VIOLATIONS — see above.\n', stderr='').returncode
+
+tests/unit/test_i153_unused_deps.py:55: AssertionError</failure></testcase><testcase classname="tests.unit.test_i153_unused_deps" name="test_i153_the_seeded_fake_unused_pin_trips_the_gate" time="0.195" /><testcase classname="tests.unit.test_i153_unused_deps" name="test_i153_the_seeded_control_discriminates" time="0.222" /><testcase classname="tests.unit.test_i153_unused_deps" name="test_i153_lazy_importer_is_no_longer_a_top_level_requirement" time="0.615"><failure message="AssertionError: lazy-importer must not be a top-level requirement (the I153 fix demoted it to a closure lock):&#10;  top-level requirements: 25 (8 imported, 5 allow-listed with reasons, 12 flagged)&#10;      imported in src/scripts/tests: cryptography==51.0.1, fastapi==0.165.0, gguf==0.19.0, keyring==25.7.0, llama-cpp-python==0.3.38, playwright==1.65.2, pytest==9.2.0, uvicorn==0.55.0&#10;      allow-listed with reasons:&#10;[+12 more lines; full report in element text]">def test_i153_lazy_importer_is_no_longer_a_top_level_requirement():
+        """The issue's contract on the real file: the lazy-importer pin must sit
+        in a transitive-closure section (a lock), never among the top-level pins;
+        and the lock must survive in constraints.txt — the I148 discipline: a
+        real transitive is pinned, never left to drift."""
+        proc = _run_gate()
+        out = proc.stdout
+        top_start = out.index("top-level requirements:")
+        locks_start = out.index("transitive-closure locks")
+        # the top-level section lists EVERY top-level pin (imported, allow-listed
+        # and flagged), so this assertion cannot pass vacuously
+        top_section = out[top_start:locks_start]
+        # the locks section is exactly the header + its indented pin list, up to
+        # the blank line — never the violations block that follows
+        locks_section = out[locks_start:out.index("\n\n", locks_start)]
+&gt;       assert "lazy-importer" not in top_section, (
+            "lazy-importer must not be a top-level requirement (the I153 fix "
+            f"demoted it to a closure lock):\n{top_section}")
+E       AssertionError: lazy-importer must not be a top-level requirement (the I153 fix demoted it to a closure lock):
+E         top-level requirements: 25 (8 imported, 5 allow-listed with reasons, 12 flagged)
+E             imported in src/scripts/tests: cryptography==51.0.1, fastapi==0.165.0, gguf==0.19.0, keyring==25.7.0, llama-cpp-python==0.3.38, playwright==1.65.2, pytest==9.2.0, uvicorn==0.55.0
+E             allow-listed with reasons:
+E               mypy: build tool: the type gate runs the mypy CLI (scripts/test.sh, --no-incremental) — nothing imports it
+E               opentelemetry-api: fastapi's pinned transitive and the documented D3a exception in scripts/audit_deps.py: an API shim src/ never imports, pinned because its upstream release once broke every HTTP request on a fresh CI resolve (the requirements.txt pin note)
+E               python-multipart: runtime plugin: starlette's form decoder (starlette's own docs: "Required if you want to support form parsing, with request.form()"), discovered and loaded via importlib.metadata when a form body is parsed — the approve/execute web forms' decoder; src/ never imports it directly
+E               ruff: build tool: the lint gate runs the ruff CLI (scripts/test.sh, --no-cache) — nothing imports it
+E               types-PyYAML: type-checking input: mypy's PyYAML stubs for the yaml config schemas (languages/gmail) — read by the type checker, never imported at runtime
+E             flagged (imported nowhere, no allow-list reason): backports.tarfile==1.2.0, cffi==2.1.1, importlib_metadata==10.2.0, jaraco.classes==3.4.0, jaraco.context==6.1.2, jaraco.functools==4.6.0, jeepney==0.9.0, lazy-importer==0.1.0, more-itertools==11.2.1, pycparser==3.12, SecretStorage==3.5.0, zipp==4.1.2
+E         
+E       assert 'lazy-importer' not in 'top-level r...ipp==4.1.2\n'
+E         
+E         'lazy-importer' is contained here:
+E           y==0.9.0, lazy-importer==0.1.0, more-itertools==11.2.1, pycparser==3.12, SecretStorage==3.5.0, zipp==4.1.2
+E         ?           +++++++++++++
+
+tests/unit/test_i153_unused_deps.py:106: AssertionError</failure></testcase><testcase classname="tests.unit.test_i153_unused_deps" name="test_i153_the_real_transitive_need_is_machine_checked" time="0.001" /></testsuite></testsuites>
