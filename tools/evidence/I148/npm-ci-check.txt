@@ -1,0 +1,23 @@
+# I148 receipt: Node projects already lock transitive deps; `npm ci` is the install path
+
+postclip is the monorepo's only Node project (folderchat/inboxpilot/coaching are
+Python; receiptledger/tickerpulse/voicenote are PLAN_ONLY with no product deps yet).
+Issue #148 asks to "check that `npm ci` is used" where lockfiles exist.
+
+## What was checked (2026-12-09, on the I148 branch tree)
+
+- `projects/postclip/scripts/setup.sh` line 10 installs with `npm ci` — the
+  lockfile-respecting install. There is no bare `npm install` in any postclip
+  script (the only textual matches are historical evidence notes about
+  `npm install-scripts deny`, a security control recorded in package.json).
+- `projects/postclip/package-lock.json` exists and is the real v3 lockfile
+  (lockfileVersion 3, 302 packages) — `npm ci` installs exactly from it.
+- grep across every project for `npm install` (excluding node_modules and the
+  `npm install-scripts deny` control notes): NO match.
+
+## Conclusion
+
+PASS — the Node project's CI path already installs from the committed lockfile
+via `npm ci`; no change needed there. The transitive-dep locking work of I148
+therefore covers the two Python projects that lacked a constraints file
+(folderchat, inboxpilot); coaching-privacy-pipeline already has one from #145.

@@ -1,0 +1,11 @@
+# I148 scheduled / full-verify: workflow_dispatch receipts
+
+## Pre-merge dispatch attempt on the branch (2026-12-09, branch ci/scheduled-full-verify @ b3c2df1)
+$ gh workflow run scheduled-full-verify.yml --ref ci/scheduled-full-verify
+HTTP 404: workflow scheduled-full-verify.yml not found on the default branch
+(https://api.github.com/repos/gokuljeyapaul/smll/actions/workflows/scheduled-full-verify.yml)
+
+GitHub registers workflows from the DEFAULT branch only, so a workflow file that
+exists solely on a feature branch cannot be dispatched yet — the first real
+workflow_dispatch run necessarily fires on main right after the merge. The
+post-merge run is appended to this file with per-project conclusions.

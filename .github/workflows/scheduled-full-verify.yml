@@ -1,0 +1,104 @@
+name: scheduled / full-verify
+
+# Issue #148 (build review 2026-12-08): the required `monorepo / verify` check
+# (job `verify` in monorepo-ci.yml) only re-runs the projects a commit touches,
+# so a COMPLETE project can rot silently while `main` stays green —
+# coaching-privacy-pipeline did exactly that (#145). This SEPARATE workflow
+# re-verifies EVERY project from scratch, weekly. It must NOT touch the
+# required check: monorepo-ci.yml and its `verify` job are untouched, and this
+# workflow is not a required status check.
+#
+# The per-project fan-out (matrix over every project, fail-fast disabled) is
+# the --all flag of .github/scripts/verify_changed_projects.py: each matrix
+# job runs one `--only <project>` shard so one failure cannot hide another.
+# The report job prints the per-project results and opens or updates exactly
+# ONE bug issue per failing project (REST, GITHUB_TOKEN, issues: write is the
+# only write scope) via .github/scripts/file_verify_failures.py.
+
+on:
+  schedule:
+    # weekly: Mondays 03:17 UTC (off the top of the hour; the full matrix
+    # re-downloads every project's models on ephemeral GitHub-hosted runners —
+    # free minutes for a public repo, per the issue)
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    name: list projects
+    runs-on: ubuntu-latest
+    outputs:
+      projects: ${{ steps.list.outputs.projects }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: List every project for the matrix (--all selection, nothing runs)
+        id: list
+        run: |
+          projects="$(python3 .github/scripts/verify_changed_projects.py --all --list-only)"
+          echo "full-verify matrix: $projects"
+          echo "projects=$projects" >> "$GITHUB_OUTPUT"
+
+  verify:
+    name: verify ${{ matrix.project }}
+    needs: list
+    runs-on: ubuntu-latest
+    # the per-project wall-clock bar is <= 45 min on a 4-vCPU runner (each
+    # project's BUILD_PLAN.md); 60 min gives headroom before a job timeout
+    # reports an honest failure instead of hanging the run
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJson(needs.list.outputs.projects) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1   # --all/--only never diff against a base; no history needed
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install system TTS dependencies (espeak-ng for coaching's synthetic audio fixtures)
+        run: sudo apt-get update && sudo apt-get install -y espeak-ng
+      - name: From-scratch verify of ${{ matrix.project }} (--only shard of the --all run)
+        run: python3 .github/scripts/verify_changed_projects.py --only ${{ matrix.project }}
+      - name: Upload failure diagnostics (one artifact per failing project)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-verify-diagnostics-${{ matrix.project }}
+          path: |
+            projects/*/test-results/**
+            projects/*/playwright-report/**
+            projects/*/artifacts/**
+            !projects/*/artifacts/video/**
+          if-no-files-found: ignore
+          retention-days: 7
+
+  report:
+    name: report results + file bug issues
+    needs: verify
+    if: always()   # the per-project table is printed even when every job passed, and filed when any failed
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read   # read THIS run's own job conclusions; issues: write is the only write scope
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Per-project report; open/update one bug issue per failing project
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/file_verify_failures.py \
+            --repo "$GITHUB_REPOSITORY" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

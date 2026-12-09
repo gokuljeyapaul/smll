@@ -1,0 +1,63 @@
+# I148 RED: tools/tests/test_verify_changed_projects.py on the UNFIXED tree
+# HEAD: tools-only commit (parent = main @ 3e0b80e) so the changed-project
+# detection finds nothing — proving --all is missing, not running suites.
+# Command: python3 -m unittest discover -s tools/tests -t tools/tests -v 2>&1 (cwd: repo root)
+test_create_makes_labels_then_slices_then_epic_and_links_blockers (test_gen_issues.GenIssuesTests.test_create_makes_labels_then_slices_then_epic_and_links_blockers) ... ok
+test_create_requires_explicit_flag_and_repo (test_gen_issues.GenIssuesTests.test_create_requires_explicit_flag_and_repo) ... ok
+test_dry_run_prints_and_never_calls_gh (test_gen_issues.GenIssuesTests.test_dry_run_prints_and_never_calls_gh) ... ok
+test_epic_plus_one_issue_per_slice (test_gen_issues.GenIssuesTests.test_epic_plus_one_issue_per_slice) ... ok
+test_every_acceptance_id_appears_in_exactly_the_slices_that_deliver_it (test_gen_issues.GenIssuesTests.test_every_acceptance_id_appears_in_exactly_the_slices_that_deliver_it) ... ok
+test_only_first_slice_is_ready_and_later_ones_list_blockers (test_gen_issues.GenIssuesTests.test_only_first_slice_is_ready_and_later_ones_list_blockers) ... ok
+test_owner_visual_items_are_listed_in_their_slice (test_gen_issues.GenIssuesTests.test_owner_visual_items_are_listed_in_their_slice) ... ok
+test_plan_without_slices_is_an_error (test_gen_issues.GenIssuesTests.test_plan_without_slices_is_an_error) ... ok
+test_project_is_required_and_must_exist (test_gen_issues.GenIssuesTests.test_project_is_required_and_must_exist) ... ok
+test_slice_issue_carries_acceptance_ids_plan_link_and_done_checklist (test_gen_issues.GenIssuesTests.test_slice_issue_carries_acceptance_ids_plan_link_and_done_checklist) ... ok
+test_works_for_any_project_with_the_common_plan_shape (test_gen_issues.GenIssuesTests.test_works_for_any_project_with_the_common_plan_shape) ... ok
+test_all_list_only_prints_every_real_project_as_one_json_line (test_verify_changed_projects.AllFlagCliTests.test_all_list_only_prints_every_real_project_as_one_json_line) ... FAIL
+test_unknown_flag_is_rejected (test_verify_changed_projects.AllFlagCliTests.test_unknown_flag_is_rejected) ... FAIL
+
+======================================================================
+FAIL: test_all_list_only_prints_every_real_project_as_one_json_line (test_verify_changed_projects.AllFlagCliTests.test_all_list_only_prints_every_real_project_as_one_json_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/data/workspace/smll/tools/tests/test_verify_changed_projects.py", line 44, in test_all_list_only_prints_every_real_project_as_one_json_line
+    listed = json.loads(result.stdout.strip())
+  File "/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/data/workspace/smll/tools/tests/test_verify_changed_projects.py", line 46, in test_all_list_only_prints_every_real_project_as_one_json_line
+    self.fail(
+    ~~~~~~~~~^
+        "--all --list-only must print one JSON line naming every "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        "(the --all flag does not exist yet)"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: --all --list-only must print one JSON line naming every project; got exit 0 and: 'monorepo verify: no project directories touched; nothing to run.' (the --all flag does not exist yet)
+
+======================================================================
+FAIL: test_unknown_flag_is_rejected (test_verify_changed_projects.AllFlagCliTests.test_unknown_flag_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/data/workspace/smll/tools/tests/test_verify_changed_projects.py", line 58, in test_unknown_flag_is_rejected
+    self.assertEqual(result.returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.848s
+
+FAILED (failures=2)
+EXIT_CODE=1

@@ -29,8 +29,12 @@ if [ ! -x .venv/bin/python ] || ! py_ok .venv/bin/python; then
   rm -rf .venv
   "$PY" -m venv .venv
 fi
-.venv/bin/pip install -U pip setuptools wheel >/dev/null
-.venv/bin/pip install -r requirements.txt
+# I148: lock the transitive closure — every resolve below is constrained to the
+# known-green set frozen from the suite-passing venv (the S0 "full closure in
+# requirements.txt" pin discipline, now enforced at resolve time too).
+CONSTRAINTS="$PWD/scripts/constraints.txt"
+.venv/bin/pip install -c "$CONSTRAINTS" -U pip setuptools wheel >/dev/null
+.venv/bin/pip install -c "$CONSTRAINTS" -r requirements.txt
 .venv/bin/pip install -e . --no-deps
 # every pinned role model: download once into gitignored .cache/models/ and verify
 .venv/bin/python scripts/fetch_model.py

@@ -1,0 +1,14 @@
+# I148 freeze-diff (folderchat): fresh-venv pip freeze vs scripts/constraints.txt
+# pins in constraints: 89; fresh packages: 89; editable/URL lines dropped: 1
+# dropped from comparison (the project itself): -e git+https://github.com/gokuljeyapaul/smll.git@43c0776d42d8b910e362bf557c91302aca154a61#egg=folderchat&subdirectory=projects/folderchat
+#
+# Round-1 note: the first freeze (constraints-source-freeze.txt) also carried 18
+# host-history packages unreachable from requirements.txt (mypy --install-types
+# stubs: types-*, lxml-stubs, pandas-stubs, scipy-stubs, optype,
+# numpy-typing-compat, python-dotenv; uvicorn[standard] extras: httptools,
+# uvloop, watchfiles, websockets). A fresh requirements-only venv resolves none
+# of them - that closure is exactly what main's green `verify` runs on CI - so
+# they are not pinned here; see constraints-source-freeze.txt for the full host set.
+#
+# All 89 constraint pins satisfied exactly by the fresh venv.
+# Extra (unconstrained) packages in the fresh venv (0):
