@@ -102,6 +102,9 @@ def test_a10_label_with_synced_mailbox_executes_store_once(pw_browser, corpus_im
         corpus_imap.reset_log()
         assert corpus_imap.stores == [], "viewing and previewing touch nothing"
         row.locator("button.approve-btn").click()
+        # I149: the two-step confirm - approve renders the digest-bound
+        # confirmation; the confirm click executes the exact STORE
+        row.locator("button.confirm-btn").click()
         page.wait_for_selector(f"#proposal-{pid} .status-executed", timeout=30_000)
         # the EXACT effect: one UID STORE +FLAGS on the synced message
         assert len(corpus_imap.stores) == 1 and "+FLAGS" in corpus_imap.stores[0], \
@@ -151,6 +154,9 @@ def test_a10_label_without_mailbox_info_stays_fail_closed_visible(
         assert "did not come from a connected mailbox" in preview, preview
         corpus_imap.reset_log()
         row.locator("button.approve-btn").click()
+        # I149: the two-step confirm; the confirm click runs the (refused)
+        # execution and the refusal is VISIBLE
+        row.locator("button.confirm-btn").click()
         # the approval is recorded; the EXECUTION refusal is visible in the note
         page.wait_for_selector(f"#proposal-{pid} .status-approved", timeout=30_000)
         note = row.locator(".exec-note").inner_text(timeout=10_000)

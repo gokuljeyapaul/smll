@@ -1,0 +1,8 @@
+# I149 ui-validate — the full in-browser audit on the fixed tree (every screen x state x viewport x theme, the full profile)
+
+Commands:
+  .venv/bin/python scripts/ui_validate.py --self-test --out docs/evidence/I149   (exit 0: every seeded violation CAUGHT, the clean control clean)
+  .venv/bin/python scripts/ui_validate.py --out docs/evidence/I149              (exit 0: 0 violations)
+
+audit: 80 cells (5 screens x states x 2 viewports x 2 themes), 0 violation(s) (0 static-check findings)
+AUDIT-EXIT=0

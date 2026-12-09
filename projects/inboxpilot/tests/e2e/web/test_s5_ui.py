@@ -67,7 +67,9 @@ def test_the_language_notice_is_visible_in_the_thread_ui(pw_browser, s5_db):
                   if g["language"] == "hi" and g["bucket"] == "needs_reply"
                   and g["root_message_id"] in paths)
         page.goto(f"{server.base}/thread/{paths[hi['root_message_id']]}")
-        page.wait_for_selector("#draft-box", timeout=15000)
+        # I149: the view proposes nothing; the explicit POST drafts the reply
+        page.click("#propose-draft")
+        page.wait_for_selector("#draft-text", timeout=15000)
         draft_text = page.input_value("#draft-text")
         assert any("\u0900" <= ch <= "\u097F" for ch in draft_text), \
             f"the Hindi draft shows decoded (never RFC2047/base64): {draft_text!r}"

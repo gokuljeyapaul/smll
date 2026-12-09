@@ -17,9 +17,20 @@
   </p>
   <h2>{{ copy.approvals.preview_title }}</h2>
   <pre class="preview" data-dyn>{{ p.preview }}</pre>
-  {% if p.status == "proposed" %}
+  {% if confirm_pid == p.id and p.status != "executed" %}
+  <form method="post" action="/approvals/{{ p.id }}/execute" class="confirm">
+    <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+    <input type="hidden" name="digest" value="{{ confirm_digest }}">
+    <p class="muted">{{ copy.approvals.confirm_note }}</p>
+    <p class="muted">{{ copy.approvals.confirm_digest_label }}
+      <code class="confirm-digest" id="confirm-digest" data-dyn>{{ confirm_digest }}</code></p>
+    <button class="approve-btn confirm-btn primary" id="confirm-execute" type="submit">{{ copy.approvals.confirm_execute }}</button>
+    <a class="btn ghost" href="/approvals">{{ copy.approvals.confirm_cancel }}</a>
+  </form>
+  {% elif p.status == "proposed" %}
   <form method="post" action="/approvals/{{ p.id }}/approve">
-    <button class="approve-btn{% if p.id == first_open_id %} primary{% endif %}" type="submit">{{ copy.approvals.approve }}</button>
+    <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+    <button class="approve-btn{% if p.id == first_open_id and not confirm_pid %} primary{% endif %}" type="submit">{{ copy.approvals.approve }}</button>
   </form>
   {% elif p.imap_response %}
   <p class="exec-note muted"><span>{{ copy.approvals.exec_result_title }}</span> <span data-dyn>{{ p.imap_response }}</span></p>

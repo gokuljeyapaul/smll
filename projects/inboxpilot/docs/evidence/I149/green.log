@@ -1,0 +1,20 @@
+# I149 GREEN — the full real suite on the fixed tree (scripts/test.sh: ruff --no-cache, mypy --no-incremental, pytest fast+slow incl. the real-model rows + the web e2e)
+
+Command: INBOXPILOT_EVIDENCE_DIR=docs/evidence/I149 bash scripts/test.sh
+Exit: 0 — 310 passed, 1 skipped (the bench-marked demo-video test: building-host-only), 25 deselected (bench), 0 failed, 1677.38s (27:57)
+
+The suite grew from I148's 302 to 310 testcases = exactly the 8 new I149 security tests; nothing else was added, skipped or loosened (G2).
+
+test: phase=BUILDING
+All checks passed!
+Success: no issues found in 45 source files
+..............................s......................................... [ 23%]
+........................................................................ [ 46%]
+........................................................................ [ 69%]
+........................................................................ [ 92%]
+.......................                                                  [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/web/test_demo_video_s8.py: bench runs on the building host only (INBOXPILOT_RUN_BENCH=1)
+310 passed, 1 skipped, 25 deselected in 1677.38s (0:27:57)
+test: OK
+SUITE-EXIT=0

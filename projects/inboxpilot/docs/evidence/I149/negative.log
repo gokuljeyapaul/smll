@@ -1,0 +1,19 @@
+# I149 negative controls — the attacks the fix exists for, each REFUSED on the fixed tree (the RED log is the same tests passing as attacks pre-fix)
+
+Command: .venv/bin/python -m pytest tests/integration/test_web_security.py --junitxml=docs/evidence/I149/junit/negative.xml -q
+Exit: 0 — 8 passed in 12.18s
+
+Refused, with receipts in the test bodies:
+  - cross-origin POST (Origin: http://evil.example, no token) to ALL 9 mutating routes -> 403,
+    store row counts + the fake IMAP command log unchanged;
+  - POST with no Origin and no Referer -> 403;
+  - Host: evil.example on every GET route -> 400 (localhost/127.0.0.1 still served);
+  - GET on every route -> the store's row counts unchanged (threads/messages/outputs/
+    proposals/corrections/audit_log);
+  - execute without the rendered digest, or with a different one -> 403, nothing happens;
+    the proper execute -> exactly one effect; the replay -> visibly refused, no second effect;
+  - the route inventory: every mutating route carries the CSRF guard, TrustedHost pins the
+    Host to 127.0.0.1/localhost, the session middleware wraps the app.
+
+........                                                                 [100%]
+8 passed in 12.18s

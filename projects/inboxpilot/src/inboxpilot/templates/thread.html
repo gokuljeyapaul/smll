@@ -35,20 +35,37 @@
   {% elif t.bucket == "needs_reply" and proposal %}
   <section class="panel">
     <h2>{{ copy.thread.draft_title }}</h2>
+    {% if confirm and proposal.status != "executed" %}
+    <p class="muted">{{ copy.thread.confirm_note }}</p>
+    <h2>{{ copy.thread.preview_title }}</h2>
+    <pre class="preview" id="imap-preview" data-dyn>{{ proposal.preview }}</pre>
+    <p class="muted">{{ copy.thread.confirm_digest_label }}
+      <code id="confirm-digest" data-dyn>{{ confirm }}</code></p>
+    <form method="post" action="/thread/{{ t.id }}/execute">
+      <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+      <input type="hidden" name="digest" value="{{ confirm }}">
+      <button id="confirm-execute" class="primary" type="submit">{{ copy.thread.approve_draft }}</button>
+    </form>
+    <a class="btn ghost" href="/thread/{{ t.id }}">{{ copy.thread.confirm_cancel }}</a>
+    {% else %}
     <p class="muted">{{ copy.thread.draft_notice }}</p>
     <form method="post" action="/thread/{{ t.id }}/draft/edit">
+      <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
       <label class="muted" for="draft-text">{{ copy.thread.edit_hint }}</label>
       <textarea id="draft-text" name="text">{{ draft_body }}</textarea>
       <button id="save-draft-edit" type="submit">{{ copy.thread.save_edit }}</button>
     </form>
     <form method="post" action="/thread/{{ t.id }}/draft">
+      <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
       <button id="repropose" type="submit">{{ copy.thread.repropose }}</button>
     </form>
     <h2>{{ copy.thread.preview_title }}</h2>
     <pre class="preview" id="imap-preview" data-dyn>{{ proposal.preview }}</pre>
     <form method="post" action="/thread/{{ t.id }}/approve">
+      <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
       <button id="approve-draft" class="primary" type="submit">{{ copy.thread.approve_draft }}</button>
     </form>
+    {% endif %}
     {% if result %}
       {% if result.status == "executed" %}
         <p class="status approved" id="draft-status-approved">{{ copy.thread.status_approved }}</p>
@@ -65,7 +82,12 @@
   </section>
   {% elif t.bucket == "needs_reply" %}
   <section class="panel">
-    <p class="muted">{{ copy.thread.draft_notice }}</p>
+    <h2>{{ copy.thread.draft_title }}</h2>
+    <p class="muted">{{ copy.thread.propose_notice }}</p>
+    <form method="post" action="/thread/{{ t.id }}/draft">
+      <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+      <button id="propose-draft" type="submit">{{ copy.thread.propose_draft }}</button>
+    </form>
   </section>
   {% endif %}
 </div>

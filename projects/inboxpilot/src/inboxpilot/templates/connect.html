@@ -20,6 +20,7 @@
 <section class="panel" id="connect-form">
   <h2>{{ copy.connect.imap_heading }}</h2>
   <form method="post" action="/connect">
+    <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
     <label for="host">{{ copy.connect.host_label }}</label>
     <input class="field" id="host" name="host" required placeholder="{{ copy.connect.host_hint }}">
     <label for="user">{{ copy.connect.user_label }}</label>

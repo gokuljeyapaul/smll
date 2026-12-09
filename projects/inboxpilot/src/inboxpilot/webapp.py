@@ -10,6 +10,16 @@ any approval — the executor stays the only code that touches the mailbox),
 the daily briefing (read-only by construction; Share copies plain text) and
 Connect (IMAP; Gmail disabled visibly per D3).
 
+I149 (issue #149, the local-web-security skill): localhost is not a trust
+boundary, so the app refuses the web. Every non-GET route carries the
+``_csrf_guard`` dependency (a per-session signed CSRF token in every form +
+the HTMX header, and an Origin/Referer check against the app's own origin —
+missing or foreign is 403); ``TrustedHostMiddleware`` pins the Host header to
+127.0.0.1/localhost (DNS rebinding cannot read or submit); GET never writes
+(opening a thread proposes nothing); and approve is split from execute — the
+confirmation screen renders the exact effect and its payload digest, and the
+execute POST must carry that digest (a stale or forged screen is refused).
+
 The ``?ui-state=`` / ``?ui-theme=`` hook exists ONLY in test builds
 (``INBOXPILOT_UI_STATES=1``, read per request, the import lazy);
 tests/unit/test_personality_static.py asserts both the behaviour and the
@@ -17,15 +27,23 @@ source shape (A23: the hook is absent from the production build).
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 import os
 import pathlib
+import re
+import secrets
 from typing import Any
 
-from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.requests import HTTPConnection
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from inboxpilot import __version__
 from inboxpilot.langs import enabled_languages, is_configured_candidate, language_name, sender_language
@@ -34,6 +52,113 @@ from inboxpilot.uicopy import COPY, tf
 
 BASE = pathlib.Path(__file__).resolve().parent
 _UI_STATES_ENV = "INBOXPILOT_UI_STATES"
+
+# the cookie that carries the per-session id (no secret in it: the signature
+# lives server-side; HttpOnly + SameSite=Strict per the local-web-security
+# cookie rule) and the two surfaces the signed token travels on: the hidden
+# input every form carries, and the header every HTMX request carries.
+_CSRF_COOKIE = "ip_csrf_session"
+_CSRF_FIELD = "csrf_token"
+_CSRF_HEADER = "x-csrf-token"
+_SID_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
+# the Host allowlist: the app binds 127.0.0.1, so these two names (any port —
+# TrustedHost matches the host part) are the only addresses it answers to.
+_ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+
+
+class _CsrfSigner:
+    """The per-app signing key: a CSRF token is the session id signed with
+    HMAC-SHA256, so a token minted for one session cannot be replayed in
+    another and the signature cannot be forged without the per-process
+    secret."""
+
+    def __init__(self, secret: bytes | None = None) -> None:
+        self._secret = secret if secret is not None else secrets.token_bytes(32)
+
+    def _sig(self, sid: str) -> str:
+        return hmac.new(self._secret, sid.encode("utf-8"),
+                        hashlib.sha256).hexdigest()[:32]
+
+    def token(self, sid: str) -> str:
+        return f"{sid}.{self._sig(sid)}"
+
+    def verify(self, token: str, sid: str) -> bool:
+        got_sid, sep, sig = token.partition(".")
+        return (sep == "." and bool(sid) and bool(got_sid) and bool(sig)
+                and hmac.compare_digest(got_sid, sid)
+                and hmac.compare_digest(sig, self._sig(sid)))
+
+
+class _CsrfSessionMiddleware:
+    """Mints the per-session cookie and the signed CSRF token the templates
+    render into every form (``request.state.csrf_token``). GETs and POSTs
+    alike: the cookie lands on the first response, so the very next form post
+    already carries a valid session."""
+
+    def __init__(self, app: ASGIApp, signer: _CsrfSigner) -> None:
+        self.app = app
+        self.signer = signer
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        sid = HTTPConnection(scope).cookies.get(_CSRF_COOKIE, "")
+        fresh = not _SID_RE.fullmatch(sid)
+        if fresh:
+            sid = secrets.token_urlsafe(24)
+        state = scope.setdefault("state", {})
+        state["csrf_sid"] = sid
+        state["csrf_token"] = self.signer.token(sid)
+        if not fresh:
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_cookie(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                MutableHeaders(scope=message).append(
+                    "Set-Cookie",
+                    f"{_CSRF_COOKIE}={sid}; Path=/; HttpOnly; SameSite=Strict")
+            await send(message)
+
+        await self.app(scope, receive, send_with_cookie)
+
+
+async def _csrf_guard(request: Request) -> None:
+    """The gate on EVERY non-GET route (the route-inventory test holds later
+    slices to it):
+
+    1. Origin — or Referer when Origin is absent — must be the app's own
+       origin. A page in the user's browser cannot present it, and missing
+       both is refused too: only the app's own origin is trusted.
+    2. The signed per-session CSRF token must be presented, in the form field
+       every form carries or the header every HTMX request carries, and must
+       be signed for THIS session's cookie.
+
+    Nothing is written on refusal (no store row, no audit entry, no mailbox):
+    the request dies before the handler runs.
+    """
+    own = str(request.base_url).rstrip("/")
+    origin = request.headers.get("origin", "").strip()
+    referer = request.headers.get("referer", "").strip()
+    if origin:
+        if origin != own:
+            raise HTTPException(status_code=403, detail="cross-origin request refused")
+    elif referer:
+        if referer != own and not referer.startswith(own + "/"):
+            raise HTTPException(status_code=403, detail="foreign referer refused")
+    else:
+        raise HTTPException(status_code=403,
+                            detail="no Origin or Referer header - refusing the request")
+    signer: _CsrfSigner = request.app.state.csrf_signer
+    sid = request.cookies.get(_CSRF_COOKIE, "")
+    token = request.headers.get(_CSRF_HEADER, "")
+    if not token:
+        form = await request.form()
+        value = form.get(_CSRF_FIELD, "")
+        token = value if isinstance(value, str) else ""
+    if not sid or not token or not signer.verify(token, sid):
+        raise HTTPException(status_code=403, detail="missing or unknown CSRF token")
 
 # the bucket order the inbox reads in: what needs the user, first
 _BUCKET_ORDER = ("needs_reply", "action", "waiting", "fyi", "newsletter", "promotion")
@@ -177,6 +302,14 @@ def _connect_ctx(store: Store, connect_result: str = "") -> dict[str, Any]:
 
 def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> FastAPI:
     app = FastAPI(title="inboxpilot", version=__version__)
+    # I149: the token machinery (inner) + the Host pin (outer — a rebound or
+    # foreign Host is refused before anything else runs). Added in this order,
+    # TrustedHostMiddleware wraps the CSRF middleware (Starlette builds the
+    # stack outermost-first from the head of user_middleware).
+    signer = _CsrfSigner()
+    app.state.csrf_signer = signer
+    app.add_middleware(_CsrfSessionMiddleware, signer=signer)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=_ALLOWED_HOSTS)
     app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
     templates = Jinja2Templates(directory=str(BASE / "templates"))
     server_state: dict[str, Any] = {"db_path": str(db_path),
@@ -234,24 +367,13 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
 
     @app.get("/thread/{tid}", response_class=HTMLResponse)
     def thread_view(request: Request, tid: int) -> HTMLResponse:
-        """Opening a needs-reply thread proposes the draft automatically (a
-        PROPOSAL through the measured default engine - never a mailbox effect)."""
+        """The thread screen is a VIEW (I149: GET never writes): opening it —
+        or prefetching it, or walking it with a crawler — proposes nothing.
+        The draft proposal is an explicit POST (``/thread/{tid}/draft``)."""
         canned = _ui_state(request, "thread")
         if canned is not None:
             return canned
         store = _store()
-        store.init_schema()
-        matches = [t for t in store.threads() if t.id == tid]
-        if matches and matches[0].bucket == "needs_reply":
-            has_open = any(p.kind == "save_draft" and p.thread_id == tid
-                          and p.status in ("proposed", "approved", "executed")
-                          for p in store.proposals())
-            if not has_open:
-                from inboxpilot.approve.proposer import propose_drafts
-                from inboxpilot.drafts.engine import draft_db
-
-                draft_db(str(server_state["db_path"]), engine="default", thread_id=tid)
-                propose_drafts(store)
         try:
             ctx = _thread_ctx(store, tid, bool(server_state["imap_configured"]))
         except LookupError:
@@ -259,7 +381,8 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
                                 detail=COPY["states"]["not_found"]["title"]) from None
         return templates.TemplateResponse(request, "thread.html", ctx)
 
-    @app.post("/thread/{tid}/draft", response_class=HTMLResponse)
+    @app.post("/thread/{tid}/draft", response_class=HTMLResponse,
+              dependencies=[Depends(_csrf_guard)])
     def propose_draft(request: Request, tid: int) -> HTMLResponse:
         """Propose (or re-propose) the draft for a needs-reply thread through the
         measured default engine - a proposal only, never an effect."""
@@ -271,7 +394,8 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
         ctx = _thread_ctx(_store(), tid, bool(server_state["imap_configured"]))
         return templates.TemplateResponse(request, "thread.html", ctx)
 
-    @app.post("/thread/{tid}/draft/edit", response_class=HTMLResponse)
+    @app.post("/thread/{tid}/draft/edit", response_class=HTMLResponse,
+              dependencies=[Depends(_csrf_guard)])
     def draft_edit(request: Request, tid: int, text: str = Form(...)) -> HTMLResponse:
         from inboxpilot.approve.proposer import update_draft_text
 
@@ -283,11 +407,14 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
         ctx = _thread_ctx(store, tid, bool(server_state["imap_configured"]))
         return templates.TemplateResponse(request, "thread.html", ctx)
 
-    @app.post("/thread/{tid}/approve", response_class=HTMLResponse)
+    @app.post("/thread/{tid}/approve", response_class=HTMLResponse,
+              dependencies=[Depends(_csrf_guard)])
     def approve_thread(request: Request, tid: int) -> HTMLResponse:
+        """Step 1 of the split (I149): record the approval and render the
+        CONFIRMATION — the exact effect and its payload digest. Nothing
+        executes here (D4); the execute POST must carry the rendered digest."""
         from inboxpilot.approve.executor import approve as do_approve
-        from inboxpilot.approve.executor import execute
-        from inboxpilot.imapconn import ImapConn
+        from inboxpilot.approve.proposer import payload_digest
 
         store = _store()
         target = None
@@ -298,14 +425,45 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
             raise HTTPException(status_code=404,
                                 detail=COPY["states"]["not_found"]["title"])
         if target.status == "executed":
-            result = {"id": target.id, "status": "refused",
-                      "reason": "already executed - exactly once"}
-        else:
-            if target.status == "proposed":
-                do_approve(store, [target.id])
-            conn_factory = (ImapConn.from_env if server_state["imap_configured"]
-                            else (lambda: None))
-            result = execute(store, target.id, imap_conn=conn_factory)
+            ctx = _thread_ctx(store, tid, bool(server_state["imap_configured"]))
+            ctx["result"] = {"id": target.id, "status": "refused",
+                             "reason": "already executed - exactly once"}
+            return templates.TemplateResponse(request, "thread.html", ctx)
+        do_approve(store, [target.id])
+        ctx = _thread_ctx(store, tid, bool(server_state["imap_configured"]))
+        row = store.proposal(target.id)
+        if row is None:
+            raise HTTPException(status_code=404,
+                                detail=COPY["states"]["not_found"]["title"])
+        ctx["confirm"] = payload_digest(row.payload)
+        return templates.TemplateResponse(request, "thread.html", ctx)
+
+    @app.post("/thread/{tid}/execute", response_class=HTMLResponse,
+              dependencies=[Depends(_csrf_guard)])
+    def thread_execute(request: Request, tid: int, digest: str = Form("")) -> HTMLResponse:
+        """Step 2 of the split: execute ONLY what the confirmation showed —
+        the posted digest must match the proposal's payload exactly (a stale
+        or forged screen is refused with 403), and the executor's own gates
+        still apply (approval-gated, tamper-checked, exactly once)."""
+        from inboxpilot.approve.executor import execute
+        from inboxpilot.approve.proposer import payload_digest
+        from inboxpilot.imapconn import ImapConn
+
+        store = _store()
+        target = None
+        for p in store.proposals():
+            if p.kind == "save_draft" and p.thread_id == tid:
+                target = p
+        if target is None:
+            raise HTTPException(status_code=404,
+                                detail=COPY["states"]["not_found"]["title"])
+        if digest != payload_digest(target.payload):
+            raise HTTPException(
+                status_code=403,
+                detail="the execute request does not match the confirmation shown - refusing")
+        conn_factory: Any = (ImapConn.from_env if server_state["imap_configured"]
+                             else (lambda: None))  # no mailbox: fail closed, visibly
+        result = execute(store, target.id, imap_conn=conn_factory)
         ctx = _thread_ctx(store, tid, bool(server_state["imap_configured"]))
         ctx["result"] = result
         return templates.TemplateResponse(request, "thread.html", ctx)
@@ -318,10 +476,36 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
         ctx = _approvals_ctx(_store(), bool(server_state["imap_configured"]))
         return templates.TemplateResponse(request, "approvals.html", ctx)
 
-    @app.post("/approvals/{pid}/approve", response_class=HTMLResponse)
+    @app.post("/approvals/{pid}/approve", response_class=HTMLResponse,
+              dependencies=[Depends(_csrf_guard)])
     def approve_one(request: Request, pid: int) -> HTMLResponse:
+        """Step 1 of the split on the queue row (I149): record the approval and
+        render the row's CONFIRMATION — its exact preview and payload digest.
+        Nothing executes here; the execute POST must carry the digest."""
         from inboxpilot.approve.executor import approve as do_approve
+        from inboxpilot.approve.proposer import payload_digest
+
+        store = _store()
+        p = store.proposal(pid)
+        if p is None:
+            raise HTTPException(status_code=404,
+                                detail=COPY["states"]["not_found"]["title"])
+        do_approve(store, [pid])
+        ctx = _approvals_ctx(store, bool(server_state["imap_configured"]))
+        row = store.proposal(pid)
+        if row is not None and row.status != "executed":
+            ctx["confirm_pid"] = pid
+            ctx["confirm_digest"] = payload_digest(row.payload)
+        return templates.TemplateResponse(request, "approvals.html", ctx)
+
+    @app.post("/approvals/{pid}/execute", response_class=HTMLResponse,
+              dependencies=[Depends(_csrf_guard)])
+    def approvals_execute(request: Request, pid: int, digest: str = Form("")) -> HTMLResponse:
+        """Step 2 of the split: execute ONLY what the row's confirmation showed
+        (the posted digest must match; a stale or forged screen is 403), with
+        the executor's own gates intact — approval-gated, exactly once."""
         from inboxpilot.approve.executor import execute
+        from inboxpilot.approve.proposer import payload_digest
         from inboxpilot.imapconn import ImapConn
 
         store = _store()
@@ -329,8 +513,10 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
         if p is None:
             raise HTTPException(status_code=404,
                                 detail=COPY["states"]["not_found"]["title"])
-        if p.status == "proposed":
-            do_approve(store, [pid])
+        if digest != payload_digest(p.payload):
+            raise HTTPException(
+                status_code=403,
+                detail="the execute request does not match the confirmation shown - refusing")
         if server_state["imap_configured"]:
             conn_factory: Any = ImapConn.from_env
         else:
@@ -360,7 +546,8 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
         ctx = _connect_ctx(_store(), connect_result=result)
         return templates.TemplateResponse(request, "connect.html", ctx)
 
-    @app.post("/connect", response_class=RedirectResponse)
+    @app.post("/connect", response_class=RedirectResponse,
+              dependencies=[Depends(_csrf_guard)])
     def connect_submit(host: str = Form(...), user: str = Form(...),
                        port: int = Form(993), ssl: str | None = Form(None),
                        folders: str = Form("INBOX")) -> RedirectResponse:
@@ -383,7 +570,8 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
             return RedirectResponse("/connect?connect=error", status_code=303)
         return RedirectResponse("/connect?connect=ok", status_code=303)
 
-    @app.post("/sync", response_class=RedirectResponse)
+    @app.post("/sync", response_class=RedirectResponse,
+              dependencies=[Depends(_csrf_guard)])
     def sync_now() -> RedirectResponse:
         """**Sync now** (the inbox's primary): one incremental pass through the
         product's own sync path (reads never mark seen; arrivals triage as
@@ -401,7 +589,8 @@ def create_app(db_path: pathlib.Path | str, imap_configured: bool = True) -> Fas
         return RedirectResponse("/?sync=quiet" if new == 0 else "/?sync=ok",
                                status_code=303)
 
-    @app.post("/archive/{bucket}", response_class=RedirectResponse)
+    @app.post("/archive/{bucket}", response_class=RedirectResponse,
+              dependencies=[Depends(_csrf_guard)])
     def archive_bucket(bucket: str) -> RedirectResponse:
         """The bulk confirm (§6): archive PROPOSALS for one bucket's threads —
         proposal-only, approval-gated (A16's machinery; nothing executes here)."""
