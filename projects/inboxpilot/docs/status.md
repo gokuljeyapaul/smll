@@ -185,7 +185,7 @@ Findings from the 2026-12-08 build review of the completed projects (epic [#164]
 
 ### I149 — Web UI security: CSRF/Origin/Host + the approve/execute split + side-effect-free GET (issue #149)
 
-- **Delivered at:** 2026-12-09 (branch `fix/inboxpilot-csrf-origin-host`, PR #<PR-NUM>)
+- **Delivered at:** 2026-12-09 (branch `fix/inboxpilot-csrf-origin-host`, PR [#171](https://github.com/gokuljeyapaul/smll/pull/171))
 - **Status:** `READY_FOR_MERGE`
 - **Scope:** the 2026-12-08 review's inboxpilot security finding [#149](https://github.com/gokuljeyapaul/smll/issues/149) (epic #164), per the `local-web-security` skill: **localhost is not a trust boundary**, and the local web UI refused none of it. No test weakened (G2) — the security spine (A09 no-send, A15 injection flags, A16 approval gates, A19 offline) is untouched and green; #150 owns `/connect`'s `os.environ` write (the CSRF gate now 403s a foreign POST before any handler runs); #152 owns the remaining approval-integrity hardening (the digest carry itself lands here).
 - **The fix (webapp.py + templates + copy.json):**
