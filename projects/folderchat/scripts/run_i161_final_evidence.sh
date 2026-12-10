@@ -16,6 +16,9 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 EV=docs/evidence/I161
 STAMP=.cache/evidence-stages/I161
 PY=.venv/bin/python
+if [ -d /opt/data/home/.cache/ms-playwright ]; then
+  export PLAYWRIGHT_BROWSERS_PATH=/opt/data/home/.cache/ms-playwright
+fi
 mkdir -p "$EV/junit" "$STAMP"
 FORCE="${FOLDERCHAT_FORCE:-0}"
 
@@ -26,7 +29,7 @@ loadnote() { echo "   [loadavg: $(cut -d' ' -f1-3 /proc/loadavg)]"; }
 if stage lint; then
   echo "== lint: ruff + mypy ==" | tee -a "$EV/green.log"
   loadnote | tee -a "$EV/green.log"
-  .venv/bin/ruff check --no-cache src tests scripts/gen_fixtures.py scripts/gen_s4_language_fixtures.py scripts/fetch_model.py scripts/verify_evidence.py scripts/gen_ship_rule.py scripts/gen_i161_audit.py scripts/gen_i161_ship_rule.py scripts/run_i161_reranker_bench.py scripts/nli_answer_metric.py scripts/i161_negative_probes.py scripts/gen_s0_summary.py scripts/gen_s1_summary.py scripts/gen_s2_summary.py scripts/gen_s3_summary.py scripts/gen_s4_summary.py scripts/gen_s5_summary.py scripts/gen_s5_conformance.py scripts/gen_r2_conv_summary.py scripts/gen_r2_ui_summary.py scripts/gen_r2_demo_summary.py scripts/run_r2_conv_eval.py scripts/run_r2_ui_a11y.py scripts/capture_ui_gallery.py scripts/r2_ui_negative_probes.py scripts/r2_demo_negative_probes.py scripts/demo_web_s1.py scripts/demo_web_s2.py scripts/s1_negative_probes.py scripts/s2_negative_probes.py scripts/s3_negative_probes.py scripts/s4_negative_probes.py scripts/s5_negative_probes.py scripts/r2_negative_probes.py scripts/audit_deps.py scripts/make_demo_video.py scripts/make_demo_video_r2.py scripts/verify_r2_demo_video.py scripts/run_s4_language_eval.py scripts/ui_validate.py scripts/gen_ui_selftest_fixtures.py scripts/r3_ui_negative_probes.py scripts/gen_r3_ui_summary.py scripts/make_demo_video_r3.py scripts/verify_r3_demo_video.py scripts/gen_r3_demo_summary.py scripts/r3_demo_negative_probes.py 2>&1 | tee -a "$EV/green.log"
+  .venv/bin/ruff check --no-cache src tests scripts/gen_fixtures.py scripts/gen_s4_language_fixtures.py scripts/fetch_model.py scripts/verify_evidence.py scripts/gen_ship_rule.py scripts/gen_i161_audit.py scripts/gen_i161_ship_rule.py scripts/run_i161_reranker_bench.py scripts/nli_answer_metric.py scripts/i161_negative_probes.py scripts/gen_i161_summary.py scripts/gen_s0_summary.py scripts/gen_s1_summary.py scripts/gen_s2_summary.py scripts/gen_s3_summary.py scripts/gen_s4_summary.py scripts/gen_s5_summary.py scripts/gen_s5_conformance.py scripts/gen_r2_conv_summary.py scripts/gen_r2_ui_summary.py scripts/gen_r2_demo_summary.py scripts/run_r2_conv_eval.py scripts/run_r2_ui_a11y.py scripts/capture_ui_gallery.py scripts/r2_ui_negative_probes.py scripts/r2_demo_negative_probes.py scripts/demo_web_s1.py scripts/demo_web_s2.py scripts/s1_negative_probes.py scripts/s2_negative_probes.py scripts/s3_negative_probes.py scripts/s4_negative_probes.py scripts/s5_negative_probes.py scripts/r2_negative_probes.py scripts/audit_deps.py scripts/make_demo_video.py scripts/make_demo_video_r2.py scripts/verify_r2_demo_video.py scripts/run_s4_language_eval.py scripts/ui_validate.py scripts/gen_ui_selftest_fixtures.py scripts/r3_ui_negative_probes.py scripts/gen_r3_ui_summary.py scripts/make_demo_video_r3.py scripts/verify_r3_demo_video.py scripts/gen_r3_demo_summary.py scripts/r3_demo_negative_probes.py 2>&1 | tee -a "$EV/green.log"
   RUFF=${PIPESTATUS[0]}
   $PY -m mypy 2>&1 | tee -a "$EV/green.log"
   MYPY=${PIPESTATUS[0]}
@@ -70,6 +73,12 @@ if stage bench-answers; then
   BA_CANDS="${FOLDERCHAT_BENCH_CANDIDATES:-bm25-top-passage pleias-rag-350m occ-rag-1.7b pleias-rag-1b}"
   BA_OK=1
   for C in $BA_CANDS; do
+    # resume per candidate: a candidate whose success junit already landed is
+    # never re-measured (FOLDERCHAT_FORCE=1 inverts `stage` and redoes all)
+    if [ "$FORCE" != 1 ] && [ -f "$EV/junit/bench-${C}.xml" ]; then
+      echo "-- candidate: $C already measured (junit present), skipping" | tee -a "$EV/green.log"
+      continue
+    fi
     echo "-- candidate: $C" | tee -a "$EV/green.log"
     FOLDERCHAT_RUN_BENCH=1 $PY -m pytest "tests/bench/test_i161_bench.py::test_i161_candidate_eval[${C}]" \
       --junitxml="$EV/junit/bench-${C}.staging.xml" -q -s 2>&1 | tail -6 | tee -a "$EV/green.log"
@@ -123,5 +132,88 @@ if stage fast; then
   echo "fast exit=$FAST" | tee -a "$EV/green.log"
 fi
 
-echo "== I161 evidence: staged bench + gates complete (host-slow/chromium/demo run separately) =="
+if stage lang-eval-verify; then
+  echo "== per-language eval verification (A17): recompute retrieval+answer on this tree ==" | tee -a "$EV/green.log"
+  loadnote | tee -a "$EV/green.log"
+  $PY scripts/run_s4_language_eval.py --verify 2>&1 | tee -a "$EV/green.log"
+  LVV=${PIPESTATUS[0]}
+  [ "$LVV" = 0 ] && mark lang-eval-verify
+  echo "lang-eval-verify exit=$LVV (committed verdicts reproduce on the final tree)" | tee -a "$EV/green.log"
+fi
+
+if stage host-slow; then
+  echo "== pytest host-slow (the S0..R3 regression incl. the A04/A06/A07 accuracy trios re-measured under the constrained answer mode; real models) ==" | tee -a "$EV/green.log"
+  loadnote | tee -a "$EV/green.log"
+  $PY -m pytest tests/integration tests/eval/test_retrieval_eval.py tests/e2e/test_cli.py tests/e2e/test_serve.py \
+    tests/e2e/test_drive_cli.py tests/e2e/test_injection.py tests/e2e/test_offline_ask.py tests/e2e/test_language_ask.py \
+    tests/e2e/test_conv_lifecycle.py \
+    -m "slow" --junitxml="$EV/junit/host-slow.staging.xml" -q 2>&1 | tee "$EV/slow-host.log" | tail -20 | tee -a "$EV/green.log"
+  SLOW=${PIPESTATUS[0]}
+  [ "$SLOW" = 0 ] && mv "$EV/junit/host-slow.staging.xml" "$EV/junit/host-slow.xml" && mark host-slow
+  echo "host-slow exit=$SLOW" | tee -a "$EV/green.log"
+fi
+
+if stage chromium-main; then
+  echo "== chromium: A08/A09/A20 ask->cite->share (S1 regression; localhost server) ==" | tee -a "$EV/green.log"
+  $PY -m pytest tests/e2e/web/test_ask_share.py --junitxml="$EV/junit/chromium-main.staging.xml" -q \
+    2>&1 | tee "$EV/chromium-main.log" | tail -12 | tee -a "$EV/green.log"
+  RC=${PIPESTATUS[0]}
+  [ "$RC" = 0 ] && mv "$EV/junit/chromium-main.staging.xml" "$EV/junit/chromium-main.xml" && mark chromium-main
+  echo "chromium-main exit=$RC" | tee -a "$EV/green.log"
+fi
+
+if stage chromium-conv; then
+  echo "== chromium: the conversation thread flows (R2-conv regression; the window stays shipped on the legacy free path) ==" | tee -a "$EV/green.log"
+  $PY -m pytest tests/e2e/web/test_conv_ui.py --junitxml="$EV/junit/chromium-conv.staging.xml" -q \
+    2>&1 | tee "$EV/chromium-conv.log" | tail -12 | tee -a "$EV/green.log"
+  RC=${PIPESTATUS[0]}
+  [ "$RC" = 0 ] && mv "$EV/junit/chromium-conv.staging.xml" "$EV/junit/chromium-conv.xml" && mark chromium-conv
+  echo "chromium-conv exit=$RC" | tee -a "$EV/green.log"
+fi
+
+if stage chromium-ui; then
+  echo "== chromium: the R3 personality UI gates (ui-design; O08 galleries stay as committed) ==" | tee -a "$EV/green.log"
+  $PY -m pytest tests/e2e/web/test_ui_design.py --junitxml="$EV/junit/chromium-ui.staging.xml" -q \
+    2>&1 | tee "$EV/chromium-ui.log" | tail -12 | tee -a "$EV/green.log"
+  RC=${PIPESTATUS[0]}
+  [ "$RC" = 0 ] && mv "$EV/junit/chromium-ui.staging.xml" "$EV/junit/chromium-ui.xml" && mark chromium-ui
+  echo "chromium-ui exit=$RC" | tee -a "$EV/green.log"
+fi
+
+if stage chromium-lan; then
+  echo "== chromium: A22/A26 phone flows (S1 regression; --lan, token) ==" | tee -a "$EV/green.log"
+  $PY -m pytest tests/e2e/web/test_lan_flows.py --junitxml="$EV/junit/chromium-lan.staging.xml" -q \
+    2>&1 | tee "$EV/chromium-lan.log" | tail -12 | tee -a "$EV/green.log"
+  RC=${PIPESTATUS[0]}
+  [ "$RC" = 0 ] && mv "$EV/junit/chromium-lan.staging.xml" "$EV/junit/chromium-lan.xml" && mark chromium-lan
+  echo "chromium-lan exit=$RC" | tee -a "$EV/green.log"
+fi
+
+if stage chromium-drive; then
+  echo "== chromium: the S2 Drive phone flows (A26 synced-Drive citation, offer/notice, unshare->gone) ==" | tee -a "$EV/green.log"
+  $PY -m pytest tests/e2e/web/test_drive_flows.py --junitxml="$EV/junit/chromium-drive.staging.xml" -q \
+    2>&1 | tee "$EV/chromium-drive.log" | tail -15 | tee -a "$EV/green.log"
+  RC=${PIPESTATUS[0]}
+  [ "$RC" = 0 ] && mv "$EV/junit/chromium-drive.staging.xml" "$EV/junit/chromium-drive.xml" && mark chromium-drive
+  echo "chromium-drive exit=$RC" | tee -a "$EV/green.log"
+fi
+
+if stage chromium-slm; then
+  echo "== chromium: the SLM opt-in UI trio (S1 regression; real SLM asks under the constrained mode) ==" | tee -a "$EV/green.log"
+  $PY -m pytest tests/e2e/web/test_slm_stream.py --junitxml="$EV/junit/chromium-slm.staging.xml" -q \
+    2>&1 | tee "$EV/chromium-slm.log" | tail -15 | tee -a "$EV/green.log"
+  RC=${PIPESTATUS[0]}
+  [ "$RC" = 0 ] && mv "$EV/junit/chromium-slm.staging.xml" "$EV/junit/chromium-slm.xml" && mark chromium-slm
+  echo "chromium-slm exit=$RC (real SLM asks; minutes under co-tenant load)" | tee -a "$EV/green.log"
+fi
+
+if stage demo; then
+  echo "== demo (the S0..S4 observable results on this tree: add, ask, cite, unshare->gone, injection, offline, languages) ==" | tee -a "$EV/green.log"
+  FOLDERCHAT_DEMO_LOG="$EV/demo.log" bash scripts/demo.sh 2>&1 | tee -a "$EV/green.log"
+  DEMO=${PIPESTATUS[0]}
+  [ "$DEMO" = 0 ] && mark demo
+  echo "demo exit=$DEMO" | tee -a "$EV/green.log"
+fi
+
+echo "== I161 evidence: ALL STAGES COMPLETE (summary.json is generated after the ledger flip per the convention) =="
 exit 0

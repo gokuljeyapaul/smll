@@ -37,7 +37,6 @@ class _CrossEncoder:
         import pathlib
 
         base = pathlib.Path(models_dir) / str(entry["repo"]).split("/")[-1]
-        h = hashlib.sha256()
         for f in entry["files"]:
             p = base / f["path"]
             if not p.is_file() or p.stat().st_size != int(f["size_bytes"]):
@@ -48,7 +47,6 @@ class _CrossEncoder:
                     hh.update(block)
             if hh.hexdigest() != f["sha256"]:
                 raise RuntimeError(f"reranker artifact FAILED sha256 verification: {p}")
-            del h
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
         self.tok = AutoTokenizer.from_pretrained(str(base), local_files_only=True)

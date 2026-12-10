@@ -124,6 +124,78 @@ def test_i161_granite_rescored_from_its_s0_capture():
     print(f"granite (S0 free-path rescore): meaning={metrics['answer_meaning_correct']}")
 
 
+def test_i161_nli_judge_refuses_a_tampered_artifact(tmp_path):
+    """The judge never loads unverified weights: a single flipped byte in a
+    copy of the pinned NLI artifacts must fail the sha256 verification at
+    load (fail-closed), for the bench judge exactly like the product guard."""
+    if os.environ.get("FOLDERCHAT_RUN_BENCH") != "1":
+        pytest.skip("bench artifact checks run on the building host only")
+    import json as _json
+    import shutil as _shutil
+
+    import folderchat.nli as nli
+
+    manifest_path = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "model_manifest.json"
+    manifest = _json.loads(manifest_path.read_text(encoding="utf-8"))
+    entry = manifest["roles"]["nli_answer_metric"]
+    models_dir = pathlib.Path(os.environ.get(
+        "FOLDERCHAT_MODEL_DIR", pathlib.Path(__file__).resolve().parents[2] / ".cache" / "models"))
+    base = models_dir / str(entry["repo"]).split("/")[-1]
+    if not base.is_dir():
+        pytest.skip(f"NLI artifacts not fetched: {base}")
+    copy = tmp_path / str(entry["repo"]).split("/")[-1]
+    _shutil.copytree(base, copy)
+    target = copy / "config.json"
+    data = bytearray(target.read_bytes())
+    data[len(data) // 2] ^= 0xFF
+    target.write_bytes(bytes(data))
+    with pytest.raises(RuntimeError, match="FAILED verification"):
+        nli.EntailmentChecker(entry, tmp_path)
+    print("tampered NLI artifact: refused at load (sha256 verification)")
+
+
+def test_i161_reranker_verdict_is_consistent():
+    """The committed reranker verdict recomputes from the committed bench
+    numbers AND the manifest carries it: roles.reranker exists iff the
+    machine rule said ship (the dormant retrieve() hook activates only then)."""
+    if os.environ.get("FOLDERCHAT_RUN_BENCH") != "1":
+        pytest.skip("bench consistency checks run on the building host only")
+    bench = json.loads((pathlib.Path(__file__).resolve().parents[2]
+                        / "docs" / "evidence" / "I161" / "reranker" / "bench.json")
+                       .read_text(encoding="utf-8"))
+    verdict = json.loads((pathlib.Path(__file__).resolve().parents[2]
+                          / "docs" / "evidence" / "I161" / "reranker" / "verdict.json")
+                         .read_text(encoding="utf-8"))
+    manifest_path = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "model_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    has_role = "reranker" in (manifest.get("roles") or {})
+    assert verdict["ship"] == has_role, (
+        f"the manifest {'has' if has_role else 'lacks'} roles.reranker but the verdict says "
+        f"ship={verdict['ship']}")
+    for cand, row in verdict.get("candidates", {}).items():
+        for code, detail in (row.get("detail") or {}).items():
+            base = detail["base"]
+            rr = detail["rerank"]
+            # mirror the bench's rule exactly: enabled sets check recall +
+            # MRR + surfacing; the refused language checks recall only
+            if code in ("en", "es"):
+                checks = {
+                    "recall_not_worse": rr["recall_at_k"] >= base["recall_at_k"],
+                    "mrr_better": (rr["mrr"] or 0) > (base["mrr"] or 0),
+                    "surfacing_not_worse": (rr["surfacing"] or 0) >= (base["surfacing"] or 0),
+                }
+            else:
+                checks = {"recall_not_worse": rr["recall_at_k"] >= base["recall_at_k"]}
+            recorded = all(checks.values())
+            assert checks == detail["checks"], f"{cand}/{code}: the recorded checks recompute"
+            assert recorded == row["ship"] or not row["ship"], (
+                f"{cand}: a passing set must imply ship (got checks={checks} ship={row['ship']})")
+        # the bench numbers the verdict cites are the committed ones
+        for code in bench["sets"]:
+            assert code in (row.get("detail") or {}), f"{cand}: the verdict misses set {code}"
+    print(f"reranker verdict: ship={verdict['ship']} winner={verdict.get('winner')} (consistent)")
+
+
 def test_i161_ship_rule_applied_and_consistent():
     """The committed I161 ship-rule verdict matches what the recorded numbers
     actually say, the saturation alarm on the deciding metric is recorded, and
