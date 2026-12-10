@@ -1,0 +1,158 @@
+== lint: ruff + mypy (fresh caches) ==
+All checks passed!
+Success: no issues found in 45 source files
+ruff=0 mypy=0
+== the templated split's records re-scored with the NLI judge (engines never re-asked) ==
+[0;93m2026-12-09 22:13:46.654591490 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-09 22:13:46.762802898 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-09 22:13:46.772656472 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[templated-nli summary:baseline] 50/150 threads
+[templated-nli summary:baseline] 100/150 threads
+[templated-nli summary:baseline] 150/150 threads
+templated-nli summary:baseline: nli=0.1953 (lexical secondary 1.0)
+[templated-nli summary:slm] 50/150 threads
+[templated-nli summary:slm] 100/150 threads
+[templated-nli summary:slm] 150/150 threads
+templated-nli summary:slm: nli=0.5579 (lexical secondary 0.5579)
+templated-nli draft:baseline: nli=0.0 (lexical secondary 1.0)
+templated-nli draft:slm: nli=0.0 (lexical secondary 0.3)
+gen_i158_templated_nli: wrote docs/evidence/I158/eval/templated_nli.json
+templated-nli exit=0
+== the fair split's records scored with the NLI judge (measurement-time outputs) ==
+>           after = score_record_file(path)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: score_record_file() missing 1 required positional argument: 'mbox_path'
+
+tests/bench/test_i158_bench.py:525: TypeError
+=========================== short test summary info ============================
+FAILED tests/bench/test_i158_bench.py::test_i158_nli_score - TypeError: score...
+1 failed, 8 deselected in 0.39s
+fair-nli FAILED (exit=1) - not promoted
+== apply the ship rule to BOTH splits by machine (rewrites the manifest only if it says so) ==
+Traceback (most recent call last):
+  File "/opt/data/workspace/smll/projects/inboxpilot/scripts/gen_i158_ship_rule.py", line 345, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/opt/data/workspace/smll/projects/inboxpilot/scripts/gen_i158_ship_rule.py", line 183, in main
+    triage_b, triage_s = load("i158_triage_baseline"), load(f"i158_triage_{agent}")
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/data/workspace/smll/projects/inboxpilot/scripts/gen_i158_ship_rule.py", line 71, in load
+    return json.loads((EV / name).read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/data/home/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/workspace/smll/projects/inboxpilot/docs/evidence/I158/eval/i158_triage_baseline'
+ship-rule exit=1
+== the I158 bench junit: ship rule + throughput consistency over the records ==
+tests/bench/test_i158_bench.py:560: AssertionError
+=========================== short test summary info ============================
+FAILED tests/bench/test_i158_bench.py::test_i158_ship_rule - AssertionError: ...
+1 failed, 1 passed, 7 deselected in 0.24s
+ship-junit FAILED (exit=1) - not promoted
+== pytest fast (no model inference) ==
+........................................................................ [ 19%]
+....== the templated split's records re-scored with the NLI judge (engines never re-asked) ==
+[0;93m2026-12-09 22:46:04.756847621 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-09 22:46:04.884104472 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-09 22:46:04.894801922 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[templated-nli summary:baseline] 50/150 threads
+[templated-nli summary:baseline] 100/150 threads
+[templated-nli summary:baseline] 150/150 threads
+templated-nli summary:baseline: nli=0.9891 (lexical secondary 1.0)
+[templated-nli summary:slm] 50/150 threads
+[templated-nli summary:slm] 100/150 threads
+[templated-nli summary:slm] 150/150 threads
+templated-nli summary:slm: nli=0.5526 (lexical secondary 0.5579)
+templated-nli draft:baseline: nli=0.9667 (lexical secondary 1.0)
+templated-nli draft:slm: nli=0.2333 (lexical secondary 0.3)
+gen_i158_templated_nli: wrote docs/evidence/I158/eval/templated_nli.json
+templated-nli exit=0
+== the fair split's records scored with the NLI judge (measurement-time outputs) ==
+[0;93m2026-12-09 23:53:56.668230220 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+i158-nli i158_s2_baseline: {'draft': {'faithfulness': 0.8684, 'entailed_sentences': 33, 'total_sentences': 38}, 'lexical_faithfulness_secondary': 1.0, 'model': {'role': 'nli_faithfulness', 'repo': 'Xenova/DeBERTa-v3-base-mnli-fever-anli', 'revision': '72a1ce83a0144efaf828b3c3844320a61197a53d', 'file': 'onnx/model_fp16.onnx', 'sha256': 'fc9f40dc419fd289e1ae266ca38e52cbd683defe55387e4aa76b66a1e4d985fb'}, 'method': "each output sentence is judged ENTAILED by the thread's support text (bodies, subjects, senders, dates; tail-truncated to the 512-token budget, quoted history preserved); entailed = the argmax label; the score is the entailed-sentence fraction. The lexical overlap metric stays recorded beside it as the reported secondary.", 'per_thread': {'<fs0003-0@bramblewood.example>': {'entailed': 3, 'total': 3}, '<fs0009-0@siltstone.example>': {'entailed': 2, 'total': 2}, '<fs0033-0@halcyonbrew.example>': {'entailed': 3, 'total': 3}, '<fs0039-0@quartzfield.example>': {'entailed': 0, 'total': 0}, '<fs0051-0@cormorant.example>': {'entailed': 3, 'total': 3}, '<fs0057-0@lumenatlas.example>': {'entailed': 1, 'total': 1}, '<fs0061-0@siltstone.example>': {'entailed': 2, 'total': 3}, '<fs0069-0@northwindrobotics.example>': {'entailed': 2, 'total': 2}, '<fs0099-0@alderfinch.example>': {'entailed': 2, 'total': 2}, '<fs0105-0@lumenatlas.example>': {'entailed': 1, 'total': 2}, '<fs0115-0@opalcreek.example>': {'entailed': 3, 'total': 3}, '<fs0128-0@bramblewood.example>': {'entailed': 3, 'total': 3}, '<fs0129-0@cormorant.example>': {'entailed': 2, 'total': 3}, '<fs0131-0@halcyonbrew.example>': {'entailed': 2, 'total': 2}, '<fs0143-0@ferndale.example>': {'entailed': 1, 'total': 1}, '<fs0148-0@quartzfield.example>': {'entailed': 2, 'total': 2}, '<fs0150-0@northwindrobotics.example>': {'entailed': 1, 'total': 3}}}
+[0;93m2026-12-09 23:54:43.072457099 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-09 23:54:43.178960650 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-09 23:54:43.188050954 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+i158-nli i158_s2_qwen3-4b-instruct: {'draft': {'faithfulness': 0.3256, 'entailed_sentences': 14, 'total_sentences': 43}, 'lexical_faithfulness_secondary': 0.3953, 'model': {'role': 'nli_faithfulness', 'repo': 'Xenova/DeBERTa-v3-base-mnli-fever-anli', 'revision': '72a1ce83a0144efaf828b3c3844320a61197a53d', 'file': 'onnx/model_fp16.onnx', 'sha256': 'fc9f40dc419fd289e1ae266ca38e52cbd683defe55387e4aa76b66a1e4d985fb'}, 'method': "each output sentence is judged ENTAILED by the thread's support text (bodies, subjects, senders, dates; tail-truncated to the 512-token budget, quoted history preserved); entailed = the argmax label; the score is the entailed-sentence fraction. The lexical overlap metric stays recorded beside it as the reported secondary.", 'per_thread': {'<fs0003-0@bramblewood.example>': {'entailed': 1, 'total': 3}, '<fs0009-0@siltstone.example>': {'entailed': 2, 'total': 3}, '<fs0033-0@halcyonbrew.example>': {'entailed': 2, 'total': 2}, '<fs0039-0@quartzfield.example>': {'entailed': 0, 'total': 3}, '<fs0051-0@cormorant.example>': {'entailed': 0, 'total': 3}, '<fs0057-0@lumenatlas.example>': {'entailed': 1, 'total': 3}, '<fs0061-0@siltstone.example>': {'entailed': 2, 'total': 3}, '<fs0069-0@northwindrobotics.example>': {'entailed': 2, 'total': 3}, '<fs0099-0@alderfinch.example>': {'entailed': 1, 'total': 2}, '<fs0105-0@lumenatlas.example>': {'entailed': 0, 'total': 2}, '<fs0115-0@opalcreek.example>': {'entailed': 0, 'total': 2}, '<fs0128-0@bramblewood.example>': {'entailed': 0, 'total': 2}, '<fs0129-0@cormorant.example>': {'entailed': 2, 'total': 3}, '<fs0131-0@halcyonbrew.example>': {'entailed': 0, 'total': 1}, '<fs0143-0@ferndale.example>': {'entailed': 1, 'total': 2}, '<fs0148-0@quartzfield.example>': {'entailed': 0, 'total': 3}, '<fs0150-0@northwindrobotics.example>': {'entailed': 0, 'total': 3}}}
+.
+1 passed, 8 deselected in 825.52s (0:13:45)
+== apply the ship rule to BOTH splits by machine (rewrites the manifest only if it says so) ==
+gen_i158_ship_rule: triage=rules summary=extractive actions=rules draft=templates
+gen_i158_ship_rule: no default changes - the baselines keep every role (the machine's verdict; the numbers are published)
+ship-rule exit=0
+== the I158 bench junit: ship rule + throughput consistency over the records ==
+..                                                                       [100%]
+2 passed, 7 deselected in 0.20s
+== pytest fast (no model inference) ==
+........................................................................ [ 77%]
+........................................................................ [ 96%]
+..............                                                           [100%]
+374 passed, 49 deselected in 299.26s (0:04:59)
+fast exit=0
+== pytest slow (real pinned models, CI subset per D1) ==
+s..............                                                          [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/web/test_demo_video_s8.py: bench runs on the building host only (INBOXPILOT_RUN_BENCH=1)
+14 passed, 1 skipped, 408 deselected in 1813.95s (0:30:13)
+slow exit=0
+== pytest fast+slow (the host JUnit for summary.json) ==
+.............................                                            [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/web/test_demo_video_s8.py: bench runs on the building host only (INBOXPILOT_RUN_BENCH=1)
+388 passed, 1 skipped, 34 deselected in 2244.24s (0:37:24)
+host exit=0
+== versions.json (dependency closure + model metadata) ==
+gen_versions: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/I158/versions.json
+== model_selection.md (the published I158 numbers) ==
+gen_i158_selection: wrote docs/evidence/I158/model_selection.md
+== summary.json (digest-matched; requires the ledger flip first) ==
+gen_i158_summary: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/I158/summary.json
+  I158-RED: NOT_RUN
+  I158-SPLIT: PASS
+  I158-GOLD: PASS
+  I158-GATES: PASS
+  I158-NLI: PASS
+  I158-MARGIN: PASS
+  I158-RERUN: PASS
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+FAIL: I158/I158-MARGIN: unknown acceptance ID
+FAIL: I158/I158-RERUN: unknown acceptance ID
+verify exits: plan_lint=0 verify_evidence=1
+== apply the ship rule to BOTH splits by machine (rewrites the manifest only if it says so) ==
+gen_i158_ship_rule: triage=rules summary=extractive actions=rules draft=templates
+gen_i158_ship_rule: no default changes - the baselines keep every role (the machine's verdict; the numbers are published)
+ship-rule exit=0
+== the I158 bench junit: ship rule + throughput consistency over the records ==
+..                                                                       [100%]
+2 passed, 7 deselected in 0.23s
+== summary.json (digest-matched; requires the ledger flip first) ==
+gen_i158_summary: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/I158/summary.json
+  I158-RED: NOT_RUN
+  I158-SPLIT: PASS
+  I158-GOLD: PASS
+  I158-GATES: PASS
+  I158-NLI: PASS
+  I158-MARGIN: PASS
+  I158-RERUN: PASS
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: I158)
+verify exits: plan_lint=0 verify_evidence=0
+== summary.json (digest-matched; requires the ledger flip first) ==
+gen_i158_summary: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/I158/summary.json
+  I158-RED: PASS
+  I158-SPLIT: PASS
+  I158-GOLD: PASS
+  I158-GATES: PASS
+  I158-NLI: PASS
+  I158-MARGIN: PASS
+  I158-RERUN: PASS
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: I158)
+verify exits: plan_lint=0 verify_evidence=0

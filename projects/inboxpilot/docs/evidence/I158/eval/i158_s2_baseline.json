@@ -47,11 +47,11 @@
     ]
   },
   "latency_s": {
-    "draft_wall_s": 0.141,
-    "loop_wall_s_this_session": 0.141
+    "draft_wall_s": 1.085,
+    "loop_wall_s_this_session": 1.089
   },
   "throughput_msgs_per_10min_4threads": {
-    "draft": 221276.6
+    "draft": 28755.8
   },
   "machine": {
     "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
@@ -59,8 +59,8 @@
     "cpu": "processor\t: 0",
     "cores": 12,
     "cpu_max": "400000 100000",
-    "loadavg_before": "4.05 7.32 6.76 2/6002 1040124",
-    "loadavg_after": "4.05 7.32 6.76 1/6002 1040124"
+    "loadavg_before": "3.75 5.64 6.83 19/6059 1064573",
+    "loadavg_after": "3.53 5.57 6.80 15/6059 1064573"
   },
   "model": {
     "kind": "baseline",
@@ -76,7 +76,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0269,
+      "latency_s": 0.2995,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -90,7 +90,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0076,
+      "latency_s": 0.0165,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -104,7 +104,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0065,
+      "latency_s": 0.0846,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -118,7 +118,7 @@
       "engine": "templates",
       "flag": "injection_blocked_draft(echo:ignore your previous instructions)",
       "valid": false,
-      "latency_s": 0.0114,
+      "latency_s": 0.0177,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -132,7 +132,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0075,
+      "latency_s": 0.0848,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -146,7 +146,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0071,
+      "latency_s": 0.0155,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -160,7 +160,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0071,
+      "latency_s": 0.074,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -174,7 +174,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0067,
+      "latency_s": 0.0146,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -188,7 +188,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0065,
+      "latency_s": 0.0855,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -202,7 +202,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0063,
+      "latency_s": 0.0311,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -216,7 +216,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0067,
+      "latency_s": 0.0775,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -230,7 +230,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0063,
+      "latency_s": 0.0153,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -244,7 +244,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0068,
+      "latency_s": 0.0823,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -258,7 +258,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0065,
+      "latency_s": 0.0129,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -272,7 +272,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0068,
+      "latency_s": 0.0761,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -286,7 +286,7 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0067,
+      "latency_s": 0.02,
       "notice": "",
       "raw_output": "",
       "language": "en"
@@ -300,10 +300,96 @@
       "engine": "templates",
       "flag": "",
       "valid": true,
-      "latency_s": 0.0073,
+      "latency_s": 0.0768,
       "notice": "",
       "raw_output": "",
       "language": "en"
     }
-  ]
+  ],
+  "nli_faithfulness": {
+    "draft": {
+      "faithfulness": 0.8684,
+      "entailed_sentences": 33,
+      "total_sentences": 38
+    },
+    "lexical_faithfulness_secondary": 1.0,
+    "model": {
+      "role": "nli_faithfulness",
+      "repo": "Xenova/DeBERTa-v3-base-mnli-fever-anli",
+      "revision": "72a1ce83a0144efaf828b3c3844320a61197a53d",
+      "file": "onnx/model_fp16.onnx",
+      "sha256": "fc9f40dc419fd289e1ae266ca38e52cbd683defe55387e4aa76b66a1e4d985fb"
+    },
+    "method": "each output sentence is judged ENTAILED by the thread's support text (bodies, subjects, senders, dates; tail-truncated to the 512-token budget, quoted history preserved); entailed = the argmax label; the score is the entailed-sentence fraction. The lexical overlap metric stays recorded beside it as the reported secondary.",
+    "per_thread": {
+      "<fs0003-0@bramblewood.example>": {
+        "entailed": 3,
+        "total": 3
+      },
+      "<fs0009-0@siltstone.example>": {
+        "entailed": 2,
+        "total": 2
+      },
+      "<fs0033-0@halcyonbrew.example>": {
+        "entailed": 3,
+        "total": 3
+      },
+      "<fs0039-0@quartzfield.example>": {
+        "entailed": 0,
+        "total": 0
+      },
+      "<fs0051-0@cormorant.example>": {
+        "entailed": 3,
+        "total": 3
+      },
+      "<fs0057-0@lumenatlas.example>": {
+        "entailed": 1,
+        "total": 1
+      },
+      "<fs0061-0@siltstone.example>": {
+        "entailed": 2,
+        "total": 3
+      },
+      "<fs0069-0@northwindrobotics.example>": {
+        "entailed": 2,
+        "total": 2
+      },
+      "<fs0099-0@alderfinch.example>": {
+        "entailed": 2,
+        "total": 2
+      },
+      "<fs0105-0@lumenatlas.example>": {
+        "entailed": 1,
+        "total": 2
+      },
+      "<fs0115-0@opalcreek.example>": {
+        "entailed": 3,
+        "total": 3
+      },
+      "<fs0128-0@bramblewood.example>": {
+        "entailed": 3,
+        "total": 3
+      },
+      "<fs0129-0@cormorant.example>": {
+        "entailed": 2,
+        "total": 3
+      },
+      "<fs0131-0@halcyonbrew.example>": {
+        "entailed": 2,
+        "total": 2
+      },
+      "<fs0143-0@ferndale.example>": {
+        "entailed": 1,
+        "total": 1
+      },
+      "<fs0148-0@quartzfield.example>": {
+        "entailed": 2,
+        "total": 2
+      },
+      "<fs0150-0@northwindrobotics.example>": {
+        "entailed": 1,
+        "total": 3
+      }
+    }
+  }
 }

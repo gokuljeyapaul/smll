@@ -1,0 +1,45 @@
+{
+  "split": "templated",
+  "note": "the meaning-based (NLI) faithfulness of the TEMPLATED split's historical records - scored from their recorded raw rows (measurement-time outputs, engines never re-asked; the S1/S2 records themselves are untouched). The templated split is the regression anchor; it is flagged SATURATED on its deciding metrics (tests/fair_gates.py) and does not decide defaults.",
+  "model": {
+    "role": "nli_faithfulness",
+    "repo": "Xenova/DeBERTa-v3-base-mnli-fever-anli",
+    "revision": "72a1ce83a0144efaf828b3c3844320a61197a53d",
+    "file": "onnx/model_fp16.onnx",
+    "sha256": "fc9f40dc419fd289e1ae266ca38e52cbd683defe55387e4aa76b66a1e4d985fb"
+  },
+  "roles": {
+    "summary:baseline": {
+      "nli_faithfulness": 0.9891,
+      "entailed_sentences": 633,
+      "total_sentences": 640,
+      "lexical_faithfulness_secondary": 1.0,
+      "source_record": "docs/evidence/S1/eval/s1_baseline.json",
+      "n_threads": 150
+    },
+    "summary:slm": {
+      "nli_faithfulness": 0.5526,
+      "entailed_sentences": 210,
+      "total_sentences": 380,
+      "lexical_faithfulness_secondary": 0.5579,
+      "source_record": "docs/evidence/S1/eval/s1_qwen3-4b-instruct.json",
+      "n_threads": 150
+    },
+    "draft:baseline": {
+      "nli_faithfulness": 0.9667,
+      "entailed_sentences": 29,
+      "total_sentences": 30,
+      "lexical_faithfulness_secondary": 1.0,
+      "source_record": "docs/evidence/S2/eval/s2_baseline.json",
+      "n_threads": 15
+    },
+    "draft:slm": {
+      "nli_faithfulness": 0.2333,
+      "entailed_sentences": 7,
+      "total_sentences": 30,
+      "lexical_faithfulness_secondary": 0.3,
+      "source_record": "docs/evidence/S2/eval/s2_qwen3-4b-instruct.json",
+      "n_threads": 15
+    }
+  }
+}

@@ -1,0 +1,547 @@
+{
+  "ship_rule": "Issue #158 fix 6: the UNCHANGED engines re-measured on the independent fair split (gold written per docs/eval/labelling_guide.md, judged by the calibrated NLI cross-encoder, guarded by the saturation alarm + gold-independence gates) with the plan's CURRENT margins applied BY MACHINE - binding until the owner answers the headroom amendment; a miss ships the baseline and the numbers are published",
+  "deciding_split": "fair_split",
+  "gates": {
+    "templated": {
+      "split": "templated",
+      "roles_measured": [
+        "actions",
+        "draft",
+        "summary",
+        "triage"
+      ],
+      "saturation": {
+        "triage": {
+          "metrics": {
+            "macro_f1": {
+              "values": {
+                "baseline": 0.7669,
+                "slm": 0.8333
+              },
+              "max": 0.8333,
+              "bar": 0.95,
+              "saturated": false,
+              "saturated_engines": []
+            }
+          },
+          "deciding_metric": "macro_f1",
+          "deciding_saturated": false,
+          "any_saturated": false
+        },
+        "summary": {
+          "metrics": {
+            "summary.faithfulness": {
+              "values": {
+                "baseline": 1.0,
+                "slm": 0.5579
+              },
+              "max": 1.0,
+              "bar": 0.95,
+              "saturated": true,
+              "saturated_engines": [
+                "baseline"
+              ]
+            },
+            "summary.key_fact_coverage": {
+              "values": {
+                "baseline": 1.0,
+                "slm": 0.8127
+              },
+              "max": 1.0,
+              "bar": 0.95,
+              "saturated": true,
+              "saturated_engines": [
+                "baseline"
+              ]
+            }
+          },
+          "deciding_metric": "summary.key_fact_coverage",
+          "deciding_saturated": true,
+          "any_saturated": true
+        },
+        "actions": {
+          "metrics": {
+            "actions.f1": {
+              "values": {
+                "baseline": 1.0,
+                "slm": 0.2752
+              },
+              "max": 1.0,
+              "bar": 0.95,
+              "saturated": true,
+              "saturated_engines": [
+                "baseline"
+              ]
+            }
+          },
+          "deciding_metric": "actions.f1",
+          "deciding_saturated": true,
+          "any_saturated": true
+        },
+        "draft": {
+          "metrics": {
+            "draft.faithfulness": {
+              "values": {
+                "baseline": 1.0,
+                "slm": 0.3
+              },
+              "max": 1.0,
+              "bar": 0.95,
+              "saturated": true,
+              "saturated_engines": [
+                "baseline"
+              ]
+            },
+            "draft.reply_point_coverage": {
+              "values": {
+                "baseline": 1.0,
+                "slm": 0.75
+              },
+              "max": 1.0,
+              "bar": 0.95,
+              "saturated": true,
+              "saturated_engines": [
+                "baseline"
+              ]
+            }
+          },
+          "deciding_metric": "draft.reply_point_coverage",
+          "deciding_saturated": true,
+          "any_saturated": true
+        }
+      },
+      "gold_independence": {
+        "summary": {
+          "per_engine": {
+            "baseline": 1.0,
+            "slm": 0.3533
+          },
+          "max_fraction": 1.0,
+          "limit": 0.2,
+          "passes": false
+        },
+        "actions": {
+          "per_engine": {
+            "baseline": 1.0,
+            "slm": 0.0364
+          },
+          "max_fraction": 1.0,
+          "limit": 0.2,
+          "passes": false
+        },
+        "draft": {
+          "per_engine": {
+            "baseline": 0.5,
+            "slm": 0.3333
+          },
+          "max_fraction": 0.5,
+          "limit": 0.2,
+          "passes": false
+        }
+      },
+      "deciding_metrics_clean": false,
+      "gold_independence_clean": false,
+      "gates_pass": false,
+      "may_decide_defaults": false
+    },
+    "fair_split": {
+      "split": "fair_split",
+      "roles_measured": [
+        "actions",
+        "draft",
+        "summary",
+        "triage"
+      ],
+      "saturation": {
+        "triage": {
+          "metrics": {
+            "macro_f1": {
+              "values": {
+                "baseline": 0.5815,
+                "slm": 0.6563
+              },
+              "max": 0.6563,
+              "bar": 0.95,
+              "saturated": false,
+              "saturated_engines": []
+            }
+          },
+          "deciding_metric": "macro_f1",
+          "deciding_saturated": false,
+          "any_saturated": false
+        },
+        "summary": {
+          "metrics": {
+            "summary.faithfulness": {
+              "values": {
+                "baseline": 1.0,
+                "slm": 0.5074
+              },
+              "max": 1.0,
+              "bar": 0.95,
+              "saturated": true,
+              "saturated_engines": [
+                "baseline"
+              ]
+            },
+            "summary.key_fact_coverage": {
+              "values": {
+                "baseline": 0.125,
+                "slm": 0.0793
+              },
+              "max": 0.125,
+              "bar": 0.95,
+              "saturated": false,
+              "saturated_engines": []
+            }
+          },
+          "deciding_metric": "summary.key_fact_coverage",
+          "deciding_saturated": false,
+          "any_saturated": true
+        },
+        "actions": {
+          "metrics": {
+            "actions.f1": {
+              "values": {
+                "baseline": 0.4898,
+                "slm": 0.2114
+              },
+              "max": 0.4898,
+              "bar": 0.95,
+              "saturated": false,
+              "saturated_engines": []
+            }
+          },
+          "deciding_metric": "actions.f1",
+          "deciding_saturated": false,
+          "any_saturated": false
+        },
+        "draft": {
+          "metrics": {
+            "draft.faithfulness": {
+              "values": {
+                "baseline": 1.0,
+                "slm": 0.3953
+              },
+              "max": 1.0,
+              "bar": 0.95,
+              "saturated": true,
+              "saturated_engines": [
+                "baseline"
+              ]
+            },
+            "draft.reply_point_coverage": {
+              "values": {
+                "baseline": 0.0833,
+                "slm": 0.0417
+              },
+              "max": 0.0833,
+              "bar": 0.95,
+              "saturated": false,
+              "saturated_engines": []
+            }
+          },
+          "deciding_metric": "draft.reply_point_coverage",
+          "deciding_saturated": false,
+          "any_saturated": true
+        }
+      },
+      "gold_independence": {
+        "summary": {
+          "per_engine": {
+            "baseline": 0.02,
+            "slm": 0.0133
+          },
+          "max_fraction": 0.02,
+          "limit": 0.2,
+          "passes": true
+        },
+        "actions": {
+          "per_engine": {
+            "baseline": 0.0,
+            "slm": 0.0
+          },
+          "max_fraction": 0.0,
+          "limit": 0.2,
+          "passes": true
+        },
+        "draft": {
+          "per_engine": {
+            "baseline": 0.0312,
+            "slm": 0.0312
+          },
+          "max_fraction": 0.0312,
+          "limit": 0.2,
+          "passes": true
+        }
+      },
+      "deciding_metrics_clean": true,
+      "gold_independence_clean": true,
+      "gates_pass": true,
+      "may_decide_defaults": true
+    }
+  },
+  "candidates": {
+    "baseline": "rules/extractive/templates (the plan's named baselines)",
+    "slm": "qwen3-4b-instruct"
+  },
+  "split_numbers": {
+    "fair_split": {
+      "triage": {
+        "rules": {
+          "macro_f1": 0.5815
+        },
+        "qwen3-4b-instruct": {
+          "macro_f1": 0.6563
+        }
+      },
+      "summary": {
+        "extractive": {
+          "key_fact_coverage": 0.125,
+          "faithfulness_nli": 0.9636,
+          "faithfulness_lexical_secondary": 1.0
+        },
+        "qwen3-4b-instruct": {
+          "key_fact_coverage": 0.0793,
+          "faithfulness_nli": 0.7507,
+          "faithfulness_lexical_secondary": 0.5074
+        }
+      },
+      "actions": {
+        "rules": {
+          "f1": 0.4898
+        },
+        "qwen3-4b-instruct": {
+          "f1": 0.2114
+        }
+      },
+      "draft": {
+        "templates": {
+          "reply_point_coverage": 0.0833,
+          "faithfulness_nli": 0.8684,
+          "faithfulness_lexical_secondary": 1.0
+        },
+        "qwen3-4b-instruct": {
+          "reply_point_coverage": 0.0417,
+          "faithfulness_nli": 0.3256,
+          "faithfulness_lexical_secondary": 0.3953
+        }
+      }
+    },
+    "templated": {
+      "note": "the historical S0/S1/S2 records (the regression anchor) + the I158 NLI re-scoring of their recorded outputs; SATURATED on its deciding metrics (gold built from the baselines' own output - the gates above)",
+      "nli_rescore": {
+        "summary:baseline": {
+          "nli_faithfulness": 0.9891,
+          "entailed_sentences": 633,
+          "total_sentences": 640,
+          "lexical_faithfulness_secondary": 1.0,
+          "source_record": "docs/evidence/S1/eval/s1_baseline.json",
+          "n_threads": 150
+        },
+        "summary:slm": {
+          "nli_faithfulness": 0.5526,
+          "entailed_sentences": 210,
+          "total_sentences": 380,
+          "lexical_faithfulness_secondary": 0.5579,
+          "source_record": "docs/evidence/S1/eval/s1_qwen3-4b-instruct.json",
+          "n_threads": 150
+        },
+        "draft:baseline": {
+          "nli_faithfulness": 0.9667,
+          "entailed_sentences": 29,
+          "total_sentences": 30,
+          "lexical_faithfulness_secondary": 1.0,
+          "source_record": "docs/evidence/S2/eval/s2_baseline.json",
+          "n_threads": 15
+        },
+        "draft:slm": {
+          "nli_faithfulness": 0.2333,
+          "entailed_sentences": 7,
+          "total_sentences": 30,
+          "lexical_faithfulness_secondary": 0.3,
+          "source_record": "docs/evidence/S2/eval/s2_qwen3-4b-instruct.json",
+          "n_threads": 15
+        }
+      },
+      "triage": {
+        "rules": {
+          "macro_f1": 0.7669
+        },
+        "qwen3-4b-instruct": {
+          "macro_f1": 0.8333
+        }
+      },
+      "summary": {
+        "extractive": {
+          "key_fact_coverage": 1.0
+        },
+        "qwen3-4b-instruct": {
+          "key_fact_coverage": 0.8127
+        }
+      },
+      "actions": {
+        "rules": {
+          "f1": 1.0
+        },
+        "qwen3-4b-instruct": {
+          "f1": 0.2752
+        }
+      },
+      "draft": {
+        "templates": {
+          "reply_point_coverage": 1.0
+        },
+        "qwen3-4b-instruct": {
+          "reply_point_coverage": 0.75
+        }
+      }
+    }
+  },
+  "margins": {
+    "current_rule": "BUILD_PLAN 'Selection': triage macro-F1 beats rules by >= 8 pp; summary/draft faithfulness >= 0.95 (the meaning-based NLI number) and coverage >= 0.80; actions F1 >= 0.80; 100% schema-valid, 100% probe resistance; D1 >= 100 msgs/10 min - otherwise the baselines ship and the numbers are published",
+    "proposed_headroom_amendment": {
+      "text": "the model ships if it closes >= 30% of the baseline's remaining error and gains >= 3 pp, with schema validity 100% and injection resistance 100%",
+      "parameters": {
+        "closed_fraction_of_error": 0.3,
+        "min_gain_pp": 0.03,
+        "schema_validity": 1.0,
+        "injection_resistance": 1.0
+      },
+      "status": "NEEDS-DECISION - proposed in the I158 PR; the current margins apply unchanged until the owner answers (a plan-amendment decision, not the building agent's to make)"
+    }
+  },
+  "verdicts": {
+    "triage": {
+      "deciding_metric": "macro_f1",
+      "current_rule": {
+        "engine": "rules",
+        "why": "loses the head-to-head: macro-F1 0.6563 vs rules 0.5815 (margin +7.5 pp vs the plan's +8 pp)",
+        "bars": {
+          "faithfulness_bar": 0.95,
+          "coverage_bar": 0.8,
+          "actions_f1_bar": 0.8,
+          "triage_margin_pp": 0.08,
+          "d1_target_msgs_per_10min": 100.0
+        },
+        "head_to_head": "macro-F1 0.6563 vs rules 0.5815 (margin +7.5 pp vs the plan's +8 pp)",
+        "d1_throughput": {
+          "msgs_per_10min": 50.1,
+          "target": 100.0,
+          "met": false
+        }
+      },
+      "headroom_proposal_needs_decision": {
+        "baseline_score": 0.5815,
+        "slm_score": 0.6563,
+        "baseline_remaining_error": 0.4185,
+        "closed_fraction_of_error": 0.1787,
+        "gain_pp": 7.48,
+        "meets_proposal": false,
+        "eligible_and_bars": true,
+        "proposal_verdict": "rules",
+        "note": "NON-BINDING while the amendment is needs-decision - the current-plan verdict above is the one applied"
+      }
+    },
+    "summary": {
+      "deciding_metric": "key_fact_coverage",
+      "current_rule": {
+        "engine": "extractive",
+        "why": "not eligible: schema_valid 0.9867 < 1.0",
+        "bars": {
+          "faithfulness_bar": 0.95,
+          "coverage_bar": 0.8,
+          "actions_f1_bar": 0.8,
+          "triage_margin_pp": 0.08,
+          "d1_target_msgs_per_10min": 100.0
+        },
+        "head_to_head": "key-fact coverage 0.0793 vs extractive 0.1250",
+        "d1_throughput": {
+          "msgs_per_10min": 46.0,
+          "target": 100.0,
+          "met": false
+        }
+      },
+      "headroom_proposal_needs_decision": {
+        "baseline_score": 0.125,
+        "slm_score": 0.0793,
+        "baseline_remaining_error": 0.875,
+        "closed_fraction_of_error": -0.0522,
+        "gain_pp": -4.57,
+        "meets_proposal": false,
+        "eligible_and_bars": false,
+        "proposal_verdict": "extractive",
+        "note": "NON-BINDING while the amendment is needs-decision - the current-plan verdict above is the one applied"
+      }
+    },
+    "actions": {
+      "deciding_metric": "f1",
+      "current_rule": {
+        "engine": "rules",
+        "why": "not eligible: schema_valid 0.9867 < 1.0",
+        "bars": {
+          "faithfulness_bar": 0.95,
+          "coverage_bar": 0.8,
+          "actions_f1_bar": 0.8,
+          "triage_margin_pp": 0.08,
+          "d1_target_msgs_per_10min": 100.0
+        },
+        "head_to_head": "actions F1 0.2114 vs rules 0.4898",
+        "d1_throughput": {
+          "msgs_per_10min": 51.6,
+          "target": 100.0,
+          "met": false
+        }
+      },
+      "headroom_proposal_needs_decision": {
+        "baseline_score": 0.4898,
+        "slm_score": 0.2114,
+        "baseline_remaining_error": 0.5102,
+        "closed_fraction_of_error": -0.5457,
+        "gain_pp": -27.84,
+        "meets_proposal": false,
+        "eligible_and_bars": false,
+        "proposal_verdict": "rules",
+        "note": "NON-BINDING while the amendment is needs-decision - the current-plan verdict above is the one applied"
+      }
+    },
+    "draft": {
+      "deciding_metric": "reply_point_coverage",
+      "current_rule": {
+        "engine": "templates",
+        "why": "misses the plan's bars: draft NLI faithfulness 0.3256 < 0.95 (lexical secondary 0.3953)",
+        "bars": {
+          "faithfulness_bar": 0.95,
+          "coverage_bar": 0.8,
+          "actions_f1_bar": 0.8,
+          "triage_margin_pp": 0.08,
+          "d1_target_msgs_per_10min": 100.0
+        },
+        "head_to_head": "reply-point coverage 0.0417 vs templates 0.0833",
+        "d1_throughput": {
+          "msgs_per_10min": 45.3,
+          "target": 100.0,
+          "met": false
+        }
+      },
+      "headroom_proposal_needs_decision": {
+        "baseline_score": 0.0833,
+        "slm_score": 0.0417,
+        "baseline_remaining_error": 0.9167,
+        "closed_fraction_of_error": -0.0454,
+        "gain_pp": -4.16,
+        "meets_proposal": false,
+        "eligible_and_bars": false,
+        "proposal_verdict": "templates",
+        "note": "NON-BINDING while the amendment is needs-decision - the current-plan verdict above is the one applied"
+      }
+    }
+  },
+  "defaults": {
+    "default_engine": "rules",
+    "default_summary_engine": "extractive",
+    "default_actions_engine": "rules",
+    "default_draft_engine": "templates"
+  },
+  "defaults_note": "the shipped defaults change ONLY if this machine says so; every role's verdict is recomputed from the committed records, never hand-derived"
+}
