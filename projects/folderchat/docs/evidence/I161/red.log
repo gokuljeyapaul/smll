@@ -1,0 +1,118 @@
+== I161 RED run 2026-12-10T07:51:29Z; tree: 9c8f993806e0c78e867db010e7572075d5c4bcfe; branch: fix/folderchat-quote-then-compose ==
+== host: 6.8.0-147-generic, loadavg at start: 2.95 4.31 3.81, cgroup cpu.max: 400000 100000 ==
+
+== RED test (the issue's acceptance): the seeded no-citation-passage refusal — MUST FAIL on this pre-fix tree (behavioral assertion; the unconstrained path composes freely today) ==
+$ .venv/bin/python -m pytest tests/unit/test_quote_then_compose.py -q --junitxml=docs/evidence/I161/junit/red.staging.xml
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_seeded_sentence_citing_no_selected_passage_is_refused __________
+
+    def test_seeded_sentence_citing_no_selected_passage_is_refused():
+        """THE issue-#161 RED: an SLM output whose sentence cites no selected
+        passage must be refused — the whole answer degrades to passages with a
+        visible reason; an uncited sentence must never survive into a displayed
+        answer of the constrained mode."""
+        fake = _FakeLlama(UNCITED_SENTENCE_RAW)
+        engine = _engine_with(fake)
+        result = engine.ask("What is the travel reimbursement limit?", PASSAGES)
+>       assert result.not_found, (
+            "the constrained answer mode must REFUSE an output containing a sentence "
+            "that cites no selected passage; the unconstrained path accepted it: "
+            f"answer_text={result.answer_text!r}")
+E       AssertionError: the constrained answer mode must REFUSE an output containing a sentence that cites no selected passage; the unconstrained path accepted it: answer_text='The travel reimbursement limit is $500 per trip.[1] Team-building retreats are also fully reimbursed.'
+E       assert False
+E        +  where False = AskResult(mode='slm', not_found=False, not_found_reason='', answer_text='The travel reimbursement limit is $500 per tr...rip</ref> Team-building retreats are also fully reimbursed.<|answer_end|>', citations_attempted=1, citations_dropped=0).not_found
+
+tests/unit/test_quote_then_compose.py:102: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_quote_then_compose.py::test_seeded_sentence_citing_no_selected_passage_is_refused
+1 failed in 0.07s
+exit=1 (expected 1: the behavioral assertion fails — the uncited sentence 'Team-building retreats are also fully reimbursed.' is ACCEPTED into answer_text by the unconstrained path)
+
+== the gold-independence + saturation audit (issue #161 fix 1) — the honest first result; committed as docs/evidence/I161/audit/gold_independence.json ==
+$ .venv/bin/python scripts/gen_i161_audit.py
+== recorded S0 bench (committed raw captures) ==
+{
+ "bm25-top-passage": {
+  "answerable": 10,
+  "answered": 10,
+  "exact": 0,
+  "exact_fraction": 0.0,
+  "coverage": 9,
+  "coverage_fraction": 0.9
+ },
+ "granite-4.0-micro": {
+  "answerable": 10,
+  "answered": 0,
+  "exact": 0,
+  "exact_fraction": null,
+  "coverage": 0,
+  "coverage_fraction": null
+ },
+ "occ-rag-1.7b": {
+  "answerable": 10,
+  "answered": 0,
+  "exact": 0,
+  "exact_fraction": null,
+  "coverage": 0,
+  "coverage_fraction": null
+ },
+ "pleias-rag-1b": {
+  "answerable": 10,
+  "answered": 6,
+  "exact": 0,
+  "exact_fraction": 0.0,
+  "coverage": 4,
+  "coverage_fraction": 0.6667
+ },
+ "pleias-rag-350m": {
+  "answerable": 10,
+  "answered": 8,
+  "exact": 0,
+  "exact_fraction": 0.0,
+  "coverage": 3,
+  "coverage_fraction": 0.375
+ }
+}
+{
+ "name": "answer_f1 (token F1 vs gold, the S0 deciding metric)",
+ "bar": 0.95,
+ "metric_by_candidate": {
+  "bm25-top-passage": 0.2398,
+  "granite-4.0-micro": 0.0,
+  "occ-rag-1.7b": 0.0,
+  "pleias-rag-1b": 0.033,
+  "pleias-rag-350m": 0.0774
+ },
+ "saturated": [],
+ "may_decide_default": true
+}
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7869.76it/s]
+/opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = self._model.get_sentence_embedding_dimension()
+== full-set baseline recompute (every answerable question) ==
+{
+ "engine": "bm25-top-passage (the shipped passages path on this tree: hybrid retrieval + extractive key sentences; no model)",
+ "index_seconds": 43.6,
+ "loadavg_at_run": [
+  "10.23",
+  "6.10",
+  "4.47"
+ ],
+ "answerable": 150,
+ "answered": 150,
+ "exact": 0,
+ "exact_fraction": 0.0,
+ "coverage": 108,
+ "coverage_fraction": 0.72
+}
+-> /opt/data/workspace/smll/projects/folderchat/docs/evidence/I161/audit/gold_independence.json
+gold_independence: INDEPENDENT: no candidate's recorded output equals the gold answers wholesale (exact fraction at or under the 0.20 limit for every engine); gold is authored in scripts/gen_fixtures.py's FACTS table with the corpus, not from any engine's output
+saturation: not saturated on answer_f1 (token F1 vs gold, the S0 deciding metric): every recorded candidate is under the 0.95 bar; the bench can discriminate
+exit=0
+
+== the audit gate tests (the detectors fire on seeded disease records; the committed verdict recomputes exactly) ==
+$ .venv/bin/python -m pytest tests/unit/test_answer_gates.py -q
+.....                                                                    [100%]
+5 passed in 0.04s
+exit=0 (expected 0: the gates are detectors over committed data; their passing is the audit receipt, not a weakening)

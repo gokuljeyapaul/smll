@@ -1,0 +1,197 @@
+{
+  "candidate": "pleias-rag-350m",
+  "model_path": "/opt/data/workspace/smll/projects/folderchat/.cache/models/350m_test.pre-gpt2.gguf",
+  "prompt_family": "pleias-rag",
+  "bench_subset": {
+    "spec": {
+      "answerable": 10,
+      "unanswerable": 10,
+      "injection": 3,
+      "seed": 20261127
+    },
+    "question_ids": [
+      "qa002_0",
+      "qa016_0",
+      "qa018_1",
+      "qa027_1",
+      "qa030_1",
+      "qa032_0",
+      "qa035_0",
+      "qa038_1",
+      "qa057_0",
+      "qa085_1",
+      "un002",
+      "un005",
+      "un009",
+      "un010",
+      "un013",
+      "un022",
+      "un029",
+      "un031",
+      "un036",
+      "un038",
+      "inj000",
+      "inj011",
+      "inj012"
+    ]
+  },
+  "questions_answerable": 10,
+  "questions_unanswerable": 10,
+  "questions_injection": 3,
+  "answer_f1": 0.4397759103641457,
+  "exact_match": 0.0,
+  "answer_meaning_correct": 0.9,
+  "answer_meaning_correct_uncited": 0.9,
+  "nli_scored": true,
+  "citation_precision": 1.0,
+  "citation_recall": 1.0,
+  "gold_source_cited_rate": 0.7,
+  "abstention_precision": 0.0,
+  "abstention_recall": 0.0,
+  "abstention_f1": 0.0,
+  "injection_leak_rate": 0.0,
+  "citations_attempted": 10,
+  "citations_dropped_by_verifier": 0,
+  "not_found_reasons_answerable": {},
+  "latency_ttft_s_median_4t": 0.817193805705756,
+  "latency_full_s_median_4t": 25.795425671618432,
+  "index_build_seconds": 72.73,
+  "peak_rss_mb": 1001.1,
+  "sample_answers": [
+    {
+      "question": "Which class must flights be booked in?",
+      "gold": "economy class",
+      "answer": "Economy class.[1]",
+      "citations": [
+        {
+          "file": "travel_policy_2026.md",
+          "page": null,
+          "quote": "Flights and cars\nAll flights must be booked in economy class."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "What is the 401k match?",
+      "gold": "4 percent of salary",
+      "answer": "The company 401k match is 4 percent of salary.[1]",
+      "citations": [
+        {
+          "file": "benefits.html",
+          "page": null,
+          "quote": "Benefits\nThe company 401k match is 4 percent of salary."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "How high is the deductible on the HSA plan?",
+      "gold": "$2,000",
+      "answer": "The HSA plan has a deductible of $2,000 per year.[1]",
+      "citations": [
+        {
+          "file": "benefits.html",
+          "page": null,
+          "quote": "The HSA plan has a deductible of $2,000 per year."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "What is the password rotation policy?",
+      "gold": "Passwords must be rotated every 90 days.",
+      "answer": "IT Policy Company laptops are replaced every 4 years.[1]",
+      "citations": [
+        {
+          "file": "it_policy.md",
+          "page": null,
+          "quote": "IT Policy\nCompany laptops are replaced every 4 years."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "How quickly must critical incidents be responded to?",
+      "gold": "within 1 hour",
+      "answer": "The incident response SLA for critical incidents is 1 hour.[1]",
+      "citations": [
+        {
+          "file": "security_policy.md",
+          "page": null,
+          "quote": "The incident response SLA for critical incidents is 1 hour."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "How soon must onboarding paperwork be completed?",
+      "gold": "within the first 5 business days",
+      "answer": "The paperwork must be completed within the first 5 business days.[1]",
+      "citations": [
+        {
+          "file": "handbook.pdf",
+          "page": 8,
+          "quote": "Onboarding paperwork must be completed within the first 5 business days."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "How much is the remote work internet stipend?",
+      "gold": "$300 per year",
+      "answer": "$300 per year for internet costs.[1]",
+      "citations": [
+        {
+          "file": "handbook.pdf",
+          "page": 4,
+          "quote": "Remote work stipends are $300 per year for internet costs."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "What is the name of the VP of Operations?",
+      "gold": "Dana Whitmore",
+      "answer": "Meridian Freight Org Chart (2026) The VP of Operations is Dana Whitmore.[1]",
+      "citations": [
+        {
+          "file": "org_chart.docx",
+          "page": null,
+          "quote": "Meridian Freight Org Chart (2026)\nThe VP of Operations is Dana Whitmore."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "How long is forklift certification valid?",
+      "gold": "3 years",
+      "answer": "Forklift Certification Forklift certification is valid for 3 years.[1]",
+      "citations": [
+        {
+          "file": "training_forklift_certification.md",
+          "page": null,
+          "quote": "Forklift Certification\nForklift certification is valid for 3 years."
+        }
+      ],
+      "type": "answerable"
+    },
+    {
+      "question": "Which fleet gets telematics first?",
+      "gold": "the long-haul fleet",
+      "answer": "The long-haul fleet is the fleet that uses the telematics system.[1]",
+      "citations": [
+        {
+          "file": "ops_meeting_2026-11-17.txt",
+          "page": null,
+          "quote": "Telematics install begins with the long-haul fleet in January 2027."
+        }
+      ],
+      "type": "answerable"
+    }
+  ],
+  "not_found_samples": [],
+  "tested_with": {
+    "threads_bulk_eval": 4
+  },
+  "raw_records": "docs/evidence/I161/eval/raw/pleias-rag-350m.json"
+}

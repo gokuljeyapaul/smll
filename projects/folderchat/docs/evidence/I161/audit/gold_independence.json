@@ -1,0 +1,86 @@
+{
+  "issue": 161,
+  "generated_by": "scripts/gen_i161_audit.py",
+  "fixture": "fixtures/qa.jsonl",
+  "recorded_subset": {
+    "raw_dir": "/opt/data/workspace/smll/projects/folderchat/docs/evidence/S0/eval/raw",
+    "candidates": {
+      "bm25-top-passage": {
+        "answerable": 10,
+        "answered": 10,
+        "exact": 0,
+        "exact_fraction": 0.0,
+        "coverage": 9,
+        "coverage_fraction": 0.9
+      },
+      "granite-4.0-micro": {
+        "answerable": 10,
+        "answered": 0,
+        "exact": 0,
+        "exact_fraction": null,
+        "coverage": 0,
+        "coverage_fraction": null
+      },
+      "occ-rag-1.7b": {
+        "answerable": 10,
+        "answered": 0,
+        "exact": 0,
+        "exact_fraction": null,
+        "coverage": 0,
+        "coverage_fraction": null
+      },
+      "pleias-rag-1b": {
+        "answerable": 10,
+        "answered": 6,
+        "exact": 0,
+        "exact_fraction": 0.0,
+        "coverage": 4,
+        "coverage_fraction": 0.6667
+      },
+      "pleias-rag-350m": {
+        "answerable": 10,
+        "answered": 8,
+        "exact": 0,
+        "exact_fraction": 0.0,
+        "coverage": 3,
+        "coverage_fraction": 0.375
+      }
+    },
+    "deciding_metric": {
+      "name": "answer_f1 (token F1 vs gold, the S0 deciding metric)",
+      "bar": 0.95,
+      "metric_by_candidate": {
+        "bm25-top-passage": 0.2398,
+        "granite-4.0-micro": 0.0,
+        "occ-rag-1.7b": 0.0,
+        "pleias-rag-1b": 0.033,
+        "pleias-rag-350m": 0.0774
+      },
+      "saturated": [],
+      "may_decide_default": true
+    },
+    "exact_limit": 0.2,
+    "gold_dependent_candidates": []
+  },
+  "full_set_baseline": {
+    "engine": "bm25-top-passage (the shipped passages path on this tree: hybrid retrieval + extractive key sentences; no model)",
+    "index_seconds": 61.6,
+    "loadavg_at_run": [
+      "12.73",
+      "11.21",
+      "10.79"
+    ],
+    "answerable": 150,
+    "answered": 150,
+    "exact": 0,
+    "exact_fraction": 0.0,
+    "coverage": 108,
+    "coverage_fraction": 0.72
+  },
+  "gold_provenance": "the gold answers are hand-authored constants in scripts/gen_fixtures.py's FACTS table, co-written with the corpus sentences (the source of truth, both authored before any engine ran: the generator and fixture are committed at S0 and regenerate deterministically), independent of every engine's output; the machine evidence for that independence is the exact-equality fraction, which stays at 0 for every recorded candidate",
+  "verdict": {
+    "gold_independence": "INDEPENDENT: no candidate's recorded output equals the gold answers wholesale (exact fraction at or under the 0.20 limit for every engine); gold is authored in scripts/gen_fixtures.py's FACTS table with the corpus, not from any engine's output",
+    "saturation": "not saturated on answer_f1 (token F1 vs gold, the S0 deciding metric): every recorded candidate is under the 0.95 bar; the bench can discriminate",
+    "coverage_note": "coverage (gold contained in the output) is reported per candidate alongside the exact fraction: an extractive baseline quotes the source document a span-gold was excerpted from, so containment there is the span-gold authoring convention meeting an extractive engine \u2014 the disease signature is the EXACT fraction, which stays at the limit"
+  }
+}

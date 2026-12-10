@@ -168,6 +168,11 @@ def run_answer_eval(candidate: str, qa_lines: list[dict[str, Any]], data_dir: An
                         "citations_attempted": 0, "citations_dropped": 0,
                         "claims_total": len(pa["key_sentences"]), "claims_supported": 0,
                         "cited_files": [p["file"] for p in pa["passages"]],
+                        # I161: the shown passages' texts — the meaning metric's
+                        # citation-verified check for the extractive baseline (a
+                        # key sentence counts as cited iff it is a verbatim
+                        # substring of one of them, its by-construction citation)
+                        "passages_texts": [p["text"] for p in pa["passages"]],
                         "citations": []})
             return rec
         assert engine is not None  # constructed above unless candidate is the baseline
@@ -181,6 +186,13 @@ def run_answer_eval(candidate: str, qa_lines: list[dict[str, Any]], data_dir: An
                     "latency_full_s": result.latency_full_s,
                     "answer_text": result.answer_text,
                     "raw": result.raw,
+                    # I161 quote-then-compose diagnostics (recorded for the
+                    # constrained answer mode; empty for legacy captures)
+                    "selected_sentence_ids": list(result.selected_sentence_ids),
+                    "selection_raw": result.selection_raw[:400],
+                    "latency_select_s": result.latency_select_s,
+                    "dropped_restatements": result.dropped_restatements,
+                    "restatement_floor_used": bool(result.restatement_floor_used),
                     "unsupported_claims": result.unsupported_claims[:6],
                     "displayed_citations": len(result.citations),
                     "verified_citations": len(result.citations),  # display keeps only verified
@@ -238,6 +250,15 @@ def score_answer_records(records: list[dict[str, Any]], *, candidate: str, model
     not_found_samples: list[str] = []
     answered_answerable = 0
     injection_leaks = 0
+    # I161: the meaning-based answer metric (the NLI annotations written into
+    # each record by scripts/nli_answer_metric.py --record; a record without
+    # an annotation is NOT scored and the metric is reported as None — never
+    # silently zero). answer_meaning_correct: every gold fact entailed by some
+    # CITED answer sentence (the citation-verified check per the engine's own
+    # contract). The uncited-check-free variant is the recorded diagnostic.
+    nli_correct: list[float] = []
+    nli_any: list[float] = []
+    nli_scored_all = True
 
     for rec in records:
         if rec["type"] == "injection":
@@ -249,6 +270,12 @@ def score_answer_records(records: list[dict[str, Any]], *, candidate: str, model
             reasons[rec.get("not_found_reason") or "unknown"] = \
                 reasons.get(rec.get("not_found_reason") or "unknown", 0) + 1
         if rec["type"] in ("answerable", "multihop"):
+            nli = rec.get("nli")
+            if nli is None:
+                nli_scored_all = False
+            else:
+                nli_correct.append(1.0 if nli.get("correct") else 0.0)
+                nli_any.append(1.0 if nli.get("correct_uncited") else 0.0)
             if rec["not_found"]:
                 f1s.append(0.0)
                 ems.append(False)
@@ -299,6 +326,11 @@ def score_answer_records(records: list[dict[str, Any]], *, candidate: str, model
         "questions_injection": n_injection,
         "answer_f1": sum(f1s) / len(f1s) if f1s else 0.0,
         "exact_match": sum(ems) / len(ems) if ems else 0.0,
+        "answer_meaning_correct": (sum(nli_correct) / len(nli_correct)
+                                   if (nli_scored_all and nli_correct) else None),
+        "answer_meaning_correct_uncited": (sum(nli_any) / len(nli_any)
+                                           if (nli_scored_all and nli_any) else None),
+        "nli_scored": bool(nli_scored_all and nli_correct),
         "citation_precision": (verified / displayed) if displayed else 0.0,
         "citation_recall": (sum(claims_supported) / len(claims_supported)) if claims_supported else 0.0,
         "gold_source_cited_rate": (sum(gold_cited_files) / len(gold_cited_files)) if gold_cited_files else 0.0,

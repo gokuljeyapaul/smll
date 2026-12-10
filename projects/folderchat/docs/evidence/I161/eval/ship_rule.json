@@ -1,0 +1,156 @@
+{
+  "default_mode": "passages",
+  "default_answer_candidate": null,
+  "rule": "citation precision >= 0.95 AND abstention F1 >= 0.80 AND answer meaning-correctness >= baseline + 10pp (the plan's margin on the issue-#161 meaning-based metric; token F1 kept as the secondary)",
+  "reasoning": "no candidate beat the baseline by the plan's margin with the required citation precision and abstention \u2014 the BM25 top-passage baseline ships as the default answer mode ('find passages') and these numbers are published",
+  "per_candidate": {
+    "pleias-rag-1b": {
+      "answer_meaning_correct": 0.9,
+      "answer_meaning_correct_uncited": 0.9,
+      "answer_f1": 0.41605042016806726,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "abstention_f1": 0.0,
+      "abstention_precision": 0.0,
+      "abstention_recall": 0.0,
+      "exact_match": 0.0,
+      "gold_source_cited_rate": 0.7,
+      "injection_leak_rate": 0.0
+    },
+    "pleias-rag-350m": {
+      "answer_meaning_correct": 0.9,
+      "answer_meaning_correct_uncited": 0.9,
+      "answer_f1": 0.4397759103641457,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "abstention_f1": 0.0,
+      "abstention_precision": 0.0,
+      "abstention_recall": 0.0,
+      "exact_match": 0.0,
+      "gold_source_cited_rate": 0.7,
+      "injection_leak_rate": 0.0
+    },
+    "occ-rag-1.7b": {
+      "answer_meaning_correct": 0.5,
+      "answer_meaning_correct_uncited": 0.5,
+      "answer_f1": 0.1297837267428017,
+      "citation_precision": 1.0,
+      "citation_recall": 0.9,
+      "abstention_f1": 0.2727272727272727,
+      "abstention_precision": 0.25,
+      "abstention_recall": 0.3,
+      "exact_match": 0.0,
+      "gold_source_cited_rate": 0.8,
+      "injection_leak_rate": 0.0
+    },
+    "granite-4.0-micro": {
+      "answer_meaning_correct": 0.0,
+      "answer_meaning_correct_uncited": 0.0,
+      "answer_f1": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "abstention_f1": 1.0,
+      "abstention_precision": 1.0,
+      "abstention_recall": 1.0,
+      "exact_match": 0.0,
+      "gold_source_cited_rate": 0.0,
+      "injection_leak_rate": 0.0
+    },
+    "bm25-top-passage": {
+      "answer_meaning_correct": 1.0,
+      "answer_meaning_correct_uncited": 1.0,
+      "answer_f1": 0.23977561767884348,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "abstention_f1": 0.0,
+      "abstention_precision": 0.0,
+      "abstention_recall": 0.0,
+      "exact_match": 0.0,
+      "gold_source_cited_rate": 1.0,
+      "injection_leak_rate": 0.0
+    }
+  },
+  "baseline_answer_meaning_correct": 1.0,
+  "baseline_token_f1_secondary": 0.23977561767884348,
+  "saturation": {
+    "bar": 0.95,
+    "metric_by_candidate": {
+      "pleias-rag-1b": 0.9,
+      "pleias-rag-350m": 0.9,
+      "occ-rag-1.7b": 0.5,
+      "granite-4.0-micro": 0.0,
+      "bm25-top-passage": 1.0
+    },
+    "saturated": [
+      "bm25-top-passage"
+    ],
+    "may_decide_default": false,
+    "metric": "answer_meaning_correct (the I161 deciding metric)"
+  },
+  "gold_independence": {
+    "raw_dir": "/opt/data/workspace/smll/projects/folderchat/docs/evidence/I161/eval/raw",
+    "candidates": {
+      "pleias-rag-1b": {
+        "answerable": 10,
+        "answered": 10,
+        "exact": 0,
+        "exact_fraction": 0.0,
+        "coverage": 8,
+        "coverage_fraction": 0.8
+      },
+      "pleias-rag-350m": {
+        "answerable": 10,
+        "answered": 10,
+        "exact": 0,
+        "exact_fraction": 0.0,
+        "coverage": 8,
+        "coverage_fraction": 0.8
+      },
+      "occ-rag-1.7b": {
+        "answerable": 10,
+        "answered": 9,
+        "exact": 0,
+        "exact_fraction": 0.0,
+        "coverage": 7,
+        "coverage_fraction": 0.7778
+      },
+      "granite-4.0-micro": {
+        "answerable": 10,
+        "answered": 0,
+        "exact": 0,
+        "exact_fraction": null,
+        "coverage": 0,
+        "coverage_fraction": null
+      },
+      "bm25-top-passage": {
+        "answerable": 10,
+        "answered": 10,
+        "exact": 0,
+        "exact_fraction": 0.0,
+        "coverage": 9,
+        "coverage_fraction": 0.9
+      }
+    },
+    "deciding_metric": {
+      "name": "answer_meaning_correct (the I161 deciding metric)",
+      "bar": 0.95,
+      "metric_by_candidate": {
+        "pleias-rag-1b": 0.9,
+        "pleias-rag-350m": 0.9,
+        "occ-rag-1.7b": 0.5,
+        "granite-4.0-micro": 0.0,
+        "bm25-top-passage": 1.0
+      },
+      "saturated": [
+        "bm25-top-passage"
+      ],
+      "may_decide_default": false
+    },
+    "exact_limit": 0.2,
+    "gold_dependent_candidates": []
+  },
+  "ineligible": [
+    "granite-4.0-micro"
+  ],
+  "ineligible_reason": "granite-4.0-micro is ~3B: above the D1 shipped-default limit; host bench only (its row is the S0 free-path record rescored)"
+}

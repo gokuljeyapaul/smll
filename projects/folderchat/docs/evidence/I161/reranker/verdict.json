@@ -1,0 +1,142 @@
+{
+  "rule": "on every enabled language: rerank recall@8 >= shipped AND MRR > shipped AND surfacing >= shipped; on the refused language: recall@8 >= shipped; latency recorded (no invented ceiling)",
+  "candidates": {
+    "reranker_candidate_minilm": {
+      "ship": false,
+      "mrr_gain_en_es": 0.0218,
+      "detail": {
+        "en": {
+          "checks": {
+            "recall_not_worse": false,
+            "mrr_better": true,
+            "surfacing_not_worse": true
+          },
+          "passed": false,
+          "base": {
+            "questions": 150,
+            "recall_at_k": 0.9867,
+            "mrr": 0.9233,
+            "surfacing": 0.9067
+          },
+          "rerank": {
+            "questions": 150,
+            "recall_at_k": 0.98,
+            "mrr": 0.9689,
+            "surfacing": 0.92,
+            "rerank_latency_s_median": 2.1959
+          }
+        },
+        "es": {
+          "checks": {
+            "recall_not_worse": true,
+            "mrr_better": false,
+            "surfacing_not_worse": true
+          },
+          "passed": false,
+          "base": {
+            "questions": 21,
+            "recall_at_k": 1.0,
+            "mrr": 0.9762,
+            "surfacing": 0.9524
+          },
+          "rerank": {
+            "questions": 21,
+            "recall_at_k": 1.0,
+            "mrr": 0.9524,
+            "surfacing": 0.9524,
+            "rerank_latency_s_median": 0.4857
+          }
+        },
+        "ja": {
+          "checks": {
+            "recall_not_worse": true
+          },
+          "passed": true,
+          "base": {
+            "questions": 10,
+            "recall_at_k": 1.0,
+            "mrr": 1.0,
+            "surfacing": 0.2
+          },
+          "rerank": {
+            "questions": 10,
+            "recall_at_k": 1.0,
+            "mrr": 0.75,
+            "surfacing": 0.2,
+            "rerank_latency_s_median": 0.2183
+          }
+        }
+      }
+    },
+    "reranker_candidate_bge_base": {
+      "ship": false,
+      "mrr_gain_en_es": 0.0456,
+      "detail": {
+        "en": {
+          "checks": {
+            "recall_not_worse": false,
+            "mrr_better": true,
+            "surfacing_not_worse": true
+          },
+          "passed": false,
+          "base": {
+            "questions": 150,
+            "recall_at_k": 0.9867,
+            "mrr": 0.9233,
+            "surfacing": 0.9067
+          },
+          "rerank": {
+            "questions": 150,
+            "recall_at_k": 0.98,
+            "mrr": 0.9689,
+            "surfacing": 0.92,
+            "rerank_latency_s_median": 8.4473
+          }
+        },
+        "es": {
+          "checks": {
+            "recall_not_worse": true,
+            "mrr_better": false,
+            "surfacing_not_worse": true
+          },
+          "passed": false,
+          "base": {
+            "questions": 21,
+            "recall_at_k": 1.0,
+            "mrr": 0.9762,
+            "surfacing": 0.9524
+          },
+          "rerank": {
+            "questions": 21,
+            "recall_at_k": 1.0,
+            "mrr": 0.9762,
+            "surfacing": 0.9524,
+            "rerank_latency_s_median": 2.9859
+          }
+        },
+        "ja": {
+          "checks": {
+            "recall_not_worse": true
+          },
+          "passed": true,
+          "base": {
+            "questions": 10,
+            "recall_at_k": 1.0,
+            "mrr": 1.0,
+            "surfacing": 0.2
+          },
+          "rerank": {
+            "questions": 10,
+            "recall_at_k": 1.0,
+            "mrr": 1.0,
+            "surfacing": 0.2,
+            "rerank_latency_s_median": 1.3144
+          }
+        }
+      }
+    }
+  },
+  "ship": false,
+  "winner": null,
+  "reason": "no reranker candidate measured better than the shipped hybrid path under the stated rule; the manifest is untouched and these numbers are the published record"
+}

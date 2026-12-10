@@ -9,14 +9,31 @@ per-ID accounting lives in `docs/evidence/S5/conformance_report.md` and
 
 ## What the product deliberately does NOT do
 
-- **The SLM answer mode ships OFF by default.** The S0 answer-selection bench
-  (measured, `docs/evidence/S0/model_selection.md`) found no candidate meeting
-  all three ship-rule bars (citation precision ≥ 0.95, abstention F1 ≥ 0.80,
-  answer F1 ≥ baseline + 10 pp), so the BM25 top-passage baseline ships as
-  the default answer mode ("find passages") and the SLM remains an explicit
-  opt-in. The numbers for every candidate are published, not hidden. The
-  shipped default guarantees verbatim-quoted passages with file + page/heading
-  anchors; it does not generate prose.
+- **The SLM answer mode ships OFF by default — re-measured twice, both honest.** The S0 free-path bench
+  (`docs/evidence/S0/model_selection.md`) found no candidate meeting the plan's three ship-rule bars under
+  token F1; the I161 re-examination (issue #161, `docs/evidence/I161/`) first diagnosed the metric itself —
+  the free-path generations rescored under the meaning-based (NLI) metric showed the token metric could not
+  distinguish a correct paraphrase from a wrong answer — then rebuilt the mode as **quote-then-compose
+  constrained generation** (the model selects passage-sentence ids through a grammar or abstains with
+  'none'; it composes one cited sentence per selected id under the pinned NLI faithfulness guard; when
+  every restatement fails the guard, the SELECTED sentences ship verbatim with their mechanical citations —
+  the quotes are the ground truth, an invention is never displayed, the fallback is recorded, never
+  silent) and re-ran the bench with the ship rule applied BY MACHINE: **the BM25 top-passage baseline still
+  ships as the default answer mode ("find passages")** — the baseline scored meaning-correct 1.0 on the
+  fixture (SATURATED at the extractive ceiling — the alarm fired, and a saturated deciding metric may not
+  decide a default), so the +10 pp margin is unreachable, and abstention F1 fails for every candidate
+  including the baseline (the A06 PARTIAL carried). The constrained SLMs measured **meaning-correct 0.9
+  with citation precision 1.0 and injection leak 0.0** (vs the free path's 0.0 rescore) — a real, published
+  improvement that still does not clear the plan's bars; the SLM remains an explicit opt-in with every
+  number published. The optional reranker was measured by machine and does NOT ship (both candidates lost
+  en recall@8 vs the shipped hybrid path). The shipped default guarantees verbatim-quoted passages with
+  file + page/heading anchors; it does not generate prose.
+- **The constrained SLM answer mode accepts-and-ignores the conversation window (disclosed).** The
+  deterministic A27 resolver already rewrites a follow-up into a standalone question BEFORE retrieval, and
+  each composed sentence is grounded by its selected source sentence — so the bounded conversation window
+  adds nothing to the constrained composition. The window machinery stays shipped and asserted on the
+  legacy free path; the R2-conv committed evidence is historical and its --verify path skips the SLM, so
+  no gate breaks — the behavior change is real and disclosed here.
 - **Only English and Spanish answer; every other configured language is
   refused, and Japanese is configured-but-refused by measurement.** A language
   ships enabled only with a recorded passing per-language eval (retrieval

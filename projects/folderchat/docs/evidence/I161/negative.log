@@ -1,0 +1,15 @@
+== I161 negative controls (seeded adversarial states; PASS = the designed refusal) ==
+   [loadavg: 5.99 5.85 7.76]
+[PASS] n1_tampered_nli_artifact: refused at load: nli artifact FAILED verification: /opt/data/cache/scratch/i161-neg-nli-x3kpx0u4/DeBERTa-v3
+[PASS] n2_fabricated_ref_sanitized: answer='The limit is $500 per trip.[1]' citations=[{'n': 1, 'source_id': 1, 'quote': 'Reimbursement for travel expenses is capped at $500 per trip.', 'file': 'travel_policy_2026.md', 'page': 1, 'heading': 'Travel'}]
+[PASS] n3_unfaithful_restatement_refused_floor_ships_the_quote: answer='Reimbursement for travel expenses is capped at $500 per trip.[1]' dropped=1 floor=True
+[PASS] n4_partial_faithfulness_only_faithful_ships: answer='The travel reimbursement limit is $500 per trip.[1]' dropped=1
+[PASS] n5_uncited_sentence_refused_in_full: reason=uncited_sentence answer=''
+
+i161 negative controls: 5/5 refused exactly as designed
+  /opt/data/workspace/smll/projects/folderchat/src/folderchat/embedder.py:32: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+    dim = self._model.get_sentence_embedding_dimension()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 1 warning in 112.42s (0:01:52)
+negative exit=0 suite exit=0

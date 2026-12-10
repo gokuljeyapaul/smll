@@ -19,6 +19,18 @@ def _terms(text: str) -> list[str]:
 def extract_key_sentences(question: str, passages: list[str], max_sentences: int = 3) -> list[str]:
     """The extractive baseline answer: the sentences in the top passages with the highest
     term overlap with the question (BM25-style, no model)."""
+    return [s for _, s in sentence_scores(question, passages)[:max_sentences]]
+
+
+def sentence_scores(question: str, passages: list[str]) -> list[tuple[float, str]]:
+    """Every sentence's extractive overlap score, best first (ties keep passage
+    order). The shipped passages mode's own ranking — extracted as its own
+    function so I161's constrained answer mode can order its selection listing
+    by the same deterministic rank and floor the model's selection with it
+    (the measured cascade: the pinned 1.2B's grammar-constrained id selection
+    is positional noise — probe 2026-12-10: plain 0/5 all 'none', native 1/5
+    all '[1]' — so the deterministic rank is the previous safe stage the mode
+    falls back to, exactly like every other fail-closed path in the app)."""
     q = set(_terms(question))
     scored: list[tuple[float, str]] = []
     for p in passages:
@@ -31,7 +43,7 @@ def extract_key_sentences(question: str, passages: list[str], max_sentences: int
                 continue
             scored.append((overlap / (len(s) ** 0.5), sent.strip()))
     scored.sort(key=lambda t: -t[0])
-    return [s for _, s in scored[:max_sentences]]
+    return scored
 
 
 def passages_answer(question: str, hits: list[dict[str, Any]], max_sentences: int = 3) -> dict[str, Any]:
