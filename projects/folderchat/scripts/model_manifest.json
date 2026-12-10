@@ -89,6 +89,53 @@
           "size_bytes": 443
         }
       ]
+    },
+    "nli_answer_metric": {
+      "name": "deberta-v3-base-mnli-fever-anli",
+      "repo": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+      "revision": "6f5cf0a2b59cabb106aca4c287eed12e357e90eb",
+      "license": "MIT",
+      "license_check": "model-card yaml license tag: mit; the DeBERTa-v3 base weights are MIT (Microsoft's LICENSE in the same repo family); MNLI/FEVER/ANLI are research benchmarks with their own terms, recorded on the model card",
+      "params": "184M (base)",
+      "quant": "fp16 safetensors",
+      "files": [
+        {
+          "path": "added_tokens.json",
+          "sha256": "dc046d04c9b0ada7ae6f1dc89c465801799acdf0c9a6aab8c15a1b2d5ca4e91f",
+          "size_bytes": 23
+        },
+        {
+          "path": "config.json",
+          "sha256": "a6c616d6dabeacf90fd0e776c741d3f0f30a05533ccf0bd3b5b62e94cfaa8d57",
+          "size_bytes": 1090
+        },
+        {
+          "path": "model.safetensors",
+          "sha256": "06d6fd89edd4f97816831626daafbdb0b029cf63bae8edc0bccab1d64e2e7707",
+          "size_bytes": 368877646
+        },
+        {
+          "path": "special_tokens_map.json",
+          "sha256": "9463f61e1b109a8eb4688b829260d7c6b1e6dff04c98ff7269bb89e2b92369b9",
+          "size_bytes": 286
+        },
+        {
+          "path": "spm.model",
+          "sha256": "c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd",
+          "size_bytes": 2464616
+        },
+        {
+          "path": "tokenizer.json",
+          "sha256": "05402ffae6dd382a8491b1d29bfc139bec5d332662e86a026f433ce54c25c202",
+          "size_bytes": 8656646
+        },
+        {
+          "path": "tokenizer_config.json",
+          "sha256": "557b3d33d3f41b81ad769244e506549e98a1857d41dd58160aacd4d98d710b5a",
+          "size_bytes": 1284
+        }
+      ],
+      "role_note": "the I161 NLI cross-encoder (issue #161): DUAL USE, one pinned role. (1) The PRODUCT guard for the constrained answer mode's step 2 (src/folderchat/nli.py): a restated sentence must be ENTAILED by the selected source sentence it claims to restate \u2014 the measured anti-hallucination check of the extract-then-rewrite contract (the 2026-12-10 probe: an irrelevant printer sentence restated as 'The CEO's favourite colour is red.' reads neutral and is refused; faithful paraphrases read entailment). (2) The bench's meaning-based answer-metric judge (scripts/nli_answer_metric.py), calibrated before trust (seeded faithful/ planted controls + the real-data floor: 20/20, 12/12, 12/12 \u2014 docs/evidence/I161/nli-calibration.json). Loaded through the already-pinned torch/transformers (zero new dependencies); every artifact sha256+size-verified at load, local files only, fail-closed."
     }
   },
   "candidates": {
@@ -238,54 +285,6 @@
     }
   },
   "bench_roles": {
-    "nli_answer_metric": {
-      "name": "deberta-v3-base-mnli-fever-anli",
-      "repo": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
-      "revision": "6f5cf0a2b59cabb106aca4c287eed12e357e90eb",
-      "license": "MIT",
-      "license_check": "model-card yaml license tag: mit; the DeBERTa-v3 base weights are MIT (Microsoft's LICENSE in the same repo family); MNLI/FEVER/ANLI are research benchmarks with their own terms, recorded on the model card",
-      "params": "184M (base)",
-      "quant": "fp16 safetensors",
-      "files": [
-        {
-          "path": "added_tokens.json",
-          "sha256": "dc046d04c9b0ada7ae6f1dc89c465801799acdf0c9a6aab8c15a1b2d5ca4e91f",
-          "size_bytes": 23
-        },
-        {
-          "path": "config.json",
-          "sha256": "a6c616d6dabeacf90fd0e776c741d3f0f30a05533ccf0bd3b5b62e94cfaa8d57",
-          "size_bytes": 1090
-        },
-        {
-          "path": "model.safetensors",
-          "sha256": "06d6fd89edd4f97816831626daafbdb0b029cf63bae8edc0bccab1d64e2e7707",
-          "size_bytes": 368877646
-        },
-        {
-          "path": "special_tokens_map.json",
-          "sha256": "9463f61e1b109a8eb4688b829260d7c6b1e6dff04c98ff7269bb89e2b92369b9",
-          "size_bytes": 286
-        },
-        {
-          "path": "spm.model",
-          "sha256": "c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd",
-          "size_bytes": 2464616
-        },
-        {
-          "path": "tokenizer.json",
-          "sha256": "05402ffae6dd382a8491b1d29bfc139bec5d332662e86a026f433ce54c25c202",
-          "size_bytes": 8656646
-        },
-        {
-          "path": "tokenizer_config.json",
-          "sha256": "557b3d33d3f41b81ad769244e506549e98a1857d41dd58160aacd4d98d710b5a",
-          "size_bytes": 1284
-        }
-      ],
-      "kind": "bench_snapshot",
-      "role_note": "the I161 meaning-based answer-metric judge (issue #161 fix 2): a small local NLI cross-encoder (DeBERTa-v3-base trained on MNLI+FEVER+ANLI) that scores whether each answer sentence ENTAILS the gold answer \u2014 measurement-side only (scripts/nli_answer_metric.py + the bench); the shipped product never scores itself; loaded through the ALREADY-PINNED torch+transformers (zero new product dependencies). Downloaded ONLY via scripts/fetch_model.py --bench-role nli_answer_metric (setup.sh/CI fetch roles[] only); every artifact sha256+size-verified at load, fail-closed."
-    },
     "reranker_candidate_minilm": {
       "name": "ms-marco-MiniLM-L6-v2",
       "repo": "cross-encoder/ms-marco-MiniLM-L6-v2",

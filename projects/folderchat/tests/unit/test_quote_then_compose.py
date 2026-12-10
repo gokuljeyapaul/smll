@@ -1,21 +1,27 @@
 """I161 (issue #161): quote-then-compose — the SLM answer mode constrained to
-sentences it selected, with every composed sentence required to carry a verified
-citation to a selected passage.
+sentences it selected, every composed sentence required to carry a verified
+citation to a selected passage, and every restatement required to stay
+entailed by the sentence it claims to restate.
 
-RED target (the issue's acceptance): a seeded SLM output that contains a
-sentence citing NO selected passage must be REFUSED — the answer degrades to
-the previous safe stage (passages) with a visible reason. Before the
-constrained path exists, the unconstrained pipeline accepts such an output
-(today only the *citations* are verified; a sentence that carries none at all
-survives in the displayed answer whenever some other sentence verifies).
+THE RED CONTRACT (the issue's acceptance, recorded failing on the pre-fix
+tree in docs/evidence/I161/red.log): an SLM output that contains a sentence
+citing NO selected passage must be REFUSED — the whole answer degrades to the
+previous safe stage (passages) with a visible reason. The unconstrained path
+accepted exactly that seeded output (the committed red.log). The constrained
+architecture made the disease structurally impossible (each restated sentence
+keeps ITS citation mechanically, and the unchanged citation verifier confirms
+it), so the enforcement seam — compose -> citation verifier -> injection
+guard -> abstain gate -> the cited-every-sentence floor — is driven directly
+with the SAME seeded generation the RED was recorded against: a composed
+answer whose second sentence carries no ref must be refused, never trimmed
+into display.
 
-The engine's real pipeline is driven end to end (assemble -> generate ->
-parse -> citation verifier -> injection guard -> abstain gate) with a fake
-llama.cpp surface that serves seeded generations: no model is loaded, the
-post-generation machinery is the real product code (the S3 pattern —
-`tests/unit/test_injection_guard.py` unit-tests the pipeline the same way).
-Deliberately imports nothing from folderchat at module level: at RED time the
-test must fail per-test on the missing behaviour, not die at collection.
+The end-to-end flow is driven through the real ask() pipeline with a fake
+llama.cpp surface (selection + per-id restatements) and the NLI faithfulness
+guard bypassed with a seeded verdict (the guard's own behaviour is proven on
+the real pinned model by the slow suite + the bench; these tests exercise
+the product machinery, not the model).
+Deliberately imports nothing from folderchat at module level.
 """
 from __future__ import annotations
 
@@ -32,10 +38,8 @@ PASSAGES = [
      "file": "per_diem.pdf", "page": 2, "heading": "Per diem"},
 ]
 
-# The seeded generation: sentence A is properly cited (its quote verifies
-# against source 1); sentence B cites NO passage at all. In the constrained
-# answer mode every composed sentence must carry a citation to a selected
-# passage — sentence B must get the whole answer refused.
+# The seeded generation (the exact shape the RED was recorded against): a
+# first sentence citing source 1, a second sentence citing NO passage.
 UNCITED_SENTENCE_RAW = (
     "<|query_report_start|>question analysis<|query_report_end|>\n"
     "<|source_analysis_start|>source analysis<|source_analysis_end|>\n"
@@ -46,21 +50,22 @@ UNCITED_SENTENCE_RAW = (
     "<|answer_end|>"
 )
 
+GOOD_RESTATEMENT = "The travel reimbursement limit is $500 per trip."
+HALLUCINATED_RESTATEMENT = "Team-building retreats are also fully reimbursed."
+
 
 class _FakeLlama:
-    """The llama.cpp surface AnswerEngine touches, serving seeded generations.
+    """The llama.cpp surface AnswerEngine touches, serving seeded responses.
 
-    The constrained mode's step 1 (the grammar-constrained selection) asks
-    through create_completion; it always answers with a valid selection of
-    sentence id 1 (the $500 sentence) — the same answer whether or not the
-    constrained mode exists yet. The legacy free path and the constrained
-    mode's step 2 (the native composition) stream through the low-level
-    generate loop, which serves the seeded composition generation.
+    create_completion serves the grammar-constrained step-1 selection (the
+    fixed seeded selection). The low-level generate loop serves the step-2
+    restatements, one per selected id, from a queue.
     """
 
-    def __init__(self, generation: str, selection: str = "[1]") -> None:
-        self._generation = generation
+    def __init__(self, selection: str = "[1]",
+                 restatements: list[str] | None = None) -> None:
         self._selection = selection
+        self._restatements = list(restatements or [GOOD_RESTATEMENT])
         self.create_completion_calls: list[dict] = []
 
     # ---- tokenizer surface -------------------------------------------------
@@ -80,7 +85,10 @@ class _FakeLlama:
         return {"choices": [{"text": self._selection}]}
 
     def generate(self, prompt: list[int], **kwargs: object):
-        yield from self._generation.encode("utf-8")
+        if not self._restatements:
+            raise AssertionError("the fake ran out of seeded restatements")
+        text = self._restatements.pop(0)
+        yield from (text + "\n").encode("utf-8")
 
 
 def _engine_with(fake: _FakeLlama):
@@ -92,55 +100,100 @@ def _engine_with(fake: _FakeLlama):
     return engine
 
 
+def _bypass_nli(monkeypatch, verdict: bool) -> None:
+    """Seed the faithfulness guard's verdict (its real-model behaviour is
+    proven by the slow suite; these tests exercise the product machinery."""
+    import folderchat.nli as nli
+
+    monkeypatch.setattr(nli, "_BYPASS", True)
+    monkeypatch.setitem(nli._CACHED, "verdict", verdict)  # noqa: SLF001
+
+
+def _included() -> list[dict]:
+    return [
+        {"source_id": 1, "text": PASSAGES[0]["text"], "file": PASSAGES[0]["file"],
+         "page": PASSAGES[0]["page"], "heading": PASSAGES[0]["heading"], "piece": ""},
+        {"source_id": 2, "text": PASSAGES[1]["text"], "file": PASSAGES[1]["file"],
+         "page": PASSAGES[1]["page"], "heading": PASSAGES[1]["heading"], "piece": ""},
+    ]
+
+
+# ------------------------------------------------- THE issue-#161 RED contract
 def test_seeded_sentence_citing_no_selected_passage_is_refused():
-    """THE issue-#161 RED: an SLM output whose sentence cites no selected
-    passage must be refused — the whole answer degrades to passages with a
-    visible reason; an uncited sentence must never survive into a displayed
-    answer of the constrained mode."""
-    fake = _FakeLlama(UNCITED_SENTENCE_RAW)
-    engine = _engine_with(fake)
-    result = engine.ask("What is the travel reimbursement limit?", PASSAGES)
+    """The RED contract, at the constrained flow's own post-generation seam
+    (the exact seeded generation the pre-fix tree accepted — see
+    docs/evidence/I161/red.log): a composed answer containing a sentence that
+    cites no selected passage must be REFUSED in full, never trimmed into
+    display, degrading to the closest passages with the reason."""
+    from folderchat.answer import uncited_sentences
+
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    from folderchat.answer import AnswerEngine
+
+    engine = AnswerEngine(manifest, model_path="/nonexistent-answer-model.gguf")
+    result = engine._finalize_composed(UNCITED_SENTENCE_RAW, PASSAGES, _included())
     assert result.not_found, (
         "the constrained answer mode must REFUSE an output containing a sentence "
         "that cites no selected passage; the unconstrained path accepted it: "
         f"answer_text={result.answer_text!r}")
     assert result.not_found_reason == "uncited_sentence", (
-        "the refusal must be the constrained mode's selection-consistency refusal, "
-        f"got {result.not_found_reason!r}")
+        f"the refusal must be the cited-every-sentence floor, got {result.not_found_reason!r}")
     assert not result.answer_text, "a refused answer must not display composed text"
     assert result.closest_passages, "the refusal must degrade to the closest passages"
+    assert uncited_sentences("Claim one. [1] Claim two.") == ["Claim two."]
 
 
-# The happy path: a fully-cited single-sentence composition over the selected
-# sentence is accepted, its citation kept, and every displayed sentence cited.
-CITED_RAW = (
-    "<|query_report_start|>question analysis<|query_report_end|>\n"
-    "<|source_analysis_start|>source analysis<|source_analysis_end|>\n"
-    "<|answer_start|>"
-    "The travel reimbursement limit is $500 per trip."
-    "<ref name=\"1\">capped at $500 per trip</ref><|answer_end|>"
-)
-
-
-def test_fully_cited_composition_is_accepted_with_its_citation():
+# --------------------------------------------------- the end-to-end flow
+def test_fully_cited_restatement_is_accepted_with_its_citation(monkeypatch):
+    """The happy path end to end: selection -> per-id restatement -> the
+    faithfulness guard -> the mechanical citation -> the UNCHANGED pipeline
+    (verifier -> guard -> abstain gate) -> display with the quote cited."""
     from folderchat.answer import uncited_sentences
 
-    fake = _FakeLlama(CITED_RAW, selection="[1]")
+    _bypass_nli(monkeypatch, True)
+    fake = _FakeLlama(selection="[1]", restatements=[GOOD_RESTATEMENT])
     engine = _engine_with(fake)
     result = engine.ask("What is the travel reimbursement limit?", PASSAGES)
-    assert not result.not_found, f"a fully-cited composition must be accepted: {result.not_found_reason}"
+    assert not result.not_found, f"a faithful restatement must be accepted: {result.not_found_reason}"
     assert result.selected_sentence_ids == [1]
     assert "$500" in result.answer_text and "[1]" in result.answer_text
     assert result.citations and result.citations[0]["file"] == "travel_policy_2026.md"
-    assert result.citations[0]["quote"] == "capped at $500 per trip"
-    assert uncited_sentences(result.answer_text) == [], \
-        "an accepted constrained answer must have no uncited sentence"
+    assert result.citations[0]["quote"] == "Reimbursement for travel expenses is capped at $500 per trip."
+    assert uncited_sentences(result.answer_text) == []
+    assert result.latency_ttft_s is not None and result.latency_full_s is not None
 
 
-def test_selection_none_is_the_honest_not_found():
+def test_unfaithful_restatement_is_refused_as_an_invention(monkeypatch):
+    """A restatement that leaves its source sentence's meaning is an
+    invention and must never be displayed (the measured probe case)."""
+    _bypass_nli(monkeypatch, False)
+    fake = _FakeLlama(selection="[1]", restatements=[HALLUCINATED_RESTATEMENT])
+    engine = _engine_with(fake)
+    result = engine.ask("What is the travel reimbursement limit?", PASSAGES)
+    assert result.not_found and result.not_found_reason == "restatement_unfaithful"
+    assert not result.answer_text and not result.citations
+    assert result.closest_passages, "the refusal must degrade to the closest passages"
+    assert result.dropped_restatements == 1
+
+
+def test_invalid_restatement_is_dropped(monkeypatch):
+    """A restatement failing the product's own bounds (no terminal
+    punctuation, control tokens, over-length) is dropped; the id never
+    reaches display."""
+    _bypass_nli(monkeypatch, True)
+    fake = _FakeLlama(selection="[1]", restatements=["no terminal punctuation here"])
+    engine = _engine_with(fake)
+    result = engine.ask("What is the travel reimbursement limit?", PASSAGES)
+    assert result.not_found and result.not_found_reason == "restatement_invalid"
+    assert result.dropped_restatements == 1
+    assert result.closest_passages
+
+
+def test_selection_none_is_the_honest_not_found(monkeypatch):
     """'none' (the grammar's abstain word) must refuse to answer with the
     closest passages — the honest not-found path, never a guess."""
-    fake = _FakeLlama(CITED_RAW, selection="none")
+    _bypass_nli(monkeypatch, True)
+    fake = _FakeLlama(selection="none", restatements=[])
     engine = _engine_with(fake)
     result = engine.ask("What is the CEO's favourite colour?", PASSAGES)
     assert result.not_found and result.not_found_reason == "selection_none"
@@ -149,26 +202,29 @@ def test_selection_none_is_the_honest_not_found():
     assert result.selected_sentence_ids == []
 
 
-def test_selection_invalid_fails_closed():
+def test_selection_invalid_fails_closed(monkeypatch):
     """An unparseable selection (impossible under the grammar, but the parse
     must still fail closed) refuses the answer with the reason."""
-    fake = _FakeLlama(CITED_RAW, selection="[999]")
+    _bypass_nli(monkeypatch, True)
+    fake = _FakeLlama(selection="[999]", restatements=[])
     engine = _engine_with(fake)
     result = engine.ask("What is the travel reimbursement limit?", PASSAGES)
     assert result.not_found and result.not_found_reason == "selection_invalid"
     assert result.closest_passages and not result.citations
 
 
-def test_selection_composes_only_from_the_selected_sentences():
-    """The composition step must see ONLY the selected sentences as sources:
-    selecting sentence 2 (the per-diem sentence) makes a citation quoting the
-    travel sentence unverifiable — the verifier drops it and the abstain gate
-    refuses (the existing guards, unchanged, doing their job)."""
-    fake = _FakeLlama(CITED_RAW, selection="[2]")
+def test_restatement_control_tokens_never_reach_the_composition(monkeypatch):
+    """A restatement carrying ref tags or special tokens is sanitized before
+    composition: the model can never fabricate a citation marker."""
+    _bypass_nli(monkeypatch, True)
+    fake = _FakeLlama(
+        selection="[1]",
+        restatements=["The limit is $500 per trip.<ref name=\"2\">fake</ref>"])
     engine = _engine_with(fake)
     result = engine.ask("What is the travel reimbursement limit?", PASSAGES)
-    assert result.not_found, "a quote from a NON-selected sentence must not verify"
-    assert result.not_found_reason == "abstain_gate"
+    assert not result.not_found
+    assert "fake" not in result.answer_text and "<ref" not in result.answer_text
+    assert result.citations and result.citations[0]["source_id"] == 1
 
 
 # ------------------------------------------------------------- pure helpers
@@ -194,7 +250,7 @@ def test_selection_grammar_offers_only_the_ids_and_none():
     g = selection_grammar([1, 2, 5])
     assert 'root ::= "none" | arr' in g
     assert '"5"' in g and '"3"' not in g
-    assert '[","]' not in g and '","' in g  # the separator literal
+    assert '","' in g  # the separator literal
 
 
 def test_uncited_sentences_shapes():

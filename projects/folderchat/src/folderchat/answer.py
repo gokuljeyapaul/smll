@@ -45,6 +45,28 @@ SELECTION_PROMPT = (
     "Question: {question}\n\n"
     "Sentences:\n{listing}\n\n"
     "Selection:")
+# Step 2 (issue #161: "it writes ONE SHORT SENTENCE per selected id"): a tiny
+# plain-instruction restatement ask per selected sentence. MEASURED (the
+# 2026-12-10 probe): the native free composition over the selected sentences
+# produces a verbose multi-sentence answer whose uncited preamble sentences
+# the cited-every-sentence floor must refuse (the smoke: the travel question
+# refused 'uncited_sentence'), while this restatement ask yields one short
+# correct sentence per id (exact copies, key-span fragments). Each restated
+# sentence keeps ITS citation mechanically (the quote is the selected sentence
+# itself, verbatim in its chunk by construction) and must be ENTAILED by the
+# sentence it claims to restate (folderchat.nli — the measured anti-
+# hallucination check: the probe's "The CEO's favourite colour is red."
+# restating a printer rule reads neutral and is refused; the faithful
+# paraphrases read entailment).
+RESTATEMENT_PROMPT = (
+    "Question: {question}\n"
+    "Sentence: {sentence}\n"
+    "Write one short sentence that answers the question, saying only what the sentence says.\n"
+    "Answer:")
+RESTATEMENT_MAX_TOKENS = 80
+RESTATEMENT_MAX_CHARS = 240
+_CONTROL_RE = re.compile(r"<ref[^>]*>.*?</ref>|</?ref[^>]*>|<\|[^<>|]*\|>", re.DOTALL)
+_WORDCHAR_RE = re.compile(r"[A-Za-z0-9]")
 
 
 def split_sentences(text: str) -> list[str]:
@@ -143,10 +165,12 @@ class AskResult:
     raw: str = ""
     citations_attempted: int = 0   # every <ref> the model emitted (before verification)
     citations_dropped: int = 0      # unverifiable refs the verifier removed from display
-    # ---- I161 quote-then-compose diagnostics (recorded by the eval's raw capture)
+    # ---- I161 diagnostics (recorded by the eval's raw capture)
     selected_sentence_ids: list[int] = field(default_factory=list)
     selection_raw: str = ""
     latency_select_s: float | None = None
+    dropped_restatements: int = 0   # selected ids whose restatement was invalid or unfaithful
+    restate_raws: list[str] = field(default_factory=list)  # every raw restatement attempt (diagnostics)
 
 
 class AnswerEngine:
@@ -341,7 +365,11 @@ class AnswerEngine:
         abstain; otherwise the selected sentence ids in the model's order.
         The grammar guarantees the output SHAPE (an array of offered ids or
         'none'); WHICH ids the model picks is exactly the capability the
-        bench measures."""
+        bench measures. MEASURED (the 2026-12-10 probe): a few-shot selection
+        prompt teaching the 'none' answer collapses every question —
+        answerable ones too — to 'none'; the plain instruction keeps the
+        answerable selections correct, so the plain prompt ships and the
+        abstention quality is whatever the bench measures."""
         from llama_cpp.llama_grammar import LlamaGrammar
 
         prompt, _dropped = self._selection_prompt(question, sentences)
@@ -356,17 +384,81 @@ class AnswerEngine:
         raw = str(out["choices"][0]["text"])
         return parse_selection(raw, [s["id"] for s in sentences]), raw
 
+    # --------------------------------------------- I161: step 2 (restate+compose)
+    def _generate_text(self, prompt: str, max_tokens: int, stop: list[str],
+                       on_token: Callable[[str], None] | None,
+                       deadline: float) -> tuple[str, float | None]:
+        """One plain-text generation through the engine's low-level loop (the
+        same sampling as the native path: temp 0.1, top_p 0.95, repeat_penalty
+        1.05, near-greedy). Returns (text, ttft) — text empty on timeout."""
+        self.load()
+        prompt_ids = self._llm.tokenize(prompt.encode("utf-8"), special=True)
+        pieces: list[str] = []
+        ttft: float | None = None
+        started = time.monotonic()
+        try:
+            token_iter = self._llm.generate(prompt_ids, temp=self.temperature, top_p=0.95,
+                                             repeat_penalty=1.05, reset=True)
+            for i, tok in enumerate(token_iter):
+                if time.monotonic() > deadline or i >= max_tokens:
+                    break
+                if ttft is None:
+                    ttft = time.monotonic() - started
+                piece = self._llm.detokenize([tok], special=True).decode("utf-8", errors="replace")
+                if piece in stop:
+                    break
+                pieces.append(piece)
+                if on_token is not None:
+                    on_token(piece)
+        except Exception:  # noqa: BLE001 — any generation failure fails closed
+            return "", ttft
+        return "".join(pieces), ttft
+
+    def _restate_sentence(self, question: str, sentence: str,
+                          on_token: Callable[[str], None] | None,
+                          deadline: float) -> tuple[str, str, float | None]:
+        """One restatement ask for one selected sentence (step 2, per id).
+        Returns (raw, validated_text, ttft) — the validated text empty when
+        the restatement is unusable (the caller drops the id; the raw is the
+        recorded diagnostic). The generation is NOT stopped on newlines
+        (MEASURED: the model often opens with a leading newline, and a
+        newline stop killed the generation before any text — the smoke runs
+        returned empty restatements); the FIRST NON-EMPTY LINE is the
+        restatement, bounded by max_tokens. Validation (the product's own
+        bounds, looser than any grammar): no control tokens, at most
+        RESTATEMENT_MAX_CHARS, at least a word character, and a complete
+        sentence (terminal punctuation)."""
+        prompt = RESTATEMENT_PROMPT.format(question=question, sentence=sentence)
+        raw, ttft = self._generate_text(prompt, RESTATEMENT_MAX_TOKENS,
+                                        ["<|end_of_text|>"], on_token, deadline)
+        lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+        candidate = _CONTROL_RE.sub("", lines[0]).strip() if lines else ""
+        text = re.sub(r"\s+", " ", candidate).strip()
+        if (not text or len(text) > RESTATEMENT_MAX_CHARS
+                or not _WORDCHAR_RE.search(text) or text[-1] not in ".!?"):
+            return raw[:RESTATEMENT_MAX_CHARS], "", ttft
+        return raw[:RESTATEMENT_MAX_CHARS], text, ttft
+
     # --------------------------------------------- I161: the constrained mode
     def _ask_quote_then_compose(self, question: str, passages: list[dict[str, Any]],
                                 timeout: float, on_token: Callable[[str], None] | None,
                                 history: list[dict[str, Any]] | None) -> AskResult:
         """Quote-then-compose (issue #161), fail closed at every step:
         selection 'none' -> the honest not-found with the closest passages;
-        an invalid selection -> refused with the reason; the composition
-        (the legacy native path over ONLY the selected sentences) inherits
-        every existing guard unchanged, and a composed sentence citing no
-        selected passage refuses the WHOLE answer (the new floor)."""
+        an invalid selection -> refused with the reason; per selected id the
+        model restates the sentence in ONE SHORT SENTENCE which must be
+        ENTAILED by that sentence (folderchat.nli — a restatement that leaves
+        its source's meaning is an invention and is dropped); each kept
+        sentence keeps ITS citation (the quote is the selected sentence
+        itself); the composed answer runs through the UNCHANGED post-
+        generation pipeline (citation verifier -> injection guard -> abstain
+        gate) plus the cited-every-sentence floor. history is accepted and
+        ignored here, disclosed: the A27 resolver already rewrote the follow-up
+        into a standalone question before retrieval, and the restatement is
+        grounded by the sentence it restates — the bounded-window machinery
+        stays shipped (and asserted) on the legacy free path."""
         deadline = time.monotonic() + timeout
+        flow_start = time.monotonic()
         result = AskResult()
         sentences = self._sentence_records(passages)
         if not sentences:
@@ -405,35 +497,98 @@ class AnswerEngine:
             result.closest_passages = _top(passages)
             return result
 
+        from folderchat import nli
+
         by_id = {s["id"]: s for s in sentences}
-        selected = [by_id[i] for i in ids]
-        sub_passages = [{"text": s["text"], "file": s["file"],
-                         "page": s["page"], "heading": s["heading"]} for s in selected]
-        remaining = max(1.0, deadline - time.monotonic())
-        sub = self._ask_free(question, sub_passages, remaining, on_token, history)
+        kept: list[tuple[dict[str, Any], str]] = []
+        unfaithful = invalid = 0
+        ttft: float | None = None
+        for sid in ids:
+            if time.monotonic() > deadline:
+                break  # the remaining ids are dropped; the kept ones still answer
+            s = by_id[sid]
+            raw_restate, text, t = self._restate_sentence(question, str(s["text"]),
+                                                          on_token, deadline)
+            if ttft is None and t is not None:
+                ttft = t
+            result.restate_raws.append(raw_restate)
+            if not text:
+                invalid += 1
+                continue
+            if not nli.restatement_is_faithful(str(s["text"]), text):
+                unfaithful += 1
+                continue
+            kept.append((s, text))
+        result.dropped_restatements = invalid + unfaithful
+        if not kept:
+            result.not_found = True
+            result.latency_ttft_s = ttft
+            if time.monotonic() > deadline:
+                result.timed_out = True
+                result.not_found_reason = "timeout"
+                result.fallback_notice = (
+                    f"The answer timed out after {timeout:.0f} s — falling back to passage mode. "
+                    "No answer was generated.")
+            elif unfaithful:
+                # every restatement left its source's meaning: an invention is
+                # never displayed — the honest degradation
+                result.not_found_reason = "restatement_unfaithful"
+                result.fallback_notice = (
+                    "This answer was blocked: the answer model's restatement of the selected "
+                    "sentences left the sentences' meaning, which would mean displaying an "
+                    "invention. The closest passages are shown instead.")
+            else:
+                result.not_found_reason = "restatement_invalid"
+                result.fallback_notice = (
+                    "The answer model produced no usable one-sentence restatement of the "
+                    "selected sentences — the closest passages are shown instead.")
+            result.closest_passages = _top(passages)
+            return result
+
+        included: list[dict[str, Any]] = []
+        parts: list[str] = []
+        for n, (s, text) in enumerate(kept, 1):
+            included.append({"source_id": n, "text": s["text"], "file": s.get("file"),
+                            "page": s.get("page"), "heading": s.get("heading"), "piece": ""})
+            parts.append(f"{text}<ref name=\"{n}\">{s['text']}</ref>")
+        raw = "<|answer_start|>" + " ".join(parts) + "<|answer_end|>"
+        sub = self._finalize_composed(raw, passages, included)
         sub.selected_sentence_ids = list(ids)
         sub.selection_raw = selection_raw
         sub.latency_select_s = result.latency_select_s
-        if sub.not_found:
-            # every refusal degrades to the ORIGINAL closest passages, the same
-            # safe stage every other refusal shows (never just the selection)
-            sub.closest_passages = _top(passages)
-            return sub
+        sub.dropped_restatements = result.dropped_restatements
+        sub.restate_raws = list(result.restate_raws)
+        sub.raw = raw
+        sub.latency_ttft_s = ttft
+        sub.latency_full_s = time.monotonic() - flow_start
+        return sub
 
-        uncited = uncited_sentences(sub.answer_text)
+    def _finalize_composed(self, raw: str, passages: list[dict[str, Any]],
+                           included: list[dict[str, Any]]) -> AskResult:
+        """The constrained flow's post-generation seam: the UNCHANGED pipeline
+        (parse -> citation verifier -> injection guard -> abstain gate) and,
+        on an accepted answer, the cited-every-sentence floor — a displayed
+        sentence citing no selected passage refuses the WHOLE answer (the
+        issue's RED contract; defense-in-depth over the by-construction
+        mechanical citations: a verifier-dropped ref still refuses)."""
+        out = self._finalize(raw, AskResult(), passages, included)
+        if out.not_found:
+            out.closest_passages = _top(passages)
+            return out
+        uncited = uncited_sentences(out.answer_text)
         if uncited:
-            sub.not_found = True
-            sub.not_found_reason = "uncited_sentence"
-            sub.answer_text = ""
-            sub.citations = []
-            sub.unsupported_claims = uncited[:6]
-            sub.fallback_notice = (
+            out.not_found = True
+            out.not_found_reason = "uncited_sentence"
+            out.answer_text = ""
+            out.citations = []
+            out.unsupported_claims = uncited[:6]
+            out.fallback_notice = (
                 "This answer was blocked: one of its sentences cited no selected passage. "
                 "Every claim in a generated answer must be anchored to a sentence the model "
                 "selected and the citation verifier confirmed — the closest passages are "
                 "shown instead; nothing uncited is displayed.")
-            sub.closest_passages = _top(passages)
-        return sub
+            out.closest_passages = _top(passages)
+        return out
 
     # ------------------------------------------------- the legacy free path
     def _ask_free(self, question: str, passages: list[dict[str, Any]], timeout: float,

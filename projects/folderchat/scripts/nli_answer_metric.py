@@ -6,9 +6,11 @@ Issue #161 fix 2: answer correctness as token-F1/exact-match against a short
 gold span marks a correct paraphrase wrong (S0 measured the citation-native
 1B at answer F1 0.033 while its answers contained and cited the gold fact).
 This module judges MEANING: the pinned NLI cross-encoder
-(bench_roles.nli_answer_metric in scripts/model_manifest.json — a DeBERTa-v3-
-base trained on MNLI+FEVER+ANLI, fp16 safetensors, every artifact sha256-
-verified at load, fail-closed) checks whether each answer sentence ENTAILS
+(roles.nli_answer_metric in scripts/model_manifest.json — a DeBERTa-v3-base
+trained on MNLI+FEVER+ANLI, fp16 safetensors, every artifact sha256-verified
+at load, fail-closed; the SAME pinned role as the product's step-2
+faithfulness guard, src/folderchat/nli.py) checks whether each answer
+sentence ENTAILS
 the gold answer's facts.
 
 DIRECTION (measured, not guessed): premise = ONE answer sentence, hypothesis =
@@ -85,7 +87,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 MODELS_DIR = ROOT / ".cache" / "models"
 MANIFEST_PATH = HERE / "model_manifest.json"
-ROLE = "nli_answer_metric"
+ROLE = "nli_answer_metric"  # a product role (roles.*) since the faithfulness guard; the
+                             # bench_roles fallback keeps older trees working
 BATCH = 16
 MAX_PAIR_TOKENS = 500  # the DeBERTa context (512) with headroom
 CALIBRATION_PASS_BAR = 0.90
@@ -120,8 +123,9 @@ class NliJudge:
 
     def __init__(self, models_dir: pathlib.Path | None = None,
                  manifest_path: pathlib.Path | None = None) -> None:
-        entry = json.loads((manifest_path or MANIFEST_PATH).read_text(encoding="utf-8"))[
-            "bench_roles"][ROLE]
+        manifest = json.loads((manifest_path or MANIFEST_PATH).read_text(encoding="utf-8"))
+        entry = (manifest.get("roles") or {}).get(ROLE) \
+            or (manifest.get("bench_roles") or {})[ROLE]
         mdir = models_dir or MODELS_DIR
         base = mdir / entry["repo"].split("/")[-1]
         for f in entry["files"]:

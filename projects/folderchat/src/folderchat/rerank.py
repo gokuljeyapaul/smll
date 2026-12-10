@@ -22,7 +22,7 @@ from typing import Any
 
 _POOL = 20  # the measured shape: rerank over the top 20 fused hits
 _MAX_PAIR_TOKENS = 512
-_CACHED: dict[str, Any] = {}
+_CACHED: dict[str, _CrossEncoder] = {}
 
 
 def _norm(text: str) -> str:
@@ -75,8 +75,9 @@ class _CrossEncoder:
 def load_reranker(entry: dict[str, Any], models_dir: Any) -> _CrossEncoder:
     key = str(entry.get("repo"))
     if key not in _CACHED:
-        _CACHED[key] = _CrossEncoder(entry, models_dir)
-    return _CACHED[key]
+        scorer: _CrossEncoder = _CrossEncoder(entry, models_dir)
+        _CACHED[key] = scorer
+    return _CACHED[key]  # noqa: RET504
 
 
 def rerank_hook(question: str, ranked: list[dict[str, Any]], k: int,
