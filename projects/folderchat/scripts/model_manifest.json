@@ -3,7 +3,7 @@
   "updated": "2026-12-10",
   "note": "Single source of truth for every model artifact folderchat touches. 'roles' are what the shipped app downloads and sha256-verifies (scripts/setup.sh -> scripts/fetch_model.py); 'candidates' are the answer-selection bench set (host-only, marker 'bench'). Weights are NEVER committed; they live in the gitignored .cache/models/. All sha256/size values were read from Hugging Face LFS metadata (x-linked-etag/x-linked-size) for the pinned revision and re-verified against the real downloaded bytes on the building host.",
   "default_mode": "passages",
-  "default_mode_decision": "set by the S0 answer bench (docs/evidence/S0/model_selection.md): no candidate met all three ship-rule bars, so the BM25 top-passage baseline ships as the default answer mode ('find passages') and the SLM numbers are published",
+  "default_mode_decision": "set by the I161 answer re-bench under the constrained answer mode with the meaning-based (NLI) metric (docs/evidence/I161/eval/ship_rule.json): no candidate met all three ship-rule bars (citation precision >= 0.95, abstention F1 >= 0.80, answer meaning-correctness >= baseline + 10pp), so the BM25 top-passage baseline ships as the default answer mode ('find passages') and the SLM numbers are published",
   "roles": {
     "answer": {
       "name": "pleias-rag-1b",

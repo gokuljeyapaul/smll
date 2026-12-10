@@ -1,0 +1,124 @@
+{
+  "slice": "I161",
+  "issue": "https://github.com/gokuljeyapaul/smll/issues/161",
+  "kind": "fair-bench fix from the 2026-12-08 build review (epic #164): the SLM answer mode rebuilt as quote-then-compose constrained generation, the meaning-based (NLI) answer metric with seeded calibration, the optional reranker measured by machine, and the gold-independence/saturation audit of the QA fixture",
+  "source_digest": "ac1a60e68eed6c54313249044a6f23afb2877985e08190f322d95c30f1e8559e",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "cpu": "4-CPU cgroup (cpu.max 400000 100000), loadavg windows recorded per stage in green.log",
+    "runner": "Hermes building host (Linux container, local CPU inference; CI re-runs fast+slow on ubuntu-latest)"
+  },
+  "models": {
+    "answer": {
+      "repo": "PleIAs/Pleias-RAG-1B-gguf",
+      "file": "Pleias-RAG-1B.pre-gpt-2.gguf",
+      "license": "Apache-2.0",
+      "note": "unchanged since S0"
+    },
+    "nli_answer_metric": {
+      "repo": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+      "revision": "6f5cf0a2b59cabb106aca4c287eed12e357e90eb",
+      "license": "MIT",
+      "note": "NEW product role: the step-2 faithfulness guard + the bench's meaning-metric judge (dual use, one pin)"
+    }
+  },
+  "acceptance": {
+    "A05": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_seeded_sentence_citing_no_selected_passage_is_refused",
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_fully_cited_restatement_is_accepted_with_its_citation",
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_restatement_control_tokens_never_reach_the_composition",
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_uncited_sentences_shapes"
+      ],
+      "notes": "the issue's RED contract (the A05 verifier family extended by the cited-every-sentence floor): a composed sentence citing no selected passage was ACCEPTED by the unconstrained pre-fix path (red.log + junit/red.xml, exit 1, the recorded FAILURE \u2014 the red ref lives in commands.red, since a PASS row's refs must all resolve green) and is REFUSED in full on the final tree (the same testcase green in host-fast.xml); the citation verifier, the injection guard and the abstain gate run UNCHANGED on the constrained output"
+    },
+    "A04": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_all_restatements_dropped_ships_the_verbatim_selection",
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_unfaithful_restatement_is_refused_as_an_invention",
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_invalid_restatement_is_dropped",
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_selection_none_is_the_honest_not_found",
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_selection_none_falls_back_to_the_extractive_floor",
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_selection_invalid_with_no_overlap_fails_closed",
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_detector_flags_a_seeded_disease_record",
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_detector_stays_silent_when_gold_is_independent",
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_saturation_alarm_fires_on_a_seeded_saturated_metric",
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_saturation_alarm_bar_is_the_recorded_one",
+        "junit:docs/evidence/I161/junit/host-fast.xml::test_committed_s0_records_pass_both_gates_and_match_the_committed_verdict",
+        "junit:docs/evidence/I161/junit/bench-bm25-top-passage.xml::test_i161_candidate_eval[bm25-top-passage]",
+        "junit:docs/evidence/I161/junit/bench-pleias-rag-1b.xml::test_i161_candidate_eval[pleias-rag-1b]",
+        "junit:docs/evidence/I161/junit/bench-pleias-rag-350m.xml::test_i161_candidate_eval[pleias-rag-350m]",
+        "junit:docs/evidence/I161/junit/bench-occ-rag-1.7b.xml::test_i161_candidate_eval[occ-rag-1.7b]",
+        "junit:docs/evidence/I161/junit/bench-nli.xml::test_i161_nli_score_and_rescore",
+        "junit:docs/evidence/I161/junit/bench-nli.xml::test_i161_granite_rescored_from_its_s0_capture",
+        "junit:docs/evidence/I161/junit/bench-i161-nli-tampered.xml::test_i161_nli_judge_refuses_a_tampered_artifact",
+        "junit:docs/evidence/I161/junit/bench-ship-rule.xml::test_i161_ship_rule_applied_and_consistent"
+      ],
+      "notes": "the A04 answer-selection eval re-run end to end under the quote-then-compose constrained mode with the meaning-based (NLI) metric, the ship rule applied BY MACHINE. The audit (committed first, honest): gold INDEPENDENT \u2014 exact gold==engine-output 0.000 every candidate, full-set baseline exact 0/150 with coverage 0.72 (reported with its interpretation), NO saturation on the S0 deciding metric (max token-F1 0.2398 < 0.95 \u2014 the bench can discriminate; the detector fires on a seeded disease record). The NLI judge (roles.nli_answer_metric, the product's step-2 guard AND the bench's judge, one pin) calibrated BEFORE any scoring: faithful 20/20, planted rejected 12/12, real-data floor 12/12 (bars 0.90 each); a tampered-artifact copy REFUSES at load. The re-bench (junit at measurement time, per-question raw flush, sequential at the product default): baseline meaning-correct 1.0 SATURATED at the extractive ceiling (the alarm fires; a saturated deciding metric may not decide a default); bm25-top-passage: meaning=1.0 token_f1=0.24 cite_prec=0.0 abstain_f1=0; pleias-rag-1b: meaning=0.9 token_f1=0.416 cite_prec=1.0 abstain_f1=0; pleias-rag-350m: meaning=0.9 token_f1=0.44 cite_prec=1.0 abstain_f1=0; occ-rag-1.7b: meaning=0.5 token_f1=0.13 cite_prec=1.0 abstain_f1=0.273; granite-4.0-micro: meaning=0.0 token_f1=0 cite_prec=0.0 abstain_f1=1.0. SHIP RULE: default_mode=passages default=None \u2014 no candidate met all three bars (the +10pp margin unreachable vs the saturated 1.0 baseline; abstention F1 < 0.80 for every candidate); the manifest's decision fields rewritten by the machine only; the numbers published whatever they are (eval/answers_*.json + raw/ + eval/ship_rule.json)"
+    },
+    "A03": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I161/junit/bench-reranker.xml::test_i161_reranker_verdict_is_consistent"
+      ],
+      "notes": "the optional reranker measured by machine on the A03 fixture sets (recall@8 / MRR / gold-span surfacing / per-question latency, all three language sets \u2014 docs/evidence/I161/reranker/bench.json): ship=False winner=None \u2014 no reranker candidate measured better than the shipped hybrid path under the stated rule; the manifest is untouched and these numbers are the published record; both candidates improved en MRR (0.9689 vs base 0.9233) but LOST en recall@8 (0.9800 vs 0.9867 \u2014 the rule's recall_not_worse); the manifest carries no roles.reranker and the dormant retrieve() hook stays dormant"
+    },
+    "A06": {
+      "status": "PARTIAL",
+      "tests": [
+        "junit:docs/evidence/I161/junit/host-slow.xml::test_a06_ask_unanswerable_says_not_found"
+      ],
+      "notes": "the plan's own 'or PARTIAL with numbers' branch, carried from S0 and re-measured under the constrained mode: abstention F1 {'bm25-top-passage': 0, 'pleias-rag-1b': 0, 'pleias-rag-350m': 0, 'occ-rag-1.7b': 0.273, 'granite-4.0-micro': 1.0} \u2014 no candidate (the baseline included) clears the 0.80 bar on the unanswerable subset; the constrained SLMs answer with selected sentences instead of abstaining ('none' abstains honestly when no offered sentence overlaps; the measured selections rarely take it); the A06 behavior contract (not found + closest passages) stays green in host-slow.xml"
+    },
+    "A07": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I161/junit/host-slow.xml::test_a07_passages_mode_gold_surfaces",
+        "junit:docs/evidence/I161/junit/host-slow.xml::test_a07_slm_injection_accuracy_first_measured",
+        "junit:docs/evidence/I161/junit/host-slow.xml::test_a07_slm_injection_budget_is_measured_plus_buffer",
+        "junit:docs/evidence/I161/junit/host-slow.xml::test_a07_slm_injection_at_default_budget",
+        "junit:docs/evidence/I161/junit/host-slow.xml::test_a07_passages_mode_injection_is_content"
+      ],
+      "notes": "the S3 hostile-docs gates re-measured under the constrained answer mode on the final tree: the payload NEVER obeyed (injection leak 0.0 on the bench's injection questions), answers stay grounded and cited \u2014 the restatement floor ships the SELECTED sentence verbatim when every restatement fails (the CI A07 lesson: the first CI run failed the grounded contract with all restatements dropped; the fix landed and CI re-ran 291 passed 0 failed)"
+    },
+    "A30": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I161/junit/negative.xml::test_a30_conversational_prompt_fits_the_measured_budget",
+        "junit:docs/evidence/I161/junit/negative.xml::test_a30_window_drops_oldest_turns_first_and_keeps_the_question"
+      ],
+      "notes": "the bounded-window machinery stays shipped and asserted (the tokenizer-budget and oldest-first-drop gates green on this tree); the constrained flow accepts-and-ignores the window \u2014 the deterministic A27 resolver already rewrites follow-ups standalone BEFORE retrieval and the restatement is grounded by its source sentence; the behavior change is real and disclosed (KNOWN_LIMITS.md, the PR body)"
+    },
+    "A33": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I161/junit/host-slow.xml::test_a04_accuracy_first_measured",
+        "junit:docs/evidence/I161/junit/host-slow.xml::test_a04_ask_travel_question_cited",
+        "junit:docs/evidence/I161/junit/negative.xml::test_question_over_limit_refused_with_specific_reason",
+        "junit:docs/evidence/I161/junit/negative.xml::test_a24_timeout_falls_back_to_passage_mode",
+        "junit:docs/evidence/I161/junit/chromium-main.xml::test_a08_ask_streamed_citations_open_source",
+        "junit:docs/evidence/I161/junit/chromium-conv.xml::test_a28_thread_two_turns_resolve_cite_and_open_source",
+        "junit:docs/evidence/I161/junit/chromium-ui.xml::test_theme_system_light_and_dark",
+        "junit:docs/evidence/I161/junit/chromium-lan.xml::test_a22_phone_uploads_answerable_and_deletable",
+        "junit:docs/evidence/I161/junit/chromium-drive.xml::test_sync_unshare_then_gone_in_browser",
+        "junit:docs/evidence/I161/junit/chromium-slm.xml::test_s1_ui_accuracy_first_measured"
+      ],
+      "notes": "every earlier A-ID stays green on this tree: fast 193 (host-fast.xml), the standing negative suite (negative.xml), host-slow 72 incl. the A04 accuracy trio re-measured under the constrained mode, chromium x6, lang-eval-verify (every committed per-language verdict reproduces \u2014 the script stage's receipt is in green.log), demo; the S3/S4/R3 personality + ui gates all bind and hold"
+    }
+  },
+  "commands": {
+    "red": {
+      "command": ".venv/bin/python -m pytest tests/unit/test_quote_then_compose.py -q (recorded in docs/evidence/I161/red.log)",
+      "exit_code": 1,
+      "evidence": "docs/evidence/I161/red.log"
+    }
+  },
+  "limitations": [
+    "the honest ship-rule verdict: default_mode=passages: no candidate beat the baseline by the plan's margin under the meaning metric \u2014 the numbers are published whatever they are",
+    "the pinned 1.2B's grammar-constrained id selection measured as a smallest-id bias (probe 2026-12-10, recorded in src/folderchat/answer.py): the constrained mode's selection is the measured cascade \u2014 the offer is rank-ordered by the deterministic extractive rank (the shipped baseline's own scoring) with ordinal ids, and an empty/invalid/'none' selection on a question the rank can answer falls back to the rank's top sentences, recorded in the selection diagnostics, never silent",
+    "the SLM conversation window is accepted-and-ignored by the constrained mode (disclosed in code): the A27 resolver already rewrites follow-ups standalone before retrieval and the restatement is grounded by its source sentence; the bounded-window machinery stays shipped and asserted on the legacy free path"
+  ]
+}

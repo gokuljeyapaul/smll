@@ -172,7 +172,12 @@ def measure_set(code: str, qa_path: pathlib.Path, corpus: pathlib.Path) -> dict:
 
 
 def _passes_ship_rule(per_set: dict, cand: str) -> tuple[bool, dict]:
+    """NO short-circuit: every set is evaluated and recorded — the published
+    verdict carries the full per-set picture (the failing AND the passing
+    sets), never just the first failure (the bench-consistency test asserts
+    the verdict covers every measured set)."""
     detail = {}
+    all_passed = True
     for s in SETS:
         code = s["code"]
         if code not in per_set:
@@ -188,11 +193,10 @@ def _passes_ship_rule(per_set: dict, cand: str) -> tuple[bool, dict]:
             # the refused language's keyword-results fallback still runs on
             # retrieval: its recall must not degrade; surfacing/MRR recorded
             checks = {"recall_not_worse": rr["recall_at_k"] >= base["recall_at_k"]}
-        detail[code] = {"checks": checks, "passed": all(checks.values()),
-                       "base": base, "rerank": rr}
-        if not all(checks.values()):
-            return False, detail
-    return True, detail
+        set_passed = all(checks.values())
+        detail[code] = {"checks": checks, "passed": set_passed, "base": base, "rerank": rr}
+        all_passed = all_passed and set_passed
+    return all_passed, detail
 
 
 def main() -> int:

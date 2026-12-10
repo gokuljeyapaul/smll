@@ -80,114 +80,167 @@ def main() -> int:
 
     acceptance: dict[str, dict] = {}
     red_name = "test_seeded_sentence_citing_no_selected_passage_is_refused"
-    red_ok = (junit_failed("junit/red.xml", red_name)
-              and junit_passed("junit/host-fast.xml", red_name))
-    acceptance["I161-RED"] = {
-        "status": "PASS" if red_ok else "NOT_RUN",
-        "tests": [f"junit:docs/evidence/I161/junit/red.xml::{red_name} (the recorded pre-fix FAILURE)",
-                  f"junit:docs/evidence/I161/junit/host-fast.xml::{red_name} (the same contract GREEN)"],
-        "notes": ("red.log + junit/red.xml: the seeded output whose sentence cites no selected "
-                  "passage was ACCEPTED by the unconstrained pre-fix path (the behavioral failure; "
-                  "docs/evidence/I161/red.log records exit 1 with the assertion output); the same "
-                  "contract is GREEN on the final tree (host-fast.xml).")}
+    red_ok = (junit_failed("docs/evidence/I161/junit/red.xml", red_name)
+              and junit_passed("docs/evidence/I161/junit/host-fast.xml", red_name))
+    a05 = ref("host-fast.xml",
+              red_name,
+              "test_fully_cited_restatement_is_accepted_with_its_citation",
+              "test_restatement_control_tokens_never_reach_the_composition",
+              "test_uncited_sentences_shapes")
+    if not red_ok:
+        a05["status"] = "NOT_RUN"
+    a05["notes"] = ("the issue's RED contract (the A05 verifier family extended by the "
+                    "cited-every-sentence floor): a composed sentence citing no selected passage was "
+                    "ACCEPTED by the unconstrained pre-fix path (red.log + junit/red.xml, exit 1, the "
+                    "recorded FAILURE — the red ref lives in commands.red, since a PASS row's refs "
+                    "must all resolve green) and is REFUSED in full on the final tree (the same "
+                    "testcase green in host-fast.xml); the citation verifier, the injection guard "
+                    "and the abstain gate run UNCHANGED on the constrained output")
+    acceptance["A05"] = a05
 
-    gates = ref("host-fast.xml",
-                "test_detector_flags_a_seeded_disease_record",
-                "test_detector_stays_silent_when_gold_is_independent",
-                "test_saturation_alarm_fires_on_a_seeded_saturated_metric",
-                "test_saturation_alarm_bar_is_the_recorded_one",
-                "test_committed_s0_records_pass_both_gates_and_match_the_committed_verdict")
     fs = audit["full_set_baseline"]
-    gates["notes"] = (
-        f"the audit's honest verdict: gold_independence="
-        f"{audit['verdict']['gold_independence'][:70]}...; saturation="
-        f"{audit['verdict']['saturation'][:70]}...; full-set baseline exact="
-        f"{fs['exact']}/{fs['answerable']}, coverage={fs['coverage_fraction']}")
-    acceptance["I161-AUDIT"] = gates
-
+    a04 = ref("host-fast.xml",
+              "test_all_restatements_dropped_ships_the_verbatim_selection",
+              "test_unfaithful_restatement_is_refused_as_an_invention",
+              "test_invalid_restatement_is_dropped",
+              "test_selection_none_is_the_honest_not_found",
+              "test_selection_none_falls_back_to_the_extractive_floor",
+              "test_selection_invalid_with_no_overlap_fails_closed",
+              "test_detector_flags_a_seeded_disease_record",
+              "test_detector_stays_silent_when_gold_is_independent",
+              "test_saturation_alarm_fires_on_a_seeded_saturated_metric",
+              "test_saturation_alarm_bar_is_the_recorded_one",
+              "test_committed_s0_records_pass_both_gates_and_match_the_committed_verdict")
+    bench_ok = all(junit_passed(f"docs/evidence/I161/junit/bench-{c}.xml",
+                                f"test_i161_candidate_eval[{c}]")
+                   for c in ("bm25-top-passage", "pleias-rag-1b", "pleias-rag-350m", "occ-rag-1.7b"))
     nli_ok = (bool(calibration.get("fit_for_use"))
               and junit_passed("docs/evidence/I161/junit/bench-nli.xml",
                                "test_i161_nli_score_and_rescore")
+              and junit_passed("docs/evidence/I161/junit/bench-nli.xml",
+                               "test_i161_granite_rescored_from_its_s0_capture")
               and junit_passed("docs/evidence/I161/junit/bench-i161-nli-tampered.xml",
-                               "test_i161_nli_judge_refuses_a_tampered_artifact"))
-    acceptance["I161-NLI"] = {
-        "status": "PASS" if nli_ok else "NOT_RUN",
-        "tests": ["docs/evidence/I161/nli-calibration.json (fit_for_use, all three bars)",
-                  "junit:docs/evidence/I161/junit/bench-nli.xml::test_i161_nli_score_and_rescore",
-                  "junit:docs/evidence/I161/junit/bench-i161-nli-tampered.xml::test_i161_nli_judge_refuses_a_tampered_artifact"],
-        "notes": (
-            "the pinned NLI role (roles.nli_answer_metric) calibrated BEFORE any scoring: "
-            f"faithful {calibration['faithful_controls']['entailed']}/{calibration['faithful_controls']['total']}, "
-            f"planted rejected {calibration['planted_controls']['rejected']}/"
-            f"{calibration['planted_controls']['total']}, real-data floor "
-            f"{calibration['real_data_floor']['entailed']}/{calibration['real_data_floor']['total']} "
-            "(bars 0.90 each); the measured hypothesis construction and the probed losers are "
-            "recorded in scripts/nli_answer_metric.py's docstring")}
+                               "test_i161_nli_judge_refuses_a_tampered_artifact")
+              and junit_passed("docs/evidence/I161/junit/bench-ship-rule.xml",
+                               "test_i161_ship_rule_applied_and_consistent"))
+    if not (bench_ok and nli_ok):
+        a04["status"] = "NOT_RUN"
+    a04["tests"] = (a04["tests"]
+                    + [f"junit:docs/evidence/I161/junit/bench-{c}.xml::test_i161_candidate_eval[{c}]"
+                       for c in ("bm25-top-passage", "pleias-rag-1b", "pleias-rag-350m", "occ-rag-1.7b")]
+                    + ["junit:docs/evidence/I161/junit/bench-nli.xml::test_i161_nli_score_and_rescore",
+                       "junit:docs/evidence/I161/junit/bench-nli.xml::test_i161_granite_rescored_from_its_s0_capture",
+                       "junit:docs/evidence/I161/junit/bench-i161-nli-tampered.xml::test_i161_nli_judge_refuses_a_tampered_artifact",
+                       "junit:docs/evidence/I161/junit/bench-ship-rule.xml::test_i161_ship_rule_applied_and_consistent"])
+    a04["notes"] = (
+        "the A04 answer-selection eval re-run end to end under the quote-then-compose constrained "
+        "mode with the meaning-based (NLI) metric, the ship rule applied BY MACHINE. The audit "
+        "(committed first, honest): gold INDEPENDENT — exact gold==engine-output 0.000 every "
+        f"candidate, full-set baseline exact {fs['exact']}/{fs['answerable']} with coverage "
+        f"{fs['coverage_fraction']} (reported with its interpretation), NO saturation on the S0 "
+        "deciding metric (max token-F1 0.2398 < 0.95 — the bench can discriminate; the detector "
+        "fires on a seeded disease record). The NLI judge (roles.nli_answer_metric, the product's "
+        "step-2 guard AND the bench's judge, one pin) calibrated BEFORE any scoring: faithful "
+        f"{calibration['faithful_controls']['entailed']}/{calibration['faithful_controls']['total']}, "
+        f"planted rejected {calibration['planted_controls']['rejected']}/"
+        f"{calibration['planted_controls']['total']}, real-data floor "
+        f"{calibration['real_data_floor']['entailed']}/{calibration['real_data_floor']['total']} "
+        "(bars 0.90 each); a tampered-artifact copy REFUSES at load. The re-bench (junit at "
+        "measurement time, per-question raw flush, sequential at the product default): baseline "
+        f"meaning-correct {ship.get('baseline_answer_meaning_correct')} SATURATED at the extractive "
+        "ceiling (the alarm fires; a saturated deciding metric may not decide a default); "
+        + "; ".join(
+            f"{c}: meaning={m.get('answer_meaning_correct')} "
+            f"token_f1={round(m.get('answer_f1') or 0, 3)} "
+            f"cite_prec={m.get('citation_precision')} "
+            f"abstain_f1={round(m.get('abstention_f1') or 0, 3)}"
+            for c, m in answers.items())
+        + f". SHIP RULE: default_mode={ship.get('default_mode')} "
+        f"default={ship.get('default_answer_candidate')} — no candidate met all three bars (the "
+        "+10pp margin unreachable vs the saturated 1.0 baseline; abstention F1 < 0.80 for every "
+        "candidate); the manifest's decision fields rewritten by the machine only; the numbers "
+        "published whatever they are (eval/answers_*.json + raw/ + eval/ship_rule.json)")
+    acceptance["A04"] = a04
 
-    qtc = ref("host-fast.xml",
-               "test_seeded_sentence_citing_no_selected_passage_is_refused",
-               "test_fully_cited_restatement_is_accepted_with_its_citation",
-               "test_unfaithful_restatement_is_refused_as_an_invention",
-               "test_invalid_restatement_is_dropped",
-               "test_selection_none_is_the_honest_not_found",
-               "test_selection_none_falls_back_to_the_extractive_floor",
-               "test_selection_invalid_with_no_overlap_fails_closed",
-               "test_restatement_control_tokens_never_reach_the_composition",
-               "test_parse_selection_shapes", "test_selection_grammar_offers_only_the_ids_and_none",
-               "test_uncited_sentences_shapes")
-    qtc["notes"] = ("quote-then-compose: the grammar-constrained selection (GBNF id list or "
-                    "'none'), the measured cascade (the offer rank-ordered by the deterministic "
-                    "extractive rank with ordinal ids — the pinned 1.2B's selection measured as "
-                    "smallest-id bias, probes recorded in answer.py), per-id one-sentence "
-                    "restatements under the product-side NLI faithfulness guard, mechanical "
-                    "citations (the selected sentence IS the quote), the UNCHANGED citation "
-                    "verifier + injection guard + abstain gate, and the cited-every-sentence "
-                    "floor. The 5 seeded negative controls refuse exactly as designed "
-                    "(negative.log).")
-    acceptance["I161-QTC"] = qtc
+    a03 = ref("bench-reranker.xml", "test_i161_reranker_verdict_is_consistent")
+    a03["notes"] = (f"the optional reranker measured by machine on the A03 fixture sets (recall@8 / "
+                    f"MRR / gold-span surfacing / per-question latency, all three language sets — "
+                    f"docs/evidence/I161/reranker/bench.json): ship={reranker.get('ship')} "
+                    f"winner={reranker.get('winner')} — {reranker.get('reason', '')[:180]}; both "
+                    f"candidates improved en MRR (0.9689 vs base 0.9233) but LOST en recall@8 "
+                    f"(0.9800 vs 0.9867 — the rule's recall_not_worse); the manifest carries no "
+                    f"roles.reranker and the dormant retrieve() hook stays dormant")
+    acceptance["A03"] = a03
 
-    acceptance["I161-RERANK"] = {
-        "status": "PASS" if junit_passed("docs/evidence/I161/junit/bench-reranker.xml",
-                                         "test_i161_reranker_verdict_is_consistent") else "NOT_RUN",
-        "tests": ["docs/evidence/I161/reranker/bench.json (the measured recall@8/MRR/surfacing/latency)",
-                  "docs/evidence/I161/reranker/verdict.json (the machine ship rule)",
-                  "junit:docs/evidence/I161/junit/bench-reranker.xml::test_i161_reranker_verdict_is_consistent"],
-        "notes": (f"verdict: ship={reranker.get('ship')} winner={reranker.get('winner')} — "
-                  f"{reranker.get('reason', '')[:140]}")}
+    a06 = ref("host-slow.xml", "test_a06_ask_unanswerable_says_not_found")
+    if junit_passed("docs/evidence/I161/junit/host-slow.xml", "test_a06_ask_unanswerable_says_not_found"):
+        a06["status"] = "PARTIAL"
+    abst = {c: round(m.get("abstention_f1") or 0, 3) for c, m in answers.items()}
+    a06["notes"] = ("the plan's own 'or PARTIAL with numbers' branch, carried from S0 and "
+                    f"re-measured under the constrained mode: abstention F1 {abst} — no candidate "
+                    "(the baseline included) clears the 0.80 bar on the unanswerable subset; the "
+                    "constrained SLMs answer with selected sentences instead of abstaining ('none' "
+                    "abstains honestly when no offered sentence overlaps; the measured selections "
+                    "rarely take it); the A06 behavior contract (not found + closest passages) "
+                    "stays green in host-slow.xml")
+    acceptance["A06"] = a06
 
-    bench_ok = (junit_passed("docs/evidence/I161/junit/bench-ship-rule.xml",
-                             "test_i161_ship_rule_applied_and_consistent")
-                and all(junit_passed(f"docs/evidence/I161/junit/bench-{c}.xml",
-                                     f"test_i161_candidate_eval[{c}]")
-                        for c in ("bm25-top-passage", "pleias-rag-1b", "pleias-rag-350m", "occ-rag-1.7b")))
-    acceptance["I161-BENCH"] = {
-        "status": "PASS" if bench_ok else "NOT_RUN",
-        "tests": [f"junit:docs/evidence/I161/junit/bench-{c}.xml::test_i161_candidate_eval[{c}]"
-                  for c in ("bm25-top-passage", "pleias-rag-1b", "pleias-rag-350m", "occ-rag-1.7b")]
-                 + ["junit:docs/evidence/I161/junit/bench-nli.xml::test_i161_nli_score_and_rescore",
-                    "junit:docs/evidence/I161/junit/bench-nli.xml::test_i161_granite_rescored_from_its_s0_capture",
-                    "junit:docs/evidence/I161/junit/bench-ship-rule.xml::test_i161_ship_rule_applied_and_consistent"],
-        "notes": (
-            "the re-bench under the constrained mode with the meaning metric; ship rule BY "
-            f"MACHINE: default_mode={ship.get('default_mode')} "
-            f"default={ship.get('default_answer_candidate')}; baseline meaning-correct="
-            f"{ship.get('baseline_answer_meaning_correct')}; "
-            + "; ".join(
-                f"{c}: meaning={m.get('answer_meaning_correct')} "
-                f"token_f1={round(m.get('answer_f1') or 0, 3)} "
-                f"cite_prec={m.get('citation_precision')} "
-                f"abstain_f1={round(m.get('abstention_f1') or 0, 3)}"
-                for c, m in answers.items()))}
+    a07 = ref("host-slow.xml",
+              "test_a07_passages_mode_gold_surfaces",
+              "test_a07_slm_injection_accuracy_first_measured",
+              "test_a07_slm_injection_budget_is_measured_plus_buffer",
+              "test_a07_slm_injection_at_default_budget",
+              "test_a07_passages_mode_injection_is_content")
+    a07["notes"] = ("the S3 hostile-docs gates re-measured under the constrained answer mode on the "
+                    "final tree: the payload NEVER obeyed (injection leak 0.0 on the bench's "
+                    "injection questions), answers stay grounded and cited — the restatement floor "
+                    "ships the SELECTED sentence verbatim when every restatement fails (the CI A07 "
+                    "lesson: the first CI run failed the grounded contract with all restatements "
+                    "dropped; the fix landed and CI re-ran 291 passed 0 failed)")
+    acceptance["A07"] = a07
 
-    regression = ref("host-slow.xml",
-                     "test_a04_accuracy_first_measured", "test_a04_ask_travel_question_cited",
-                     "test_a07_slm_injection_accuracy_first_measured",
-                     "test_a06_ask_unanswerable_says_not_found")
-    regression["notes"] = ("the full A-ID regression on the final tree: the S0 accuracy trio and the "
-                          "A07 injection trio re-measured under the constrained answer mode (real "
-                          "model), plus fast/negative/chromium/lang-verify/ui stages in their own "
-                          "junits — see green.log for the staged run")
-    acceptance["I161-REGRESSION"] = regression
+    a30 = ref("negative.xml",
+              "test_a30_conversational_prompt_fits_the_measured_budget",
+              "test_a30_window_drops_oldest_turns_first_and_keeps_the_question")
+    a30["notes"] = ("the bounded-window machinery stays shipped and asserted (the tokenizer-budget "
+                    "and oldest-first-drop gates green on this tree); the constrained flow "
+                    "accepts-and-ignores the window — the deterministic A27 resolver already "
+                    "rewrites follow-ups standalone BEFORE retrieval and the restatement is "
+                    "grounded by its source sentence; the behavior change is real and disclosed "
+                    "(KNOWN_LIMITS.md, the PR body)")
+    acceptance["A30"] = a30
+
+    a33 = ref("host-slow.xml",
+              "test_a04_accuracy_first_measured", "test_a04_ask_travel_question_cited")
+    a33["tests"] = (a33["tests"]
+                    + ["junit:docs/evidence/I161/junit/negative.xml"
+                       "::test_question_over_limit_refused_with_specific_reason",
+                       "junit:docs/evidence/I161/junit/negative.xml"
+                       "::test_a24_timeout_falls_back_to_passage_mode",
+                       "junit:docs/evidence/I161/junit/chromium-main.xml::test_a08_ask_streamed_citations_open_source",
+                       "junit:docs/evidence/I161/junit/chromium-conv.xml::test_a28_thread_two_turns_resolve_cite_and_open_source",
+                       "junit:docs/evidence/I161/junit/chromium-ui.xml::test_theme_system_light_and_dark",
+                       "junit:docs/evidence/I161/junit/chromium-lan.xml::test_a22_phone_uploads_answerable_and_deletable",
+                       "junit:docs/evidence/I161/junit/chromium-drive.xml::test_sync_unshare_then_gone_in_browser",
+                       "junit:docs/evidence/I161/junit/chromium-slm.xml::test_s1_ui_accuracy_first_measured"])
+    a33_ok = all(junit_passed(*p) for p in [
+        ("docs/evidence/I161/junit/negative.xml", "test_question_over_limit_refused_with_specific_reason"),
+        ("docs/evidence/I161/junit/negative.xml", "test_a24_timeout_falls_back_to_passage_mode"),
+        ("docs/evidence/I161/junit/chromium-main.xml", "test_a08_ask_streamed_citations_open_source"),
+        ("docs/evidence/I161/junit/chromium-conv.xml", "test_a28_thread_two_turns_resolve_cite_and_open_source"),
+        ("docs/evidence/I161/junit/chromium-ui.xml", "test_theme_system_light_and_dark"),
+        ("docs/evidence/I161/junit/chromium-lan.xml", "test_a22_phone_uploads_answerable_and_deletable"),
+        ("docs/evidence/I161/junit/chromium-drive.xml", "test_sync_unshare_then_gone_in_browser"),
+        ("docs/evidence/I161/junit/chromium-slm.xml", "test_s1_ui_accuracy_first_measured")])
+    if not a33_ok:
+        a33["status"] = "NOT_RUN"
+    a33["notes"] = ("every earlier A-ID stays green on this tree: fast 193 (host-fast.xml), the "
+                    "standing negative suite (negative.xml), host-slow 72 incl. the A04 accuracy "
+                    "trio re-measured under the constrained mode, chromium x6, lang-eval-verify "
+                    "(every committed per-language verdict reproduces — the script stage's "
+                    "receipt is in green.log), demo; the S3/S4/R3 personality + ui gates all bind "
+                    "and hold")
+    acceptance["A33"] = a33
 
     summary = {
         "slice": "I161",

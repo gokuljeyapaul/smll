@@ -1,0 +1,100 @@
+{
+  "pool": 20,
+  "k": 8,
+  "loadavg_start": [
+    "10.55",
+    "14.23",
+    "11.22"
+  ],
+  "sets": {
+    "en": {
+      "base_shipped": {
+        "questions": 150,
+        "recall_at_k": 0.9867,
+        "mrr": 0.9233,
+        "surfacing": 0.9067
+      },
+      "base_pool": {
+        "questions": 150,
+        "recall_at_k": 0.9667,
+        "mrr": 0.9211,
+        "surfacing": 0.9067
+      },
+      "reranker_candidate_minilm": {
+        "questions": 150,
+        "recall_at_k": 0.98,
+        "mrr": 0.9689,
+        "surfacing": 0.92,
+        "rerank_latency_s_median": 2.1959
+      },
+      "reranker_candidate_bge_base": {
+        "questions": 150,
+        "recall_at_k": 0.98,
+        "mrr": 0.9689,
+        "surfacing": 0.92,
+        "rerank_latency_s_median": 8.4473
+      }
+    },
+    "es": {
+      "base_shipped": {
+        "questions": 21,
+        "recall_at_k": 1.0,
+        "mrr": 0.9762,
+        "surfacing": 0.9524
+      },
+      "base_pool": {
+        "questions": 21,
+        "recall_at_k": 1.0,
+        "mrr": 0.9762,
+        "surfacing": 0.9524
+      },
+      "reranker_candidate_minilm": {
+        "questions": 21,
+        "recall_at_k": 1.0,
+        "mrr": 0.9524,
+        "surfacing": 0.9524,
+        "rerank_latency_s_median": 0.4857
+      },
+      "reranker_candidate_bge_base": {
+        "questions": 21,
+        "recall_at_k": 1.0,
+        "mrr": 0.9762,
+        "surfacing": 0.9524,
+        "rerank_latency_s_median": 2.9859
+      }
+    },
+    "ja": {
+      "base_shipped": {
+        "questions": 10,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "surfacing": 0.2
+      },
+      "base_pool": {
+        "questions": 10,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "surfacing": 0.2
+      },
+      "reranker_candidate_minilm": {
+        "questions": 10,
+        "recall_at_k": 1.0,
+        "mrr": 0.75,
+        "surfacing": 0.2,
+        "rerank_latency_s_median": 0.2183
+      },
+      "reranker_candidate_bge_base": {
+        "questions": 10,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "surfacing": 0.2,
+        "rerank_latency_s_median": 1.3144
+      }
+    }
+  },
+  "loadavg_end": [
+    "15.68",
+    "11.84",
+    "10.32"
+  ]
+}
