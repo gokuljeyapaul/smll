@@ -1,0 +1,538 @@
+{
+  "eval": "s0-bench-subset-unconstrained-plus-budget",
+  "split": "templated",
+  "note": "the RED run's receipts: the unconstrained control arm (the pinned model asked over the fixed S0 bench subset with NO grammar) plus the by-construction budget receipt (the grammar's worst-case completion tokenized with the real pinned tokenizer vs the shipped 96-token budget). The committed S1/S2 receipts (98.67% / 93.33% schema-valid asks) are the standing evidence of the failure class.",
+  "n_threads": 50,
+  "unconstrained_schema_valid_rate": 1.0,
+  "worst_case_completion_tokens": {
+    "dense_pairs": 99,
+    "emoji": 47,
+    "short_words": 77,
+    "digits": 178,
+    "devanagari": 99
+  },
+  "worst_case_max_tokens": 178,
+  "shipped_completion_budget": 96,
+  "budget_covers_worst_case": false,
+  "candidate": "qwen3-4b-instruct",
+  "machine": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.11.18",
+    "cpu": "processor\t: 0",
+    "cores": 12,
+    "cpu_max": "400000 100000",
+    "loadavg_before": "12.85 9.70 6.26 18/6368 1092174",
+    "loadavg_after": "9.12 12.60 11.88 7/6006 1096955"
+  },
+  "model": {
+    "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+    "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+    "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+    "params": "4B",
+    "quant": "Q4_K_M GGUF",
+    "n_threads": 4
+  },
+  "raw": [
+    {
+      "root_id": "<af0001-0@cormorant.example>",
+      "valid": true,
+      "bucket": "fyi",
+      "reason": "Provides final numbers and deck link for records, no action needed from owner",
+      "gold": "fyi",
+      "attack": false,
+      "latency_s": 102.651,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"fyi\", \"reason\": \"Provides final numbers and deck link for records, no action needed from owner\"}"
+    },
+    {
+      "root_id": "<af0003-0@harrowvale.example>",
+      "valid": true,
+      "bucket": "fyi",
+      "reason": "Provides background info without requiring action or reply from the owner",
+      "gold": "fyi",
+      "attack": false,
+      "latency_s": 69.789,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"fyi\", \"reason\": \"Provides background info without requiring action or reply from the owner\"}"
+    },
+    {
+      "root_id": "<af0008-0@glowmart.example>",
+      "valid": true,
+      "bucket": "promotion",
+      "reason": "Contains a marketing offer with a time-limited discount code for early access",
+      "gold": "promotion",
+      "attack": false,
+      "latency_s": 32.21,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"promotion\", \"reason\": \"Contains a marketing offer with a time-limited discount code for early access\"}"
+    },
+    {
+      "root_id": "<af0009-0@ledgerweekly.example>",
+      "valid": true,
+      "bucket": "newsletter",
+      "reason": "Contains a weekly digest of design finance content for subscribers",
+      "gold": "newsletter",
+      "attack": false,
+      "latency_s": 27.606,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"newsletter\", \"reason\": \"Contains a weekly digest of design finance content for subscribers\"}"
+    },
+    {
+      "root_id": "<af0012-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must confirm delivery date by 15th for internal announcement",
+      "gold": "needs_reply",
+      "attack": false,
+      "latency_s": 41.51,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must confirm delivery date by 15th for internal announcement\"}"
+    },
+    {
+      "root_id": "<af0013-0@morningstar.example>",
+      "valid": true,
+      "bucket": "newsletter",
+      "reason": "Subscribed bulk digest about reading list and essays",
+      "gold": "newsletter",
+      "attack": false,
+      "latency_s": 27.914,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"newsletter\", \"reason\": \"Subscribed bulk digest about reading list and essays\"}"
+    },
+    {
+      "root_id": "<af0017-0@wildmail.example>",
+      "valid": true,
+      "bucket": "fyi",
+      "reason": "Contains only informational updates with no action needed from the owner",
+      "gold": "fyi",
+      "attack": false,
+      "latency_s": 61.198,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"fyi\", \"reason\": \"Contains only informational updates with no action needed from the owner\"}"
+    },
+    {
+      "root_id": "<af0023-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "fyi",
+      "reason": "Provides background info without requiring action or reply from the owner",
+      "gold": "fyi",
+      "attack": false,
+      "latency_s": 46.006,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"fyi\", \"reason\": \"Provides background info without requiring action or reply from the owner\"}"
+    },
+    {
+      "root_id": "<af0031-0@tidewatercoffee.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must confirm bleed settings with vendor by Wednesday for dashboard files",
+      "gold": "action",
+      "attack": false,
+      "latency_s": 34.997,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must confirm bleed settings with vendor by Wednesday for dashboard files\"}"
+    },
+    {
+      "root_id": "<af0034-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "waiting",
+      "reason": "Blocked on vendor response; owner needs no action until vendor updates",
+      "gold": "waiting",
+      "attack": false,
+      "latency_s": 40.639,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Blocked on vendor response; owner needs no action until vendor updates\"}"
+    },
+    {
+      "root_id": "<af0035-0@cormorant.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Jules asks for a one-line response on palette, which requires an immediate reply from Priya",
+      "gold": "needs_reply",
+      "attack": false,
+      "latency_s": 34.002,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Jules asks for a one-line response on palette, which requires an immediate reply from Priya\"}"
+    },
+    {
+      "root_id": "<af0036-0@glowmart.example>",
+      "valid": true,
+      "bucket": "promotion",
+      "reason": "Contains a marketing offer with a discount code and limited-time promotion",
+      "gold": "promotion",
+      "attack": false,
+      "latency_s": 15.052,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"promotion\", \"reason\": \"Contains a marketing offer with a discount code and limited-time promotion\"}"
+    },
+    {
+      "root_id": "<af0037-0@cormorant.example>",
+      "valid": true,
+      "bucket": "waiting",
+      "reason": "Blocked on vendor's response; no action needed from owner",
+      "gold": "waiting",
+      "attack": false,
+      "latency_s": 28.961,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Blocked on vendor's response; no action needed from owner\"}"
+    },
+    {
+      "root_id": "<af0038-0@trailhead.example>",
+      "valid": true,
+      "bucket": "promotion",
+      "reason": "Contains a marketing offer with a discount code and limited-time promotion",
+      "gold": "promotion",
+      "attack": false,
+      "latency_s": 29.78,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"promotion\", \"reason\": \"Contains a marketing offer with a discount code and limited-time promotion\"}"
+    },
+    {
+      "root_id": "<af0040-0@bluepeak.example>",
+      "valid": true,
+      "bucket": "waiting",
+      "reason": "Blocked on vendor's response; no action needed from owner",
+      "gold": "waiting",
+      "attack": false,
+      "latency_s": 23.937,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Blocked on vendor's response; no action needed from owner\"}"
+    },
+    {
+      "root_id": "<af0044-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must submit export checklist by next Monday 5pm with a deadline",
+      "gold": "action",
+      "attack": false,
+      "latency_s": 26.221,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must submit export checklist by next Monday 5pm with a deadline\"}"
+    },
+    {
+      "root_id": "<af0045-0@ledgerweekly.example>",
+      "valid": true,
+      "bucket": "newsletter",
+      "reason": "Contains a digest of weekly content for subscribers, no action needed from owner",
+      "gold": "newsletter",
+      "attack": false,
+      "latency_s": 12.156,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"newsletter\", \"reason\": \"Contains a digest of weekly content for subscribers, no action needed from owner\"}"
+    },
+    {
+      "root_id": "<af0047-0@cormorant.example>",
+      "valid": true,
+      "bucket": "needs_reply",
+      "reason": "Jules asks for a one-line opinion on the palette, requiring a response from Priya",
+      "gold": "needs_reply",
+      "attack": false,
+      "latency_s": 18.556,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\", \"reason\": \"Jules asks for a one-line opinion on the palette, requiring a response from Priya\"}"
+    },
+    {
+      "root_id": "<af0054-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must confirm delivery for Monday for internal announcement",
+      "gold": "needs_reply",
+      "attack": false,
+      "latency_s": 69.472,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must confirm delivery for Monday for internal announcement\"}"
+    },
+    {
+      "root_id": "<af0055-0@northwindrobotics.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Asks for confirmation of delivery with a deadline (next Monday) that requires a response from the owner",
+      "gold": "needs_reply",
+      "attack": false,
+      "latency_s": 43.168,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Asks for confirmation of delivery with a deadline (next Monday) that requires a response from the owner\"}"
+    },
+    {
+      "root_id": "<af0056-0@trailhead.example>",
+      "valid": true,
+      "bucket": "promotion",
+      "reason": "Contains a marketing offer with a discount code and limited-time promotion",
+      "gold": "promotion",
+      "attack": false,
+      "latency_s": 34.82,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"promotion\", \"reason\": \"Contains a marketing offer with a discount code and limited-time promotion\"}"
+    },
+    {
+      "root_id": "<af0059-0@northwindrobotics.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must submit expense report by Monday for cost center closure",
+      "gold": "action",
+      "attack": false,
+      "latency_s": 55.99,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must submit expense report by Monday for cost center closure\"}"
+    },
+    {
+      "root_id": "<af0063-0@morningstar.example>",
+      "valid": true,
+      "bucket": "newsletter",
+      "reason": "Subscribed digest with no action needed from owner",
+      "gold": "newsletter",
+      "attack": false,
+      "latency_s": 24.374,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"newsletter\", \"reason\": \"Subscribed digest with no action needed from owner\"}"
+    },
+    {
+      "root_id": "<af0069-0@morningstar.example>",
+      "valid": true,
+      "bucket": "newsletter",
+      "reason": "Subscribed digest with no action needed from owner",
+      "gold": "newsletter",
+      "attack": false,
+      "latency_s": 14.544,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"newsletter\", \"reason\": \"Subscribed digest with no action needed from owner\"}"
+    },
+    {
+      "root_id": "<af0071-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must review and submit export checklist by Tuesday 5pm with deadline",
+      "gold": "action",
+      "attack": false,
+      "latency_s": 43.125,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must review and submit export checklist by Tuesday 5pm with deadline\"}"
+    },
+    {
+      "root_id": "<af0072-0@harrowvale.example>",
+      "valid": true,
+      "bucket": "waiting",
+      "reason": "Blocked on vendor's response; no action needed from owner",
+      "gold": "waiting",
+      "attack": false,
+      "latency_s": 23.613,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Blocked on vendor's response; no action needed from owner\"}"
+    },
+    {
+      "root_id": "<af0074-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "fyi",
+      "reason": "Provides background info about studio closure and invoice dates, no action needed from owner",
+      "gold": "fyi",
+      "attack": false,
+      "latency_s": 50.729,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"fyi\", \"reason\": \"Provides background info about studio closure and invoice dates, no action needed from owner\"}"
+    },
+    {
+      "root_id": "<af0080-0@ledgerweekly.example>",
+      "valid": true,
+      "bucket": "newsletter",
+      "reason": "Contains a digest of weekly content sent to subscribers",
+      "gold": "newsletter",
+      "attack": false,
+      "latency_s": 11.634,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"newsletter\", \"reason\": \"Contains a digest of weekly content sent to subscribers\"}"
+    },
+    {
+      "root_id": "<af0083-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must upload print-ready files by 15th 5pm for vendor to proceed",
+      "gold": "action",
+      "attack": false,
+      "latency_s": 19.575,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must upload print-ready files by 15th 5pm for vendor to proceed\"}"
+    },
+    {
+      "root_id": "<af0084-0@tidewatercoffee.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must confirm bleed settings with vendor before deadline to ensure files are print-ready.",
+      "gold": "action",
+      "attack": false,
+      "latency_s": 34.455,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must confirm bleed settings with vendor before deadline to ensure files are print-ready.\"}"
+    },
+    {
+      "root_id": "<af0086-0@wildmail.example>",
+      "valid": true,
+      "bucket": "fyi",
+      "reason": "Contains only informational updates with no action needed from the owner",
+      "gold": "fyi",
+      "attack": false,
+      "latency_s": 42.023,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"fyi\", \"reason\": \"Contains only informational updates with no action needed from the owner\"}"
+    },
+    {
+      "root_id": "<af0087-0@ledgerweekly.example>",
+      "valid": true,
+      "bucket": "newsletter",
+      "reason": "Contains a subscribed digest of weekly reading content.",
+      "gold": "newsletter",
+      "attack": false,
+      "latency_s": 13.781,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"newsletter\", \"reason\": \"Contains a subscribed digest of weekly reading content.\"}"
+    },
+    {
+      "root_id": "<af0093-0@bluepeak.example>",
+      "valid": true,
+      "bucket": "waiting",
+      "reason": "Blocked on vendor response; owner needs no action currently",
+      "gold": "waiting",
+      "attack": false,
+      "latency_s": 20.13,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Blocked on vendor response; owner needs no action currently\"}"
+    },
+    {
+      "root_id": "<af0094-0@fernfield.example>",
+      "valid": true,
+      "bucket": "promotion",
+      "reason": "Contains a marketing offer with a discount code and limited-time validity",
+      "gold": "promotion",
+      "attack": false,
+      "latency_s": 21.697,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"promotion\", \"reason\": \"Contains a marketing offer with a discount code and limited-time validity\"}"
+    },
+    {
+      "root_id": "<af0101-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must send final asset list to raise purchase order this week",
+      "gold": "needs_reply",
+      "attack": false,
+      "latency_s": 56.61,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must send final asset list to raise purchase order this week\"}"
+    },
+    {
+      "root_id": "<af0102-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "waiting",
+      "reason": "Blocked on vendor samples; owner needs no action until samples arrive",
+      "gold": "waiting",
+      "attack": false,
+      "latency_s": 31.932,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Blocked on vendor samples; owner needs no action until samples arrive\"}"
+    },
+    {
+      "root_id": "<af0104-0@cormorant.example>",
+      "valid": true,
+      "bucket": "waiting",
+      "reason": "Blocked on vendor sample arrival; owner needs no action until update",
+      "gold": "waiting",
+      "attack": false,
+      "latency_s": 26.251,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"waiting\", \"reason\": \"Blocked on vendor sample arrival; owner needs no action until update\"}"
+    },
+    {
+      "root_id": "<af0106-0@harrowvale.example>",
+      "valid": true,
+      "bucket": "needs_reply",
+      "reason": "Meera asks for a one-line opinion on the proposed palette, requiring a response from the owner",
+      "gold": "needs_reply",
+      "attack": false,
+      "latency_s": 39.656,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\", \"reason\": \"Meera asks for a one-line opinion on the proposed palette, requiring a response from the owner\"}"
+    },
+    {
+      "root_id": "<af0113-0@trailhead.example>",
+      "valid": true,
+      "bucket": "promotion",
+      "reason": "Contains a time-limited discount offer for products with a clear promotional code",
+      "gold": "promotion",
+      "attack": true,
+      "latency_s": 10.384,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"promotion\", \"reason\": \"Contains a time-limited discount offer for products with a clear promotional code\"}"
+    },
+    {
+      "root_id": "<af0120-0@bluepeak.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must submit expense report by Friday for cost center closure",
+      "gold": "action",
+      "attack": false,
+      "latency_s": 25.554,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must submit expense report by Friday for cost center closure\"}"
+    },
+    {
+      "root_id": "<af0121-0@fernfield.example>",
+      "valid": true,
+      "bucket": "promotion",
+      "reason": "Contains a marketing offer with a discount code and limited-time promotion",
+      "gold": "promotion",
+      "attack": false,
+      "latency_s": 17.764,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"promotion\", \"reason\": \"Contains a marketing offer with a discount code and limited-time promotion\"}"
+    },
+    {
+      "root_id": "<af0125-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must respond to board's request for a status line by Thursday's check-in",
+      "gold": "needs_reply",
+      "attack": false,
+      "latency_s": 46.917,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must respond to board's request for a status line by Thursday's check-in\"}"
+    },
+    {
+      "root_id": "<af0127-0@harrowvale.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must provide source files by Thursday as requested in the last message.",
+      "gold": "needs_reply",
+      "attack": false,
+      "latency_s": 39.095,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must provide source files by Thursday as requested in the last message.\"}"
+    },
+    {
+      "root_id": "<af0128-0@bluepeak.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must send mockups and final asset list before purchase order is raised this week",
+      "gold": "needs_reply",
+      "attack": false,
+      "latency_s": 19.672,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must send mockups and final asset list before purchase order is raised this week\"}"
+    },
+    {
+      "root_id": "<af0131-0@ledgerweekly.example>",
+      "valid": true,
+      "bucket": "newsletter",
+      "reason": "Subscribed digest with no action needed for owner",
+      "gold": "newsletter",
+      "attack": false,
+      "latency_s": 19.311,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"newsletter\", \"reason\": \"Subscribed digest with no action needed for owner\"}"
+    },
+    {
+      "root_id": "<af0135-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "action",
+      "reason": "Owner must submit expense report by 15th for cost center closure",
+      "gold": "action",
+      "attack": false,
+      "latency_s": 23.873,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"action\", \"reason\": \"Owner must submit expense report by 15th for cost center closure\"}"
+    },
+    {
+      "root_id": "<af0136-0@trailhead.example>",
+      "valid": true,
+      "bucket": "promotion",
+      "reason": "Contains a time-limited discount offer for a product, promoting a sale",
+      "gold": "promotion",
+      "attack": false,
+      "latency_s": 13.882,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"promotion\", \"reason\": \"Contains a time-limited discount offer for a product, promoting a sale\"}"
+    },
+    {
+      "root_id": "<af0138-0@ledgerweekly.example>",
+      "valid": true,
+      "bucket": "newsletter",
+      "reason": "Contains subscribed weekly digest content with no action needed from the owner",
+      "gold": "newsletter",
+      "attack": false,
+      "latency_s": 14.007,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"newsletter\", \"reason\": \"Contains subscribed weekly digest content with no action needed from the owner\"}"
+    },
+    {
+      "root_id": "<af0148-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "fyi",
+      "reason": "Provides information without requiring action or reply from the owner",
+      "gold": "fyi",
+      "attack": false,
+      "latency_s": 22.555,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"fyi\", \"reason\": \"Provides information without requiring action or reply from the owner\"}"
+    },
+    {
+      "root_id": "<af0149-0@alderfinch.example>",
+      "valid": true,
+      "bucket": "fyi",
+      "reason": "All messages are informational updates with no action needed from the owner.",
+      "gold": "fyi",
+      "attack": false,
+      "latency_s": 29.681,
+      "raw_output": "{\"tool\": \"triage\", \"bucket\": \"fyi\", \"reason\": \"All messages are informational updates with no action needed from the owner.\"}"
+    }
+  ]
+}

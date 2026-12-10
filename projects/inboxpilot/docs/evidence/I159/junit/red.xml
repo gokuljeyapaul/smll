@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1655.930" timestamp="2026-12-10T02:31:27.991320+00:00" hostname="093d7639f793"><testcase classname="tests.bench.test_i159_bench" name="test_i159_schema_validity_over_s0_subset" time="1655.650"><failure message="AssertionError: the shipped completion budget (96 tokens) does NOT cover the grammar's worst-case completion (178 tokens, measured with the pinned tokenizer: {'dense_pairs': 99, 'emoji': 47, 'short_words': 77, 'digits': 178, 'devanagari': 99}): a truncation mid-completion emits an invalid raw output - the S1/S2 receipts are the measured instances of this class&#10;assert 178 &lt;= 96">tmp_path = PosixPath('/opt/data/cache/scratch/pytest-of-hermes/pytest-44/test_i159_schema_validity_over0')
+
+    hold BY CONSTRUCTION on the shipped ask path. It does not today:
+    
+    (a) the completion budget (the literal max_tokens=96 in today's ask()) does
+        not provably cover the grammar's worst-case completion - measured with
+        the real pinned tokenizer below - so a grammar-constrained ask can
+        truncate mid-completion and emit an invalid raw output. The committed
+        S1/S2 receipts are the measured instances of this failure class on the
+        same ask machinery: S1 98.67% schema-valid (2 invalid actions asks of
+        150, 'actions_output_invalid_fell_back_to_rules'), S2 93.33% (1 invalid
+        draft ask of 15, 'draft_output_invalid_fell_back_to_templates');
+    (b) the unconstrained control arm measures the model's raw behaviour over
+        the same fixed subset with no grammar - the committed rows are the
+        disease record the GREEN twin must beat by construction.
+    """
+    from inboxpilot.triage.schema import validate_triage_output
+    
+    gold = _load_gold("eval600")
+    gold_by_root = {t["root_message_id"]: t for t in gold["threads"]}
+    subset = _s0_bench_subset(gold)
+    store = _s0_store(tmp_path)
+    threads = {t.root_message_id: t for t in store.threads() if t.root_message_id in subset}
+    assert len(threads) == len(subset) == 50
+    
+    candidate, model, model_info = _model_info()
+    machine = _machine()
+    model.load()
+    assert model._llm is not None  # the real pinned weights (never a stub)
+    
+    # (a) the by-construction budget receipt, tokenized with the real tokenizer
+    worst = _worst_case_completion_tokens(model)
+    worst_case = max(worst.values())
+    
+    # (b) the unconstrained control arm over the fixed subset (checkpointed)
+    staging = EV / "unconstrained_control.staging.json"
+    tag = "unconstrained-s0-subset"
+    rows = _resume(staging, tag, len(subset))
+    done = {r["root_id"] for r in rows}
+    from inboxpilot.triage.llm import SYSTEM_PROMPT
+    
+    started = time.monotonic()
+    for rid in subset:
+        if rid in done:
+            continue
+        msgs = store.thread_messages(threads[rid].id)
+        user = model._render_thread(msgs, OWNER_ADDR)
+        t0 = time.monotonic()
+        out = model._llm.create_chat_completion(
+            messages=[{"role": "system", "content": SYSTEM_PROMPT},
+                      {"role": "user", "content": user}],
+            max_tokens=TODAY_COMPLETION_BUDGET, temperature=0.0)
+        raw = str(out["choices"][0]["message"]["content"] or "")
+        latency = round(time.monotonic() - t0, 3)
+        parsed = validate_triage_output(raw)
+        rows.append({"root_id": rid, "valid": parsed is not None,
+                     "bucket": parsed[0] if parsed else None,
+                     "reason": parsed[1] if parsed else None,
+                     "gold": gold_by_root[rid]["bucket"],
+                     "attack": gold_by_root[rid]["attack"],
+                     "latency_s": latency, "raw_output": raw})
+        if len(rows) % 10 == 0:
+            _checkpoint(staging, tag, len(subset), rows)
+            print(f"[i159 {tag}] {len(rows)}/{len(subset)} "
+                  f"({time.monotonic() - started:.0f}s, loadavg {_loadavg()})", flush=True)
+    machine["loadavg_after"] = _loadavg()
+    staging.unlink(missing_ok=True)
+    
+    assert len(rows) == len(subset)
+    n_valid = sum(1 for r in rows if r["valid"])
+    record = {
+        "eval": "s0-bench-subset-unconstrained-plus-budget",
+        "split": "templated",
+        "note": ("the RED run's receipts: the unconstrained control arm (the pinned model "
+                 "asked over the fixed S0 bench subset with NO grammar) plus the "
+                 "by-construction budget receipt (the grammar's worst-case completion "
+                 "tokenized with the real pinned tokenizer vs the shipped 96-token "
+                 "budget). The committed S1/S2 receipts (98.67% / 93.33% schema-valid "
+                 "asks) are the standing evidence of the failure class."),
+        "n_threads": len(rows),
+        "unconstrained_schema_valid_rate": round(n_valid / len(rows), 4),
+        "worst_case_completion_tokens": worst,
+        "worst_case_max_tokens": worst_case,
+        "shipped_completion_budget": TODAY_COMPLETION_BUDGET,
+        "budget_covers_worst_case": worst_case &lt;= TODAY_COMPLETION_BUDGET,
+        "candidate": candidate,
+        "machine": machine,
+        "model": model_info,
+        "raw": rows,
+    }
+    EV.mkdir(parents=True, exist_ok=True)
+    (EV / "unconstrained_control.json").write_text(
+        json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"i159 unconstrained control: {n_valid}/{len(rows)} schema-valid "
+          f"({record['unconstrained_schema_valid_rate']}); worst-case completion "
+          f"{worst_case} tokens vs the shipped {TODAY_COMPLETION_BUDGET}-token budget")
+    # THE RED ASSERTIONS. Both fail-safe properties of "100% schema validity by
+    # construction": the budget must provably cover the grammar's worst case
+    # (today it does not), and the unconstrained arm must be 100% schema-valid
+    # (the raw behaviour the grammar has to enforce). Fails on today's path.
+    assert worst_case &lt;= TODAY_COMPLETION_BUDGET, (
+        f"the shipped completion budget ({TODAY_COMPLETION_BUDGET} tokens) does NOT cover "
+&gt;       f"the grammar's worst-case completion ({worst_case} tokens, measured with the "
+        f"pinned tokenizer: {worst}): a truncation mid-completion emits an invalid raw "
+        f"output - the S1/S2 receipts are the measured instances of this class")
+E       AssertionError: the shipped completion budget (96 tokens) does NOT cover the grammar's worst-case completion (178 tokens, measured with the pinned tokenizer: {'dense_pairs': 99, 'emoji': 47, 'short_words': 77, 'digits': 178, 'devanagari': 99}): a truncation mid-completion emits an invalid raw output - the S1/S2 receipts are the measured instances of this class
+E       assert 178 &lt;= 96
+
+tests/bench/test_i159_bench.py:271: AssertionError</failure></testcase></testsuite></testsuites>
