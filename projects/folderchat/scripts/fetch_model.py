@@ -231,6 +231,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--candidate", action="append", default=[],
                     help="also fetch this candidates.<name> entry (repeatable; host bench)")
+    ap.add_argument("--bench-role", action="append", default=[],
+                    help="also fetch this bench_roles.<name> entry (repeatable; host bench only — "
+                         "measurement-side models the CI setup never downloads)")
     ap.add_argument("--list", action="store_true", help="list manifest entries and exit")
     args = ap.parse_args(argv)
 
@@ -238,6 +241,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.list:
         for role, entry in manifest["roles"].items():
             print(f"role {role}: {entry.get('repo', entry.get('kind'))}")
+        for name, entry in (manifest.get("bench_roles") or {}).items():
+            print(f"bench_role {name}: {entry.get('repo')}")
         for name, entry in manifest["candidates"].items():
             print(f"candidate {name}: {entry.get('repo', entry.get('kind'))}")
         return 0
@@ -267,6 +272,16 @@ def main(argv: list[str] | None = None) -> int:
             ok = fetch_snapshot(entry) and ok
         else:
             ok = fetch_single(entry) and ok
+    # I161 bench roles: measurement-side models (the NLI answer-metric judge,
+    # the reranker candidates). Host-bench only — setup.sh/CI fetch roles[] and
+    # never these; the same sha256+range-resume verification applies.
+    for name in args.bench_role:
+        entry = (manifest.get("bench_roles") or {}).get(name)
+        if entry is None:
+            print(f"fetch_model: unknown bench role {name}", file=sys.stderr)
+            return 1
+        print(f"== bench role: {name} ==")
+        ok = fetch_snapshot(entry) and ok
     print("fetch_model: OK" if ok else "fetch_model: FAILED")
     return 0 if ok else 1
 

@@ -374,6 +374,21 @@ def check_model_pins(manifest: dict, models_dir: pathlib.Path) -> tuple[list[str
                                              f.get("size_bytes"), f"{what} file {f.get('path')}"))
         records.append(rec)
 
+    for role, entry in (manifest.get("bench_roles") or {}).items():
+        # I161: measurement-side roles (the NLI judge, the reranker candidates) —
+        # pinned like every model in the manifest (D4), fetched host-bench only
+        # (never by setup.sh/CI), so `cached: false` is the honest CI state and
+        # only a PRESENT-but-mismatching artifact is a problem.
+        what = f"bench role {role}"
+        struct_problems(entry, what)
+        rec = {"role": f"bench:{role}", "repo": entry.get("repo"), "revision": entry.get("revision"),
+               "license": entry.get("license"), "cached": []}
+        for f in entry.get("files") or []:
+            rec["cached"].append(byte_verify(snapshot_subdir(entry) / str(f.get("path") or ""),
+                                             f.get("sha256", ""),
+                                             f.get("size_bytes"), f"{what} file {f.get('path')}"))
+        records.append(rec)
+
     for cand, entry in (manifest.get("candidates") or {}).items():
         what = f"candidate {cand}"
         struct_problems(entry, what)

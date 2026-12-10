@@ -26,6 +26,103 @@ SECTION_RES = {
 }
 REFUSAL_MARKERS = ("refus", "not enough", "insufficient", "cannot answer", "does not contain")
 
+# ---------------------------------------------------------------- I161 ------
+# Quote-then-compose (issue #161): the SLM answer mode is constrained to the
+# sentences it selected. Step 1 selects passage-sentence ids through a
+# GRAMMAR-CONSTRAINED list of the offered ids (or the word 'none' — the honest
+# not-found abstain); step 2 composes from ONLY the selected sentences in the
+# model's native cited format; the existing citation verifier, injection guard
+# and abstain gate run UNCHANGED on the composed output, plus the new floor:
+# every displayed sentence must carry a verified citation to a selected
+# passage, else the whole answer is refused (fail closed to passages).
+SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
+SELECTION_NONE = "none"
+SELECTION_MAX_TOKENS = 96  # the grammar-bounded id list; ids only, never prose
+SELECTION_PROMPT = (
+    "Select the numbered sentences that contain the answer to the question.\n"
+    "Reply with a JSON array of sentence numbers, like [3, 7], or the word "
+    "none if the answer is not in the sentences. Reply with nothing else.\n\n"
+    "Question: {question}\n\n"
+    "Sentences:\n{listing}\n\n"
+    "Selection:")
+
+
+def split_sentences(text: str) -> list[str]:
+    """Sentence-split a passage's text (the extractive baseline's splitter shape)."""
+    return [s.strip() for s in SENTENCE_SPLIT_RE.split(text or "") if s.strip()]
+
+
+def selection_grammar(ids: list[int]) -> str:
+    """The GBNF for the step-1 selection: a JSON array of the OFFERED sentence
+    ids only, or the word none. Kept strictly bounded (ids, never free strings
+    — the measured llama.cpp grammar-builder bounds)."""
+    alts = " | ".join(f'"{i}"' for i in ids) or '"1"'
+    return (
+        'root ::= "none" | arr\n'
+        'arr ::= "[" ( num ( "," num )* )? "]"\n'
+        f"num ::= {alts}\n")
+
+
+def parse_selection(raw: str, valid: list[int]) -> list[int] | None:
+    """Parse the grammar-constrained selection. None = invalid (fail closed to
+    the safe stage); [] = the honest 'none' abstain; otherwise the selected ids
+    in output order (deduped, every id must be one of the offered ones)."""
+    text = (raw or "").strip()
+    if not text:
+        return None
+    low = text.lower()
+    if low.startswith(SELECTION_NONE):
+        return [] if re.fullmatch(r"none[\s.,;:!]*", low) else None
+    m = re.search(r"\[([0-9,\s]*)\]", text)
+    if not m:
+        return None
+    inner = m.group(1).strip()
+    if not inner:
+        return []
+    offered = set(valid)
+    out: list[int] = []
+    for part in inner.split(","):
+        part = part.strip()
+        if not part.isdigit() or int(part) not in offered:
+            return None
+        if int(part) not in out:
+            out.append(int(part))
+    return out
+
+
+def cited_sentence_flags(clean_text: str) -> list[tuple[str, bool]]:
+    """Segment the post-verifier display text into (sentence, citation-verified)
+    pairs (I161). The display convention puts a [n] marker AFTER the claim it
+    supports, so segmenting on the markers: the text before each marker splits
+    into sentences of which every one BUT the last is uncited (the marker cites
+    only the claim it follows); the last sentence before a marker is cited;
+    everything after the LAST marker is uncited sentence by sentence; a bare
+    marker with no preceding sentence continues the previous (already cited)
+    claim. Known limit, honestly noted: a bracketed number the MODEL wrote as
+    prose (not from a verified ref) is indistinguishable from a display marker
+    at this layer — the citation verifier and the display chips
+    (result.citations) are unchanged and only ever attach verified quotes;
+    this check is a new floor (refuse uncited sentences), not a weakening of
+    anything existing."""
+    parts = re.split(r"(\[\d+\])", clean_text or "")
+    out: list[tuple[str, bool]] = []
+    pending = parts[0]
+    for i in range(1, len(parts), 2):
+        sents = [s.strip() for s in SENTENCE_SPLIT_RE.split(pending) if s.strip()]
+        out.extend((s, False) for s in sents[:-1])
+        if sents:
+            out.append((sents[-1], True))
+        pending = parts[i + 1] if i + 1 < len(parts) else ""
+    out.extend((s.strip(), False)
+               for s in SENTENCE_SPLIT_RE.split(pending) if s.strip())
+    return [(s, c) for s, c in out if s]
+
+
+def uncited_sentences(clean_text: str) -> list[str]:
+    """The displayed sentences that carry NO verified-citation marker (I161):
+    the uncited half of cited_sentence_flags."""
+    return [s for s, cited in cited_sentence_flags(clean_text) if not cited]
+
 
 @dataclass
 class AskResult:
@@ -46,6 +143,10 @@ class AskResult:
     raw: str = ""
     citations_attempted: int = 0   # every <ref> the model emitted (before verification)
     citations_dropped: int = 0      # unverifiable refs the verifier removed from display
+    # ---- I161 quote-then-compose diagnostics (recorded by the eval's raw capture)
+    selected_sentence_ids: list[int] = field(default_factory=list)
+    selection_raw: str = ""
+    latency_select_s: float | None = None
 
 
 class AnswerEngine:
@@ -180,14 +281,168 @@ class AnswerEngine:
             history: list[dict[str, Any]] | None = None) -> AskResult:
         """Answer a question from the retrieved passages (A04/A05/A06 core path).
 
+        mode 'slm' (the opt-in answer mode) is I161's quote-then-compose: the
+        model first selects passage-sentence ids through a grammar-constrained
+        list (or 'none' — the honest not-found abstain), then composes ONE
+        answer from only the selected sentences in its native cited format;
+        every displayed sentence must carry a verified citation to a selected
+        passage or the whole answer is refused, fail closed to passages. The
+        citation verifier, injection guard and abstain gate run UNCHANGED on
+        the composed output. Any other mode value keeps the legacy free
+        composition path (internal; used by the constrained flow itself).
+
         on_token: optional callback fired per detokenized generation piece — the
         web UI's SSE stream (S1) passes one to stream tokens to the browser as
-        they are produced; None keeps the S0 CLI behaviour untouched.
+        they are produced; it fires during the composition step; None keeps the
+        S0 CLI behaviour untouched.
 
         history: the bounded conversation window (R2, A30) — the last turns of
         the thread, rendered inside the query section within the measured
-        token budget."""
+        token budget (the composition step; the selection step works from the
+        already-resolved standalone question, which is what retrieval used)."""
         timeout = float(timeout_s) if timeout_s is not None else self.timeout_s
+        if mode == "slm":
+            return self._ask_quote_then_compose(question, passages, timeout, on_token, history)
+        return self._ask_free(question, passages, timeout, on_token, history)
+
+    # --------------------------------------------------- I161: step 1 (select)
+    def _sentence_records(self, passages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """The flat, passage-major numbered sentences offered for selection."""
+        out: list[dict[str, Any]] = []
+        sid = 0
+        for p in passages:
+            for s in split_sentences(str(p.get("text", ""))):
+                sid += 1
+                out.append({"id": sid, "text": s, "file": p.get("file"),
+                            "page": p.get("page"), "heading": p.get("heading")})
+        return out
+
+    def _selection_prompt(self, question: str, sentences: list[dict[str, Any]]) -> tuple[str, int]:
+        """Assemble the step-1 prompt within the measured token budget (whole
+        sentences only; overflow sentences are dropped from the END — the
+        later, lower-ranked passages give way first — and the count returned
+        so the refusal notice can say so honestly)."""
+        budget = self.context_length - self.reserved_answer_tokens - 8
+        kept = sentences
+        dropped = 0
+        while kept:
+            listing = "\n".join(f"[{s['id']}] {s['text']}" for s in kept)
+            prompt = SELECTION_PROMPT.format(question=question, listing=listing)
+            if self.token_count(prompt) <= budget:
+                return prompt, dropped
+            kept = kept[:-1]
+            dropped += 1
+        return "", len(sentences)
+
+    def _select_sentences(self, question: str, sentences: list[dict[str, Any]],
+                          ) -> tuple[list[int] | None, str]:
+        """Step 1: the grammar-constrained selection ask. Returns (ids, raw):
+        ids None = invalid output (fail closed); [] = the honest 'none'
+        abstain; otherwise the selected sentence ids in the model's order.
+        The grammar guarantees the output SHAPE (an array of offered ids or
+        'none'); WHICH ids the model picks is exactly the capability the
+        bench measures."""
+        from llama_cpp.llama_grammar import LlamaGrammar
+
+        prompt, _dropped = self._selection_prompt(question, sentences)
+        if not prompt:
+            return None, ""
+        self.load()
+        grammar = LlamaGrammar.from_string(
+            selection_grammar([s["id"] for s in sentences]))
+        out = self._llm.create_completion(
+            prompt=prompt, grammar=grammar, max_tokens=SELECTION_MAX_TOKENS,
+            temperature=self.temperature, top_p=0.95, repeat_penalty=1.05)
+        raw = str(out["choices"][0]["text"])
+        return parse_selection(raw, [s["id"] for s in sentences]), raw
+
+    # --------------------------------------------- I161: the constrained mode
+    def _ask_quote_then_compose(self, question: str, passages: list[dict[str, Any]],
+                                timeout: float, on_token: Callable[[str], None] | None,
+                                history: list[dict[str, Any]] | None) -> AskResult:
+        """Quote-then-compose (issue #161), fail closed at every step:
+        selection 'none' -> the honest not-found with the closest passages;
+        an invalid selection -> refused with the reason; the composition
+        (the legacy native path over ONLY the selected sentences) inherits
+        every existing guard unchanged, and a composed sentence citing no
+        selected passage refuses the WHOLE answer (the new floor)."""
+        deadline = time.monotonic() + timeout
+        result = AskResult()
+        sentences = self._sentence_records(passages)
+        if not sentences:
+            result.not_found = True
+            result.not_found_reason = "no_passages"
+            result.closest_passages = _top(passages)
+            return result
+
+        t0 = time.monotonic()
+        ids, selection_raw = self._select_sentences(question, sentences)
+        result.latency_select_s = time.monotonic() - t0
+        result.selection_raw = selection_raw
+        if ids is not None:
+            result.selected_sentence_ids = list(ids)
+        if time.monotonic() > deadline:
+            result.timed_out = True
+            result.not_found = True
+            result.not_found_reason = "timeout"
+            result.fallback_notice = (
+                f"The answer timed out after {timeout:.0f} s — falling back to passage mode. "
+                "No answer was generated.")
+            result.closest_passages = _top(passages)
+            return result
+        if ids is None:
+            result.not_found = True
+            result.not_found_reason = "selection_invalid"
+            result.fallback_notice = (
+                "The answer model produced an invalid sentence selection — "
+                "no answer was generated; the closest passages are shown instead.")
+            result.closest_passages = _top(passages)
+            return result
+        if not ids:
+            # the honest not-found path: the model selected no supporting sentence
+            result.not_found = True
+            result.not_found_reason = "selection_none"
+            result.closest_passages = _top(passages)
+            return result
+
+        by_id = {s["id"]: s for s in sentences}
+        selected = [by_id[i] for i in ids]
+        sub_passages = [{"text": s["text"], "file": s["file"],
+                         "page": s["page"], "heading": s["heading"]} for s in selected]
+        remaining = max(1.0, deadline - time.monotonic())
+        sub = self._ask_free(question, sub_passages, remaining, on_token, history)
+        sub.selected_sentence_ids = list(ids)
+        sub.selection_raw = selection_raw
+        sub.latency_select_s = result.latency_select_s
+        if sub.not_found:
+            # every refusal degrades to the ORIGINAL closest passages, the same
+            # safe stage every other refusal shows (never just the selection)
+            sub.closest_passages = _top(passages)
+            return sub
+
+        uncited = uncited_sentences(sub.answer_text)
+        if uncited:
+            sub.not_found = True
+            sub.not_found_reason = "uncited_sentence"
+            sub.answer_text = ""
+            sub.citations = []
+            sub.unsupported_claims = uncited[:6]
+            sub.fallback_notice = (
+                "This answer was blocked: one of its sentences cited no selected passage. "
+                "Every claim in a generated answer must be anchored to a sentence the model "
+                "selected and the citation verifier confirmed — the closest passages are "
+                "shown instead; nothing uncited is displayed.")
+            sub.closest_passages = _top(passages)
+        return sub
+
+    # ------------------------------------------------- the legacy free path
+    def _ask_free(self, question: str, passages: list[dict[str, Any]], timeout: float,
+                  on_token: Callable[[str], None] | None,
+                  history: list[dict[str, Any]] | None) -> AskResult:
+        """The S0 free-composition ask (the original mode, unchanged behaviour):
+        assemble the full-passage prompt, generate natively, then the pure
+        post-generation pipeline. Kept as the constrained mode's step 2 (over
+        the selected sentences only) and for any non-'slm' internal mode."""
         assembled = self.assemble_prompt(question, passages, history=history)
         included = assembled["included"]
         result = AskResult(notice=assembled["notice"], dropped_sources=assembled["dropped"])
