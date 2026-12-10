@@ -1,0 +1,51 @@
+{
+  "slice": "I163",
+  "issue": "https://github.com/gokuljeyapaul/smll/issues/163",
+  "kind": "root-docs fix from the 2026-12-08 review (epic #164): shared change (the root README's honest measured-SLM scorecard + its docs test), not a feature slice; no test skipped or loosened anywhere",
+  "scope": "(1) A 'What the models actually do' section in the root README, placed directly under the Built table: per project, per model role, what ships (model or baseline), the headline measured numbers - every figure a markdown link to the committed evidence file it was read from - plus each project's selection evidence / KNOWN_LIMITS links. The four built projects, eleven model roles: postclip OCR (model ships, CER 2.31% selection bench / 1.33% in-app, PP-OCRv4 rejected at 72.51%) and postclip LLM cleanup (rules ship, Qwen3-0.6B opt-in off by default: below the rules baseline, 65-240 s vs the 60 s budget, obeyed an injection probe once; open follow-up #162); coaching-privacy-pipeline PII detection (Presidio + spaCy + GLiNER ARE the product: 18/18 seed sessions leak-free, 25-session benchmark 0 prohibited leaks) and audio (faster-whisper tiny.en ships; identity attack demo top-1 vs 0.02 chance); folderchat retrieval (BM25 hybrid + the pinned multilingual-e5-small embedder ship; the reranker benched and NOT shipped, 0.9800 vs 0.9867 en recall@8) and answer mode (the extractive baseline ships; S0 free path best SLM F1 0.077 vs baseline 0.240; the #161 constrained re-bench reached meaning 0.9 / citation precision 1.0 / injection leak 0.0 but the baseline's 1.0 is saturated and abstention F1 < 0.80 for every candidate - no flip); inboxpilot's five roles (triage: rules 0.5815 vs qwen 0.6563 = +7.5 pp short of +8 pp, the #159 cascade +14.62 pp but D1 66.5 vs >= 100 -> machine kept rules; summaries 0.0793 vs 0.1250 coverage, NLI 0.7507 vs 0.9636; actions 0.2114 vs 0.4898; drafts 0.0417 vs 0.0833, NLI 0.3256 vs 0.8684; hostile email: shipped engines 32/32, the model's own rows 0.906 / 0.562 / 0.656 / 0.719 never claimed as the defense; open follow-up #160). (2) The one-line lesson: specialist small models (OCR, NER, ASR, embeddings) earn their place; no general chat SLM has yet cleared its measured ship rule against the deterministic baseline - with the fair-bench standard named and the follow-up links inboxpilot #158/#159/#160, folderchat #161, postclip #162. (3) NEW tools/tests/test_readme_model_scorecard.py (the I148 shared-tooling convention): the scorecard section must exist and cover all four built projects, every repo-relative link in the section must resolve, the lesson must link all five fair-bench issues, and the provenance map must back every number. (4) NEW tools/evidence/I163/provenance_map.json: 36 entries, number -> committed evidence path; doubles as the test's input (every mapped number must appear in the README's scorecard and every mapped evidence path must exist and be linked there). (5) The folderchat I161 ledger close-out (the standing next-slice convention): milestone-status.json I161 READY_FOR_MERGE -> MERGED at 97e3552 (main verify green on the merge commit via the check-runs API).",
+  "date": "2026-12-10",
+  "red": {
+    "command": "python3 -m unittest discover -s tools/tests -t tools/tests -v",
+    "exit_code": 1,
+    "result": "4 failed / 26 passed - all four failures are the NEW scorecard test's intended failures on today's README: 'README.md has no 'What the models actually do' section (issue #163's scorecard table)' (the table does not exist yet), no scorecard file links, no fair-bench lesson links, and the missing provenance map. The intended failure (missing behavior), not an import error; the 26 pre-existing tools tests stayed green.",
+    "evidence": "red.log"
+  },
+  "green": {
+    "commands": [
+      "python3 -m unittest discover -s tools/tests -t tools/tests -v -> 30 passed (26 pre-existing + 4 new scorecard tests), EXIT_CODE=0 (green.log)",
+      "README render check: the scorecard table has 11 data rows, every row exactly 4 columns (5 pipes), placed between the Built table and 'Up next'; the section ends at the next heading so the test's link extraction cannot leak into other tables"
+    ],
+    "evidence": "green.log"
+  },
+  "changed_implementation_files": [
+    "README.md (the 'What the models actually do' section: the scorecard table + the lesson line, placed directly under the Built table)",
+    "tools/tests/test_readme_model_scorecard.py (new: the docs-link test, the I148 shared-tooling convention)",
+    "tools/evidence/I163/provenance_map.json (new: number -> evidence path, the test's input)",
+    "tools/evidence/I163/red.log + green.log + summary.json (the shared-change evidence record)",
+    "projects/folderchat/milestone-status.json (the I161 ledger close-out: READY_FOR_MERGE -> MERGED at 97e3552, the standing next-slice convention)"
+  ],
+  "provenance": {
+    "rule": "G1: every number in the table was read from its committed evidence file in THIS tree (main @ 97e3552 + this branch), never from memory or a summary; provenance_map.json is the machine-checkable record",
+    "entries": 36,
+    "map": "provenance_map.json",
+    "open_followups_stated_honestly": [
+      "inboxpilot #160 (summaries/drafts extract-then-rewrite): linked as the open follow-up on the summaries and drafts rows; no outcome invented",
+      "postclip #162 (LLM cleanup reframe-or-retire): linked as the open follow-up on the cleanup row; no outcome invented"
+    ]
+  },
+  "ledger": {
+    "root_convention": "the root README is shared: this evidence record under tools/evidence/I163/ is the ledger entry (the I148 precedent - no project milestone for root changes)",
+    "folderchat_I161_closeout": "milestone-status.json I161: READY_FOR_MERGE -> MERGED, merge_sha 97e355208741696b8ed7077b2829980eaaa56085, main verify green (check-runs API: verify conclusion=success) - the first ledger act of this slice, per the standing next-slice merge-bookkeeping convention (the merged PR cannot contain its own merge SHA)"
+  },
+  "git_reference": {
+    "branch": "docs/readme-model-scorecard",
+    "base": "main @ 97e355208741696b8ed7077b2829980eaaa56085 (#161 merged, verify green on the merge commit confirmed via the check-runs API)",
+    "pr": "https://github.com/gokuljeyapaul/smll/pull/182",
+    "merge_state": "PENDING - the merge SHA and main's post-merge verify are recorded in the #163 done-comment per the no-self-SHA rule"
+  },
+  "limitations": [
+    "The required `verify` check on this PR runs folderchat's suite (the ledger-flip file under projects/folderchat/ is a touched project) but not the shared tools tests; the docs test runs in postclip's CI lane (its scripts/test.sh discovers tools/tests, the standing I148 wiring), in the weekly scheduled full-verify, and locally with these committed receipts.",
+    "The scorecard quotes headline numbers; each project's own evidence files remain the full record (the table links them).",
+    "The pending owner-decision follow-ups (#160, #162) are stated as open with their links; per G3 their rows never state an outcome."
+  ]
+}
