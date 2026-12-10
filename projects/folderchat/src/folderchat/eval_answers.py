@@ -192,6 +192,7 @@ def run_answer_eval(candidate: str, qa_lines: list[dict[str, Any]], data_dir: An
                     "selection_raw": result.selection_raw[:400],
                     "latency_select_s": result.latency_select_s,
                     "dropped_restatements": result.dropped_restatements,
+                    "restatement_floor_used": bool(result.restatement_floor_used),
                     "unsupported_claims": result.unsupported_claims[:6],
                     "displayed_citations": len(result.citations),
                     "verified_citations": len(result.citations),  # display keeps only verified

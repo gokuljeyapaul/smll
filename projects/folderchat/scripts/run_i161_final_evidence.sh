@@ -114,6 +114,32 @@ if stage ship-rule; then
   echo "ship-rule exit=$SR consistency exit=$SRT" | tee -a "$EV/green.log"
 fi
 
+if stage bench-reranker-consistency; then
+  echo "== the reranker verdict recomputes from the committed bench numbers; the manifest carries it (ship iff the machine said so) ==" | tee -a "$EV/green.log"
+  loadnote | tee -a "$EV/green.log"
+  FOLDERCHAT_RUN_BENCH=1 $PY -m pytest "tests/bench/test_i161_bench.py::test_i161_reranker_verdict_is_consistent" \
+    --junitxml="$EV/junit/bench-reranker.staging.xml" -q -s 2>&1 | tail -4 | tee -a "$EV/green.log"
+  RC=${PIPESTATUS[0]}
+  if [ "$RC" = 0 ] && ! grep -q "<skipped" "$EV/junit/bench-reranker.staging.xml" 2>/dev/null; then
+    mv "$EV/junit/bench-reranker.staging.xml" "$EV/junit/bench-reranker.xml"
+    mark bench-reranker-consistency
+  fi
+  echo "bench-reranker-consistency exit=$RC" | tee -a "$EV/green.log"
+fi
+
+if stage bench-nli-tampered; then
+  echo "== the NLI judge refuses a tampered artifact at load (fail-closed, bench judge = product guard) ==" | tee -a "$EV/green.log"
+  loadnote | tee -a "$EV/green.log"
+  FOLDERCHAT_RUN_BENCH=1 $PY -m pytest "tests/bench/test_i161_bench.py::test_i161_nli_judge_refuses_a_tampered_artifact" \
+    --junitxml="$EV/junit/bench-i161-nli-tampered.staging.xml" -q -s 2>&1 | tail -4 | tee -a "$EV/green.log"
+  RC=${PIPESTATUS[0]}
+  if [ "$RC" = 0 ] && ! grep -q "<skipped" "$EV/junit/bench-i161-nli-tampered.staging.xml" 2>/dev/null; then
+    mv "$EV/junit/bench-i161-nli-tampered.staging.xml" "$EV/junit/bench-i161-nli-tampered.xml"
+    mark bench-nli-tampered
+  fi
+  echo "bench-nli-tampered exit=$RC" | tee -a "$EV/green.log"
+fi
+
 if stage audit; then
   echo "== the gold-independence + saturation audit (the honest verdict recomputes on the final tree) ==" | tee -a "$EV/green.log"
   loadnote | tee -a "$EV/green.log"

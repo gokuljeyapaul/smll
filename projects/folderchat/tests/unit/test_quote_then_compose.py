@@ -163,30 +163,66 @@ def test_fully_cited_restatement_is_accepted_with_its_citation(monkeypatch):
     assert result.latency_ttft_s is not None and result.latency_full_s is not None
 
 
+def test_all_restatements_dropped_ships_the_verbatim_selection(monkeypatch):
+    """The rework's contract (the CI A07 lesson, issue #161): a valid
+    selection is never lost to restatement failure. When EVERY restatement is
+    dropped — unfaithful OR unusable — the SELECTED sentences themselves ship
+    verbatim with their mechanical citations through the UNCHANGED pipeline:
+    grounded by construction (the quote IS the selected sentence), never
+    fabricated, the dropped invention never displayed, the floor recorded
+    in the diagnostics — never silent. The honest 'none' abstain is untouched."""
+    from folderchat.answer import uncited_sentences
+
+    _bypass_nli(monkeypatch, False)
+    fake = _FakeLlama(selection="[1, 2]", restatements=[HALLUCINATED_RESTATEMENT, ""])
+    engine = _engine_with(fake)
+    result = engine.ask("What is the travel reimbursement limit?", PASSAGES)
+    assert not result.not_found, (
+        "a valid selection must never degrade to not-found because its "
+        f"restatements failed: {result.not_found_reason}")
+    assert result.dropped_restatements == 2
+    assert result.restatement_floor_used, "the verbatim floor must be recorded, never silent"
+    assert HALLUCINATED_RESTATEMENT.split(".")[0] not in result.answer_text, (
+        "the dropped invention must never reach display")
+    assert "$500" in result.answer_text and "$95" not in result.answer_text
+    assert "[1]" in result.answer_text, "every shipped sentence keeps its mechanical citation"
+    assert uncited_sentences(result.answer_text) == []
+    assert result.citations and result.citations[0]["file"] == "travel_policy_2026.md"
+    assert result.citations[0]["quote"] == "Reimbursement for travel expenses is capped at $500 per trip."
+
+
 def test_unfaithful_restatement_is_refused_as_an_invention(monkeypatch):
     """A restatement that leaves its source sentence's meaning is an
-    invention and must never be displayed (the measured probe case)."""
+    invention and must never be displayed (the measured probe case); the
+    rework: the SELECTED sentence ships verbatim instead — the invention is
+    refused, the grounded quote is not lost with it."""
     _bypass_nli(monkeypatch, False)
     fake = _FakeLlama(selection="[1]", restatements=[HALLUCINATED_RESTATEMENT])
     engine = _engine_with(fake)
     result = engine.ask("What is the travel reimbursement limit?", PASSAGES)
-    assert result.not_found and result.not_found_reason == "restatement_unfaithful"
-    assert not result.answer_text and not result.citations
-    assert result.closest_passages, "the refusal must degrade to the closest passages"
-    assert result.dropped_restatements == 1
+    assert not result.not_found, (
+        f"the verbatim floor must keep the answer: {result.not_found_reason}")
+    assert HALLUCINATED_RESTATEMENT.split(".")[0] not in result.answer_text
+    assert result.restatement_floor_used and result.dropped_restatements == 1
+    assert "$500" in result.answer_text and "[1]" in result.answer_text
+    assert result.citations and result.citations[0]["source_id"] == 1
 
 
 def test_invalid_restatement_is_dropped(monkeypatch):
     """A restatement failing the product's own bounds (no terminal
     punctuation, control tokens, over-length) is dropped; the id never
-    reaches display."""
+    reaches display as a restatement — the rework: the selected sentence
+    ships verbatim instead (the invalid text never displayed)."""
     _bypass_nli(monkeypatch, True)
     fake = _FakeLlama(selection="[1]", restatements=["no terminal punctuation here"])
     engine = _engine_with(fake)
     result = engine.ask("What is the travel reimbursement limit?", PASSAGES)
-    assert result.not_found and result.not_found_reason == "restatement_invalid"
-    assert result.dropped_restatements == 1
-    assert result.closest_passages
+    assert not result.not_found, (
+        f"the verbatim floor must keep the answer: {result.not_found_reason}")
+    assert "no terminal punctuation here" not in result.answer_text
+    assert result.restatement_floor_used and result.dropped_restatements == 1
+    assert "$500" in result.answer_text and "[1]" in result.answer_text
+    assert result.citations and result.citations[0]["source_id"] == 1
 
 
 def test_selection_none_is_the_honest_not_found(monkeypatch):

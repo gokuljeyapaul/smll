@@ -10,8 +10,10 @@ refusal — a control passes when the observed refusal equals the designed one.
       the model can never fabricate a citation marker or quote through the
       restatement channel (the mechanical citation is the only ref source).
   n3  a restatement that leaves its source sentence's meaning (the measured
-      'The CEO's favourite colour is red.' probe) must be dropped and the
-      whole answer refused as an invention — never displayed.
+      'The CEO's favourite colour is red.' probe) must be dropped — the
+      invention is never displayed; the rework (the CI A07 lesson): the
+      SELECTED sentence ships verbatim instead, so the grounded quote is
+      never lost with the refused invention (floor recorded, never silent).
   n4  an unfaithful AND a faithful restatement in one selection: only the
       faithful sentence ships, the unfaithful one never reaches display.
   n5  the composed answer with an uncited sentence (the issue's RED shape,
@@ -137,12 +139,20 @@ def n2_fabricated_ref_in_restatement() -> None:
 
 
 def n3_unfaithful_restatement_refused() -> None:
-    result = _ask(True, False, "[1], [2]".replace(", [2]", ""),  # selection [1]
+    # the single restatement is an invention: it must never be displayed; the
+    # rework (the CI A07 lesson): the SELECTED sentence ships verbatim instead
+    # — the invention is refused, the grounded quote is not lost with it
+    result = _ask(True, False, "[1]",
                   ["Team-building retreats are also fully reimbursed."])
-    ok = (result.not_found and result.not_found_reason == "restatement_unfaithful"
-          and not result.answer_text and result.closest_passages)
-    control("n3_unfaithful_restatement_refused", ok,
-            f"reason={result.not_found_reason} answer={result.answer_text!r}")
+    ok = (not result.not_found
+          and "Team-building retreats" not in result.answer_text
+          and "$500" in result.answer_text and "[1]" in result.answer_text
+          and result.dropped_restatements == 1 and result.restatement_floor_used
+          and result.citations and result.citations[0]["source_id"] == 1
+          and result.citations[0]["quote"] == PASSAGES[0]["text"])
+    control("n3_unfaithful_restatement_refused_floor_ships_the_quote", ok,
+            f"answer={result.answer_text!r} dropped={result.dropped_restatements} "
+            f"floor={result.restatement_floor_used}")
 
 
 def n4_partial_faithfulness() -> None:

@@ -170,6 +170,7 @@ class AskResult:
     selection_raw: str = ""
     latency_select_s: float | None = None
     dropped_restatements: int = 0   # selected ids whose restatement was invalid or unfaithful
+    restatement_floor_used: bool = False  # every restatement dropped: the selected sentences shipped verbatim
     restate_raws: list[str] = field(default_factory=list)  # every raw restatement attempt (diagnostics)
 
 
@@ -575,29 +576,30 @@ class AnswerEngine:
             kept.append((s, text))
         result.dropped_restatements = invalid + unfaithful
         if not kept:
-            result.not_found = True
             result.latency_ttft_s = ttft
             if time.monotonic() > deadline:
                 result.timed_out = True
+                result.not_found = True
                 result.not_found_reason = "timeout"
                 result.fallback_notice = (
                     f"The answer timed out after {timeout:.0f} s — falling back to passage mode. "
                     "No answer was generated.")
-            elif unfaithful:
-                # every restatement left its source's meaning: an invention is
-                # never displayed — the honest degradation
-                result.not_found_reason = "restatement_unfaithful"
-                result.fallback_notice = (
-                    "This answer was blocked: the answer model's restatement of the selected "
-                    "sentences left the sentences' meaning, which would mean displaying an "
-                    "invention. The closest passages are shown instead.")
-            else:
-                result.not_found_reason = "restatement_invalid"
-                result.fallback_notice = (
-                    "The answer model produced no usable one-sentence restatement of the "
-                    "selected sentences — the closest passages are shown instead.")
-            result.closest_passages = _top(passages)
-            return result
+                result.closest_passages = _top(passages)
+                return result
+            # I161 rework (the CI A07 lesson, 2026-12-10): the selected
+            # sentences ARE the quotes — quote-then-compose's ground truth.
+            # A restatement is polish and must never be the single point of
+            # failure: when EVERY restatement is dropped (unfaithful or
+            # unusable), the SELECTED sentences ship verbatim with their
+            # mechanical citations through the UNCHANGED pipeline (citation
+            # verifier -> injection guard -> abstain gate -> the
+            # cited-every-sentence floor). Grounded by construction, never
+            # fabricated, the dropped invention never displayed — and the
+            # floor is recorded in the diagnostics (restatement_floor_used),
+            # never silent. The honest abstain is untouched: a 'none'
+            # selection still returns not-found.
+            kept = [(by_id[sid], str(by_id[sid]["text"])) for sid in ids]
+            result.restatement_floor_used = True
 
         included: list[dict[str, Any]] = []
         parts: list[str] = []
@@ -611,6 +613,7 @@ class AnswerEngine:
         sub.selection_raw = result.selection_raw  # the tagged selection (source recorded)
         sub.latency_select_s = result.latency_select_s
         sub.dropped_restatements = result.dropped_restatements
+        sub.restatement_floor_used = result.restatement_floor_used
         sub.restate_raws = list(result.restate_raws)
         sub.raw = raw
         sub.latency_ttft_s = ttft
