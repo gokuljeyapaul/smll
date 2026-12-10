@@ -36,8 +36,11 @@ def _build_parser() -> argparse.ArgumentParser:
 
     p_triage = sub.add_parser("triage", help="print each thread's bucket and reason")
     p_triage.add_argument("--db", default=None, help="store path (default: the data dir's db)")
-    p_triage.add_argument("--engine", choices=["default", "slm", "rules"], default="default",
-                          help="triage engine (default: the manifest's measured decision)")
+    p_triage.add_argument("--engine", choices=["default", "slm", "rules", "cascade"],
+                          default="default",
+                          help="triage engine (default: the manifest's measured decision; "
+                               "cascade: rules decide confident threads, the model sees the "
+                               "low-confidence residue)")
     p_triage.add_argument("--limit", type=int, default=None, help="only triage the first N threads")
     p_triage.add_argument("--json", action="store_true", help="emit the report as JSON only")
     p_triage.add_argument("--timeout-per-thread", type=float, default=DEFAULT_TIMEOUT_PER_THREAD_S,

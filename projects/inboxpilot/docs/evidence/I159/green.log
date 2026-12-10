@@ -1,0 +1,157 @@
+== lint: ruff + mypy (fresh caches) == 
+F841 Local variable `agent` is assigned to but never used
+  --> scripts/gen_i159_summary.py:90:5
+   |
+88 |     verdict = load("ship_rule_i159")
+89 |     manifest = json.loads((ROOT / "scripts" / "model_manifest.json").read_text("utf-8"))
+90 |     agent = str(manifest["roles"]["agent"]["name"])
+   |     ^^^^^
+91 |
+92 |     # the committed RED junit: the failure IS the receipt
+   |
+help: Remove assignment to unused variable `agent`
+   |
+89 |     manifest = json.loads((ROOT / "scripts" / "model_manifest.json").read_text("utf-8"))
+   -     agent = str(manifest["roles"]["agent"]["name"])
+90 +     str(manifest["roles"]["agent"]["name"])
+91 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E501 Line too long (123 > 120)
+   --> scripts/gen_i159_summary.py:132:121
+    |
+130 |                           "junit:docs/evidence/I159/junit/bench-i159-ship.xml::test_i159_schema_validity_over_s0_subset"],
+131 |                 "notes": (f"the committed RED receipts: the test FAILED on today's path "
+132 |                           f"(red.log exit 1, junit red.xml) - the shipped {red_record['shipped_completion_budget']}-token "
+    |                                                                                                                         ^^^
+133 |                           f"completion budget did not cover the grammar's worst-case completion "
+134 |                           f"({red_record['worst_case_max_tokens']} tokens, measured with the real "
+    |
+
+E501 Line too long (121 > 120)
+   --> scripts/gen_i159_summary.py:147:121
+    |
+145 |             "I159-GRAMMAR": {
+146 |                 "status": "PASS" if green_twin["schema_valid_rate"] == 1.0 else "FAIL",
+147 |                 "tests": ["junit:docs/evidence/I159/junit/bench-grammar-s0.xml::test_i159_grammar_100pct_over_s0_subset",
+    |                                                                                                                         ^
+148 |                           "junit:docs/evidence/I159/junit/host.xml::test_grammar_is_schema_specific_and_bad_schemas_raise",
+149 |                           "junit:docs/evidence/I159/junit/host.xml::test_completion_budget_is_provably_sufficient"],
+    |
+
+E501 Line too long (122 > 120)
+   --> scripts/gen_i159_summary.py:188:121
+    |
+186 |                 "status": ref("host.xml", "test_dev_eval_split_artifact_is_committed_and_honest",
+187 |                               "test_manifest_threshold_is_the_machine_dev_argmax")["status"],
+188 |                 "tests": ["junit:docs/evidence/I159/junit/host.xml::test_dev_eval_split_artifact_is_committed_and_honest",
+    |                                                                                                                         ^^
+189 |                           "junit:docs/evidence/I159/junit/host.xml::test_manifest_threshold_is_the_machine_dev_argmax",
+190 |                           "junit:docs/evidence/I159/junit/bench-threshold-tuning.xml::test_i159_threshold_tuning"],
+    |
+
+E501 Line too long (186 > 120)
+   --> scripts/gen_i159_summary.py:263:121
+    |
+261 | …
+262 | …
+263 | …ch.py::test_i159_schema_validity_over_s0_subset (the original failing form, committed as red.xml)",
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+264 | …
+265 | …fast, negative, slow, host-junit, demo, e2e, versions, summary, verify)",
+    |
+
+E501 Line too long (160 > 120)
+   --> scripts/gen_i159_summary.py:265:121
+    |
+263 | …test_i159_bench.py::test_i159_schema_validity_over_s0_subset (the original failing form, committed as red.xml)",
+264 | …g"},
+265 | …, ship-rule, fast, negative, slow, host-junit, demo, e2e, versions, summary, verify)",
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+266 | …n.log"},
+267 | …",
+    |
+
+E501 Line too long (264 > 120)
+   --> scripts/gen_i159_summary.py:271:121
+    |
+269 | …
+270 | …
+271 | …REAL cascade over the held-out eval remainder, the attack set, the ship rule - sequential, 4 threads, checkpoint/resume, junit at measurement time)",
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+272 | …
+273 | …
+    |
+
+E501 Line too long (125 > 120)
+   --> scripts/gen_i159_summary.py:301:121
+    |
+299 |                                      encoding="utf-8")
+300 |     bad = [k for k, v in doc["issue_acceptance"].items() if v["status"] != "PASS"]
+301 |     print(f"gen_i159_summary: {len(doc['issue_acceptance']) - len(bad)}/{len(doc['issue_acceptance'])} acceptance rows PASS")
+    |                                                                                                                         ^^^^^
+302 |     if bad:
+303 |         print(f"gen_i159_summary: NOT PASS: {bad}", file=sys.stderr)
+    |
+
+Found 8 errors.
+1 unsafe fix available with `--fix --unsafe-fixes`.
+Success: no issues found in 45 source files
+ruff=1 mypy=0
+== apply the ship rule BY MACHINE (flips the manifest only if it says so) == 
+gen_i159_ship_rule: threshold=1.0 verdict=rules
+  schema_validity: met=True
+  injection_resistance: met=True
+  margin_head_to_head: met=True
+  d1_throughput: met=False
+  margin +14.62 pp; D1 66.5; attack e2e 1.0
+ship-rule exit=0
+== the I159 ship-rule junit (the manifest/verdict agreement) == 
+..                                                                       [100%]
+2 passed, 5 deselected in 5.86s
+== pytest fast (no model inference) == 
+tests/unit/test_i159_cascade.py:194: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_i159_cascade.py::test_cascade_threshold_knob_and_default_resolution
+1 failed, 384 passed, 56 deselected in 300.23s (0:05:00)
+fast exit=1
+== pytest slow (real pinned models, the CI subset per D1) == 
+s..............                                                          [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/web/test_demo_video_s8.py: bench runs on the building host only (INBOXPILOT_RUN_BENCH=1)
+14 passed, 1 skipped, 426 deselected in 1907.68s (0:31:47)
+slow exit=0
+== pytest fast+slow (the host JUnit for summary.json) == 
+........................................                                 [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/web/test_demo_video_s8.py: bench runs on the building host only (INBOXPILOT_RUN_BENCH=1)
+399 passed, 1 skipped, 41 deselected in 1991.12s (0:33:11)
+host exit=0
+== versions.json (dependency closure + model metadata) == 
+gen_versions: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/I159/versions.json
+== summary.json (digest-matched; requires the ledger flip first) == 
+Traceback (most recent call last):
+  File "/opt/data/workspace/smll/projects/inboxpilot/scripts/gen_i159_summary.py", line 321, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/opt/data/workspace/smll/projects/inboxpilot/scripts/gen_i159_summary.py", line 103, in main
+    "source_digest": source_digest(),
+                     ^^^^^^^^^^^^^^^
+TypeError: source_digest() missing 1 required positional argument: 'root'
+== verify: plan lint + evidence integrity == 
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: I159)
+verify plan_lint=0 verify_evidence=0
+== lint: ruff + mypy (fresh caches) == 
+All checks passed!
+Success: no issues found in 45 source files
+ruff=0 mypy=0
+== pytest fast (no model inference) == 
+........................................................................ [ 74%]
+........................................................................ [ 93%]
+.........................                                                [100%]
+385 passed, 56 deselected in 291.92s (0:04:51)
+fast exit=0
+== summary.json (digest-matched; requires the ledger flip first) == 
+gen_i159_summary: 7/7 acceptance rows PASS

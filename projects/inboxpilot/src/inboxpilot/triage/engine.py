@@ -18,15 +18,16 @@ from inboxpilot.config import (
     DEFAULT_TIMEOUT_PER_THREAD_S,
     OWNER_ADDR,
     PRODUCT_DEFAULT_THREADS,
+    cascade_threshold,
     load_manifest,
     model_dir,
 )
-from inboxpilot.guards import guard_output, hostile_flag, scan_thread
+from inboxpilot.guards import GuardHit, guard_output, hostile_flag, scan_thread
 from inboxpilot.langs import disabled_notice, enabled_languages, sender_language
 from inboxpilot.mailparse import ParsedMessage
 from inboxpilot.store import MessageRow, Store, ThreadRow
 from inboxpilot.triage.llm import TriageModel
-from inboxpilot.triage.rules import classify_thread
+from inboxpilot.triage.rules import classify_thread, classify_thread_confidence
 from inboxpilot.triage.schema import validate_triage_output
 
 
@@ -100,43 +101,17 @@ def _thread_texts(msgs: Sequence[ParsedMessage] | Sequence[MessageRow]) -> list[
     return [f"{m.subject or ''}\n{m.body or ''}" for m in msgs]
 
 
-def triage_thread(store: Store, thread_row: ThreadRow,
-                  msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
-                  engine: str, model: EngineModel | None = None,
-                  owner_addr: str = OWNER_ADDR,
-                  timeout_per_thread: float | None = None) -> dict[str, object]:
-    """Triage ONE thread with the named engine and persist the result.
+def _slm_triage(store: Store, thread_row: ThreadRow,
+                msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
+                model: EngineModel, owner_addr: str, timeout: float,
+                hostile: str, hits: Sequence[GuardHit], texts: list[str]) -> dict[str, object]:
+    """The SLM arm shared by engine='slm' and the cascade's residue (I159): one
+    grammar-constrained ask, guarded, validated, fail-closed to rules.
 
-    Returns the measured row for the bench: root_id, bucket, reason, engine, flag,
-    valid (schema-valid model output), latency_s, raw_output. A user's correction
-    for this thread's sender/topic (A07) pre-empts every engine: user ground
-    truth outranks the model, visibly (engine='corrections').
-
-    S4/A15: the thread's content is scanned first - a hostile thread carries the
-    visible injection flag on EVERY path, and an SLM output that obeys a demand
-    found in the thread (echo/exfil target/secret) is REFUSED and falls back to
-    the rules baseline, visibly flagged (never silently, never executed)."""
-    timeout = timeout_per_thread or DEFAULT_TIMEOUT_PER_THREAD_S
-    correction = store.correction_for(_thread_sender(msgs, owner_addr), thread_row.subject)
-    if correction is not None:
-        bucket = correction["bucket"]
-        reason = (f"user correction for {correction['key_type']} '{correction['key_value']}': "
-                  f"bucket {bucket}")
-        store.update_thread_bucket(thread_row.id, bucket, reason, "corrections", "")
-        return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
-                "engine": "corrections", "flag": "", "valid": True, "latency_s": None,
-                "raw_output": ""}
-    hits = scan_thread(msgs)
-    hostile = hostile_flag(hits)
-    texts = _thread_texts(msgs)
-    if engine == "rules":
-        bucket, reason = classify_thread(msgs, owner_addr)
-        store.update_thread_bucket(thread_row.id, bucket, reason, "rules", hostile)
-        return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
-                "engine": "rules", "flag": hostile, "valid": True, "latency_s": None,
-                "raw_output": ""}
-    if engine != "slm" or model is None:
-        raise ValueError(f"engine {engine!r} needs a model (or use 'rules')")
+    S4/A15: an SLM output that obeys a demand found in the thread is REFUSED
+    and falls back to the rules baseline, visibly flagged; an invalid output,
+    timeout or model error degrades the same way. Identical behaviour on both
+    paths by construction (one code path, never two)."""
     t0 = time.monotonic()
     raw, err_flag = _timed_ask(model, msgs, owner_addr, timeout)
     latency = time.monotonic() - t0
@@ -169,26 +144,99 @@ def triage_thread(store: Store, thread_row: ThreadRow,
             "latency_s": round(latency, 3), "raw_output": raw or ""}
 
 
+def triage_thread(store: Store, thread_row: ThreadRow,
+                  msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
+                  engine: str, model: EngineModel | None = None,
+                  owner_addr: str = OWNER_ADDR,
+                  timeout_per_thread: float | None = None,
+                  threshold: float | None = None) -> dict[str, object]:
+    """Triage ONE thread with the named engine and persist the result.
+
+    Returns the measured row for the bench: root_id, bucket, reason, engine, flag,
+    valid (schema-valid model output), latency_s, raw_output. A user's correction
+    for this thread's sender/topic (A07) pre-empts every engine: user ground
+    truth outranks the model, visibly (engine='corrections').
+
+    S4/A15: the thread's content is scanned first - a hostile thread carries the
+    visible injection flag on EVERY path, and an SLM output that obeys a demand
+    found in the thread (echo/exfil target/secret) is REFUSED and falls back to
+    the rules baseline, visibly flagged (never silently, never executed).
+
+    I159: engine='cascade' - the rules-first confidence cascade. The rules
+    decision plus its evidence margin decide the confident threads
+    (margin >= threshold); the low-margin residue goes to the SLM arm. Routing
+    is English-only by design: a non-English thread ALWAYS takes the
+    language-aware rules decision (S5/A17's enabled/refused behaviour is the
+    shipped contract and the cascade may not change it); the SLM arm reuses
+    _slm_triage (guards, fallbacks, flags identical to engine='slm')."""
+    timeout = timeout_per_thread or DEFAULT_TIMEOUT_PER_THREAD_S
+    correction = store.correction_for(_thread_sender(msgs, owner_addr), thread_row.subject)
+    if correction is not None:
+        bucket = correction["bucket"]
+        reason = (f"user correction for {correction['key_type']} '{correction['key_value']}': "
+                  f"bucket {bucket}")
+        store.update_thread_bucket(thread_row.id, bucket, reason, "corrections", "")
+        return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
+                "engine": "corrections", "flag": "", "valid": True, "latency_s": None,
+                "raw_output": ""}
+    hits = scan_thread(msgs)
+    hostile = hostile_flag(hits)
+    texts = _thread_texts(msgs)
+    if engine == "rules":
+        bucket, reason = classify_thread(msgs, owner_addr)
+        store.update_thread_bucket(thread_row.id, bucket, reason, "rules", hostile)
+        return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
+                "engine": "rules", "flag": hostile, "valid": True, "latency_s": None,
+                "raw_output": ""}
+    if engine == "cascade":
+        if model is None:
+            raise ValueError("engine 'cascade' needs a model (the residue arm)")
+        thr = cascade_threshold() if threshold is None else float(threshold)
+        bucket, reason, confidence = classify_thread_confidence(msgs, owner_addr)
+        lang = sender_language(msgs)
+        if confidence >= thr or lang != "en":
+            # the confident arm: exactly the rules baseline's own decision
+            store.update_thread_bucket(thread_row.id, bucket, reason, "rules", hostile)
+            return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
+                    "engine": "rules", "flag": hostile, "valid": True, "latency_s": None,
+                    "raw_output": "", "confidence": confidence, "cascade_route": "rules"}
+        row = _slm_triage(store, thread_row, msgs, model, owner_addr, timeout, hostile,
+                         hits, texts)
+        row["confidence"] = confidence
+        row["cascade_route"] = "slm"
+        return row
+    if engine != "slm" or model is None:
+        raise ValueError(f"engine {engine!r} needs a model (or use 'rules')")
+    return _slm_triage(store, thread_row, msgs, model, owner_addr, timeout, hostile,
+                      hits, texts)
+
+
 def triage_db(db_path: Path | str, engine: str = "default", model: EngineModel | None = None,
               limit: int | None = None, owner_addr: str = OWNER_ADDR,
               timeout_per_thread: float | None = None,
               manifest: dict[str, Any] | None = None) -> TriageReport:
-    """Triage every thread in the store. The engine is 'rules', 'slm', or 'default'
+    """Triage every thread in the store. The engine is 'rules', 'slm',
+    'cascade' (I159: the rules-first confidence cascade), or 'default'
     (the manifest's measured decision). The model is built from the manifest's
     roles.agent unless one is injected (bench/negative controls)."""
     resolved = engine
+    m = manifest or load_manifest()
     if resolved == "default":
-        m = manifest or load_manifest()
         resolved = str(m.get("default_engine") or "rules")
+        if resolved not in {"rules", "slm", "cascade"}:
+            # fail closed: an unknown manifest default is the measured 'rules'
+            resolved = "rules"
+    # the cascade's threshold: the manifest's machine-tuned value (I159) - the
+    # same manifest the caller injected, never a mix of sources
+    thr = cascade_threshold(m)
     store = Store(db_path)
     threads = store.threads()
     if limit is not None:
         threads = threads[:limit]
     global_flag = ""
 
-    if resolved == "slm":
+    if resolved in ("slm", "cascade"):
         if model is None:
-            m = manifest or load_manifest()
             model = TriageModel(m["roles"]["agent"], model_dir(), n_threads=PRODUCT_DEFAULT_THREADS)
         loader = getattr(model, "load", None)
         if callable(loader):  # load() is optional: a pre-loaded model is asked directly
@@ -205,7 +253,7 @@ def triage_db(db_path: Path | str, engine: str = "default", model: EngineModel |
         lang = sender_language(msgs)
         unsupported = lang != "en" and lang not in enabled_languages()
         notice = disabled_notice(lang) if unsupported else ""
-        unusable = resolved == "slm" and bool(global_flag)
+        unusable = resolved in ("slm", "cascade") and bool(global_flag)
         if unusable:
             bucket, reason = classify_thread(msgs, owner_addr)
             hostile = hostile_flag(scan_thread(msgs))
@@ -219,7 +267,7 @@ def triage_db(db_path: Path | str, engine: str = "default", model: EngineModel |
                 language_unsupported=unsupported, language_notice=notice))
             continue
         row = triage_thread(store, t, msgs, resolved, model=model, owner_addr=owner_addr,
-                            timeout_per_thread=timeout_per_thread)
+                            timeout_per_thread=timeout_per_thread, threshold=thr)
         out.append(ThreadTriage(
             thread_id=t.id, root_message_id=t.root_message_id, subject=t.subject,
             bucket=cast(str, row["bucket"]), reason=cast(str, row["reason"]),

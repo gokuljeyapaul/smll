@@ -62,6 +62,27 @@ def default_draft_engine(manifest: dict[str, Any]) -> str:
     return engine if engine in {"templates", "slm"} else "templates"
 
 
+# I159: the rules-first triage cascade's confidence threshold. The TUNED value
+# is written into scripts/model_manifest.json by the machine (the dev-split
+# tuning in the I159 evidence); this default only applies when the manifest
+# carries no tuned value (fail-safe, never a silent behaviour change).
+DEFAULT_CASCADE_THRESHOLD = 0.5
+
+
+def cascade_threshold(manifest: dict[str, Any] | None = None) -> float:
+    """The cascade's confidence threshold: rules decide at margin >= threshold,
+    the residue goes to the SLM. Read from the manifest (machine-tuned on the
+    fair split's DEV subset only, never the held-out eval remainder). An
+    INJECTED manifest is authoritative even when empty (never mixed with the
+    on-disk one)."""
+    m = manifest if manifest is not None else load_manifest()
+    try:
+        value = float(m.get("triage_cascade_threshold", DEFAULT_CASCADE_THRESHOLD))
+    except (TypeError, ValueError):
+        return DEFAULT_CASCADE_THRESHOLD
+    return value
+
+
 # D5: which languages the drafts may reply in (config/languages.yaml; the
 # enabled list is validated against the S5/A17 evals before a code is added).
 LANGUAGES_CONFIG = PROJECT_ROOT / "config" / "languages.yaml"

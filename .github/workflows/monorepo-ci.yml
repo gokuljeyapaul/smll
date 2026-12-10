@@ -22,6 +22,13 @@ jobs:
       - name: Install system TTS dependencies (espeak-ng for synthetic audio fixtures)
         run: sudo apt-get update && sudo apt-get install -y espeak-ng
       - name: Detect changed projects and run their setup/test/demo/verify
+        env:
+          # Authenticated GitHub API reads for tests that verify ledger
+          # consistency against the real PR/merge state (the I157 gate): the
+          # unauthenticated runner-IP budget (60 req/h) is routinely exhausted
+          # by shared runner IPs and the gate fails as a 403 rate-limit flake.
+          # Same pattern as scheduled-full-verify.yml; contents: read only.
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/verify_changed_projects.py
       - name: Upload failure diagnostics (test traces, error snapshots, logs)
         if: failure()
