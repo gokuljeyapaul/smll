@@ -1,0 +1,103 @@
+{
+  "eval": "fair-split-dev-threshold-tuning",
+  "split": "fair_split_dev",
+  "note": "tuned on the DEV subset ONLY (50 threads of the fair split, docs/eval/fair_split_dev_eval.json); the held-out EVAL remainder never touches the tuning. Objective: max DEV cascade macro-F1, ties broken to the higher threshold (fewer model asks - the D1 side of the tradeoff). The chosen threshold is written to the manifest BY MACHINE (scripts/gen_i159_ship_rule.py); the sweep is published in full.",
+  "objective": "max dev cascade macro_f1, ties -> higher threshold",
+  "n_dev": 50,
+  "sweep": [
+    {
+      "threshold": 0.0,
+      "dev_macro_f1": 0.6125,
+      "residue_fraction": 0.0,
+      "model_asks": 0,
+      "model_wall_s": 0,
+      "rules_correct": 30,
+      "residue_correct": 0
+    },
+    {
+      "threshold": 0.25,
+      "dev_macro_f1": 0.8083,
+      "residue_fraction": 0.52,
+      "model_asks": 26,
+      "model_wall_s": 794.913,
+      "rules_correct": 22,
+      "residue_correct": 18
+    },
+    {
+      "threshold": 0.5,
+      "dev_macro_f1": 0.8083,
+      "residue_fraction": 0.52,
+      "model_asks": 26,
+      "model_wall_s": 794.913,
+      "rules_correct": 22,
+      "residue_correct": 18
+    },
+    {
+      "threshold": 0.75,
+      "dev_macro_f1": 0.8117,
+      "residue_fraction": 0.76,
+      "model_asks": 38,
+      "model_wall_s": 1186.199,
+      "rules_correct": 12,
+      "residue_correct": 28
+    },
+    {
+      "threshold": 1.0,
+      "dev_macro_f1": 0.8117,
+      "residue_fraction": 0.76,
+      "model_asks": 38,
+      "model_wall_s": 1186.199,
+      "rules_correct": 12,
+      "residue_correct": 28
+    },
+    {
+      "threshold": 1.25,
+      "dev_macro_f1": 0.6454,
+      "residue_fraction": 0.94,
+      "model_asks": 47,
+      "model_wall_s": 1439.549,
+      "rules_correct": 3,
+      "residue_correct": 32
+    },
+    {
+      "threshold": 1.5,
+      "dev_macro_f1": 0.6454,
+      "residue_fraction": 0.94,
+      "model_asks": 47,
+      "model_wall_s": 1439.549,
+      "rules_correct": 3,
+      "residue_correct": 32
+    },
+    {
+      "threshold": 2.0,
+      "dev_macro_f1": 0.6454,
+      "residue_fraction": 0.98,
+      "model_asks": 49,
+      "model_wall_s": 1497.87,
+      "rules_correct": 1,
+      "residue_correct": 34
+    },
+    {
+      "threshold": 99.0,
+      "dev_macro_f1": 0.6454,
+      "residue_fraction": 1.0,
+      "model_asks": 50,
+      "model_wall_s": 1523.729,
+      "rules_correct": 0,
+      "residue_correct": 35
+    }
+  ],
+  "chosen": {
+    "threshold": 1.0,
+    "dev_macro_f1": 0.8117,
+    "residue_fraction": 0.76,
+    "model_asks": 38,
+    "model_wall_s": 1186.199,
+    "rules_correct": 12,
+    "residue_correct": 28
+  },
+  "anchors": {
+    "all_rules_dev_macro_f1": 0.6125,
+    "all_model_dev_macro_f1": 0.6454
+  }
+}

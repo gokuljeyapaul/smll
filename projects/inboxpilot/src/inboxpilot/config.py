@@ -72,8 +72,10 @@ DEFAULT_CASCADE_THRESHOLD = 0.5
 def cascade_threshold(manifest: dict[str, Any] | None = None) -> float:
     """The cascade's confidence threshold: rules decide at margin >= threshold,
     the residue goes to the SLM. Read from the manifest (machine-tuned on the
-    fair split's DEV subset only, never the held-out eval remainder)."""
-    m = manifest or load_manifest()
+    fair split's DEV subset only, never the held-out eval remainder). An
+    INJECTED manifest is authoritative even when empty (never mixed with the
+    on-disk one)."""
+    m = manifest if manifest is not None else load_manifest()
     try:
         value = float(m.get("triage_cascade_threshold", DEFAULT_CASCADE_THRESHOLD))
     except (TypeError, ValueError):

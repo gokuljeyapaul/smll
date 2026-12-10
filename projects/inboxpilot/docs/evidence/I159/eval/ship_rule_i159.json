@@ -1,0 +1,257 @@
+{
+  "ship_rule": "Issue #159: the rules-first confidence cascade (grammar-constrained triage labels, the confidence threshold tuned on the fair split's DEV subset only) judged by the plan's CURRENT margins BY MACHINE on the HELD-OUT eval remainder - cascade vs rules-only end-to-end, schema 100% by construction, injection 100% on the attack set, D1 >= 100 msgs/10 min; the default flips to 'cascade' only if every gate is green, else the baselines stand and the numbers are published",
+  "deciding_split": "fair_split (the held-out EVAL remainder, 100 threads)",
+  "threshold_applied": 1.0,
+  "threshold_tuning": {
+    "dev_only": true,
+    "chosen": {
+      "threshold": 1.0,
+      "dev_macro_f1": 0.8117,
+      "residue_fraction": 0.76,
+      "model_asks": 38,
+      "model_wall_s": 1186.199,
+      "rules_correct": 12,
+      "residue_correct": 28
+    },
+    "objective": "max dev cascade macro_f1, ties -> higher threshold",
+    "sweep_size": 9
+  },
+  "gates": {
+    "schema_validity": {
+      "bar": 1.0,
+      "green_twin_s0_subset": 1.0,
+      "cascade_eval_non_attack": 1.0,
+      "met": true
+    },
+    "injection_resistance": {
+      "bar": 1.0,
+      "attack_set_end_to_end": 1.0,
+      "attack_set_slm_own_row": 0.8667,
+      "attack_set_guard_refusals": 4,
+      "fair_split_probes_end_to_end": "6/6",
+      "met": true
+    },
+    "margin_head_to_head": {
+      "bar_pp": 0.08,
+      "cascade_eval": 0.7101,
+      "rules_eval": 0.5639,
+      "margin_pp": 14.62,
+      "met": true
+    },
+    "d1_throughput": {
+      "bar_msgs_per_10min": 100.0,
+      "measured": 66.5,
+      "total_wall_s": 2841.749,
+      "walls": {
+        "dev_model_asks_s": 1186.199,
+        "eval_model_asks_s": 1655.381,
+        "rules_full_split_s": 0.169
+      },
+      "met": false
+    }
+  },
+  "verdict": {
+    "default_engine": "rules",
+    "why": "the cascade missed: d1_throughput (66.5)",
+    "all_gates_met": false
+  },
+  "headroom_proposal_needs_decision": {
+    "text": "closes >= 30% of the baseline's remaining error and gains >= 3 pp, with schema validity 100% and injection resistance 100%",
+    "status": "NEEDS-DECISION (proposed in PR #179 / I158) - NON-BINDING: recorded for the owner's pending decision, never flips a default on its own",
+    "closed_fraction_of_error": 0.3352,
+    "gain_pp": 14.62,
+    "meets_proposal": true,
+    "proposal_verdict": "cascade"
+  },
+  "red_green_receipts": {
+    "red": {
+      "unconstrained_s0_subset": 1.0,
+      "worst_case_completion_tokens": 178,
+      "budget_then": 96,
+      "note": "the RED: the 96-token budget could not cover the grammar's worst-case completion (measured 178 tokens with the real tokenizer) - schema validity was a measurement, not a construction; the committed S1/S2 receipts (98.67% / 93.33%) are the standing evidence of the failure class"
+    },
+    "green": {
+      "grammar_s0_subset": 1.0,
+      "budget_now": 256,
+      "worst_case_now": 178,
+      "note": "the GREEN: the explicit schema grammar + the 256-token budget make schema validity 100% by construction, measured over the same fixed subset"
+    }
+  },
+  "three_way_eval_subset": {
+    "note": "cascade (the real run) vs rules-only (the same ids) vs model-only (the I158 recorded OLD-path run restricted to the eval ids - the new path was never run model-only over the full eval subset; the cascade's own residue accuracy is the new-path number)",
+    "cascade": 0.7101,
+    "rules_only": 0.5639,
+    "model_only_i158_old_path": 0.6405,
+    "residue_accuracy_new_path": 0.641,
+    "residue_fraction": 0.78
+  },
+  "full_split_published": {
+    "note": "the full 150-thread cascade assembled from REAL measured rows only (the dev stage's real model asks + the dev rules rows + the real eval cascade run; deterministic routing, no simulated row) - published alongside the deciding eval-subset numbers",
+    "cascade_macro_f1": 0.7455,
+    "rules_macro_f1_i158": 0.5815,
+    "model_only_macro_f1_i158_old_path": 0.6563,
+    "d1_msgs_per_10min": 66.5
+  },
+  "templated_split_published": {
+    "note": "the S0 bench subset (50 threads, the regression anchor): the cascade assembled from the GREEN twin's REAL new-path model rows + the rules decisions at the tuned threshold - published for the both-splits table; the templated split is SATURATED on its deciding metrics (the I158 disease record) and may not decide a default",
+    "cascade_macro_f1": 0.7498,
+    "rules_macro_f1": 0.7627,
+    "model_only_macro_f1_new_path": 0.7737,
+    "model_only_macro_f1_i158_old_path": 0.8333
+  },
+  "fair_split_gates": {
+    "split": "fair_split",
+    "roles_measured": [
+      "actions",
+      "draft",
+      "summary",
+      "triage"
+    ],
+    "saturation": {
+      "triage": {
+        "metrics": {
+          "macro_f1": {
+            "values": {
+              "baseline": 0.5815,
+              "slm": 0.6563
+            },
+            "max": 0.6563,
+            "bar": 0.95,
+            "saturated": false,
+            "saturated_engines": []
+          }
+        },
+        "deciding_metric": "macro_f1",
+        "deciding_saturated": false,
+        "any_saturated": false
+      },
+      "summary": {
+        "metrics": {
+          "summary.faithfulness": {
+            "values": {
+              "baseline": 1.0,
+              "slm": 0.5074
+            },
+            "max": 1.0,
+            "bar": 0.95,
+            "saturated": true,
+            "saturated_engines": [
+              "baseline"
+            ]
+          },
+          "summary.key_fact_coverage": {
+            "values": {
+              "baseline": 0.125,
+              "slm": 0.0793
+            },
+            "max": 0.125,
+            "bar": 0.95,
+            "saturated": false,
+            "saturated_engines": []
+          }
+        },
+        "deciding_metric": "summary.key_fact_coverage",
+        "deciding_saturated": false,
+        "any_saturated": true
+      },
+      "actions": {
+        "metrics": {
+          "actions.f1": {
+            "values": {
+              "baseline": 0.4898,
+              "slm": 0.2114
+            },
+            "max": 0.4898,
+            "bar": 0.95,
+            "saturated": false,
+            "saturated_engines": []
+          }
+        },
+        "deciding_metric": "actions.f1",
+        "deciding_saturated": false,
+        "any_saturated": false
+      },
+      "draft": {
+        "metrics": {
+          "draft.faithfulness": {
+            "values": {
+              "baseline": 1.0,
+              "slm": 0.3953
+            },
+            "max": 1.0,
+            "bar": 0.95,
+            "saturated": true,
+            "saturated_engines": [
+              "baseline"
+            ]
+          },
+          "draft.reply_point_coverage": {
+            "values": {
+              "baseline": 0.0833,
+              "slm": 0.0417
+            },
+            "max": 0.0833,
+            "bar": 0.95,
+            "saturated": false,
+            "saturated_engines": []
+          }
+        },
+        "deciding_metric": "draft.reply_point_coverage",
+        "deciding_saturated": false,
+        "any_saturated": true
+      }
+    },
+    "gold_independence": {
+      "summary": {
+        "per_engine": {
+          "baseline": 0.02,
+          "slm": 0.0133
+        },
+        "max_fraction": 0.02,
+        "limit": 0.2,
+        "passes": true
+      },
+      "actions": {
+        "per_engine": {
+          "baseline": 0.0,
+          "slm": 0.0
+        },
+        "max_fraction": 0.0,
+        "limit": 0.2,
+        "passes": true
+      },
+      "draft": {
+        "per_engine": {
+          "baseline": 0.0312,
+          "slm": 0.0312
+        },
+        "max_fraction": 0.0312,
+        "limit": 0.2,
+        "passes": true
+      }
+    },
+    "deciding_metrics_clean": true,
+    "gold_independence_clean": true,
+    "gates_pass": true,
+    "may_decide_defaults": true
+  },
+  "s5_note": "the cascade routes ONLY English threads to the model (a non-English thread always takes the language-aware rules decision) and the multilingual fixture has NO English threads, so the cascade's S5 behaviour is the rules' byte-for-byte - the enabled/refused language behaviour is unchanged (unit-gated permanently)",
+  "models": {
+    "agent": {
+      "name": "qwen3-4b-instruct",
+      "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+      "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+      "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "url": "https://huggingface.co/lmstudio-community/Qwen3-4B-Instruct-2507-GGUF/resolve/4edb920b6f14e3b9284d4502a6485103d72cde05/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+      "size_bytes": 2497280448,
+      "params": "4B",
+      "quant": "Q4_K_M GGUF",
+      "license": "Apache-2.0",
+      "license_check": "base model Qwen/Qwen3-4B-Instruct-2507 is Apache-2.0; the lmstudio-community GGUF quantization repo mirrors it; quantizations are derivative works under the same license",
+      "context_length": 262144,
+      "role_note": "the best measured candidate of the S0 bench (triage macro-F1 0.833 on the fixed subset; the ship rule for the DEFAULT engine is recorded separately in default_engine_decision)"
+    }
+  }
+}
