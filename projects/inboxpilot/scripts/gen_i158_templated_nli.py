@@ -23,7 +23,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "src"))
 
-from nli_faithfulness import NliJudge, _sentences, _thread_support_by_root  # noqa: E402
+from nli_faithfulness import NliJudge, _sentences, _thread_support_messages_by_root  # noqa: E402
 
 EVAL_MBOX = ROOT / "fixtures" / "mailboxes" / "eval600.mbox"
 OUT = ROOT / "docs" / "evidence" / "I158" / "eval" / "templated_nli.json"
@@ -39,7 +39,7 @@ LEXICAL_KEY = {"summary": ("summary", "faithfulness"),
 
 def main() -> int:
     judge = NliJudge()
-    support = _thread_support_by_root(EVAL_MBOX)
+    support = _thread_support_messages_by_root(EVAL_MBOX)
     staging = OUT.with_suffix(".staging.json")
     state: dict = {}
     if staging.is_file():
@@ -59,7 +59,7 @@ def main() -> int:
             if root_id in per_thread:
                 continue
             sents = _sentences(str(text_of(r) or ""))
-            _, entailed, total = judge.entailment_rate(support.get(root_id, ""), sents)
+            _, entailed, total = judge.entailment_rate_messages(support.get(root_id) or [], sents)
             per_thread[root_id] = {"entailed": entailed, "total": total}
             if len(per_thread) % 50 == 0:
                 print(f"[templated-nli {tag}] {len(per_thread)}/{len(rows)} threads", flush=True)

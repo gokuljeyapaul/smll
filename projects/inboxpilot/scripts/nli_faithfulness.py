@@ -12,7 +12,18 @@ the source thread's support text (bodies, subjects, sender names, dates - the
 same support pool the lexical metric uses). A sentence counts as supported iff
 entailment is the argmax label; the score is the entailed-sentence fraction.
 
-Premise budget: DeBERTa reads 512 tokens; the premise (thread support) is
+PER-MESSAGE PREMISES (measured 2026-12-09, before any fair-split record was
+scored): the judge is calibrated on single-claim premises, and a concatenated
+multi-speaker thread premise takes it outside that envelope - a VERBATIM QUOTE
+of a thread's first message read entailment p=0.81 against the two-message
+premise and CONTRADICTION p=0.0006 against the same thread's three-message
+premise. The scoring path therefore judges each output sentence against EACH
+message separately (subject+sender+body+date, one premise per message) and
+takes the max: a sentence is supported when any single message entails it.
+The seed controls and the real-data floor (the extractive baseline's
+by-construction verbatim summaries) both stay inside this envelope.
+
+Premise budget: DeBERTa reads 512 tokens; a premise longer than the budget is
 tail-truncated to fit (quoted replies carry the thread's history in the tail,
 so recency is preserved); the hypothesis sentence is never truncated.
 
@@ -133,10 +144,41 @@ class NliJudge:
         entailed = sum(1 for e, _ in results if e)
         return entailed / len(hypotheses), entailed, len(hypotheses)
 
+    def entailment_rate_messages(self, messages: list[str],
+                                 hypotheses: list[str]) -> tuple[float, int, int]:
+        """The thread-faithfulness scoring path: a sentence is supported when
+        ANY SINGLE message entails it (the max over per-message verdicts).
+
+        Why per-message and not the concatenated thread: measured on the real
+        fixtures (2026-12-09, the af0001 probe), the pinned judge flips a
+        VERBATIM QUOTE of message 1 from entailment (p=0.81 against the
+        two-message premise) to contradiction (p=0.0006) the moment the
+        premise concatenates a third speaker+date block - multi-speaker
+        concatenation is outside the single-claim envelope the seeded
+        calibration controls live in, and it depresses faithful output for
+        every engine alike. Per-message premises keep every pair inside the
+        calibrated envelope; a sentence quoting any part of the thread is
+        judged against exactly that message."""
+        if not hypotheses:
+            return 0.0, 0, 0
+        msgs = [m for m in messages if m and m.strip()]
+        if not msgs:
+            return 0.0, 0, len(hypotheses)
+        supported = [False] * len(hypotheses)
+        for m in msgs:
+            results = self.entailed_batch(m, hypotheses)
+            for i, (entailed, _) in enumerate(results):
+                supported[i] = supported[i] or entailed
+        entailed = sum(supported)
+        return entailed / len(hypotheses), entailed, len(hypotheses)
+
 
 def _thread_support_by_root(mbox_path: pathlib.Path) -> dict[str, str]:
     """root message-id -> the thread's support text (the evalkit pool: bodies,
-    subjects, senders, dates - the same evidence the lexical metric reads)."""
+    subjects, senders, dates - the same evidence the lexical metric reads).
+    The CONCATENATED form - kept for the lexical metric and diagnostics only;
+    the NLI scoring path uses _thread_support_messages_by_root (per-message
+    premises stay inside the judge's calibrated single-claim envelope)."""
     from inboxpilot.mailparse import parse_mbox
     msgs = parse_mbox(mbox_path)
     by_root: dict[str, list] = {}
@@ -152,6 +194,27 @@ def _thread_support_by_root(mbox_path: pathlib.Path) -> dict[str, str]:
             parts.append(m.body or "")
             parts.append(m.date or "")
         support[root] = "\n".join(parts)
+    return support
+
+
+def _thread_support_messages_by_root(mbox_path: pathlib.Path) -> dict[str, list[str]]:
+    """root message-id -> the thread's PER-MESSAGE support texts (subject,
+    sender, body, date of each message, one text per message). The NLI
+    faithfulness scores each output sentence against each message and takes
+    the max (entailment_rate_messages)."""
+    from inboxpilot.mailparse import parse_mbox
+    msgs = parse_mbox(mbox_path)
+    by_root: dict[str, list] = {}
+    for m in msgs:
+        root = m.refs[0] if m.refs else m.message_id
+        by_root.setdefault(root, []).append(m)
+    support: dict[str, list[str]] = {}
+    for root, thread in by_root.items():
+        support[root] = [
+            "\n".join(x for x in (m.subject or "", m.sender or "",
+                                  m.body or "", m.date or "") if x)
+            for m in thread
+        ]
     return support
 
 
@@ -174,7 +237,7 @@ def score_record_file(record_path: pathlib.Path, mbox_path: pathlib.Path,
     record_path = pathlib.Path(record_path)
     record = json.loads(record_path.read_text(encoding="utf-8"))
     judge = judge or NliJudge()
-    support = _thread_support_by_root(mbox_path)
+    support = _thread_support_messages_by_root(mbox_path)
     role = record.get("role")
     if role not in ("summaries+actions", "drafts"):
         raise ValueError(f"nli_faithfulness: unsupported record role {role!r} "
@@ -194,7 +257,7 @@ def score_record_file(record_path: pathlib.Path, mbox_path: pathlib.Path,
         if root_id in per_thread:
             continue
         sents = _sentences(str(text_of(r) or ""))
-        rate, entailed, total = judge.entailment_rate(support.get(root_id, ""), sents)
+        rate, entailed, total = judge.entailment_rate_messages(support.get(root_id) or [], sents)
         per_thread[root_id] = {"entailed": entailed, "total": total}
         if len(per_thread) % 25 == 0:
             staging.write_text(json.dumps(

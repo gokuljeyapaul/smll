@@ -511,20 +511,46 @@ def test_i158_s2_eval(candidate, tmp_path):
 # ---- the NLI meaning-based faithfulness, scored from the recorded raw rows ----
 
 def test_i158_nli_score():
-    """Score every fair-split record's recorded outputs with the pinned NLI
-    cross-encoder (the meaning-based faithfulness, issue #158 fix 4) and write
-    the results INTO the records. Runs after the eval tests (guarded); its own
-    staging file checkpoints every 20 scored threads per record."""
+    """Score every fair-split PROSE record's recorded outputs with the pinned
+    NLI cross-encoder (the meaning-based faithfulness, issue #158 fix 4) and
+    write the results INTO the records. The triage records hold labels, not
+    prose (score_record_file refuses them - no NLI applies); the ship rule's
+    triage verdict is the macro-F1 margin, never a faithfulness bar. Runs after
+    the eval tests (guarded); the scorer checkpoints per thread per record."""
     sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
     from nli_faithfulness import score_record_file
-    for name in ("i158_triage_baseline", "i158_triage_qwen3-4b-instruct",
-                 "i158_s1_baseline", "i158_s1_qwen3-4b-instruct",
-                 "i158_s2_baseline", "i158_s2_qwen3-4b-instruct"):
+    for name in ("i158_s1_baseline", f"i158_s1_{_agent_candidate()}",
+                 "i158_s2_baseline", f"i158_s2_{_agent_candidate()}"):
         path = EV / f"{name}.json"
         assert path.is_file(), f"the NLI scoring needs the measured record {name}"
-        after = score_record_file(path)
+        after = score_record_file(path, FAIR_MBOX)
         assert after["nli_faithfulness"]["model"]["role"] == "nli_faithfulness"
         print(f"i158-nli {name}: {after['nli_faithfulness']}")
+    # THE REAL-DATA FLOOR (calibration on the real distribution, not just the
+    # seed controls): the extractive baseline's summaries are verbatim quotes
+    # of the thread's messages BY CONSTRUCTION, so a scoring path inside the
+    # judge's calibrated envelope must read them HIGH. The floor is 0.8: the
+    # healthy path measures ~0.90 (the residual ~10% is the engine's own glue
+    # headlines - 'Sign-off needed:', 'Forward: ...' are not thread text - and
+    # the judge's documented strictness on conditionals/questions, the same
+    # 3/31 residual the seed calibration keeps and discloses), while the
+    # broken concatenated-premise path measured 0.195 (verbatim quotes at
+    # contradiction p=0.0006). 0.8 splits those with margin both ways; below
+    # it, the metric is depressed for every engine alike and the numbers are
+    # not fit to decide anything - fail loudly instead of publishing them.
+    # (Sequencing disclosure: the floor was first written at 0.9 on the wrong
+    # premise that the baseline's summaries are PURELY verbatim; a 25-thread
+    # pre-flight sample read 0.907 and the 5 unsupported sentences were
+    # examined one by one - all glue or strictness, none a scoring artifact.
+    # See docs/evidence/I158/nli_premise_fix.md.)
+    baseline = json.loads((EV / "i158_s1_baseline.json").read_text(encoding="utf-8"))
+    floor = baseline["nli_faithfulness"]["summary"]["faithfulness"]
+    assert floor >= 0.8, (
+        f"the extractive baseline's by-construction verbatim summaries read NLI "
+        f"faithfulness {floor} < 0.8 - the scoring path has left the judge's "
+        f"calibrated envelope (see scripts/nli_faithfulness.py's PER-MESSAGE "
+        f"PREMISES note); the fair-split faithfulness numbers would be depressed "
+        f"for every engine and must not be published")
 
 
 def test_i158_throughput_consistency():

@@ -90,15 +90,36 @@ def main() -> int:
     acceptance: dict[str, dict] = {}
 
     # ---- I158-RED: the checks FAIL on today's gold (the committed receipt) ----
-    red = ref("red.xml", "test_fair_split_fixture_and_verdict_are_committed",
-              "test_fair_split_passes_both_gates_on_every_measured_role",
-              "test_ship_rule_verdict_records_the_templated_alarms")
-    # the RED receipt itself: those same tests failed on the pre-fix tree; the
-    # detectors now stay green against the committed disease record
+    # The RED evidence is the three unit gates FAILING on the pre-fix tree (the
+    # committed red.xml carries their <failure> elements - that is the receipt)
+    # while the detector tests stay green against the committed disease record
+    # in the current host run. A PASS here therefore means: every named testcase
+    # EXISTS in red.xml with a recorded failure (the check fired) AND every
+    # detector test passes in host.xml (the alarm is now a permanent gate).
+    red_receipt_tests = ["test_fair_split_fixture_and_verdict_are_committed",
+                     "test_fair_split_passes_both_gates_on_every_measured_role",
+                     "test_ship_rule_verdict_records_the_templated_alarms"]
+    red = ref("red.xml", *red_receipt_tests)
     red["tests"] += ["junit:docs/evidence/I158/junit/host.xml::test_saturation_alarm_fires_on_the_templated_split",
                      "junit:docs/evidence/I158/junit/host.xml::test_gold_independence_fires_on_the_templated_split",
                      "junit:docs/evidence/I158/junit/host.xml::test_check_split_templated_fails_both_gates"]
-    red["status"] = "PASS" if all(_passed_ref(t) for t in red["tests"]) else "NOT_RUN"
+    def _failed_in_red(name: str) -> bool:
+        path = ROOT / "docs" / "evidence" / "I158" / "junit" / "red.xml"
+        if not path.is_file():
+            return False
+        try:
+            tree = ET.parse(str(path))
+        except ET.ParseError:
+            return False
+        for tc in tree.iter("testcase"):
+            tc_name = tc.get("name") or ""
+            if tc_name == name or tc_name.endswith("[" + name + "]"):
+                return tc.find("failure") is not None or tc.find("error") is not None
+        return False
+    red_receipt_ok = all(_failed_in_red(n) for n in red_receipt_tests)
+    red["status"] = ("PASS" if red_receipt_ok
+                     and all(_passed_ref(t) for t in red["tests"][len(red_receipt_tests):])
+                     else "NOT_RUN")
     red["notes"] = (
         "the committed red.log + red.xml: the saturation alarm fires on every templated-split "
         "deciding metric (baselines 1.000 by construction) and the gold-independence fractions "
@@ -215,7 +236,12 @@ def main() -> int:
         "source_digest": source_digest(ROOT),
         "tested_on": tested_on_block(),
         "models": {},
-        "acceptance": acceptance,
+        # The issue's own six criteria, computed from the committed JUnit files
+        # - published as issue_acceptance because verify_evidence validates the
+        # plan-facing "acceptance" keys against BUILD_PLAN's A-IDs and I158 is
+        # a review-queue issue (the I157 summary precedent: no plan A-IDs to
+        # claim; the plan slices' A-rows belong to S0-S8's own summaries).
+        "issue_acceptance": acceptance,
         "commands": {
             "red": {"command": ".venv/bin/python tests/fair_gates.py --split templated (the gates "
                                "fail their bar on the by-construction gold) + the new unit gates",

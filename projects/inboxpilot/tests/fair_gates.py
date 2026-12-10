@@ -17,8 +17,11 @@ computed from the committed eval records + gold - never hand-derived:
   alarm guards is gold that makes the DECIDING metric perfect.
 * GOLD-INDEPENDENCE - per role, the fraction of threads on which ONE engine's
   recorded output covers/matches ALL of that role's gold items (every gold key
-  fact contained in the summary; the predicted action set equal to gold; every
-  reply point covered by the draft). Max over engines, including the baselines.
+  fact contained in the summary; the predicted action items equal to gold -
+  kind, deadline AND task text, because the disease is gold whose task STRINGS
+  came from an engine's output, while a (kind, deadline) pair alone fires on
+  honest gold whenever an engine resolves the same date; every reply point
+  covered by the draft). Max over engines, including the baselines.
   The stated limit is 0.20: ~1.0 means gold was built from an engine's own
   output; a fair bench keeps it low for every engine.
 
@@ -32,13 +35,14 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 if str(HERE) not in sys.path:  # allow `python3 tests/fair_gates.py` and script imports
     sys.path.insert(0, str(HERE))
 
-from evalkit import action_set, fact_covered  # noqa: E402
+from evalkit import fact_covered  # noqa: E402
 
 SATURATION_BAR = 0.95
 GOLD_INDEPENDENCE_LIMIT = 0.20
@@ -159,9 +163,30 @@ def gold_independence_summary(gold_threads: list[dict], records: dict[str, dict]
     }
 
 
+def _action_item(action: dict) -> tuple[str, str | None, str]:
+    """One action as a comparable ITEM: (kind, resolved deadline, the task text
+    as a normalized token bag). The gold-independence disease is gold whose
+    task STRINGS came from an engine's own output - the by-construction receipt
+    (the templated split) matches on the full item. Comparing (kind, deadline)
+    alone (evalkit's A06 comparison set) fires on honest gold whenever any
+    engine resolves the same date and kind: measured on the fair split, the
+    rules baseline's (kind, deadline) set equals hand-authored gold on 24/60
+    threads while ZERO of its task strings equal gold's - a false positive
+    that says nothing about gold provenance."""
+    task = " ".join(sorted(re.findall(r"[a-z0-9%]+", str(action.get("task") or "").lower())))
+    kind = action.get("kind")
+    deadline = action.get("deadline")
+    return (str(kind) if isinstance(kind, str) else "", deadline if isinstance(deadline, str) else None, task)
+
+
+def _action_items(actions: list[dict]) -> set[tuple[str, str | None, str]]:
+    return {_action_item(a) for a in (actions or [])}
+
+
 def gold_independence_actions(gold_threads: list[dict], records: dict[str, dict]) -> dict:
     """Per engine: the fraction of gold-action threads whose predicted action
-    set EQUALS gold exactly (kind + resolved deadline; no extras, none missing)."""
+    ITEMS equal gold exactly (kind + resolved deadline + task text; no extras,
+    none missing)."""
     engines: dict[str, float] = {}
     for engine, record in records.items():
         rows = _by_root_rows(record)
@@ -171,7 +196,7 @@ def gold_independence_actions(gold_threads: list[dict], records: dict[str, dict]
             row = rows.get(root_id)
             predicted = (row or {}).get("actions", {}).get("actions") or []
             total += 1
-            if action_set(predicted) == action_set(g["actions"]):
+            if _action_items(predicted) == _action_items(g["actions"]):
                 matched += 1
         engines[engine] = round(matched / total, 4) if total else 0.0
     return {

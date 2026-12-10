@@ -68,7 +68,7 @@ HEADROOM_PROPOSAL_TEXT = (
 
 
 def load(name: str) -> dict:
-    return json.loads((EV / name).read_text(encoding="utf-8"))
+    return json.loads((EV / f"{name}.json").read_text(encoding="utf-8"))
 
 
 def nli_of(record: dict, role_key: str) -> float | None:
@@ -190,7 +190,7 @@ def main() -> int:
         "summary": (s1_b, s1_s, "default_summary_engine", "extractive",
                     "key_fact_coverage", "summary"),
         "actions": (s1_b, s1_s, "default_actions_engine", "rules",
-                    "f1", None),
+                    "f1", "actions"),
         "draft": (s2_b, s2_s, "default_draft_engine", "templates",
                   "reply_point_coverage", "draft"),
     }

@@ -21,7 +21,9 @@ CALIBRATION = ROOT / "docs" / "evidence" / "I158" / "nli-calibration.json"
 
 
 def load(name: str) -> dict:
-    return json.loads((EV / name).read_text(encoding="utf-8"))
+    if name.endswith(".json"):
+        name = name[: -len(".json")]
+    return json.loads((EV / f"{name}.json").read_text(encoding="utf-8"))
 
 
 def fmt(x: float | int | None, nd: int = 3) -> str:
@@ -94,8 +96,10 @@ def main() -> int:
     a("")
     for role, sat in sorted(g_temp["saturation"].items()):
         m = sat["metrics"][sat["deciding_metric"]]
+        verdict = ("SATURATED" if m["saturated"]
+                   else f"max {fmt(m['max'])} < the 0.95 bar - the alarm stays silent")
         a(f"- **{role}.{sat['deciding_metric']}**: max {fmt(m['max'])} "
-          f"({'/'.join(m['saturated_engines'])}) — SATURATED")
+          f"({'/'.join(m['saturated_engines']) or 'no engine'}) — {verdict}")
     a("")
     a("## The meaning-based faithfulness judge (NLI, calibrated first)")
     a("")
