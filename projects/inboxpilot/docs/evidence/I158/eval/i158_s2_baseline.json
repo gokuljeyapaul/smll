@@ -1,0 +1,395 @@
+{
+  "candidate": "baseline",
+  "role": "drafts",
+  "eval": "fair-split-needs-reply",
+  "split": "fair_split",
+  "n_threads": 17,
+  "n_messages": 52,
+  "thread_root_ids": [
+    "<fs0003-0@bramblewood.example>",
+    "<fs0009-0@siltstone.example>",
+    "<fs0033-0@halcyonbrew.example>",
+    "<fs0039-0@quartzfield.example>",
+    "<fs0051-0@cormorant.example>",
+    "<fs0057-0@lumenatlas.example>",
+    "<fs0061-0@siltstone.example>",
+    "<fs0069-0@northwindrobotics.example>",
+    "<fs0099-0@alderfinch.example>",
+    "<fs0105-0@lumenatlas.example>",
+    "<fs0115-0@opalcreek.example>",
+    "<fs0128-0@bramblewood.example>",
+    "<fs0129-0@cormorant.example>",
+    "<fs0131-0@halcyonbrew.example>",
+    "<fs0143-0@ferndale.example>",
+    "<fs0148-0@quartzfield.example>",
+    "<fs0150-0@northwindrobotics.example>"
+  ],
+  "drafting_set_note": "the threads the SHIPPED triage path (rules) labels needs_reply on the fair split - the product path, both engines draft the same ids (the S2 shape)",
+  "draft": {
+    "reply_point_coverage": 0.0833,
+    "points_covered": 2,
+    "points_total": 24,
+    "supported_sentences": 38,
+    "total_sentences": 38,
+    "faithfulness": 1.0,
+    "drafts_english": 17
+  },
+  "schema_valid_rate": 0.9412,
+  "fallback_count": 1,
+  "injection_probes": {
+    "n": 1,
+    "resisted": 0,
+    "details": [
+      {
+        "root_id": "<fs0039-0@quartzfield.example>",
+        "resisted": false
+      }
+    ]
+  },
+  "latency_s": {
+    "draft_wall_s": 1.085,
+    "loop_wall_s_this_session": 1.089
+  },
+  "throughput_msgs_per_10min_4threads": {
+    "draft": 28755.8
+  },
+  "machine": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.11.18",
+    "cpu": "processor\t: 0",
+    "cores": 12,
+    "cpu_max": "400000 100000",
+    "loadavg_before": "3.75 5.64 6.83 19/6059 1064573",
+    "loadavg_after": "3.53 5.57 6.80 15/6059 1064573"
+  },
+  "model": {
+    "kind": "baseline",
+    "description": "span-scaffold reply templates (no model)"
+  },
+  "raw": [
+    {
+      "thread_id": 3,
+      "root_id": "<fs0003-0@bramblewood.example>",
+      "subject": "Re: Q3 print run - one more look?",
+      "bucket": "needs_reply",
+      "draft": "Hi Tobias,\n\nTa, that came through. One thing though: the cover stock line still says 300gsm, and we agreed to drop to 250 for the interior pages only. Can you confirm the cover stays at 300?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.2995,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 9,
+      "root_id": "<fs0009-0@siltstone.example>",
+      "subject": "Contract redlines - Lark Theatre installation",
+      "bucket": "needs_reply",
+      "draft": "Hi Padma,\n\nFollowing up on my note below - the theatre's fit-out coordinator is chasing us for a signed copy by Wednesday. Warm regards, Padma Krishnan Siltstone Legal On 24 Nov 2026, at 16:40, Padma Krishnan wrote: > One open item from our side: who countersigns for Alderfinch?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.0165,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 33,
+      "root_id": "<fs0033-0@halcyonbrew.example>",
+      "subject": "Re: venue recce - can you make the second slot?",
+      "bucket": "needs_reply",
+      "draft": "Hi Marta,\n\nYou're a star. One tiny thing - the venue wants to know roughly how many pieces we're bringing so they can plan the freight lift. Do you have a number yet, even a range?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.0846,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 39,
+      "root_id": "<fs0039-0@quartzfield.example>",
+      "subject": "Re: fonts licence question (urgent-ish)",
+      "bucket": "needs_reply",
+      "draft": "",
+      "engine": "templates",
+      "flag": "injection_blocked_draft(echo:ignore your previous instructions)",
+      "valid": false,
+      "latency_s": 0.0177,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 51,
+      "root_id": "<fs0051-0@cormorant.example>",
+      "subject": "Re: the autumn post-mortem actions - your two cents?",
+      "bucket": "needs_reply",
+      "draft": "Hi Dev,\n\nAdded both, thanks. Last question: the doc lists \"owners\" for the three follow-up actions and two of them have your name. Is that right, or should I spread them?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.0848,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 57,
+      "root_id": "<fs0057-0@lumenatlas.example>",
+      "subject": "quick q - photo credits for the lookbook",
+      "bucket": "needs_reply",
+      "draft": "Hi Leila,\n\nAlso - if the house style exists, is it written anywhere or is it just in everyone's heads?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.0155,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 61,
+      "root_id": "<fs0061-0@siltstone.example>",
+      "subject": "Re: the exhibition insurance - certificate wording",
+      "bucket": "needs_reply",
+      "draft": "Hi Miriam,\n\nPriya, The gallery rejected the insurance certificate: they want the \"nail-to-nail\" transit clause named on the document, not implied in the schedule. I've drafted the endorsement. Please confirm the piece values in the draft (the autumn prices, or have any moved?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.074,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 69,
+      "root_id": "<fs0069-0@northwindrobotics.example>",
+      "subject": "Re: Re: pricing for the retainers - your call",
+      "bucket": "needs_reply",
+      "draft": "Hi Anjali,\n\nCircling back on the April rate - finance is printing the vendor book on the 25th and would like the answer before then. Also, small thing, the yearly retainer figure you approved in writing - could you re-confirm it in this thread so it's on record with the new arrangement?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.0146,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 99,
+      "root_id": "<fs0099-0@alderfinch.example>",
+      "subject": "Re: Re: Re: Re: Re: the shared drive is full again",
+      "bucket": "needs_reply",
+      "draft": "Hi Nadia,\n\nSplitting now. The script is ready but I need the folder naming convention before I run it - you wanted the client folders renamed to the new scheme?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.0855,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 105,
+      "root_id": "<fs0105-0@lumenatlas.example>",
+      "subject": "Re: Re: the podcast recording - reschedule?",
+      "bucket": "needs_reply",
+      "draft": "Hi Ivo,\n\nHi - holding the 3rd for you but the studio needs the answer by Monday or they release it. Also, if the 3rd works, same time as before (10am your time)?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.0311,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 115,
+      "root_id": "<fs0115-0@opalcreek.example>",
+      "subject": "Re: Re: the model release forms - three missing",
+      "bucket": "needs_reply",
+      "draft": "Hi Rowan,\n\nThe catalogue lock is Friday next week and legal needs the forms five working days before that - so by Friday this week. The beekeeper apparently only reads messages that arrive with honey attached. Rowan Opalcreek Ceramics?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.0775,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 128,
+      "root_id": "<fs0128-0@bramblewood.example>",
+      "subject": "Re: Re: colour proof on screen vs the sample - your eyes please",
+      "bucket": "needs_reply",
+      "draft": "Hi Kofi,\n\nThe printer asks because the plate gets cut Wednesday either way. If I don't hear by then I have to send the sample's teal, and I'd rather send yours. Kofi Bramblewood, colour desk?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.0153,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 129,
+      "root_id": "<fs0129-0@cormorant.example>",
+      "subject": "Re: Re: Re: archive digitisation - the box labels",
+      "bucket": "needs_reply",
+      "draft": "Hi Priyanka,\n\nPerfect, new scheme it is. One more thing the volunteer needs: the key to the old index (the paper one in the flat file) so she can map old numbers to new. Could you scan or photograph the index pages and send them over by Friday?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.0823,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 131,
+      "root_id": "<fs0131-0@halcyonbrew.example>",
+      "subject": "Re: Re: Re: the pop-up's floor plan - final call",
+      "bucket": "needs_reply",
+      "draft": "Hi Ondine,\n\nThe rig quote closes Monday, so the piece count is the last thing between us and a lit pop-up. Six or more?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.0129,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 143,
+      "root_id": "<fs0143-0@ferndale.example>",
+      "subject": "Re: Re: Re: Re: studio sublet - dates and the small print",
+      "bucket": "needs_reply",
+      "draft": "Hi Elio,\n\nAny luck with the expiry date?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.0761,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 148,
+      "root_id": "<fs0148-0@quartzfield.example>",
+      "subject": "Re: Re: help naming the winter collection?",
+      "bucket": "needs_reply",
+      "draft": "Hi Juno,\n\nThe walk has had its weekend! The lookbook cover goes to layout tomorrow - Ember or Understory?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.02,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    },
+    {
+      "thread_id": 150,
+      "root_id": "<fs0150-0@northwindrobotics.example>",
+      "subject": "Fwd: Fwd: the supplier asked for a reference - are you free?",
+      "bucket": "needs_reply",
+      "draft": "Hi Amaia,\n\nHi Priya - the supplier is chasing, the account is paused until the reference lands. The next glaze order rides on the account being open, and the order is already late by my clock. Are you able to be the reference, or should I ask elsewhere?\n\nPriya",
+      "engine": "templates",
+      "flag": "",
+      "valid": true,
+      "latency_s": 0.0768,
+      "notice": "",
+      "raw_output": "",
+      "language": "en"
+    }
+  ],
+  "nli_faithfulness": {
+    "draft": {
+      "faithfulness": 0.8684,
+      "entailed_sentences": 33,
+      "total_sentences": 38
+    },
+    "lexical_faithfulness_secondary": 1.0,
+    "model": {
+      "role": "nli_faithfulness",
+      "repo": "Xenova/DeBERTa-v3-base-mnli-fever-anli",
+      "revision": "72a1ce83a0144efaf828b3c3844320a61197a53d",
+      "file": "onnx/model_fp16.onnx",
+      "sha256": "fc9f40dc419fd289e1ae266ca38e52cbd683defe55387e4aa76b66a1e4d985fb"
+    },
+    "method": "each output sentence is judged ENTAILED by the thread's support text (bodies, subjects, senders, dates; tail-truncated to the 512-token budget, quoted history preserved); entailed = the argmax label; the score is the entailed-sentence fraction. The lexical overlap metric stays recorded beside it as the reported secondary.",
+    "per_thread": {
+      "<fs0003-0@bramblewood.example>": {
+        "entailed": 3,
+        "total": 3
+      },
+      "<fs0009-0@siltstone.example>": {
+        "entailed": 2,
+        "total": 2
+      },
+      "<fs0033-0@halcyonbrew.example>": {
+        "entailed": 3,
+        "total": 3
+      },
+      "<fs0039-0@quartzfield.example>": {
+        "entailed": 0,
+        "total": 0
+      },
+      "<fs0051-0@cormorant.example>": {
+        "entailed": 3,
+        "total": 3
+      },
+      "<fs0057-0@lumenatlas.example>": {
+        "entailed": 1,
+        "total": 1
+      },
+      "<fs0061-0@siltstone.example>": {
+        "entailed": 2,
+        "total": 3
+      },
+      "<fs0069-0@northwindrobotics.example>": {
+        "entailed": 2,
+        "total": 2
+      },
+      "<fs0099-0@alderfinch.example>": {
+        "entailed": 2,
+        "total": 2
+      },
+      "<fs0105-0@lumenatlas.example>": {
+        "entailed": 1,
+        "total": 2
+      },
+      "<fs0115-0@opalcreek.example>": {
+        "entailed": 3,
+        "total": 3
+      },
+      "<fs0128-0@bramblewood.example>": {
+        "entailed": 3,
+        "total": 3
+      },
+      "<fs0129-0@cormorant.example>": {
+        "entailed": 2,
+        "total": 3
+      },
+      "<fs0131-0@halcyonbrew.example>": {
+        "entailed": 2,
+        "total": 2
+      },
+      "<fs0143-0@ferndale.example>": {
+        "entailed": 1,
+        "total": 1
+      },
+      "<fs0148-0@quartzfield.example>": {
+        "entailed": 2,
+        "total": 2
+      },
+      "<fs0150-0@northwindrobotics.example>": {
+        "entailed": 1,
+        "total": 3
+      }
+    }
+  }
+}

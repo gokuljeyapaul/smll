@@ -1,0 +1,84 @@
+{
+  "sample": {
+    "n": 30,
+    "stride": 5,
+    "second_pass_map": "fixtures/fair_split/labelling/second_pass_map.json",
+    "note": "every 5th thread by root-id order, shuffled for the cold second pass; both passes by the building agent per the guide's recorded limitation (test-retest reliability, not inter-rater reliability)"
+  },
+  "triage": {
+    "cohens_kappa": 0.9595,
+    "raw_agreement": 0.9667,
+    "n": 30,
+    "primary_counts": {
+      "action": 7,
+      "fyi": 5,
+      "needs_reply": 6,
+      "newsletter": 4,
+      "promotion": 4,
+      "waiting": 4
+    },
+    "second_pass_counts": {
+      "action": 8,
+      "fyi": 5,
+      "needs_reply": 5,
+      "newsletter": 4,
+      "promotion": 4,
+      "waiting": 4
+    },
+    "disagreements": [
+      {
+        "sample": 7,
+        "root_message_id": "<fs0111-0@wavetree.example>",
+        "primary": "needs_reply",
+        "second_pass": "action",
+        "resolution": "the primary stands (committed gold); the second-pass reading is recorded here"
+      }
+    ]
+  },
+  "actions": {
+    "threads_with_both_passes": 13,
+    "mean_task_token_overlap": 0.68,
+    "overlap_at_least_half": 0.7692,
+    "kind_agreement": 0.9231,
+    "deadline_exact_agreement": 0.6923,
+    "deadline_disagreements": [
+      {
+        "sample": 4,
+        "root_message_id": "<fs0131-0@halcyonbrew.example>",
+        "task_token_overlap": 1.0,
+        "kind_agree": true,
+        "deadline_primary": null,
+        "deadline_second": "2026-11-30",
+        "deadline_agree": false
+      },
+      {
+        "sample": 7,
+        "root_message_id": "<fs0111-0@wavetree.example>",
+        "task_token_overlap": 0.5,
+        "kind_agree": false,
+        "deadline_primary": null,
+        "deadline_second": "2026-12-04",
+        "deadline_agree": false
+      },
+      {
+        "sample": 21,
+        "root_message_id": "<fs0021-0@ferndale.example>",
+        "task_token_overlap": 0.8333,
+        "kind_agree": true,
+        "deadline_primary": null,
+        "deadline_second": "2026-11-30",
+        "deadline_agree": false
+      },
+      {
+        "sample": 30,
+        "root_message_id": "<fs0146-0@lumenatlas.example>",
+        "task_token_overlap": 0.4286,
+        "kind_agree": true,
+        "deadline_primary": null,
+        "deadline_second": "2026-11-26",
+        "deadline_agree": false
+      }
+    ],
+    "note": "span overlap = Jaccard of the two passes' action task texts' content tokens; the deadline disagreement rows record the second pass's reading (the primary stands as committed gold)"
+  }
+}

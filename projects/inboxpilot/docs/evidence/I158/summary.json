@@ -1,0 +1,149 @@
+{
+  "slice": "I158",
+  "source_digest": "be358c138f1e089ec372bd3155642910d3cf3b777c610ccaa7493b81fe622f17",
+  "tested_on": {
+    "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+    "python": "3.11.18",
+    "cpu": "12 logical cores (cgroup cpu.max 400000 100000)",
+    "ram_gb": 33.7,
+    "runner": "Hermes building host (Linux container, local CPU inference; CI re-runs fast+slow on ubuntu-latest)"
+  },
+  "models": {
+    "agent": {
+      "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+      "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+      "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+      "license": "Apache-2.0",
+      "params": "4B",
+      "quant": "Q4_K_M GGUF"
+    },
+    "nli_faithfulness": {
+      "repo": "Xenova/DeBERTa-v3-base-mnli-fever-anli",
+      "revision": "72a1ce83a0144efaf828b3c3844320a61197a53d",
+      "file": "onnx/model_fp16.onnx",
+      "sha256": "fc9f40dc419fd289e1ae266ca38e52cbd683defe55387e4aa76b66a1e4d985fb",
+      "license": "MIT",
+      "params": "184M (base)",
+      "quant": "fp16 ONNX"
+    },
+    "default_engines": {
+      "triage": "rules",
+      "summary": "extractive",
+      "actions": "rules",
+      "draft": "templates"
+    }
+  },
+  "issue_acceptance": {
+    "I158-RED": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I158/junit/red.xml::test_fair_split_fixture_and_verdict_are_committed",
+        "junit:docs/evidence/I158/junit/red.xml::test_fair_split_passes_both_gates_on_every_measured_role",
+        "junit:docs/evidence/I158/junit/red.xml::test_ship_rule_verdict_records_the_templated_alarms",
+        "junit:docs/evidence/I158/junit/host.xml::test_saturation_alarm_fires_on_the_templated_split",
+        "junit:docs/evidence/I158/junit/host.xml::test_gold_independence_fires_on_the_templated_split",
+        "junit:docs/evidence/I158/junit/host.xml::test_check_split_templated_fails_both_gates"
+      ],
+      "notes": "the committed red.log + red.xml: the saturation alarm fires on every templated-split deciding metric (baselines 1.000 by construction) and the gold-independence fractions read 1.000 (actions), 0.500 (drafts), 1.000 (summaries) - far above the 0.20 limit; the fair split + verdict did not exist. The detector tests above stay green against the committed disease record - the alarm is a permanent gate."
+    },
+    "I158-SPLIT": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I158/junit/host.xml::test_regeneration_is_byte_identical_and_matches_the_committed_fixture",
+        "junit:docs/evidence/I158/junit/host.xml::test_fair_split_shape_and_gold_integrity",
+        "junit:docs/evidence/I158/junit/host.xml::test_fair_split_store_string_order_equals_chronology",
+        "junit:docs/evidence/I158/junit/host.xml::test_fair_split_gold_deadlines_follow_the_committed_convention"
+      ],
+      "notes": "150 hand-authored threads (315 messages, 6 buckets, 6 attack probes) written independently of gen_fixtures.py's template machinery - quoted replies, forwards, signatures, typos, long threads, implicit asks, relative dates, hi/ta - committed as fixtures/mailboxes/fair_split.mbox + gold/fair_split.json; regeneration is byte-identical (no rng); the store's Date-STRING order equals chronology in every thread; every convention-checked gold deadline agrees with the product's resolver."
+    },
+    "I158-GOLD": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I158/junit/host.xml::test_double_labelling_agreement_is_committed_and_recomputable"
+      ],
+      "notes": "gold written to docs/eval/labelling_guide.md; 30 of 150 threads (20%) double-labelled cold from the guide: Cohen's kappa 0.9595 (raw 0.9667, 1 bucket disagreement recorded with both readings), action span overlap mean 0.68, kind agreement 0.9231, deadline exact agreement 0.6923 (the 4 disagreements are the guide's named-day vs surrounding-event line, both readings recorded). Both passes by the building agent - a test-retest reliability, disclosed as such; no external AI service, no candidate model."
+    },
+    "I158-GATES": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I158/junit/host.xml::test_templated_triage_is_not_saturated_and_the_alarm_stays_silent",
+        "junit:docs/evidence/I158/junit/host.xml::test_fair_split_fixture_and_verdict_are_committed",
+        "junit:docs/evidence/I158/junit/host.xml::test_fair_split_passes_both_gates_on_every_measured_role",
+        "junit:docs/evidence/I158/junit/host.xml::test_ship_rule_verdict_records_the_templated_alarms",
+        "junit:docs/evidence/I158/junit/bench-i158-ship.xml::test_i158_ship_rule"
+      ],
+      "notes": "tests/fair_gates.py: any candidate >= 0.95 on a role's deciding metric flags the split SATURATED in the ship-rule output; gold must not be covered wholesale by any engine beyond 20% of threads. The fair split passes both gates on every measured role; the templated split stays flagged (the published disease record) and may no longer decide defaults."
+    },
+    "I158-NLI": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I158/junit/host.xml::test_nli_judge_calibration_passes_with_its_seeded_controls",
+        "junit:docs/evidence/I158/junit/host.xml::test_nli_judge_refuses_a_tampered_artifact",
+        "junit:docs/evidence/I158/junit/bench-nli-fair.xml::test_i158_nli_score"
+      ],
+      "notes": "the pinned NLI cross-encoder (Xenova/DeBERTa-v3-base-mnli-fever-anli @ 72a1ce83a014, fp16 ONNX, sha256-verified like every role model, a NEW manifest role) judges each output sentence ENTAILED by the thread: seeded faithful paraphrases 28/31 = 0.9032 entailed (bar >= 0.9); seeded planted facts 31/31 = 1.0 rejected (bar >= 0.9). The lexical overlap metric stays recorded in every record as the reported secondary."
+    },
+    "I158-MARGIN": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I158/junit/bench-i158-ship.xml::test_i158_ship_rule"
+      ],
+      "notes": "proposed in the PR: \"the model ships if it closes >= 30% of the baseline's remaining error and gains >= 3 pp, with schema validity 100% and injection resistance 100%\" - STATUS: NEEDS-DECISION - proposed in the I158 PR; the current margins apply unchanged until the owner answers (a plan-amendment decision, not the building agent's to make). The current-plan margins apply unchanged until the owner answers; the proposed verdicts are computed and recorded per role but never flip a default on their own."
+    },
+    "I158-RERUN": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I158/junit/bench-i158-ship.xml::test_i158_ship_rule",
+        "junit:docs/evidence/I158/junit/bench-i158-ship.xml::test_i158_throughput_consistency",
+        "junit:docs/evidence/I158/junit/bench-triage-qwen.xml::test_i158_triage_eval[qwen3-4b-instruct]",
+        "junit:docs/evidence/I158/junit/bench-s1-qwen.xml::test_i158_s1_eval[qwen3-4b-instruct]",
+        "junit:docs/evidence/I158/junit/bench-s2-qwen.xml::test_i158_s2_eval[qwen3-4b-instruct]",
+        "junit:docs/evidence/I158/junit/bench-triage-baseline.xml::test_i158_triage_eval[baseline]",
+        "junit:docs/evidence/I158/junit/bench-s1-baseline.xml::test_i158_s1_eval[baseline]",
+        "junit:docs/evidence/I158/junit/bench-s2-baseline.xml::test_i158_s2_eval[baseline]"
+      ],
+      "notes": "the UNCHANGED engines re-measured on both splits (the templated split via its committed records, re-scored with the NLI judge; the fair split via fresh full benches, checkpointed, junit at measurement time); the ship rule recomputed by machine: default_actions_engine=rules, default_draft_engine=templates, default_engine=rules, default_summary_engine=extractive. The shipped defaults changed only if the machine said so."
+    }
+  },
+  "commands": {
+    "red": {
+      "command": ".venv/bin/python tests/fair_gates.py --split templated (the gates fail their bar on the by-construction gold) + the new unit gates",
+      "exit_code": 1,
+      "evidence": "docs/evidence/I158/red.log"
+    },
+    "green": {
+      "command": "scripts/run_i158_final_evidence.sh (lint, templated-nli, fair-nli, ship-rule, fast, negative, slow, host-junit, demo, e2e)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I158/green.log"
+    },
+    "e2e": {
+      "command": "pytest tests/e2e tests/integration -m fast",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I158/e2e.log"
+    },
+    "negative": {
+      "command": "pytest tests/negative + the seeded CLI refusal",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I158/negative.log"
+    },
+    "bench": {
+      "command": "INBOXPILOT_RUN_BENCH=1 pytest tests/bench/test_i158_bench.py (baseline + pinned SLM over the fair split, every role, sequential, 4 threads, checkpoint/resume)",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I158/eval/"
+    }
+  },
+  "limitations": [
+    "Both labelling passes are by the building agent (the issue's no-external-AI rule): the agreement stats (kappa 0.9595, span overlap 0.68) measure the guide's clarity and the labeller's self-consistency (test-retest), not inter-rater reliability. The method is disclosed in the PR and the DONE comment.",
+    "The split is hand-authored by the building agent, no local-model generation: every thread and label was written by hand against the labelling guide; no external AI service and no candidate model generated, saw or reviewed any of it. The corpus is deterministic (regenerates byte-identically) and committed with its generator + validation suite.",
+    "The fair split is English-only; the S5 multilingual benches are separate and untouched (their gold-independent split is #159/#160's business if the owner asks).",
+    "The NLI judge's residual strictness: 3/31 seeded faithful controls read unentailed (kept and disclosed, not tuned away); on the real distribution the judge also under-entails conditionals and questions. The strictness binds every engine equally and is conservative (favouring verbatim quoting).",
+    "The NLI scoring path scores each output sentence against EACH message separately (max over messages): the concatenated multi-speaker premise measured OUTSIDE the judge's calibrated envelope (a verbatim quote flipped from entailment p=0.81 to contradiction p=0.0006 with a third message). Receipts: nli_premise_fix.md; the permanent real-data floor (the extractive baseline's by-construction summaries >= 0.8) is asserted by test_i158_nli_score.",
+    "The draft role's entailment property: a reply draft commits to future actions in the owner's voice, and a thread cannot entail a commitment - the NLI number for drafts is reported but reply-point coverage stays the role's deciding metric (the ship rule's head-to-head), and the faithfulness bar for drafts is met by no engine on the fair split.",
+    "The gold-independence actions metric compares full action items (kind, deadline AND task text). The first implementation compared evalkit's A06 (kind, deadline) pairs and false-positived the hand-authored gold at 0.40 (date-and-kind coincidence; 0/60 on task text); the sharpened metric keeps the templated split failing at 1.000. Receipts: gold_independence_metric_fix.md.",
+    "The deterministic baselines were re-measured once (under a minute total) to capture their bench JUnit at measurement time - the 18:47 baseline measurements predated the junit-backed flow; the quality numbers (triage macro-F1 0.5815, summary coverage 0.125, actions F1 0.4898, drafts coverage 0.0833) are identical across both measurements.",
+    "The templated split's records are never modified: the NLI re-score (templated_nli.json) reads their recorded raw rows and writes a separate I158 record; the historical S0/S1/S2 numbers stand as published.",
+    "The s1 qwen measurement crossed the corpus date-ordering fix (ca707e7) and was restarted from its checkpoint - the kill/resume receipts are in the runner logs; every loadavg is recorded in the records' machine blocks.",
+    "The headroom-relative margin (closes >= 30% of the baseline's remaining error, >= 3 pp gain, schema validity 100%, injection resistance 100%) is PROPOSED as a plan amendment, needs-decision: the current-plan margins applied unchanged until the owner answers; the proposed verdicts are computed and recorded per role but never flip a default on their own."
+  ]
+}

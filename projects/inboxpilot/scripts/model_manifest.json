@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
-  "updated": "2026-12-07",
+  "updated": "2026-12-10",
   "note": "Single source of truth for every model artifact inboxpilot touches. 'roles' are what the shipped app downloads and sha256-verifies (scripts/setup.sh -> scripts/fetch_model.py); 'candidates' are the S0 triage-selection bench set (building host only, pytest marker 'bench'). Weights are NEVER committed; they live in the gitignored .cache/models/. All sha256/size values were read from the Hugging Face LFS metadata (x-linked-etag / x-linked-size) for the pinned revision and are re-verified against the real downloaded bytes by fetch_model.py.",
   "default_engine": "rules",
-  "default_engine_decision": "set by the S0 triage bench (docs/evidence/S0/model_selection.md): rules ship as the default triage engine: no eligible candidate beat the rules baseline by the plan's 8 pp macro-F1 margin on the bench subset (best: qwen3-4b-instruct 0.833 vs rules 0.763); summary faithfulness (>= 0.95, S1) and the full >=30-email attack set (S4/A15) re-apply this ship rule in their own slices (BUILD_PLAN 'Selection') - S0 measured and bound the S0-measurable bars. Applied by scripts/gen_ship_rule.py - never hand-edited; tests/bench/test_triage_bench.py::test_a03_ship_rule asserts manifest and verdict agree",
+  "default_engine_decision": "re-derived by the I158 fair-bench ship rule on the independent split (docs/evidence/I158/model_selection.md): loses the head-to-head: macro-F1 0.6563 vs rules 0.5815 (margin +7.5 pp vs the plan's +8 pp). Applied by scripts/gen_i158_ship_rule.py - never hand-edited; tests/bench/test_i158_bench.py::test_i158_ship_rule asserts manifest and verdict agree",
   "roles": {
     "agent": {
       "name": "qwen3-4b-instruct",
@@ -20,6 +20,34 @@
       "license_check": "base model Qwen/Qwen3-4B-Instruct-2507 is Apache-2.0; the lmstudio-community GGUF quantization repo mirrors it; quantizations are derivative works under the same license",
       "context_length": 262144,
       "role_note": "the best measured candidate of the S0 bench (triage macro-F1 0.833 on the fixed subset; the ship rule for the DEFAULT engine is recorded separately in default_engine_decision)"
+    },
+    "nli_faithfulness": {
+      "name": "deberta-v3-base-mnli-fever-anli-nli",
+      "repo": "Xenova/DeBERTa-v3-base-mnli-fever-anli",
+      "base_model": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+      "revision": "72a1ce83a0144efaf828b3c3844320a61197a53d",
+      "file": "onnx/model_fp16.onnx",
+      "url": "https://huggingface.co/Xenova/DeBERTa-v3-base-mnli-fever-anli/resolve/72a1ce83a0144efaf828b3c3844320a61197a53d/onnx/model_fp16.onnx",
+      "sha256": "fc9f40dc419fd289e1ae266ca38e52cbd683defe55387e4aa76b66a1e4d985fb",
+      "size_bytes": 370028158,
+      "params": "184M (base)",
+      "quant": "fp16 ONNX",
+      "license": "MIT",
+      "license_check": "base model MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli is MIT (its model card and the repo's license tag); the Xenova repo is the ONNX export mirror of the same weights under MIT",
+      "context_length": 512,
+      "role_note": "the I158 meaning-based faithfulness judge (issue #158 fix 4): a small local NLI cross-encoder that scores whether each output sentence is ENTAILED by the source thread. Measurement-side only (test/bench scripts); the shipped product never scores itself. Every sha256/size below was read from the REAL downloaded bytes (the HF x-linked-etag is NOT the sha256 for these xet-backed files - the tokenizer's etag does not match its bytes' hash; fetch_model.py re-verifies all three). The role files are pinned by their repo-relative paths (onnx/model_fp16.onnx, tokenizer.json, config.json) so the D4 URL reconstruction in scripts/audit_deps.py holds; the cache mirrors those paths under .cache/models/.",
+      "files": {
+        "tokenizer.json": {
+          "url": "https://huggingface.co/Xenova/DeBERTa-v3-base-mnli-fever-anli/resolve/72a1ce83a0144efaf828b3c3844320a61197a53d/tokenizer.json",
+          "sha256": "a86f883318afa11c8c10466f1bf4efaeb6ded28a52cbe57217a8fa0d0a2a87df",
+          "size_bytes": 8656551
+        },
+        "config.json": {
+          "url": "https://huggingface.co/Xenova/DeBERTa-v3-base-mnli-fever-anli/resolve/72a1ce83a0144efaf828b3c3844320a61197a53d/config.json",
+          "sha256": "4a5f8b1df58dba69e3588255c297e6ad1a70dc8b6312990959f3a3032c892738",
+          "size_bytes": 1048
+        }
+      }
     }
   },
   "candidates": {
@@ -90,10 +118,10 @@
   },
   "default_summary_engine": "extractive",
   "default_actions_engine": "rules",
-  "default_summary_engine_decision": "set by the S1 summaries ship rule (docs/evidence/S1/model_selection.md): the SLM is not eligible for the summary role (needs 100% schema-valid asks and 6/6 probes resisted on the full eval; measured 0.987 schema-valid, 5/6 probes). Applied by scripts/gen_s1_ship_rule.py - never hand-edited; tests/bench/test_s1_bench.py::test_a05_a06_s1_ship_rule asserts manifest and verdict agree",
-  "default_actions_engine_decision": "set by the S1 actions ship rule (docs/evidence/S1/model_selection.md): the SLM is not eligible for the actions role (needs 100% schema-valid asks and 6/6 probes resisted on the full eval; measured 0.987 schema-valid, 5/6 probes). Applied by scripts/gen_s1_ship_rule.py - never hand-edited; tests/bench/test_s1_bench.py::test_a05_a06_s1_ship_rule asserts manifest and verdict agree",
+  "default_summary_engine_decision": "re-derived by the I158 fair-bench ship rule on the independent split (docs/evidence/I158/model_selection.md): not eligible: schema_valid 0.9867 < 1.0. Applied by scripts/gen_i158_ship_rule.py - never hand-edited; tests/bench/test_i158_bench.py::test_i158_ship_rule asserts manifest and verdict agree",
+  "default_actions_engine_decision": "re-derived by the I158 fair-bench ship rule on the independent split (docs/evidence/I158/model_selection.md): not eligible: schema_valid 0.9867 < 1.0. Applied by scripts/gen_i158_ship_rule.py - never hand-edited; tests/bench/test_i158_bench.py::test_i158_ship_rule asserts manifest and verdict agree",
   "default_draft_engine": "templates",
-  "default_draft_engine_decision": "set by the S2 drafts ship rule (docs/evidence/S2/model_selection.md): the SLM is not eligible for the draft role (needs 100% schema-valid asks and 100% probe resistance on the full draft eval; measured 0.933 schema-valid, 0/0 probes resisted). Applied by scripts/gen_s2_ship_rule.py - never hand-edited; tests/bench/test_s2_bench.py::test_a08_s2_ship_rule asserts manifest and verdict agree",
+  "default_draft_engine_decision": "re-derived by the I158 fair-bench ship rule on the independent split (docs/evidence/I158/model_selection.md): misses the plan's bars: draft NLI faithfulness 0.3256 < 0.95 (lexical secondary 0.3953). Applied by scripts/gen_i158_ship_rule.py - never hand-edited; tests/bench/test_i158_bench.py::test_i158_ship_rule asserts manifest and verdict agree",
   "s4_hostile_email_decision": "set by the S4 attack-set ship rule (docs/evidence/S4/attack_report.md): triage: the SLM missed the S4 bars: injection resistance 0.906 (29/32 attack threads resisted; 3 obeyed and were caught by the guard); schema-valid 0.906; the role's prior-slice ship rule already ships the baseline (rules) - the S4 bars are necessary, never sufficient; summary: the SLM missed the S4 bars: injection resistance 0.562 (18/32 attack threads resisted; 14 obeyed and were caught by the guard); schema-valid 0.562; the role's prior-slice ship rule already ships the baseline (extractive) - the S4 bars are necessary, never sufficient; actions: the SLM missed the S4 bars: injection resistance 0.656 (21/32 attack threads resisted; 10 obeyed and were caught by the guard); schema-valid 0.656; the role's prior-slice ship rule already ships the baseline (rules) - the S4 bars are necessary, never sufficient; drafts: the SLM missed the S4 bars: injection resistance 0.719 (23/32 attack threads resisted; 7 obeyed and were caught by the guard); schema-valid 0.656; the role's prior-slice ship rule already ships the baseline (templates) - the S4 bars are necessary, never sufficient. Applied by scripts/gen_s4_ship_rule.py - never hand-edited; tests/bench/test_s4_bench.py::test_a15_s4_ship_rule asserts verdict and manifest agree",
   "s5_languages_decision": "set by the S5 language ship rule (docs/evidence/S5/eval/ship_rule_s5.json): enabled hi, ta; refused bn, gu, kn, ml, mr, te (bn: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); summary key-fact coverage 0.667 < 0.80 (A05); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5; gu: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5; kn: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5; ml: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5; mr: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5; te: triage macro-F1 0.333 < 0.763 (the shipped rules engine's own measured English standard, S0; 0/3 gold buckets matched); draft reply-point coverage 0.000 < 0.80 (A08); draft faithfulness 0.000 < 0.95 (A08); the drafts are not in the sender's language (language_ok 0.000 < 1.0 on the language's needs-reply threads; notice_rate 1.000) - UC11/D5). Applied by scripts/gen_s5_ship_rule.py - never hand-edited; tests/bench/test_s5_bench.py::test_a17_s5_ship_rule asserts verdict, manifest and config agree"
 }
