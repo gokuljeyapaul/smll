@@ -1,0 +1,79 @@
+test_comment_body_links_the_run_and_job (test_file_verify_failures.IssueContentTests.test_comment_body_links_the_run_and_job) ... ok
+test_title_and_labels_name_the_project (test_file_verify_failures.IssueContentTests.test_title_and_labels_name_the_project) ... ok
+test_an_unfinished_job_is_never_a_pass (test_file_verify_failures.ProjectResultsTests.test_an_unfinished_job_is_never_a_pass) ... ok
+test_every_non_success_conclusion_fails (test_file_verify_failures.ProjectResultsTests.test_every_non_success_conclusion_fails) ... ok
+test_no_failures_when_all_succeed (test_file_verify_failures.ProjectResultsTests.test_no_failures_when_all_succeed) ... ok
+test_only_matrix_jobs_with_the_prefix_are_results (test_file_verify_failures.ProjectResultsTests.test_only_matrix_jobs_with_the_prefix_are_results) ... ok
+test_create_makes_labels_then_slices_then_epic_and_links_blockers (test_gen_issues.GenIssuesTests.test_create_makes_labels_then_slices_then_epic_and_links_blockers) ... ok
+test_create_requires_explicit_flag_and_repo (test_gen_issues.GenIssuesTests.test_create_requires_explicit_flag_and_repo) ... ok
+test_dry_run_prints_and_never_calls_gh (test_gen_issues.GenIssuesTests.test_dry_run_prints_and_never_calls_gh) ... ok
+test_epic_plus_one_issue_per_slice (test_gen_issues.GenIssuesTests.test_epic_plus_one_issue_per_slice) ... ok
+test_every_acceptance_id_appears_in_exactly_the_slices_that_deliver_it (test_gen_issues.GenIssuesTests.test_every_acceptance_id_appears_in_exactly_the_slices_that_deliver_it) ... ok
+test_only_first_slice_is_ready_and_later_ones_list_blockers (test_gen_issues.GenIssuesTests.test_only_first_slice_is_ready_and_later_ones_list_blockers) ... ok
+test_owner_visual_items_are_listed_in_their_slice (test_gen_issues.GenIssuesTests.test_owner_visual_items_are_listed_in_their_slice) ... ok
+test_plan_without_slices_is_an_error (test_gen_issues.GenIssuesTests.test_plan_without_slices_is_an_error) ... ok
+test_project_is_required_and_must_exist (test_gen_issues.GenIssuesTests.test_project_is_required_and_must_exist) ... ok
+test_slice_issue_carries_acceptance_ids_plan_link_and_done_checklist (test_gen_issues.GenIssuesTests.test_slice_issue_carries_acceptance_ids_plan_link_and_done_checklist) ... ok
+test_works_for_any_project_with_the_common_plan_shape (test_gen_issues.GenIssuesTests.test_works_for_any_project_with_the_common_plan_shape) ... ok
+test_every_evidence_link_in_the_scorecard_exists (test_readme_model_scorecard.ReadmeModelScorecard.test_every_evidence_link_in_the_scorecard_exists) ... FAIL
+test_the_lesson_line_links_the_fair_bench_follow_ups (test_readme_model_scorecard.ReadmeModelScorecard.test_the_lesson_line_links_the_fair_bench_follow_ups) ... FAIL
+test_the_provenance_map_backs_every_number (test_readme_model_scorecard.ReadmeModelScorecard.test_the_provenance_map_backs_every_number) ... FAIL
+test_the_scorecard_section_exists_and_covers_every_built_project (test_readme_model_scorecard.ReadmeModelScorecard.test_the_scorecard_section_exists_and_covers_every_built_project) ... FAIL
+test_all_and_only_are_mutually_exclusive (test_verify_changed_projects.AllFlagBehaviorTests.test_all_and_only_are_mutually_exclusive) ... ok
+test_all_list_only_prints_every_project_as_json (test_verify_changed_projects.AllFlagBehaviorTests.test_all_list_only_prints_every_project_as_json) ... ok
+test_all_verifies_every_project_without_change_detection (test_verify_changed_projects.AllFlagBehaviorTests.test_all_verifies_every_project_without_change_detection) ... ok
+test_default_changed_mode_still_uses_change_detection (test_verify_changed_projects.AllFlagBehaviorTests.test_default_changed_mode_still_uses_change_detection) ... ok
+test_list_only_without_selection_is_a_usage_error (test_verify_changed_projects.AllFlagBehaviorTests.test_list_only_without_selection_is_a_usage_error) ... ok
+test_only_rejects_an_unknown_project (test_verify_changed_projects.AllFlagBehaviorTests.test_only_rejects_an_unknown_project) ... ok
+test_only_verifies_exactly_the_named_project (test_verify_changed_projects.AllFlagBehaviorTests.test_only_verifies_exactly_the_named_project) ... ok
+test_all_list_only_prints_every_real_project_as_one_json_line (test_verify_changed_projects.AllFlagCliTests.test_all_list_only_prints_every_real_project_as_one_json_line) ... ok
+test_unknown_flag_is_rejected (test_verify_changed_projects.AllFlagCliTests.test_unknown_flag_is_rejected) ... ok
+
+======================================================================
+FAIL: test_every_evidence_link_in_the_scorecard_exists (test_readme_model_scorecard.ReadmeModelScorecard.test_every_evidence_link_in_the_scorecard_exists)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/data/workspace/smll/tools/tests/test_readme_model_scorecard.py", line 67, in test_every_evidence_link_in_the_scorecard_exists
+    section = scorecard_section(readme_text())
+  File "/opt/data/workspace/smll/tools/tests/test_readme_model_scorecard.py", line 42, in scorecard_section
+    raise AssertionError(
+        f"README.md has no '{SECTION_TITLE}' section (issue #163's scorecard table)")
+AssertionError: README.md has no 'What the models actually do' section (issue #163's scorecard table)
+
+======================================================================
+FAIL: test_the_lesson_line_links_the_fair_bench_follow_ups (test_readme_model_scorecard.ReadmeModelScorecard.test_the_lesson_line_links_the_fair_bench_follow_ups)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/data/workspace/smll/tools/tests/test_readme_model_scorecard.py", line 76, in test_the_lesson_line_links_the_fair_bench_follow_ups
+    section = scorecard_section(readme_text())
+  File "/opt/data/workspace/smll/tools/tests/test_readme_model_scorecard.py", line 42, in scorecard_section
+    raise AssertionError(
+        f"README.md has no '{SECTION_TITLE}' section (issue #163's scorecard table)")
+AssertionError: README.md has no 'What the models actually do' section (issue #163's scorecard table)
+
+======================================================================
+FAIL: test_the_provenance_map_backs_every_number (test_readme_model_scorecard.ReadmeModelScorecard.test_the_provenance_map_backs_every_number)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/data/workspace/smll/tools/tests/test_readme_model_scorecard.py", line 83, in test_the_provenance_map_backs_every_number
+    section = scorecard_section(readme_text())
+  File "/opt/data/workspace/smll/tools/tests/test_readme_model_scorecard.py", line 42, in scorecard_section
+    raise AssertionError(
+        f"README.md has no '{SECTION_TITLE}' section (issue #163's scorecard table)")
+AssertionError: README.md has no 'What the models actually do' section (issue #163's scorecard table)
+
+======================================================================
+FAIL: test_the_scorecard_section_exists_and_covers_every_built_project (test_readme_model_scorecard.ReadmeModelScorecard.test_the_scorecard_section_exists_and_covers_every_built_project)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/data/workspace/smll/tools/tests/test_readme_model_scorecard.py", line 61, in test_the_scorecard_section_exists_and_covers_every_built_project
+    section = scorecard_section(readme_text())
+  File "/opt/data/workspace/smll/tools/tests/test_readme_model_scorecard.py", line 42, in scorecard_section
+    raise AssertionError(
+        f"README.md has no '{SECTION_TITLE}' section (issue #163's scorecard table)")
+AssertionError: README.md has no 'What the models actually do' section (issue #163's scorecard table)
+
+----------------------------------------------------------------------
+Ran 30 tests in 1.704s
+
+FAILED (failures=4)
