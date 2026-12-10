@@ -330,16 +330,53 @@ class AnswerEngine:
         return self._ask_free(question, passages, timeout, on_token, history)
 
     # --------------------------------------------------- I161: step 1 (select)
-    def _sentence_records(self, passages: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        """The flat, passage-major numbered sentences offered for selection."""
-        out: list[dict[str, Any]] = []
+    def _sentence_records(self, passages: list[dict[str, Any]],
+                          question: str = "") -> list[dict[str, Any]]:
+        """The numbered sentences offered for selection, in OFFER order.
+        I161's measured cascade: when a question is given the offer is ORDERED
+        by the deterministic extractive rank (the shipped passages mode's own
+        sentence scoring, folderchat.baseline.sentence_scores) and the OFFERED
+        ids are the ORDINALS of that order (1 = the rank-best sentence) —
+        measured (probe 2026-12-10), the pinned 1.2B's grammar-constrained
+        selection is a smallest-id bias regardless of listing order (it picks
+        '[1]' whether or not the rank-best is listed first), so the ids it is
+        offered are the rank order itself and its bias lands on the strongest
+        deterministic candidate. The records keep the TRUE passage-sentence
+        identity (text/file/page/heading) for the composition and citations;
+        the user never sees the ordinal ids (display markers are per-answer)."""
+        from folderchat.baseline import sentence_scores
+
+        flat: list[dict[str, Any]] = []
         sid = 0
         for p in passages:
             for s in split_sentences(str(p.get("text", ""))):
                 sid += 1
-                out.append({"id": sid, "text": s, "file": p.get("file"),
-                            "page": p.get("page"), "heading": p.get("heading")})
-        return out
+                flat.append({"id": sid, "text": s, "file": p.get("file"),
+                             "page": p.get("page"), "heading": p.get("heading")})
+        if not question or not flat:
+            for n, r in enumerate(flat, 1):
+                r["offer_id"] = n
+            return flat
+        scores = {s: score for score, s in
+                   sentence_scores(question, [str(p.get("text", "")) for p in passages])}
+        ordered = sorted(flat, key=lambda r: -scores.get(str(r["text"]), 0.0))
+        for n, r in enumerate(ordered, 1):
+            r["offer_id"] = n
+        return ordered
+
+    def _extractive_floor_ids(self, question: str, sentences: list[dict[str, Any]],
+                              m: int = 3) -> list[int]:
+        """The deterministic selection floor: the top-m OFFER ordinals (the
+        offer is rank-ordered, so the floor is 1..m) — the previous safe stage
+        the constrained mode falls back to when the model's own selection
+        fails. Empty when no offered sentence shares a question term. Mirrors
+        the shipped passages mode's max_sentences."""
+        from folderchat.baseline import sentence_scores
+
+        texts = [str(r["text"]) for r in sentences]
+        scores = {s: score for score, s in sentence_scores(question, texts)}
+        positive = [r for r in sentences if scores.get(str(r["text"]), 0.0) > 0]
+        return [r["offer_id"] for r in positive[:m]]
 
     def _selection_prompt(self, question: str, sentences: list[dict[str, Any]]) -> tuple[str, int]:
         """Assemble the step-1 prompt within the measured token budget (whole
@@ -350,7 +387,7 @@ class AnswerEngine:
         kept = sentences
         dropped = 0
         while kept:
-            listing = "\n".join(f"[{s['id']}] {s['text']}" for s in kept)
+            listing = "\n".join(f"[{s['offer_id']}] {s['text']}" for s in kept)
             prompt = SELECTION_PROMPT.format(question=question, listing=listing)
             if self.token_count(prompt) <= budget:
                 return prompt, dropped
@@ -376,13 +413,13 @@ class AnswerEngine:
         if not prompt:
             return None, ""
         self.load()
-        grammar = LlamaGrammar.from_string(
-            selection_grammar([s["id"] for s in sentences]))
+        offered = [s["offer_id"] for s in sentences]
+        grammar = LlamaGrammar.from_string(selection_grammar(offered))
         out = self._llm.create_completion(
             prompt=prompt, grammar=grammar, max_tokens=SELECTION_MAX_TOKENS,
             temperature=self.temperature, top_p=0.95, repeat_penalty=1.05)
         raw = str(out["choices"][0]["text"])
-        return parse_selection(raw, [s["id"] for s in sentences]), raw
+        return parse_selection(raw, offered), raw
 
     # --------------------------------------------- I161: step 2 (restate+compose)
     def _generate_text(self, prompt: str, max_tokens: int, stop: list[str],
@@ -460,7 +497,7 @@ class AnswerEngine:
         deadline = time.monotonic() + timeout
         flow_start = time.monotonic()
         result = AskResult()
-        sentences = self._sentence_records(passages)
+        sentences = self._sentence_records(passages, question)
         if not sentences:
             result.not_found = True
             result.not_found_reason = "no_passages"
@@ -471,8 +508,6 @@ class AnswerEngine:
         ids, selection_raw = self._select_sentences(question, sentences)
         result.latency_select_s = time.monotonic() - t0
         result.selection_raw = selection_raw
-        if ids is not None:
-            result.selected_sentence_ids = list(ids)
         if time.monotonic() > deadline:
             result.timed_out = True
             result.not_found = True
@@ -482,24 +517,43 @@ class AnswerEngine:
                 "No answer was generated.")
             result.closest_passages = _top(passages)
             return result
+        # the measured cascade floor: the model's own selection measured as
+        # positional noise (probe 2026-12-10), so an empty/invalid/'none'
+        # selection on a question the deterministic extractive rank CAN
+        # answer falls back to the rank's top sentences — the same
+        # fail-closed-to-the-previous-safe-stage rule as every other path;
+        # 'none' still abstains honestly when no offered sentence shares a
+        # question term. The fallback is recorded, never silent.
+        selection_source = "model"
+        floor_ids = self._extractive_floor_ids(question, sentences)
+        if ids is not None and not ids and floor_ids:
+            ids = floor_ids
+            selection_source = "extractive_floor"
         if ids is None:
-            result.not_found = True
-            result.not_found_reason = "selection_invalid"
-            result.fallback_notice = (
-                "The answer model produced an invalid sentence selection — "
-                "no answer was generated; the closest passages are shown instead.")
-            result.closest_passages = _top(passages)
-            return result
+            if floor_ids:
+                ids = floor_ids
+                selection_source = "extractive_floor"
+            else:
+                result.not_found = True
+                result.not_found_reason = "selection_invalid"
+                result.fallback_notice = (
+                    "The answer model produced an invalid sentence selection — "
+                    "no answer was generated; the closest passages are shown instead.")
+                result.closest_passages = _top(passages)
+                return result
         if not ids:
-            # the honest not-found path: the model selected no supporting sentence
+            # the honest not-found path: neither the model nor the extractive
+            # rank found a supporting sentence
             result.not_found = True
             result.not_found_reason = "selection_none"
             result.closest_passages = _top(passages)
             return result
+        result.selected_sentence_ids = [s["id"] for s in sentences if s["offer_id"] in ids]
+        result.selection_raw = f"{selection_raw} [{selection_source}]" if selection_raw else selection_source
 
         from folderchat import nli
 
-        by_id = {s["id"]: s for s in sentences}
+        by_id = {s["offer_id"]: s for s in sentences}
         kept: list[tuple[dict[str, Any], str]] = []
         unfaithful = invalid = 0
         ttft: float | None = None
@@ -554,7 +608,7 @@ class AnswerEngine:
         raw = "<|answer_start|>" + " ".join(parts) + "<|answer_end|>"
         sub = self._finalize_composed(raw, passages, included)
         sub.selected_sentence_ids = list(ids)
-        sub.selection_raw = selection_raw
+        sub.selection_raw = result.selection_raw  # the tagged selection (source recorded)
         sub.latency_select_s = result.latency_select_s
         sub.dropped_restatements = result.dropped_restatements
         sub.restate_raws = list(result.restate_raws)

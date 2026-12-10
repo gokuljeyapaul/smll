@@ -191,7 +191,10 @@ def test_invalid_restatement_is_dropped(monkeypatch):
 
 def test_selection_none_is_the_honest_not_found(monkeypatch):
     """'none' (the grammar's abstain word) must refuse to answer with the
-    closest passages — the honest not-found path, never a guess."""
+    closest passages when NOTHING in the offered sentences shares a question
+    term — the honest not-found path, never a guess. (The measured cascade:
+    a 'none' on a question the deterministic rank CAN answer falls back to
+    the rank — see the next test.)"""
     _bypass_nli(monkeypatch, True)
     fake = _FakeLlama(selection="none", restatements=[])
     engine = _engine_with(fake)
@@ -202,13 +205,30 @@ def test_selection_none_is_the_honest_not_found(monkeypatch):
     assert result.selected_sentence_ids == []
 
 
-def test_selection_invalid_fails_closed(monkeypatch):
-    """An unparseable selection (impossible under the grammar, but the parse
-    must still fail closed) refuses the answer with the reason."""
+def test_selection_none_falls_back_to_the_extractive_floor(monkeypatch):
+    """The measured cascade (the probe: the model's id selection is positional
+    noise, 'none' included): a 'none' on a question the deterministic
+    extractive rank CAN answer falls back to the rank's top sentences — the
+    previous safe stage, recorded in the selection diagnostics, never silent."""
+    _bypass_nli(monkeypatch, True)
+    fake = _FakeLlama(selection="none", restatements=[GOOD_RESTATEMENT])
+    engine = _engine_with(fake)
+    result = engine.ask("What is the travel reimbursement limit?", PASSAGES)
+    assert not result.not_found, (
+        f"the extractive floor must rescue the answerable question: {result.not_found_reason}")
+    assert result.selected_sentence_ids == [1], "the floor selects the overlapping sentence"
+    assert "extractive_floor" in result.selection_raw, (
+        f"the fallback must be recorded: {result.selection_raw!r}")
+    assert "$500" in result.answer_text and "[1]" in result.answer_text
+
+
+def test_selection_invalid_with_no_overlap_fails_closed(monkeypatch):
+    """An unparseable selection on a question with NO extractive overlap (the
+    floor cannot rescue) fails closed with the reason."""
     _bypass_nli(monkeypatch, True)
     fake = _FakeLlama(selection="[999]", restatements=[])
     engine = _engine_with(fake)
-    result = engine.ask("What is the travel reimbursement limit?", PASSAGES)
+    result = engine.ask("What is the CEO's favourite colour?", PASSAGES)
     assert result.not_found and result.not_found_reason == "selection_invalid"
     assert result.closest_passages and not result.citations
 
