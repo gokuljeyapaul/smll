@@ -33,6 +33,68 @@ EN_TASK_PATTERNS = (
     "action needed", "sign-off needed", "reminder:", "due ", "deadline", "submit the", "by eod",
 )
 
+# I159: the cascade's evidence weights. A structural rule (a bulk header, the
+# owner's own last message) is strong evidence; each distinct keyword hit is
+# weaker. The weights only feed the confidence MARGIN (the routing signal) -
+# the waterfall decision in classify_thread is untouched.
+EVIDENCE_STRUCTURAL = 1.0
+EVIDENCE_KEYWORD = 0.5
+
+
+def thread_bucket_scores(messages: Sequence[ParsedMessage] | Sequence[MessageRow],
+                         owner_addr: str) -> dict[str, float]:
+    """Per-bucket evidence scores for ONE thread (I159, the cascade's confidence
+    input). Every score mirrors evidence the waterfall in classify_thread could
+    rest its decision on - structural first, then the distinct keyword hits in
+    the LAST message (the same tables the decision itself uses, so a native
+    language thread is scored with the same evidence that produced its native
+    reason). Scores never change a decision: classify_thread_confidence returns
+    the UNCHANGED decision plus the margin between the top two scores."""
+    last = messages[-1]
+    any_unsub = any(bool(getattr(m, "has_list_unsubscribe", False)) for m in messages)
+    all_body = chr(10).join((m.body or "") for m in messages).lower()
+    last_body = (last.body or "").lower()  # case matters only for Latin scripts
+    lang = sender_language(messages)
+    waiting_words, task_patterns, _ = _tables(lang)
+
+    scores = {b: 0.0 for b in ("needs_reply", "action", "waiting", "fyi",
+                               "newsletter", "promotion")}
+    promo_hits = {w for w in PROMO_WORDS if w in all_body}
+    if any_unsub:
+        # the waterfall resolves bulk mail by promo-word count: >= 2 promotion,
+        # else newsletter. The scores mirror that resolution exactly.
+        if len(promo_hits) >= 2:
+            scores["promotion"] += EVIDENCE_KEYWORD * min(len(promo_hits), 4)
+        else:
+            scores["newsletter"] += EVIDENCE_STRUCTURAL
+            if promo_hits:
+                scores["promotion"] += EVIDENCE_KEYWORD  # one hit: genuinely ambiguous
+    if _is_owner(last.sender_addr, owner_addr):
+        scores["waiting"] += EVIDENCE_STRUCTURAL
+    w_hits = {w for w in waiting_words if w in last_body}
+    scores["waiting"] += EVIDENCE_KEYWORD * min(len(w_hits), 2)
+    if "?" in (last.body or ""):
+        scores["needs_reply"] += EVIDENCE_KEYWORD
+    t_hits = {p for p in task_patterns if p in last_body}
+    scores["action"] += EVIDENCE_KEYWORD * min(len(t_hits), 2)
+    return scores
+
+
+def classify_thread_confidence(messages: Sequence[ParsedMessage] | Sequence[MessageRow],
+                               owner_addr: str) -> tuple[str, str, float]:
+    """The UNCHANGED classify_thread decision plus the evidence MARGIN between
+    the top two bucket scores - the cascade's confidence (I159).
+
+    The margin is 0.0 when nothing fired at all (the fyi default - the rules
+    engine's weakest call, where the fair split says the model should see the
+    thread) and 1.0+ when a structural rule decided unopposed. Routing only:
+    the returned (bucket, reason) are exactly classify_thread's."""
+    bucket, reason = classify_thread(messages, owner_addr)
+    scores = thread_bucket_scores(messages, owner_addr)
+    ranked = sorted(scores.values(), reverse=True)
+    margin = round(ranked[0] - ranked[1], 3)
+    return bucket, reason, margin
+
 
 def _is_owner(addr: str, owner_addr: str) -> bool:
     return owner_addr.lower() in (addr or "").lower()
