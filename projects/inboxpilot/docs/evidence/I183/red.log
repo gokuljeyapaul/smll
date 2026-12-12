@@ -1,0 +1,86 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____________ test_i158_ship_rule_binding_bar_is_the_headroom_rule _____________
+
+    def test_i158_ship_rule_binding_bar_is_the_headroom_rule():
+        """The I158 ship-rule output's BINDING bar is the owner-approved headroom
+        rule, quoted exactly, with the old +8 pp rule kept as the reported
+        secondary for history."""
+        proc = subprocess.run([sys.executable, "scripts/gen_i158_ship_rule.py"],
+                              cwd=str(PROJECT_ROOT), capture_output=True, text=True)
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        doc = _load(I158_EV / "ship_rule_i158.json")
+        binding = (doc.get("margins") or {}).get("binding_bar")
+>       assert binding is not None, (
+            "the I158 ship rule records no binding bar (issue #183: the owner-approved "
+            "headroom bar must be BINDING, not a needs-decision proposal)")
+E       AssertionError: the I158 ship rule records no binding bar (issue #183: the owner-approved headroom bar must be BINDING, not a needs-decision proposal)
+E       assert None is not None
+
+tests/unit/test_i183_binding_bar.py:70: AssertionError
+_______ test_i158_binding_verdicts_recomputed_from_the_committed_records _______
+
+    def test_i158_binding_verdicts_recomputed_from_the_committed_records():
+        """Every role's binding verdict is the machine's recomputation from the
+        committed eval JSONs; the test recomputes the same headroom from the same
+        records and asserts the machine agrees, the manifest agrees, and the old
+        +8 pp verdict is reported alongside as history."""
+        proc = subprocess.run([sys.executable, "scripts/gen_i158_ship_rule.py"],
+                              cwd=str(PROJECT_ROOT), capture_output=True, text=True)
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        doc = _load(I158_EV / "ship_rule_i158.json")
+        manifest = _load(MANIFEST)
+        agent = str(manifest["roles"]["agent"]["name"])
+    
+        records = {
+            "triage": (_load(I158_EV / "i158_triage_baseline.json")["macro_f1"],
+                       _load(I158_EV / f"i158_triage_{agent}.json")["macro_f1"]),
+            "summary": (_load(I158_EV / "i158_s1_baseline.json")["summary"]["key_fact_coverage"],
+                        _load(I158_EV / f"i158_s1_{agent}.json")["summary"]["key_fact_coverage"]),
+            "actions": (_load(I158_EV / "i158_s1_baseline.json")["actions"]["f1"],
+                        _load(I158_EV / f"i158_s1_{agent}.json")["actions"]["f1"]),
+            "draft": (_load(I158_EV / "i158_s2_baseline.json")["draft"]["reply_point_coverage"],
+                      _load(I158_EV / f"i158_s2_{agent}.json")["draft"]["reply_point_coverage"]),
+        }
+        manifest_keys = {"triage": "default_engine", "summary": "default_summary_engine",
+                         "actions": "default_actions_engine", "draft": "default_draft_engine"}
+        baseline_engines = {"triage": "rules", "summary": "extractive",
+                            "actions": "rules", "draft": "templates"}
+    
+        for role, (base_score, slm_score) in records.items():
+            verdict = doc["verdicts"][role]
+            binding = verdict.get("binding_rule")
+>           assert binding is not None, (
+                f"{role}: the I158 ship rule records no binding verdict (issue #183)")
+E           AssertionError: triage: the I158 ship rule records no binding verdict (issue #183)
+E           assert None is not None
+
+tests/unit/test_i183_binding_bar.py:124: AssertionError
+_____________ test_i159_ship_rule_binding_bar_is_the_headroom_rule _____________
+
+    def test_i159_ship_rule_binding_bar_is_the_headroom_rule():
+        """The I159 cascade ship rule applies the headroom bar as the BINDING
+        quality gate (the old +8 pp margin kept as the reported secondary), and
+        D1 throughput - one of the plan's other bars - STILL flips the default:
+        the cascade closes 33.5% with +14.62 pp but misses D1 (66.5 vs >= 100),
+        so rules ships."""
+        proc = subprocess.run([sys.executable, "scripts/gen_i159_ship_rule.py"],
+                              cwd=str(PROJECT_ROOT), capture_output=True, text=True)
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        doc = _load(I159_EV / "ship_rule_i159.json")
+        manifest = _load(MANIFEST)
+    
+        gates = doc.get("gates") or {}
+        binding = gates.get("headroom_binding")
+>       assert binding is not None, (
+            "the I159 ship rule records no binding headroom gate (issue #183: the "
+            "owner-approved headroom bar must be the BINDING quality bar)")
+E       AssertionError: the I159 ship rule records no binding headroom gate (issue #183: the owner-approved headroom bar must be the BINDING quality bar)
+E       assert None is not None
+
+tests/unit/test_i183_binding_bar.py:168: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_i183_binding_bar.py::test_i158_ship_rule_binding_bar_is_the_headroom_rule
+FAILED tests/unit/test_i183_binding_bar.py::test_i158_binding_verdicts_recomputed_from_the_committed_records
+FAILED tests/unit/test_i183_binding_bar.py::test_i159_ship_rule_binding_bar_is_the_headroom_rule
+3 failed in 0.73s
