@@ -30,9 +30,8 @@ PASS_BAR = 0.9
 
 def test_entailment_guard_is_calibrated_on_the_seeded_controls():
     sys.path.insert(0, str(PROJECT_ROOT / "tests"))
-    from nli_calibration_controls import CONTROLS
-
     from inboxpilot.entailment import EntailmentGuard, describe
+    from nli_calibration_controls import CONTROLS
 
     guard = EntailmentGuard.from_manifest()
     faithful = [(p, h) for p, h, k in CONTROLS if k == "faithful"]

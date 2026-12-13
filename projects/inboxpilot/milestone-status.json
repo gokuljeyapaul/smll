@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "inboxpilot",
   "phase": "DELIVERED_PENDING_OWNER",
-  "current_slice": "I159",
+  "current_slice": "RQ1",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
@@ -219,6 +219,20 @@
       "note": "Review-2026-12-08 fair-bench track issue #159 (epic #164), the second issue of the track, on #158's merged base. (1) CONSTRAINED DECODING: the triage output schema enforced by llama.cpp's JSON-schema grammar as an EXPLICIT LlamaGrammar built once at load (from_json_schema RAISES on an unbuildable schema - the response_format path's fallback_to_json silent degradation cannot happen) with a completion budget proven sufficient for the grammar's worst-case completion (measured with the real pinned tokenizer: 178 tokens at the BPE worst case vs the previous 96-token budget - the RED's certain failure); the strict validator stays the second layer, the fail-closed rules fallback stays. (2) THE CASCADE: the rules engine exposes a confidence (the evidence margin between the top two bucket scores - structural rules weigh 1.0, each distinct keyword hit 0.5; the waterfall decision UNCHANGED, routing only); rules decide at margin >= threshold, the residue goes to the SLM arm (one shared code path with engine='slm': guards, fallbacks, flags identical); routing is English-only by construction (S5/A17's enabled/refused behaviour unchanged - the multilingual fixture has no English threads, so the cascade's S5 behaviour is the rules' byte-for-byte); the threshold tuned on the DEV half of the fair split ONLY (scripts/gen_i159_split.py: 50 dev / 100 held-out eval, stratified by gold bucket, committed ids, byte-stable) and written to the manifest BY MACHINE. (3) PROMPT ECONOMY: a short system prompt + truncated thread rendering (full headers, the FULL last body, earlier bodies capped, the render capped) - llama.cpp prompt caching is NOT reachable through the pinned llama-cpp-python 0.3.38 (measured: no cache_prompt surface anywhere in the binding; disclosed in limitations, upgrading the binding is out of scope). (4) MEASURED on both #158 splits with the junit captured at measurement time: cascade vs rules vs model-only end-to-end macro-F1, the residue fraction + residue accuracy, schema validity (100% by construction, measured), injection resistance on the S4 attack set (end-to-end 100% with the guard receipts + the model's own row published), D1 end-to-end throughput. (5) THE SHIP RULE BY MACHINE (scripts/gen_i159_ship_rule.py -> ship_rule_i159.json): the plan's CURRENT margins applied on the HELD-OUT eval remainder (cascade macro-F1 >= rules + 8 pp end-to-end, schema 100%, injection 100%, D1 >= 100 msgs/10 min) - the default flips to 'cascade' ONLY if the machine says so; the headroom-amendment verdict computed and recorded NON-BINDING (needs-decision, PR #179). Published whatever the numbers are (G1). CLOSED OUT by the RQ1 ledger act: merged (PR #180, squash 9c8f993806e0c78e867db010e7572075d5c4bcfe); monorepo verify green on main at the merge commit (check-run 148971780416, workflow run 48494047426, read from the check-runs API); recorded by the next slice per the merge-bookkeeping convention.",
       "pr": "https://github.com/gokuljeyapaul/smll/pull/180",
       "merge_sha": "9c8f993806e0c78e867db010e7572075d5c4bcfe"
+    },
+    "RQ1": {
+      "title": "The review-queue close-out in one owner-authorised PR: #183 the binding headroom bar, #184 the label-first cascade (triage now ships the cascade), #160 extract-then-rewrite measured (lost, published), #156 the self-hosted OFL font",
+      "status": "READY_FOR_MERGE",
+      "issues": [
+        156,
+        160,
+        183,
+        184
+      ],
+      "branch": "claude/review-queue-close-1797141053",
+      "pr": "PENDING",
+      "evidence": "docs/evidence/RQ1/ (digest-matched summary) + docs/evidence/{I183,I184,I160,I156}/",
+      "note": "The owner asked for every open review issue to be fixed in one PR (Hermes out of credits), overriding one-feature-one-PR for this batch. #183: scripts/ship_bar.py + the manifest ship_bar; re-applied to the committed I158/I159 records, no verdict changes. #184: label-first residue asks (bucket-only grammar); DEV agreement 100%, mean ask 3.756x faster; held-out cascade 0.7388 vs rules 0.5639 (40.1% closed, +17.49 pp), attack set 1.0, D1 303.7 msgs/10 min on a 4-core host -> the machine set default_engine = cascade (host sensitivity disclosed: ~62.6 projected on the I159 host). #160: extract-then-rewrite with the pinned model, no training; the seeded hallucination is refused, the NLI guard calibrated (28/31 faithful kept, 31/31 planted refused); fair-bench result summary 0.1463 vs 0.1250 (+2.13 pp, bar missed), actions 0.3497 vs 0.4898, drafts 0.0 vs 0.0833 -> every role keeps its baseline; shipped end-to-end injection resistance stays 1.0. #156: Nunito Sans (OFL) self-hosted; audit 80 cells 0 violations, all rendering the bundled face; negative control fails (font_bundled x160); budgets, palette and banned words unchanged; before/after owner gallery posted for the owner."
     }
   },
   "acceptance": {

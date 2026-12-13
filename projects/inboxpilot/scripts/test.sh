@@ -28,7 +28,7 @@ fi
   scripts/gen_i158_templated_nli.py scripts/gen_i158_ship_rule.py scripts/gen_i158_selection.py \
   scripts/gen_i158_summary.py scripts/gen_i159_split.py scripts/gen_i159_ship_rule.py \
   scripts/gen_i159_summary.py scripts/ship_bar.py scripts/gen_i183_ship_rule.py \
-  scripts/gen_i184_ship_rule.py
+  scripts/gen_i184_ship_rule.py scripts/gen_i160_ship_rule.py
 .venv/bin/mypy --no-incremental --cache-dir="${TMPDIR:-/tmp}/inboxpilot-mypy-cache"
 if [ -d /opt/data/home/.cache/ms-playwright ]; then
   export PLAYWRIGHT_BROWSERS_PATH=/opt/data/home/.cache/ms-playwright

@@ -58,7 +58,8 @@ def _build_parser() -> argparse.ArgumentParser:
                            help="only this thread (default: every thread)")
     p_summary.add_argument("--db", default=None, help="store path (default: the data dir's db)")
     p_summary.add_argument("--engine", choices=["default", "extractive", "slm", "rewrite"], default="default",
-                           help="summary engine (default: the manifest's measured decision; 'rewrite' = #160 extract-then-rewrite)")
+                           help="summary engine (default: the manifest's measured decision; "
+                                "'rewrite' = #160 extract-then-rewrite)")
     p_summary.add_argument("--limit", type=int, default=None, help="only the first N threads")
     p_summary.add_argument("--timeout-per-thread", type=float, default=DEFAULT_TIMEOUT_PER_THREAD_S,
                            help="wall-clock budget per SLM ask in seconds (fallback on timeout)")
