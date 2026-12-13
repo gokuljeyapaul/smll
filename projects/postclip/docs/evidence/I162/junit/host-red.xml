@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="4" failures="3" errors="1" time="0.010513235">
+    <testsuite name="src/cleanup/llm/issue162.test.ts" timestamp="2026-12-13T06:09:37.154Z" hostname="vm" tests="3" failures="3" errors="0" skipped="0" time="0.010513235">
+        <testcase classname="src/cleanup/llm/issue162.test.ts" name="#162 the opt-in model cleanup &gt; has no time limit: a 5-minute generation still completes (no 240 s cut-off)" time="0.005677647">
+            <failure message="expected &apos;timeout&apos; not to be &apos;timeout&apos; // Object.is equality" type="AssertionError">
+AssertionError: expected &apos;timeout&apos; not to be &apos;timeout&apos; // Object.is equality
+ ❯ src/cleanup/llm/issue162.test.ts:36:64
+            </failure>
+        </testcase>
+        <testcase classname="src/cleanup/llm/issue162.test.ts" name="#162 the opt-in model cleanup &gt; never keeps the author/@handle header: the model can only drop more lines" time="0.002545521">
+            <failure message="expected &apos;fallback&apos; to be &apos;model&apos; // Object.is equality" type="AssertionError">
+AssertionError: expected &apos;fallback&apos; to be &apos;model&apos; // Object.is equality
+
+Expected: &quot;model&quot;
+Received: &quot;fallback&quot;
+
+ ❯ src/cleanup/llm/issue162.test.ts:42:22
+            </failure>
+        </testcase>
+        <testcase classname="src/cleanup/llm/issue162.test.ts" name="#162 the opt-in model cleanup &gt; Cancel stops a running cleanup at once and resolves it as cancelled" time="0.000774699">
+            <failure message="client.cancel is not a function" type="TypeError">
+TypeError: client.cancel is not a function
+ ❯ src/cleanup/llm/issue162.test.ts:62:19
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="vitest unhandled errors" timestamp="2026-12-13T06:09:37.156Z" hostname="vm" tests="1" failures="0" errors="1" skipped="0" time="0">
+        <testcase classname="vitest unhandled errors" name="Unhandled Rejection: Worker is not defined" time="0">
+            <error message="Worker is not defined" type="ReferenceError">
+ReferenceError: Worker is not defined
+ ❯ LlmCleanupClient.ensureWorker src/cleanup/llm/client.ts:30:20
+ ❯ LlmCleanupClient.cleanup src/cleanup/llm/client.ts:74:25
+ ❯ src/cleanup/llm/issue162.test.ts:61:24
+
+This error originated in &quot;src/cleanup/llm/issue162.test.ts&quot; test file. It doesn&apos;t mean the error was thrown inside the file itself, but while it was running.
+            </error>
+        </testcase>
+    </testsuite>
+</testsuites>

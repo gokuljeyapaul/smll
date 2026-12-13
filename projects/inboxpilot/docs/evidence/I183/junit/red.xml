@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="0.075" timestamp="2026-12-13T05:55:28.754487+00:00" hostname="vm"><testcase classname="tests.unit.test_i183_ship_bar" name="test_manifest_records_the_binding_headroom_bar" time="0.000"><failure message="AssertionError: the manifest records no binding ship bar&#10;assert None">def test_manifest_records_the_binding_headroom_bar():
+        """The manifest the machine writes names the binding bar (30% of remaining error,
+        +3 pp, schema 100%, injection 100%) and where it came from."""
+        bar = (json.loads(MANIFEST.read_text(encoding="utf-8")).get("ship_bar") or {}).get("binding")
+&gt;       assert bar, "the manifest records no binding ship bar"
+E       AssertionError: the manifest records no binding ship bar
+E       assert None
+
+tests/unit/test_i183_ship_bar.py:21: AssertionError</failure></testcase><testcase classname="tests.unit.test_i183_ship_bar" name="test_headroom_arithmetic" time="0.001" /><testcase classname="tests.unit.test_i183_ship_bar" name="test_binding_verdict_requires_every_gate" time="0.000" /><testcase classname="tests.unit.test_i183_ship_bar" name="test_i183_verdicts_recompute_from_the_committed_records" time="0.040"><failure message="AssertionError: Traceback (most recent call last):&#10;    File &quot;/home/user/smll/projects/inboxpilot/scripts/gen_i183_ship_rule.py&quot;, line 157, in &lt;module&gt;&#10;      raise SystemExit(main(sys.argv[1:]))&#10;                       ^^^^^^^^^^^^^^^^^^&#10;    File &quot;/home/user/smll/projects/inboxpilot/scripts/gen_i183_ship_rule.py&quot;, line 139, in main&#10;      ok = ((OUT / &quot;ship_rule_i183.json&quot;).read_text(encoding=&quot;utf-8&quot;) == js&#10;            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^&#10;[+10 more lines; full report in element text]">def test_i183_verdicts_recompute_from_the_committed_records():
+        """Determinism: the committed I183 verdict is exactly what the machine recomputes
+        from the committed I158/I159 eval JSONs (no hand-edited number)."""
+        r = subprocess.run([sys.executable, str(PROJECT_ROOT / "scripts" / "gen_i183_ship_rule.py"),
+                            "--check"], capture_output=True, text=True)
+&gt;       assert r.returncode == 0, r.stdout + r.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "/home/user/smll/projects/inboxpilot/scripts/gen_i183_ship_rule.py", line 157, in &lt;module&gt;
+E             raise SystemExit(main(sys.argv[1:]))
+E                              ^^^^^^^^^^^^^^^^^^
+E           File "/home/user/smll/projects/inboxpilot/scripts/gen_i183_ship_rule.py", line 139, in main
+E             ok = ((OUT / "ship_rule_i183.json").read_text(encoding="utf-8") == js
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/root/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1058, in read_text
+E             with self.open(mode='r', encoding=encoding, errors=errors) as f:
+E                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/root/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1044, in open
+E             return io.open(self, mode, buffering, encoding, errors, newline)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         FileNotFoundError: [Errno 2] No such file or directory: '/home/user/smll/projects/inboxpilot/docs/evidence/I183/ship_rule_i183.json'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/user/smll/projects/inboxpilot/.venv/bin/python', '/home/user/smll/projects/inboxpilot/sc...[Errno 2] No such file or directory: \'/home/user/smll/projects/inboxpilot/docs/evidence/I183/ship_rule_i183.json\'\n').returncode
+
+tests/unit/test_i183_ship_bar.py:56: AssertionError</failure></testcase></testsuite></testsuites>

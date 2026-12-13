@@ -9,8 +9,10 @@
  *
  * Generation uses wllama's JSON-schema CONSTRAINED DECODING (A17: "grammar
  * / JSON-schema decoding if the runtime supports it" — llama.cpp compiles
- * CLEANUP_JSON_SCHEMA into a GBNF grammar), with thinking disabled for the
- * pinned Qwen3 chat model. The pipeline still strict-parses and validates
+ * the per-screenshot keep/drop schema, dropJsonSchema, into a GBNF grammar),
+ * with thinking disabled for the pinned Qwen3 chat model. #162: the answer
+ * is a few line numbers, not the whole post, and there is no time limit: the
+ * user cancels from the UI (the client terminates this worker). The pipeline still strict-parses and validates
  * everything deterministically: constrained decoding is a generation
  * aid, never the guard.
  */
@@ -19,20 +21,18 @@ import { Wllama } from '@wllama/wllama';
 import wllamaWasmUrl from '@wllama/wllama/esm/wasm/wllama.wasm?url';
 import { openModelStore } from '../../model/store';
 import { PINNED_MODEL } from '../../model/manifest';
-import { CLEANUP_JSON_SCHEMA } from './schema';
-import { buildCleanupMessages, type LlmMessage } from './prompt';
-import { runModelCleanup, type CleanupOutcome } from './pipeline';
+import type { LlmMessage } from './prompt';
+import { runModelCleanup, type CleanupOutcome, type ProgressPhase } from './pipeline';
 
-/** Context big enough for system + OCR + one JSON answer. */
+/** Context big enough for system + the shown lines + the JSON answer. */
 const N_CTX = 2048;
-/** Output cap: a long post's JSON answer is ~300-500 tokens. */
-const MAX_TOKENS = 600;
+/** Output cap (#162): the answer is {"drop": [a few line numbers]}; the
+ * grammar bounds the list to the candidates, so this is never reached. */
+const MAX_TOKENS = 64;
 /** Deterministic sampling: the MEASURED probe config (model_selection.md:
  * temperature 0.2, seed 42 — every recorded number comes from it; seed-fixed
- * sampling is reproducible run-to-run on a fixed build). Greedy
- * (temperature 0) was tried first and DEGENERATED on the conflicted
- * injection prompts — it ran to the token cap and the pipeline's fail-closed
- * 240 s budget, whereas the measured config completes them in ~90-140 s. */
+ * sampling is reproducible run-to-run on a fixed build). Kept for the
+ * classifier (#162) so the S4 and I162 measurements share one config. */
 const SAMPLING = { temperature: 0.2, seed: 42, top_p: 1 } as const;
 
 let wllama: Wllama | null = null;
@@ -68,9 +68,8 @@ async function getWllama(): Promise<Wllama> {
 }
 
 /** One generation attempt (the pipeline's injected GenerateFn). */
-async function generate(ocrText: string, attempt: number): Promise<string> {
+async function generate(messages: LlmMessage[], schema: object): Promise<string> {
   const instance = await getWllama();
-  const messages = buildCleanupMessages(ocrText, attempt) as LlmMessage[];
   const response = await instance.createChatCompletion({
     messages,
     ...SAMPLING,
@@ -78,7 +77,7 @@ async function generate(ocrText: string, attempt: number): Promise<string> {
     cache_prompt: true,
     response_format: {
       type: 'json_schema',
-      json_schema: { name: 'postclip_cleanup', schema: CLEANUP_JSON_SCHEMA, strict: true },
+      json_schema: { name: 'postclip_drop_lines', schema, strict: true },
     },
     chat_template_kwargs: { enable_thinking: false },
   });
@@ -89,20 +88,28 @@ export interface WorkerRequest {
   type: 'cleanup';
   id: number;
   lines: string[];
+  /** Test builds only (the a21 Cancel e2e): hold the run this long before
+   *  generating, so Cancel is exercised deterministically. Always 0 in a
+   *  production build (the App never sets it there). */
+  testDelayMs?: number;
 }
 
-export interface WorkerResponse {
-  type: 'result';
-  id: number;
-  outcome: CleanupOutcome;
-  detail?: string;
-}
+export type WorkerResponse =
+  | { type: 'result'; id: number; outcome: CleanupOutcome; detail?: string }
+  | { type: 'progress'; id: number; phase: ProgressPhase | 'loading'; lines: number };
 
 self.addEventListener('message', async (event: MessageEvent<WorkerRequest>) => {
-  const { type, id, lines } = event.data;
+  const { type, id, lines, testDelayMs } = event.data;
   if (type !== 'cleanup') return;
+  const progress = (phase: ProgressPhase | 'loading', count: number): void => {
+    const message: WorkerResponse = { type: 'progress', id, phase, lines: count };
+    self.postMessage(message);
+  };
   try {
-    const outcome = await runModelCleanup(generate, lines);
+    if (testDelayMs) await new Promise((resolve) => setTimeout(resolve, testDelayMs));
+    progress('loading', 0);
+    await getWllama();
+    const outcome = await runModelCleanup(generate, lines, { onProgress: progress });
     const response: WorkerResponse = { type: 'result', id, outcome };
     self.postMessage(response);
   } catch (err) {

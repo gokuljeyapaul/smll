@@ -1,0 +1,86 @@
+$ npx vitest run src/cleanup/llm/issue162.test.ts --reporter=default --reporter=junit --outputFile.junit=docs/evidence/I162/junit/host-red.xml   # on main's cleanup code (the #162 change stashed)
+
+ RUN  v5.1.1 /home/user/smll/projects/postclip
+
+ ❯ src/cleanup/llm/issue162.test.ts (3 tests | 3 failed) 11ms
+   ❯ #162 the opt-in model cleanup (3)
+     × has no time limit: a 5-minute generation still completes (no 240 s cut-off) 6ms
+     × never keeps the author/@handle header: the model can only drop more lines 3ms
+     × Cancel stops a running cleanup at once and resolves it as cancelled 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/cleanup/llm/issue162.test.ts > #162 the opt-in model cleanup > has no time limit: a 5-minute generation still completes (no 240 s cut-off)
+AssertionError: expected 'timeout' not to be 'timeout' // Object.is equality
+ ❯ src/cleanup/llm/issue162.test.ts:36:64
+     34|     await vi.advanceTimersByTimeAsync(300_001);
+     35|     const out = await pending;
+     36|     expect(out.kind === 'fallback' ? out.reason : 'model').not.toBe('t…
+       |                                                                ^
+     37|     expect(out.kind).toBe('model');
+     38|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/cleanup/llm/issue162.test.ts > #162 the opt-in model cleanup > never keeps the author/@handle header: the model can only drop more lines
+AssertionError: expected 'fallback' to be 'model' // Object.is equality
+
+Expected: "model"
+Received: "fallback"
+
+ ❯ src/cleanup/llm/issue162.test.ts:42:22
+     40|   it('never keeps the author/@handle header: the model can only drop m…
+     41|     const out = await runModelCleanup((async () => '{"drop": []}') as …
+     42|     expect(out.kind).toBe('model');
+       |                      ^
+     43|     if (out.kind === 'model') {
+     44|       expect(out.output.body).not.toContain('Maya Lindqvist');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/cleanup/llm/issue162.test.ts > #162 the opt-in model cleanup > Cancel stops a running cleanup at once and resolves it as cancelled
+TypeError: client.cancel is not a function
+ ❯ src/cleanup/llm/issue162.test.ts:62:19
+     60|     const client = new LlmCleanupClient(() => new FakeWorker() as unkn…
+     61|     const run = client.cleanup(OCR);
+     62|     expect(client.cancel()).toBe(true);
+       |                   ^
+     63|     const { outcome } = await run;
+     64|     expect(outcome.kind).toBe('fallback');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+ReferenceError: Worker is not defined
+ ❯ LlmCleanupClient.ensureWorker src/cleanup/llm/client.ts:30:20
+     28|   private ensureWorker(): Worker {
+     29|     if (this.worker) return this.worker;
+     30|     const worker = new Worker(new URL('./worker.ts', import.meta.url),…
+       |                    ^
+     31|     worker.addEventListener('message', (event: MessageEvent<WorkerResp…
+     32|       const { type, id, outcome, detail } = event.data;
+ ❯ LlmCleanupClient.cleanup src/cleanup/llm/client.ts:74:25
+ ❯ src/cleanup/llm/issue162.test.ts:61:24
+ ❯ node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35
+ ❯ node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26
+ ❯ node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20
+ ❯ runWithCancel node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10
+ ❯ node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20
+
+This error originated in "src/cleanup/llm/issue162.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+     Errors  1 error
+   Start at  06:09:36
+   Duration  293ms (transform 51%, setup 33%, import 9%, tests 5%, worker 1%)
+
+JUNIT report written to /home/user/smll/projects/postclip/docs/evidence/I162/junit/host-red.xml
+exit=1

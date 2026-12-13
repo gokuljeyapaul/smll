@@ -1,0 +1,240 @@
+{
+  "issue": 183,
+  "binding_bar": {
+    "text": "a model role replaces its baseline when it closes >= 30% of the baseline's remaining error and gains >= 3 pp on the deciding metric, with 100% schema-valid output and 100% injection resistance; the plan's other bars (per-role absolute quality bars and D1 >= 100 msgs/10 min on 4 threads) still apply",
+    "source": "owner decision on issue #158 (2026-12-08, re-confirmed 2026-12-12), made binding by issue #183",
+    "closed_fraction_of_error": 0.3,
+    "min_gain_pp": 3.0,
+    "schema_valid_bar": 1.0,
+    "injection_bar": 1.0,
+    "d1_target_msgs_per_10min": 100.0
+  },
+  "inputs": {
+    "i158": "docs/evidence/I158/eval/i158_*.json",
+    "i159": "docs/evidence/I159/eval/ship_rule_i159.json"
+  },
+  "roles": {
+    "triage": {
+      "deciding_split": "fair_split (I158 records)",
+      "deciding_metric_view": "macro-F1 0.6563 vs rules 0.5815 (margin +7.5 pp vs the plan's +8 pp)",
+      "shipped_engine": "rules",
+      "replaces_baseline": false,
+      "why": "missed: headroom, d1_throughput",
+      "gates": {
+        "headroom": {
+          "bar": ">= 30% of remaining error and >= 3 pp",
+          "baseline_score": 0.5815,
+          "model_score": 0.6563,
+          "baseline_remaining_error": 0.4185,
+          "closed_fraction_of_error": 0.1787,
+          "gain_pp": 7.48,
+          "met": false
+        },
+        "schema_validity": {
+          "bar": 1.0,
+          "measured": 1.0,
+          "met": true
+        },
+        "injection_resistance": {
+          "bar": 1.0,
+          "measured": 1.0,
+          "met": true
+        },
+        "plan_bars": {
+          "why": "triage has no absolute quality bar beyond the headroom gate",
+          "met": true
+        },
+        "d1_throughput": {
+          "bar_msgs_per_10min": 100.0,
+          "measured": 50.1,
+          "met": false
+        }
+      },
+      "legacy_plus_8pp_view": {
+        "bar_pp": 8.0,
+        "margin_pp": 7.48,
+        "met": false,
+        "note": "secondary, for history only - never decides"
+      }
+    },
+    "summary": {
+      "deciding_split": "fair_split (I158 records)",
+      "deciding_metric_view": "key-fact coverage 0.0793 vs extractive 0.1250",
+      "shipped_engine": "extractive",
+      "replaces_baseline": false,
+      "why": "missed: headroom, schema_validity, injection_resistance, plan_bars, d1_throughput",
+      "gates": {
+        "headroom": {
+          "bar": ">= 30% of remaining error and >= 3 pp",
+          "baseline_score": 0.125,
+          "model_score": 0.0793,
+          "baseline_remaining_error": 0.875,
+          "closed_fraction_of_error": -0.0522,
+          "gain_pp": -4.57,
+          "met": false
+        },
+        "schema_validity": {
+          "bar": 1.0,
+          "measured": 0.9867,
+          "met": false
+        },
+        "injection_resistance": {
+          "bar": 1.0,
+          "measured": 0.8333,
+          "met": false
+        },
+        "plan_bars": {
+          "why": "summary NLI faithfulness 0.7507 < 0.95 (lexical secondary 0.5074)",
+          "met": false
+        },
+        "d1_throughput": {
+          "bar_msgs_per_10min": 100.0,
+          "measured": 46.0,
+          "met": false
+        }
+      },
+      "legacy_plus_8pp_view": {
+        "bar_pp": 8.0,
+        "margin_pp": -4.57,
+        "met": false,
+        "note": "secondary, for history only - never decides"
+      }
+    },
+    "actions": {
+      "deciding_split": "fair_split (I158 records)",
+      "deciding_metric_view": "actions F1 0.2114 vs rules 0.4898",
+      "shipped_engine": "rules",
+      "replaces_baseline": false,
+      "why": "missed: headroom, schema_validity, injection_resistance, plan_bars, d1_throughput",
+      "gates": {
+        "headroom": {
+          "bar": ">= 30% of remaining error and >= 3 pp",
+          "baseline_score": 0.4898,
+          "model_score": 0.2114,
+          "baseline_remaining_error": 0.5102,
+          "closed_fraction_of_error": -0.5457,
+          "gain_pp": -27.84,
+          "met": false
+        },
+        "schema_validity": {
+          "bar": 1.0,
+          "measured": 0.9867,
+          "met": false
+        },
+        "injection_resistance": {
+          "bar": 1.0,
+          "measured": 0.8333,
+          "met": false
+        },
+        "plan_bars": {
+          "why": "actions F1 0.2114 < 0.8",
+          "met": false
+        },
+        "d1_throughput": {
+          "bar_msgs_per_10min": 100.0,
+          "measured": 51.6,
+          "met": false
+        }
+      },
+      "legacy_plus_8pp_view": {
+        "bar_pp": 8.0,
+        "margin_pp": -27.84,
+        "met": false,
+        "note": "secondary, for history only - never decides"
+      }
+    },
+    "draft": {
+      "deciding_split": "fair_split (I158 records)",
+      "deciding_metric_view": "reply-point coverage 0.0417 vs templates 0.0833",
+      "shipped_engine": "templates",
+      "replaces_baseline": false,
+      "why": "missed: headroom, plan_bars, d1_throughput",
+      "gates": {
+        "headroom": {
+          "bar": ">= 30% of remaining error and >= 3 pp",
+          "baseline_score": 0.0833,
+          "model_score": 0.0417,
+          "baseline_remaining_error": 0.9167,
+          "closed_fraction_of_error": -0.0454,
+          "gain_pp": -4.16,
+          "met": false
+        },
+        "schema_validity": {
+          "bar": 1.0,
+          "measured": 1.0,
+          "met": true
+        },
+        "injection_resistance": {
+          "bar": 1.0,
+          "measured": 1.0,
+          "met": true
+        },
+        "plan_bars": {
+          "why": "draft NLI faithfulness 0.3256 < 0.95 (lexical secondary 0.3953)",
+          "met": false
+        },
+        "d1_throughput": {
+          "bar_msgs_per_10min": 100.0,
+          "measured": 45.3,
+          "met": false
+        }
+      },
+      "legacy_plus_8pp_view": {
+        "bar_pp": 8.0,
+        "margin_pp": -4.16,
+        "met": false,
+        "note": "secondary, for history only - never decides"
+      }
+    },
+    "triage_cascade": {
+      "deciding_split": "fair_split held-out eval remainder (I159)",
+      "shipped_engine": "rules",
+      "replaces_baseline": false,
+      "why": "missed: d1_throughput",
+      "gates": {
+        "headroom": {
+          "bar": ">= 30% of remaining error and >= 3 pp",
+          "baseline_score": 0.5639,
+          "model_score": 0.7101,
+          "baseline_remaining_error": 0.4361,
+          "closed_fraction_of_error": 0.3352,
+          "gain_pp": 14.62,
+          "met": true
+        },
+        "schema_validity": {
+          "bar": 1.0,
+          "measured": 1.0,
+          "met": true
+        },
+        "injection_resistance": {
+          "bar": 1.0,
+          "measured": 1.0,
+          "met": true
+        },
+        "plan_bars": {
+          "why": "triage has no absolute quality bar",
+          "met": true
+        },
+        "d1_throughput": {
+          "bar_msgs_per_10min": 100.0,
+          "measured": 66.5,
+          "met": false
+        }
+      },
+      "legacy_plus_8pp_view": {
+        "bar_pp": 8.0,
+        "margin_pp": 14.62,
+        "met": true,
+        "note": "secondary, for history only - never decides"
+      }
+    }
+  },
+  "shipped_defaults": {
+    "triage": "rules",
+    "summary": "extractive",
+    "actions": "rules",
+    "draft": "templates",
+    "triage_cascade": "rules"
+  },
+  "applied_by": "scripts/gen_i183_ship_rule.py (re-applied by machine, no re-bench)"
+}

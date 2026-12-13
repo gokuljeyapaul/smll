@@ -23,6 +23,7 @@ import type { OcrEngine, OcrResult } from './ocr/types';
 import { llmCleanupClient } from './cleanup/llm/client';
 import type { LlmCleanupOutput } from './cleanup/llm/schema';
 import { LLM_CLEANUP_ENABLED_BY_DEFAULT } from './cleanup/llm/config';
+import { testCleanupDelayOverride } from './model/manifest';
 import {
   INITIAL_ARRIVAL_STATE,
   KIND_ERROR_NEXT_STEPS,
@@ -46,7 +47,22 @@ export type OcrStatus = 'idle' | 'reading' | 'ready' | 'error';
  *  opts in per session; nothing persists — the storage allow-list has no
  *  room for a settings flag, and a reset-on-reload default is the safe
  *  side of the A19 decision). */
-export type LlmStatus = 'off' | 'running' | 'applied' | 'unavailable';
+export type LlmStatus = 'off' | 'running' | 'applied' | 'unavailable' | 'cancelled';
+
+/** #162: what the running opt-in cleanup is doing (no time limit, so the
+ *  user sees progress and elapsed time, and can Cancel). */
+export interface LlmProgress {
+  phase: 'starting' | 'loading' | 'checking';
+  /** Uncertain lines the model is judging (phase 'checking'). */
+  lines: number;
+  startedAt: number;
+}
+
+/** #162: what the applied model cleanup did (shown in the status line). */
+export interface LlmApplied {
+  checkedLines: number;
+  droppedLines: number;
+}
 
 export interface LlmSuggestions {
   output: LlmCleanupOutput;
@@ -88,6 +104,8 @@ export function App() {
   const llmEnabledRef = useRef(LLM_CLEANUP_ENABLED_BY_DEFAULT);
   const [llmStatus, setLlmStatus] = useState<LlmStatus>('off');
   const [llmSuggestions, setLlmSuggestions] = useState<LlmSuggestions | null>(null);
+  const [llmProgress, setLlmProgress] = useState<LlmProgress | null>(null);
+  const [llmApplied, setLlmApplied] = useState<LlmApplied | null>(null);
 
   // A34: every screen change goes through the pure machine.
   const dispatch = useCallback((event: ArrivalEvent) => {
@@ -126,6 +144,8 @@ export function App() {
     llmEnabledRef.current = enabled;
     setLlmEnabled(enabled);
     if (!enabled) {
+      llmCleanupClient.cancel(); // #162: switching it off stops a running cleanup
+      setLlmProgress(null);
       setLlmStatus('off');
       setLlmSuggestions(null);
     }
@@ -142,6 +162,10 @@ export function App() {
       setRawText('');
       setText('');
       setClipboardNotice(null);
+      // #162: no time limit, so a newer pick must stop the older run itself
+      llmCleanupClient.cancel();
+      setLlmProgress(null);
+      setLlmApplied(null);
       setLlmStatus('off');
       setLlmSuggestions(null);
       // R2-1 (A32/A34): the arrival starts reading BY ITSELF — the machine
@@ -242,9 +266,19 @@ export function App() {
           //    unvalidated model text is never shown (plan point 4).
           if (llmEnabledRef.current && modelManager.getStatus().state === 'ready') {
             setLlmStatus('running');
-            const { outcome } = await llmCleanupClient.cleanup(normalized.lines);
+            setLlmApplied(null);
+            setLlmProgress({ phase: 'starting', lines: 0, startedAt: Date.now() });
+            const { outcome } = await llmCleanupClient.cleanup(normalized.lines, {
+              onProgress: ({ phase, lines }) => {
+                if (runId !== runIdRef.current) return;
+                setLlmProgress((p) => ({ phase, lines, startedAt: p?.startedAt ?? Date.now() }));
+              },
+              testDelayMs: testCleanupDelayOverride(),
+            });
             if (runId !== runIdRef.current) return; // superseded by a newer pick
+            setLlmProgress(null);
             if (outcome.kind === 'model') {
+              setLlmApplied({ checkedLines: outcome.checkedLines, droppedLines: outcome.droppedLines });
               setText(outcome.output.body);
               // R2-2 (A45): the upgraded text replaces the standard result
               // for the host too (the last postclip:result wins).
@@ -253,6 +287,8 @@ export function App() {
               }
               setLlmSuggestions({ output: outcome.output, demoted: outcome.validation.demoted ?? false });
               setLlmStatus('applied');
+            } else if (outcome.reason === 'cancelled') {
+              setLlmStatus('cancelled');
             } else {
               setLlmStatus('unavailable');
             }
@@ -261,7 +297,7 @@ export function App() {
               // production bundle): the eval reads the raw model text and
               // the guard verdict as evidence. Never user-facing.
               (window as unknown as Record<string, unknown>).__postclipLlmDebug = {
-                mode: outcome.kind === 'model' ? 'applied' : 'unavailable',
+                mode: outcome.kind === 'model' ? 'applied' : outcome.reason === 'cancelled' ? 'cancelled' : 'unavailable',
                 modelText: outcome.kind === 'model' ? outcome.output.body : null,
                 rawModelText: outcome.kind === 'fallback' ? outcome.rawModelText ?? null : null,
                 guardVerdict: outcome.kind === 'model' ? 'pass' : `reject:${outcome.reason}`,
@@ -272,6 +308,8 @@ export function App() {
                 removedChrome: outcome.kind === 'model' ? outcome.output.removed_chrome : [],
                 latencyMs: outcome.latencyMs,
                 attempts: outcome.kind === 'model' ? outcome.attempts : 0,
+                checkedLines: outcome.kind === 'model' ? outcome.checkedLines : 0,
+                droppedLines: outcome.kind === 'model' ? outcome.droppedLines : 0,
                 deterministicText: deterministic.text,
               };
             }
@@ -360,8 +398,17 @@ export function App() {
     setClipboardNotice(message);
   }, []);
 
+  // #162: the user's Cancel — stops the running model cleanup at once; the
+  // standard rules result stays on screen (it was shown first).
+  const onLlmCancel = useCallback(() => {
+    llmCleanupClient.cancel();
+  }, []);
+
   const onStartOver = useCallback(() => {
     runIdRef.current++;
+    llmCleanupClient.cancel();
+    setLlmProgress(null);
+    setLlmApplied(null);
     hostRequestIdRef.current = null;
     dispatch({ type: 'reset' });
     setImageFile(null);
@@ -405,7 +452,10 @@ export function App() {
         llmEnabled={llmEnabled}
         llmStatus={llmStatus}
         llmSuggestions={llmSuggestions}
+        llmProgress={llmProgress}
+        llmApplied={llmApplied}
         onLlmToggle={onLlmToggle}
+        onLlmCancel={onLlmCancel}
         onTextChange={setText}
         onStartOver={onStartOver}
       />

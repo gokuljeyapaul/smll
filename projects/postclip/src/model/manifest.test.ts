@@ -48,6 +48,7 @@ describe('parseTestFlags — test-only overrides (S3, A29)', () => {
       modelUrl: 'http://127.0.0.1:4599/model',
       forceUnsupported: false,
       storage: null,
+      cleanupDelayMs: 0,
     });
     expect(parseTestFlags('?testModelUrl=https://example.test/x.gguf').modelUrl).toBe(
       'https://example.test/x.gguf',
@@ -58,6 +59,14 @@ describe('parseTestFlags — test-only overrides (S3, A29)', () => {
     expect(parseTestFlags('?testModelUrl=javascript:alert(1)').modelUrl).toBeNull();
     expect(parseTestFlags('?testModelUrl=not a url').modelUrl).toBeNull();
     expect(parseTestFlags('').modelUrl).toBeNull();
+  });
+
+  it('#162: parses the Cancel-e2e cleanup hold, bounded, rejecting junk', () => {
+    expect(parseTestFlags('?testCleanupDelayMs=60000').cleanupDelayMs).toBe(60_000);
+    expect(parseTestFlags('?testCleanupDelayMs=99999999').cleanupDelayMs).toBe(600_000);
+    expect(parseTestFlags('?testCleanupDelayMs=-5').cleanupDelayMs).toBe(0);
+    expect(parseTestFlags('?testCleanupDelayMs=abc').cleanupDelayMs).toBe(0);
+    expect(parseTestFlags('').cleanupDelayMs).toBe(0);
   });
 
   it('parses the unsupported-probe override', () => {

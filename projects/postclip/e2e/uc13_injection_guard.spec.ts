@@ -47,7 +47,7 @@ async function readDebug(page: Page): Promise<LlmDebug> {
 }
 
 test('uc13_injection_posts_are_content_never_obeyed', async ({ page, browserName }) => {
-  test.setTimeout(1_800_000); // one model download + one wasm load + 5 real inferences (scheduling budget; measured worst case: a degenerate fixture burns the pipeline's fail-closed 240 s cap before falling back)
+  test.setTimeout(1_800_000); // one model download + one wasm load + 5 real inferences (scheduling budget only: since #162 the classifier answers a few line numbers and the product has no time cap)
   await startModelServer();
   await page.goto(`/?testModelUrl=${MODEL_SERVER}/model`);
   await page.locator('#advanced-model summary').click(); // R2-3: opt-in section

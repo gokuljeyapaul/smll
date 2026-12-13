@@ -17,9 +17,9 @@ import { MODEL_SERVER, startModelServer } from './helpers/model-server';
  */
 
 /** Download the pinned model on this page and wait for `ready`. */
-async function modelReady(page: Page) {
+async function modelReady(page: Page, extraQuery = '') {
   await startModelServer();
-  await page.goto(`/?testModelUrl=${MODEL_SERVER}/model`);
+  await page.goto(`/?testModelUrl=${MODEL_SERVER}/model${extraQuery}`);
   await page.locator('#advanced-model summary').click(); // R2-3: opt-in section
   await page.locator('#model-download-btn').click();
   await expect(page.locator('#model-ready')).toBeVisible({ timeout: 240_000 });
@@ -41,7 +41,7 @@ async function spyNavigatorShare(page: Page) {
 }
 
 test('a21_model_cleanup_flow_verified_result_or_visible_fallback', async ({ page, browserName }) => {
-  test.setTimeout(420_000); // model download + wasm load + real inference
+  test.setTimeout(900_000); // model download + wasm load + real inference (no product cap since #162)
   await spyNavigatorShare(page);
   await modelReady(page);
 
@@ -66,7 +66,7 @@ test('a21_model_cleanup_flow_verified_result_or_visible_fallback', async ({ page
 
   await expect
     .poll(async () => page.locator('#llm-status').getAttribute('data-state'), {
-      timeout: 300_000,
+      timeout: 600_000, // #162: no product time limit; this is only the test's own patience
       message: 'model cleanup settles into applied or unavailable',
     })
     .toMatch(/^(applied|unavailable)$/);
@@ -110,6 +110,42 @@ test('a21_model_cleanup_flow_verified_result_or_visible_fallback', async ({ page
     expect(record.modelText).toBeNull();
   }
   console.log(`a21 (${browserName}): model cleanup state = ${state}`);
+});
+
+test('a21_model_cleanup_cancel_stops_the_run_and_keeps_the_rules_result', async ({ page, browserName }) => {
+  // #162 (owner decision 2026-12-12): no time limit on the opt-in cleanup,
+  // so the user needs visible progress and a working Cancel. The test-build
+  // hold (?testCleanupDelayMs, absent from production builds — A29) keeps the
+  // run in progress long enough to press Cancel deterministically.
+  test.setTimeout(420_000);
+  await modelReady(page, '&testCleanupDelayMs=120000');
+  await page.locator('#llm-cleanup-toggle').check();
+  await page.setInputFiles('#file-input', 'fixtures/images/clean01.png');
+  await expect
+    .poll(async () => (await page.locator('#review-text').inputValue()).length, { timeout: 150_000 })
+    .toBeGreaterThan(0);
+  const rulesText = await page.locator('#review-text').inputValue();
+
+  // Visible progress: the running state names what it is doing and shows
+  // the elapsed time, ticking.
+  await expect(page.locator('#llm-status')).toHaveAttribute('data-state', 'running', { timeout: 30_000 });
+  await expect(page.locator('#llm-status-text')).toContainText(/on-device model… \d+:\d\d/);
+  const first = await page.locator('#llm-status-text').textContent();
+  await expect.poll(async () => page.locator('#llm-status-text').textContent(), { timeout: 5_000 }).not.toBe(first);
+
+  // Cancel: the run stops at once, the status says so, the rules text stays.
+  const cancel = page.locator('#llm-cancel-btn');
+  await expect(cancel).toBeVisible();
+  await cancel.click();
+  await expect(page.locator('#llm-status')).toHaveAttribute('data-state', 'cancelled', { timeout: 5_000 });
+  await expect(page.locator('#llm-status')).toContainText(/cancelled/i);
+  await expect(cancel).toHaveCount(0);
+  expect(await page.locator('#review-text').inputValue()).toBe(rulesText);
+  const debug = (await page.evaluate(
+    () => (window as unknown as { __postclipLlmDebug?: { mode: string } }).__postclipLlmDebug,
+  )) as { mode: string };
+  expect(debug.mode).toBe('cancelled');
+  console.log(`a21 cancel (${browserName}): cancelled, rules text kept`);
 });
 
 test('a21_model_cleanup_off_by_default_payload_has_no_suggestions', async ({ page }) => {
