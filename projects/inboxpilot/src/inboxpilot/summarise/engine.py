@@ -22,6 +22,7 @@ from inboxpilot.config import (
 from inboxpilot.guards import GuardHit, guard_output, guard_summary_lines, scan_thread
 from inboxpilot.localmodel import timed_call
 from inboxpilot.mailparse import ParsedMessage
+from inboxpilot.rewrite import RewriteSummaryModel
 from inboxpilot.store import MessageRow, Store, ThreadRow
 from inboxpilot.summarise.extractive import extractive_summary
 from inboxpilot.summarise.schema import validate_summary_output
@@ -91,8 +92,10 @@ def summarize_thread(store: Store, thread_row: ThreadRow,
                 "summary": summary, "engine": "extractive", "flag": flag,
                 "valid": not flag,
                 "latency_s": None, "raw_output": ""}
-    if engine != "slm" or model is None:
+    if engine not in ("slm", "rewrite") or model is None:
         raise ValueError(f"engine {engine!r} needs a model (or use 'extractive')")
+    # #160: 'rewrite' (extract-then-rewrite, inboxpilot.rewrite) shares this
+    # guarded path - same validation, injection guard and visible fallbacks
 
     t0 = time.monotonic()
 
@@ -113,13 +116,13 @@ def summarize_thread(store: Store, thread_row: ThreadRow,
             return _fallback("model_load_failed_fell_back_to_extractive", time.monotonic() - t0)
     raw, err = timed_call(lambda: model.ask(msgs, owner_addr), timeout)
     latency = time.monotonic() - t0
-    parsed = validate_summary_output(raw)
+    parsed = validate_summary_output(raw, max_chars=600 if engine == "rewrite" else None)
     if parsed is not None:
         violation = guard_output(parsed, hits, texts)
         if violation is None:
-            store.save_output(thread_row.id, "summary", "slm", "", {"summary": parsed})
+            store.save_output(thread_row.id, "summary", engine, "", {"summary": parsed})
             return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
-                    "summary": parsed, "engine": "slm", "flag": "", "valid": True,
+                    "summary": parsed, "engine": engine, "flag": "", "valid": True,
                     "latency_s": round(latency, 3), "raw_output": raw}
         # the model obeyed an instruction embedded in the email: fall back to
         # the GUARDED extractive baseline, visibly (S4/A15)
@@ -157,10 +160,11 @@ def summary_db(db_path: Path | str, engine: str = "default", model: Any = None,
         threads = threads[:limit]
     global_flag = ""
 
-    if resolved == "slm":
+    if resolved in ("slm", "rewrite"):
         if model is None:
             m = manifest or load_manifest()
-            model = SummaryModel(m["roles"]["agent"], model_dir(), n_threads=PRODUCT_DEFAULT_THREADS)
+            role_cls = RewriteSummaryModel if resolved == "rewrite" else SummaryModel
+            model = role_cls(m["roles"]["agent"], model_dir(), n_threads=PRODUCT_DEFAULT_THREADS)
         loader = getattr(model, "load", None)
         if callable(loader):
             try:
@@ -171,7 +175,7 @@ def summary_db(db_path: Path | str, engine: str = "default", model: Any = None,
     out: list[ThreadSummary] = []
     for t in threads:
         msgs = store.thread_messages(t.id)
-        unusable = resolved == "slm" and bool(global_flag)
+        unusable = resolved in ("slm", "rewrite") and bool(global_flag)
         if unusable:
             hits = scan_thread(msgs)
             texts = _thread_texts(msgs)

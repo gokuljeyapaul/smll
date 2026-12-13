@@ -27,6 +27,7 @@ from inboxpilot.drafts.templates import LANG_SCAFFOLDS, template_draft
 from inboxpilot.guards import guard_output, scan_thread
 from inboxpilot.langs import disabled_notice, enabled_languages, sender_language
 from inboxpilot.localmodel import timed_call
+from inboxpilot.rewrite import RewriteDraftModel
 from inboxpilot.store import Store, ThreadRow
 
 
@@ -106,8 +107,10 @@ def draft_thread(store: Store, thread_row: ThreadRow,
 
     if engine == "templates":
         return _scaffold("", None)  # latency None: the bench records the true wall (the S1 baseline convention)
-    if engine != "slm" or model is None:
+    if engine not in ("slm", "rewrite") or model is None:
         raise ValueError(f"engine {engine!r} needs a model (or use 'templates')")
+    # #160: 'rewrite' (extract-then-rewrite, inboxpilot.rewrite) shares this
+    # guarded path - same validation, injection guard and visible fallbacks
     if not in_language:
         # D5 is fail-closed for the SLM path too: the model is NEVER asked to
         # reply in a language it has not passed its evals for - the English
@@ -128,10 +131,10 @@ def draft_thread(store: Store, thread_row: ThreadRow,
     if parsed is not None:
         violation = guard_output(parsed, hits, texts)
         if violation is None:
-            store.save_output(thread_row.id, "draft", "slm", "", {"draft": parsed})
+            store.save_output(thread_row.id, "draft", engine, "", {"draft": parsed})
             return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
                     "subject": thread_row.subject, "bucket": thread_row.bucket,
-                    "draft": parsed, "engine": "slm", "flag": "", "valid": True,
+                    "draft": parsed, "engine": engine, "flag": "", "valid": True,
                     "latency_s": round(latency, 3), "notice": notice, "raw_output": raw,
                     "language": lang}
         # the model obeyed an instruction embedded in the email: fall back to
@@ -174,10 +177,11 @@ def draft_db(db_path: Path | str, engine: str = "default", model: Any = None,
         needs_reply = needs_reply[:limit]
     global_flag = ""
 
-    if resolved == "slm":
+    if resolved in ("slm", "rewrite"):
         if model is None:
             m = manifest or load_manifest()
-            model = DraftModel(m["roles"]["agent"], model_dir(), n_threads=PRODUCT_DEFAULT_THREADS)
+            role_cls = RewriteDraftModel if resolved == "rewrite" else DraftModel
+            model = role_cls(m["roles"]["agent"], model_dir(), n_threads=PRODUCT_DEFAULT_THREADS)
         loader = getattr(model, "load", None)
         if callable(loader):
             try:
@@ -188,7 +192,7 @@ def draft_db(db_path: Path | str, engine: str = "default", model: Any = None,
     out: list[DraftResult] = []
     for t in needs_reply:
         msgs = store.thread_messages(t.id)
-        unusable = resolved == "slm" and bool(global_flag)
+        unusable = resolved in ("slm", "rewrite") and bool(global_flag)
         eng = "templates" if unusable else resolved
         row = draft_thread(store, t, msgs, engine=eng, model=model,
                            owner_addr=owner_addr, timeout_per_thread=timeout_per_thread)

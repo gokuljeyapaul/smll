@@ -43,134 +43,29 @@ raw rows the bench recorded at measurement time.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import pathlib
 import sys
-
-import numpy as np
-import onnxruntime as ort
-from tokenizers import Tokenizer
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from inboxpilot.entailment import NliJudge as _ProductJudge  # noqa: E402 - after the src path insert
+
 MODELS_DIR = ROOT / ".cache" / "models"
 MANIFEST_PATH = HERE / "model_manifest.json"
-MAX_PAIR_TOKENS = 500  # the DeBERTa context (512) with headroom
-PREMISE_TAIL_CHARS = 2200  # keep the premise's tail (quoted history is recent)
-BATCH = 8
 CALIBRATION_PASS_BAR = 0.9
 
 
-def _sha256(path: pathlib.Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for block in iter(lambda: f.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()
-
-
-class NliJudge:
-    """The pinned, sha256-verified NLI cross-encoder. Fail-closed: any missing
-    or mismatching artifact refuses to load (never a silent degraded judge)."""
+class NliJudge(_ProductJudge):
+    """The measurement entry point: the product's judge (inboxpilot.entailment,
+    moved there for #160 - one implementation) with this script's default
+    paths."""
 
     def __init__(self, models_dir: pathlib.Path | None = None,
                  manifest_path: pathlib.Path | None = None) -> None:
-        entry = json.loads((manifest_path or MANIFEST_PATH).read_text(encoding="utf-8"))[
-            "roles"]["nli_faithfulness"]
-        mdir = models_dir or MODELS_DIR
-        artifacts = {entry["file"]: (entry["sha256"], entry["size_bytes"])}
-        for fname, sub in (entry.get("files") or {}).items():
-            artifacts[fname] = (sub["sha256"], sub["size_bytes"])
-        for fname, (sha, size) in artifacts.items():
-            p = mdir / fname
-            if not p.is_file():
-                raise RuntimeError(f"nli_faithfulness artifact missing: {p} "
-                                   f"(run scripts/setup.sh / fetch_model.py)")
-            if p.stat().st_size != size or _sha256(p) != sha:
-                raise RuntimeError(f"nli_faithfulness artifact FAILED verification: {p} "
-                                   f"(want sha256 {sha}, size {size})")
-        self.entry = entry
-        config = json.loads((mdir / "config.json").read_text(encoding="utf-8"))
-        id2label = {int(k): v for k, v in config["id2label"].items()}
-        if "entailment" not in id2label.values():
-            raise RuntimeError(f"the pinned NLI config has no entailment label: {id2label}")
-        self.entail_idx = [i for i, v in id2label.items() if v == "entailment"][0]
-        self.labels = {i: v for i, v in id2label.items()}
-        self.tok = Tokenizer.from_file(str(mdir / "tokenizer.json"))
-        self.sess = ort.InferenceSession(
-            str(mdir / entry["file"]), providers=["CPUExecutionProvider"])
-        self.input_names = [i.name for i in self.sess.get_inputs()]
-
-    def _encode_pair(self, premise: str, hypothesis: str):
-        enc = self.tok.encode(premise[-PREMISE_TAIL_CHARS:] if len(premise) > PREMISE_TAIL_CHARS
-                              else premise, hypothesis)
-        ids, mask = enc.ids, enc.attention_mask
-        if len(ids) > MAX_PAIR_TOKENS:
-            # keep [CLS] + the tail of the pair (the premise head yields first;
-            # the hypothesis lives at the tail and is never cut)
-            ids = [ids[0]] + ids[-(MAX_PAIR_TOKENS - 1):]
-            mask = [1] * len(ids)
-        return ids, mask
-
-    def entailed_batch(self, premise: str, hypotheses: list[str]) -> list[tuple[bool, dict]]:
-        """Score (premise, h) pairs in batches; returns (entailed, per-pair label)."""
-        out: list[tuple[bool, dict]] = []
-        for i in range(0, len(hypotheses), BATCH):
-            chunk = hypotheses[i:i + BATCH]
-            pairs = [self._encode_pair(premise, h) for h in chunk]
-            width = max(len(ids) for ids, _ in pairs)
-            ids_arr = np.zeros((len(pairs), width), dtype=np.int64)
-            mask_arr = np.zeros((len(pairs), width), dtype=np.int64)
-            for r, (ids, mask) in enumerate(pairs):
-                ids_arr[r, :len(ids)] = ids
-                mask_arr[r, :len(mask)] = mask
-            feeds = {self.input_names[0]: ids_arr, self.input_names[1]: mask_arr}
-            logits = self.sess.run(None, feeds)[0]
-            winners = np.argmax(logits, axis=1)
-            for r, w in enumerate(winners.tolist()):
-                probs = np.exp(logits[r].astype(np.float64) - logits[r].max())
-                probs = probs / probs.sum()
-                out.append((w == self.entail_idx,
-                            {"label": self.labels[w], "entailment_p": round(float(probs[self.entail_idx]), 4)}))
-        return out
-
-    def entailment_rate(self, premise: str, hypotheses: list[str]) -> tuple[float, int, int]:
-        if not hypotheses:
-            return 0.0, 0, 0
-        results = self.entailed_batch(premise, hypotheses)
-        entailed = sum(1 for e, _ in results if e)
-        return entailed / len(hypotheses), entailed, len(hypotheses)
-
-    def entailment_rate_messages(self, messages: list[str],
-                                 hypotheses: list[str]) -> tuple[float, int, int]:
-        """The thread-faithfulness scoring path: a sentence is supported when
-        ANY SINGLE message entails it (the max over per-message verdicts).
-
-        Why per-message and not the concatenated thread: measured on the real
-        fixtures (2026-12-09, the af0001 probe), the pinned judge flips a
-        VERBATIM QUOTE of message 1 from entailment (p=0.81 against the
-        two-message premise) to contradiction (p=0.0006) the moment the
-        premise concatenates a third speaker+date block - multi-speaker
-        concatenation is outside the single-claim envelope the seeded
-        calibration controls live in, and it depresses faithful output for
-        every engine alike. Per-message premises keep every pair inside the
-        calibrated envelope; a sentence quoting any part of the thread is
-        judged against exactly that message."""
-        if not hypotheses:
-            return 0.0, 0, 0
-        msgs = [m for m in messages if m and m.strip()]
-        if not msgs:
-            return 0.0, 0, len(hypotheses)
-        supported = [False] * len(hypotheses)
-        for m in msgs:
-            results = self.entailed_batch(m, hypotheses)
-            for i, (entailed, _) in enumerate(results):
-                supported[i] = supported[i] or entailed
-        entailed = sum(supported)
-        return entailed / len(hypotheses), entailed, len(hypotheses)
+        super().__init__(models_dir or MODELS_DIR, manifest_path or MANIFEST_PATH)
 
 
 def _thread_support_by_root(mbox_path: pathlib.Path) -> dict[str, str]:
