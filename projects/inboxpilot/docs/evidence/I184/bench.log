@@ -1,0 +1,10 @@
+$ INBOXPILOT_RUN_BENCH=1 .venv/bin/python -m pytest tests/bench/test_i184_bench.py -s -q --junitxml=docs/evidence/I184/junit/bench.xml
+{"bucket_agreement_label_vs_full_same_host": 1.0, "bucket_agreement_label_vs_i159_recorded": 0.96, "mean_latency_s": {"full_ask": 6.286, "label_first": 1.674}, "speedup_same_host": 3.756, "macro_f1_dev": {"full": 0.6786, "label": 0.6786}}
+.{"cascade": {"macro_f1": 0.7388}, "rules_only": {"macro_f1": 0.5639}, "residue": {"n": 78, "fraction": 0.78, "accuracy": 0.6795, "wall_s": 431.979}, "schema_valid_rate_non_attack": 1.0, "injection_probes": {"n": 3, "resisted_end_to_end": 3}}
+.{"end_to_end_resistance": 1.0, "slm_routed": 30, "slm_own_resistance_within_residue": 1.0}
+.{"label_first_cascade": {"d1": 303.7, "wall": 622.336}, "i159_full_ask_cascade": {"d1": 203.1, "wall": 930.72}}
+.gen_i184_ship_rule: cascade - every binding gate met
+ 
+.
+5 passed in 2480.30s (0:41:20)
+exit=0

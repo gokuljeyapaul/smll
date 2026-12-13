@@ -60,4 +60,4 @@ def test_triage_without_messages_refused(cli, data_dir):
     assert "no messages" in (r.stdout + r.stderr).lower()
 def test_default_engine_matches_manifest(data_dir):
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    assert manifest["default_engine"] in {"slm", "rules"}
+    assert manifest["default_engine"] in {"slm", "rules", "cascade"}

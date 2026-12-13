@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "updated": "2026-12-10",
   "note": "Single source of truth for every model artifact inboxpilot touches. 'roles' are what the shipped app downloads and sha256-verifies (scripts/setup.sh -> scripts/fetch_model.py); 'candidates' are the S0 triage-selection bench set (building host only, pytest marker 'bench'). Weights are NEVER committed; they live in the gitignored .cache/models/. All sha256/size values were read from the Hugging Face LFS metadata (x-linked-etag / x-linked-size) for the pinned revision and are re-verified against the real downloaded bytes by fetch_model.py.",
-  "default_engine": "rules",
-  "default_engine_decision": "re-derived by the I159 cascade ship rule on the fair split's held-out eval remainder (docs/evidence/I159/model_selection.md): cascade 0.7101 vs rules 0.5639 (+14.62 pp vs the plan's +8 pp), schema 1.0 (by construction), attack-set end-to-end resistance 1.0, D1 66.5 msgs/10 min. the cascade missed: d1_throughput (66.5). Applied by scripts/gen_i159_ship_rule.py - never hand-edited; tests/bench/test_i159_bench.py::test_i159_ship_rule asserts manifest and verdict agree",
+  "default_engine": "cascade",
+  "default_engine_decision": "re-derived by the I184 ship rule (binding bar, issue #183) on the fair split's held-out eval remainder (docs/evidence/I184/model_selection.md): label-first cascade 0.7388 vs rules 0.5639 (closed 40.1% of the error, +17.49 pp), schema 1.0, attack-set end-to-end resistance 1.0, D1 303.7 msgs/10 min end to end (4 cores, 4 threads, Intel(R) Xeon(R) Processor @ 2.30GHz). Verdict: cascade - every binding gate met. Applied by scripts/gen_i184_ship_rule.py - never hand-edited",
   "roles": {
     "agent": {
       "name": "qwen3-4b-instruct",

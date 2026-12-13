@@ -50,6 +50,23 @@ def compute() -> dict[str, Any]:
         other_bars_why="triage has no absolute quality bar beyond the headroom gate",
         d1=d1_shipped)
     engine = "cascade" if v["replaces_baseline"] else "rules"
+    # host sensitivity: the I159 record's own DEV full-ask latencies on ITS host
+    i159_dev = _load(ROOT / "docs" / "evidence" / "I159" / "eval" / "dev_model_rows.json")
+    i159_lat = [float(r["latency_s"]) for r in i159_dev["raw"] if r.get("latency_s")]
+    i159_mean = sum(i159_lat) / len(i159_lat)
+    host_factor = i159_mean / float(dev["mean_latency_s"]["full_ask"])
+    host = {
+        "i159_host_dev_mean_full_ask_s": round(i159_mean, 3),
+        "this_host_dev_mean_full_ask_s": dev["mean_latency_s"]["full_ask"],
+        "i159_host_slowdown_factor": round(host_factor, 2),
+        "i159_host_loadavg": [" ".join(str(i159_dev["machine"].get("loadavg_before")).split()[:3]),
+                              " ".join(str(i159_dev["machine"].get("loadavg_after")).split()[:3])],
+        "i159_host_cpu_max": i159_dev["machine"].get("cpu_max"),
+        "projected_label_first_d1_on_i159_host": round(d1_shipped / host_factor, 1),
+        "note": ("projection = this host's measured D1 divided by the ratio of the two hosts' "
+                 "mean full-ask latency on the same 50 DEV threads; an estimate, not a "
+                 "measurement"),
+    }
     return {
         "issue": 184,
         "lever": ("label-first residue ask: the grammar stops right after the bucket "
@@ -73,6 +90,7 @@ def compute() -> dict[str, Any]:
                         for k, r in d1["runs"].items()},
             "d1_speedup_end_to_end_same_host": d1["speedup_end_to_end"],
         },
+        "host_sensitivity": host,
         "verdict": {"default_engine": engine, **v},
         "applied_by": "scripts/gen_i184_ship_rule.py (binding bar: scripts/ship_bar.py)",
     }
@@ -95,6 +113,7 @@ def decision_text(doc: dict[str, Any]) -> str:
 
 def render_md(doc: dict[str, Any]) -> str:
     m, v = doc["measured"], doc["verdict"]
+    h = doc["host_sensitivity"]
     g = v["gates"]
 
     def yn(x: bool) -> str:
@@ -132,9 +151,19 @@ def render_md(doc: dict[str, Any]) -> str:
     lines += [f"  - same-host end-to-end speed-up: {m['d1_speedup_end_to_end_same_host']}x", "",
               f"**Verdict (machine):** default triage engine = **{v['default_engine']}** - "
               f"{v['why']}.", "",
+              "## Host sensitivity (read this before trusting D1)", "",
               "D1 depends on the host's CPU; the plan names no reference machine, so the "
-              "verdict holds for the host recorded above. Published whatever the numbers "
-              "are (G1).", ""]
+              "verdict holds for the host recorded above. The I159 record was measured on a "
+              "different, heavily shared host: its mean full ask on the same 50 DEV threads "
+              f"was {h['i159_host_dev_mean_full_ask_s']} s vs {h['this_host_dev_mean_full_ask_s']}"
+              f" s here ({h['i159_host_slowdown_factor']}x slower; load average "
+              f"{h['i159_host_loadavg'][0]} -> {h['i159_host_loadavg'][1]} under a cpu.max of "
+              f"{h['i159_host_cpu_max']}, i.e. 4 CPUs). Scaled by that factor the label-first "
+              f"cascade would reach about {h['projected_label_first_d1_on_i159_host']} msgs/10 min "
+              "there - below 100. So: on an uncontended 4-core CPU the cascade clears D1 with "
+              "room to spare; on a CPU shared with other heavy work it does not, and the "
+              "product's per-thread model timeout still falls back to rules, visibly.", "",
+              "Published whatever the numbers are (G1).", ""]
     return "\n".join(lines)
 
 

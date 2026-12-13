@@ -1,0 +1,52 @@
+{
+  "eval": "i184-d1-end-to-end-full-fair-split",
+  "runs": {
+    "label_first_cascade": {
+      "wall_s": 622.336,
+      "n_threads": 150,
+      "n_messages": 315,
+      "d1_msgs_per_10min": 303.7,
+      "model_routed_threads": 116,
+      "global_flag": "",
+      "machine": {
+        "os": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+        "python": "3.11.15",
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "cores": 4,
+        "cpu_max": "unknown",
+        "loadavg_before": "3.22 3.28 2.33 1/157 4450",
+        "n_threads": 4,
+        "loadavg_after": "3.57 3.41 2.86 1/157 5466"
+      }
+    },
+    "i159_full_ask_cascade": {
+      "wall_s": 930.72,
+      "n_threads": 150,
+      "n_messages": 315,
+      "d1_msgs_per_10min": 203.1,
+      "model_routed_threads": 116,
+      "global_flag": "",
+      "machine": {
+        "os": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+        "python": "3.11.15",
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "cores": 4,
+        "cpu_max": "unknown",
+        "loadavg_before": "3.57 3.41 2.86 1/157 5466",
+        "n_threads": 4,
+        "loadavg_after": "3.00 3.12 3.01 1/154 6013"
+      }
+    }
+  },
+  "speedup_end_to_end": 1.496,
+  "candidate": "qwen3-4b-instruct",
+  "model": {
+    "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+    "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+    "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+    "params": "4B",
+    "quant": "Q4_K_M GGUF"
+  },
+  "note": "D1 = 315 messages / end-to-end wall of triage_db(engine='cascade') over a fresh store of the whole fair split, at the product thread count. The full-ask run is the I159 path on the SAME host, so the speed-up is a same-host ratio. The I159 committed D1 (66.5) was measured on a different host and is not comparable in absolute terms."
+}
