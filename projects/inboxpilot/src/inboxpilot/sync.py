@@ -38,7 +38,6 @@ from inboxpilot.imapconn import FetchedMail, ImapConn, MailboxUnreachable, conne
 from inboxpilot.mailparse import parse_rfc822
 from inboxpilot.store import Store
 from inboxpilot.triage.engine import triage_thread
-from inboxpilot.triage.rules import classify_thread
 
 DEFAULT_BATCH_SIZE = 10
 DEFAULT_FLAGS_BATCH_SIZE = 25
@@ -99,34 +98,68 @@ def sync_source_enabled(source: str, refuse: bool = False) -> bool:
     raise RuntimeError(f"unknown sync source {source!r} (use imap or gmail)")
 
 
+MODEL_UNAVAILABLE_FLAG = "model_load_failed_fell_back_to_rules"
+
+
+def _load_triage_model() -> Any:
+    """Load the pinned triage model, or None when it cannot be loaded."""
+    from inboxpilot.config import PRODUCT_DEFAULT_THREADS, model_dir
+    from inboxpilot.triage.llm import TriageModel
+
+    model = TriageModel(load_manifest()["roles"]["agent"], model_dir(),
+                        n_threads=PRODUCT_DEFAULT_THREADS)
+    try:
+        model.load()
+    except Exception:  # noqa: BLE001 - degrade to rules, visibly
+        return None
+    return model
+
+
 def _triage_new_threads(store: Store, thread_ids: list[int], owner_addr: str) -> int:
     """Triage exactly the threads that received new messages this run (mail is
-    triaged as it arrives; untouched threads are NOT reprocessed). Uses the
-    manifest's measured default engine - rules today, by S0's ship rule - and
-    fails closed to rules per thread on any model trouble."""
-    engine = str(load_manifest().get("default_engine") or "rules")
-    model: Any = None
-    if engine == "slm":
-        from inboxpilot.config import PRODUCT_DEFAULT_THREADS, model_dir
-        from inboxpilot.triage.llm import TriageModel
+    triaged as it arrives; untouched threads are NOT reprocessed) with the
+    manifest's measured default engine.
 
-        model = TriageModel(load_manifest()["roles"]["agent"], model_dir(),
-                            n_threads=PRODUCT_DEFAULT_THREADS)
-        try:
-            model.load()
-        except Exception:  # noqa: BLE001 - degrade to rules, visibly
-            model = None
+    I184: with the default 'cascade', a thread the rules are sure of (or a
+    non-English one) takes the rules decision exactly as triage_thread's
+    confident arm does; only a residue thread needs the model, so the model
+    is loaded lazily, once per run, and only if a residue thread exists. If it
+    cannot load, the thread takes the rules decision with a visible flag."""
+    from inboxpilot.config import cascade_threshold
+    from inboxpilot.langs import sender_language
+    from inboxpilot.triage.rules import classify_thread_confidence
+
+    engine = str(load_manifest().get("default_engine") or "rules")
+    if engine not in ("rules", "slm", "cascade"):
+        engine = "rules"
+    state: dict[str, Any] = {"tried": False, "model": None}
+
+    def model() -> Any:
+        if not state["tried"]:
+            state["tried"] = True
+            state["model"] = _load_triage_model()
+        return state["model"]
+
+    thr = cascade_threshold() if engine == "cascade" else 0.0
     n = 0
     for tid in dict.fromkeys(thread_ids):  # one triage pass per THREAD, not per message
         row = [t for t in store.threads() if t.id == tid]
         if not row:
             continue
         msgs = store.thread_messages(tid)
-        if model is None:
-            bucket, reason = classify_thread(msgs, owner_addr)
-            store.update_thread_bucket(tid, bucket, reason, "rules", "")
+        needs_model = engine == "slm"
+        if engine == "cascade":
+            _, _, confidence = classify_thread_confidence(msgs, owner_addr)
+            needs_model = confidence < thr and sender_language(msgs) == "en"
+        m = model() if needs_model else None
+        if m is not None:
+            triage_thread(store, row[0], msgs, engine, model=m, owner_addr=owner_addr)
         else:
-            triage_thread(store, row[0], msgs, "slm", model=model, owner_addr=owner_addr)
+            result = triage_thread(store, row[0], msgs, "rules", owner_addr=owner_addr)
+            if needs_model and result["engine"] == "rules":
+                flag = ";".join(f for f in (str(result["flag"] or ""), MODEL_UNAVAILABLE_FLAG) if f)
+                store.update_thread_bucket(tid, str(result["bucket"]), str(result["reason"]),
+                                           "rules", flag)
         n += 1
     return n
 
