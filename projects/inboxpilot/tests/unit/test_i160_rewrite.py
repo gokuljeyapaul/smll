@@ -264,3 +264,12 @@ def test_rewrite_engines_load_on_the_demo_store_without_a_model_flag_fallback(tm
     report = summary_db(store.path, engine="rewrite")
     assert report.global_flag, "missing weights must be flagged"
     assert all(r.engine == "extractive" for r in report.threads)
+
+
+def test_the_cli_offers_the_rewrite_engine_for_the_three_roles():
+    from inboxpilot.cli import _build_parser
+
+    parser = _build_parser()
+    for cmd in ("summary", "actions", "draft"):
+        args = parser.parse_args([cmd, "--engine", "rewrite"])
+        assert args.engine == "rewrite", cmd

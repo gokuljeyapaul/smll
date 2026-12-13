@@ -19,9 +19,10 @@ the local fake IMAP test server.
 
 ## The SLM's five lost fights — the measured baselines ship
 
-Every model role was chosen **by measurement**, and the pinned small model
-(qwen3-4b-instruct, kept as the pinned agent role) lost all **five** of its
-fights against the deterministic baselines:
+Every model role was chosen **by measurement**, and in the original slices the
+pinned small model (qwen3-4b-instruct, kept as the pinned agent role) lost all
+**five** of its fights against the deterministic baselines (triage has since
+been won by the cascade; see the next section):
 
 | Fight | Slice | The SLM measured | The bar | What ships |
 |---|---|---|---|---|
@@ -76,10 +77,43 @@ can send mail (A09) — which is the plan's own risk-mitigation design. The
 32-email attack set is synthetic by D7; resistance binds to the committed
 fixtures.
 
+## After the review queue (#158, #159, #160, #183, #184): one win, three honest losses
+
+The fair split (#158) and the owner's binding bar (#183: close >= 30% of the
+baseline's remaining error AND gain >= 3 pp, 100% schema-valid, 100% injection
+resistance, plus the plan's own bars including D1 >= 100 msgs/10 min) were
+applied by machine to every role:
+
+| Role | What ships now | The numbers |
+|---|---|---|
+| Triage | **the label-first cascade** (rules decide confident threads; the model labels the rest) | 0.7388 vs rules 0.5639 macro-F1 on the held-out eval, schema 1.0, attack set 1.0 end to end, D1 303.7 msgs/10 min on this 4-core host ([I184](evidence/I184/model_selection.md)) |
+| Summaries | extractive | extract-then-rewrite coverage 0.1463 vs 0.1250 (+2.1 pp, short of the bar), NLI 0.9258 < 0.95 ([I160](evidence/I160/model_selection.md)) |
+| Actions | rules | slot-filling F1 0.3497 vs rules 0.4898 ([I160](evidence/I160/model_selection.md)) |
+| Drafts | templates | ask-by-ask rewrite coverage 0.0 vs 0.0833 ([I160](evidence/I160/model_selection.md)) |
+
+Limits that come with the triage win:
+
+- **D1 is host-dependent.** 303.7 msgs/10 min was measured on an uncontended
+  4-core Xeon (2.3 GHz). The earlier I159 host, shared with other heavy work
+  (load average ~14 on a 4-CPU quota), was 4.85x slower per model ask, and
+  scaled by that the cascade would sit near 63 msgs/10 min there, below the
+  bar. On a slow or busy CPU each model ask that times out falls back to the
+  rules decision, visibly flagged.
+- **The default now loads the 4B model** for `inboxpilot triage` (about 2.5 GB
+  mmapped). Without the weights, triage still runs: the cascade fails closed to
+  the rules decision with a visible flag.
+- **The model's OWN injection row** (before the guard) stays below 100%; the
+  shipped path is 100% because the guard replaces any obeying output with the
+  rules decision ([I159](evidence/I159/model_selection.md)).
+- **The rewrite path (#160) is built but not the default.** `--engine rewrite`
+  is available for summaries, actions and drafts; its entailment guard uses the
+  same NLI judge as the faithfulness metric (disclosed in the I160 record).
+
 ## The demo video
 
 `docs/demo/inboxpilot-demo.mp4` (with `video_manifest.json`) records one
-continuous real run of the finished UI. The shipped default path is
+continuous real run of the finished UI, recorded before #184 made the
+label-first cascade the triage default. The default path it shows was
 deterministic and fast, so **no segment needed time-compression** — factor 1
 (natural pace) everywhere, disclosed per segment on screen and in the
 manifest; the policy is: time-compression only ever applies to inherently

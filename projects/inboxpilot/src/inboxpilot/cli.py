@@ -57,8 +57,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p_summary.add_argument("thread_id", type=int, nargs="?", default=None,
                            help="only this thread (default: every thread)")
     p_summary.add_argument("--db", default=None, help="store path (default: the data dir's db)")
-    p_summary.add_argument("--engine", choices=["default", "extractive", "slm"], default="default",
-                           help="summary engine (default: the manifest's measured S1 decision)")
+    p_summary.add_argument("--engine", choices=["default", "extractive", "slm", "rewrite"], default="default",
+                           help="summary engine (default: the manifest's measured decision; 'rewrite' = #160 extract-then-rewrite)")
     p_summary.add_argument("--limit", type=int, default=None, help="only the first N threads")
     p_summary.add_argument("--timeout-per-thread", type=float, default=DEFAULT_TIMEOUT_PER_THREAD_S,
                            help="wall-clock budget per SLM ask in seconds (fallback on timeout)")
@@ -68,7 +68,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_actions.add_argument("thread_id", type=int, nargs="?", default=None,
                            help="only this thread (default: every thread)")
     p_actions.add_argument("--db", default=None, help="store path (default: the data dir's db)")
-    p_actions.add_argument("--engine", choices=["default", "rules", "slm"], default="default",
+    p_actions.add_argument("--engine", choices=["default", "rules", "slm", "rewrite"], default="default",
                            help="actions engine (default: the manifest's measured S1 decision)")
     p_actions.add_argument("--limit", type=int, default=None, help="only the first N threads")
     p_actions.add_argument("--timeout-per-thread", type=float, default=DEFAULT_TIMEOUT_PER_THREAD_S,
@@ -90,7 +90,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_draft.add_argument("thread_id", type=int, nargs="?", default=None,
                          help="only this thread (it must be needs-reply)")
     p_draft.add_argument("--db", default=None, help="store path (default: the data dir's db)")
-    p_draft.add_argument("--engine", choices=["default", "templates", "slm"], default="default",
+    p_draft.add_argument("--engine", choices=["default", "templates", "slm", "rewrite"], default="default",
                          help="draft engine (default: the manifest's measured S2 decision)")
     p_draft.add_argument("--text-file", default=None,
                          help="replace the draft body for the thread (the user's edit)")
