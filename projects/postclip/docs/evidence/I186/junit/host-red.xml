@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="21" failures="2" errors="0" time="1.20596235">
+    <testsuite name="src/model/manager.test.ts" timestamp="2026-12-13T13:42:53.997Z" hostname="vm" tests="19" failures="1" errors="0" skipped="0" time="1.198553472">
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; downloads the pinned file with streaming progress and ends ready (A12)" time="0.01747487">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a checksum mismatch purges the cache and ends failed (A13)" time="0.002223786">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a truncated file (stream ends short of the pinned size) fails closed with a purge (A13)" time="0.002296084">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; an HTTP error (404) fails closed without caching (A13)" time="0.000946275">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; an interrupted download RESUMES with a Range request and ends ready (A12)" time="0.003013834">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a server that ignores Range makes the app restart cleanly from zero (A12)" time="0.001031917">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; gives up after the attempt budget and fails closed with a purge (A12/A13)" time="0.001236533">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a cached model is ready without any network (A14)" time="0.000763911">
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a stale cached entry with the wrong size is re-downloaded and replaced" time="0.001620066">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; an unsupported browser ends unsupported without any fetch (A13)" time="0.000542277">
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a missing model store (no OPFS, no Cache Storage) ends unsupported (A13)" time="0.000384976">
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; check() with no cache and a supported browser stays absent (no network)" time="0.000182416">
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; readCached() returns the cached bytes (the S4 runtime entry point)" time="0.000877769">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; concurrent download() calls are single-flight (one download, one promote)" time="0.000867969">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a failed download can be retried back to ready (the Try again path)" time="0.000952416">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a starved requestAnimationFrame never freezes the download (CI stall fix)" time="0.05238538">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a fetch that never settles is aborted and retried (CI stall fix 2)" time="0.051509065">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a stalled download body is aborted and range-resumed (CI stall fix)" time="0.051841814">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; #186: a storage promote that never settles fails closed with storage-error, never a silent hang" time="1.00697521">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+            <failure message="expected &apos;verifying&apos; to be &apos;failed&apos; // Object.is equality" type="AssertionError">
+AssertionError: expected &apos;verifying&apos; to be &apos;failed&apos; // Object.is equality
+
+Expected: &quot;failed&quot;
+Received: &quot;verifying&quot;
+
+ ❯ src/model/manager.test.ts:526:39
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/model/store.test.ts" timestamp="2026-12-13T13:42:54.003Z" hostname="vm" tests="2" failures="1" errors="0" skipped="0" time="0.007408878">
+        <testcase classname="src/model/store.test.ts" name="OpfsModelStore.promoteTemp (#186) &gt; promotes the verified temp by MOVING it (no second 397 MB copy)" time="0.005906178">
+            <failure message="the temp was renamed into place: expected [] to deeply equal [ &apos;model-abc.gguf&apos; ]" type="AssertionError">
+AssertionError: the temp was renamed into place: expected [] to deeply equal [ &apos;model-abc.gguf&apos; ]
+
+- Expected
++ Received
+
+- [
+-   &quot;model-abc.gguf&quot;,
+- ]
++ []
+
+ ❯ src/model/store.test.ts:106:60
+            </failure>
+        </testcase>
+        <testcase classname="src/model/store.test.ts" name="OpfsModelStore.promoteTemp (#186) &gt; falls back to the streaming copy where move() is unavailable" time="0.000462785">
+        </testcase>
+    </testsuite>
+</testsuites>

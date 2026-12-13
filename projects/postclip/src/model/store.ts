@@ -127,6 +127,21 @@ export class OpfsModelStore implements ModelStore {
       // temp was closed after the last append in a prior session
     }
     this.writable = null;
+    // #186: promote by RENAME where the browser supports it. Copying wrote
+    // the 397 MB model a second time (a second writable, its own swap file
+    // and commit), and on CI runners that step intermittently never settled.
+    const movable = temp as FileSystemFileHandle & {
+      move?: (destination: FileSystemDirectoryHandle, name: string) => Promise<void>;
+    };
+    if (typeof movable.move === 'function') {
+      try {
+        await dir.removeEntry(key); // a stale entry under the key (never trusted)
+      } catch {
+        // nothing cached under the key yet
+      }
+      await movable.move(dir, key);
+      return;
+    }
     const tempFile = await temp.getFile();
     const dest = await dir.getFileHandle(key, { create: true });
     const w = await dest.createWritable();

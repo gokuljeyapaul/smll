@@ -1,0 +1,42 @@
+$ npx vitest run src/model/store.test.ts src/model/manager.test.ts --reporter=default --reporter=junit --outputFile.junit=docs/evidence/I186/junit/host-red.xml   # on the pre-fix store.ts/manager.ts
+     ✓ readCached() returns the cached bytes (the S4 runtime entry point) 1ms
+     ✓ concurrent download() calls are single-flight (one download, one promote) 1ms
+     ✓ a failed download can be retried back to ready (the Try again path) 1ms
+     ✓ a starved requestAnimationFrame never freezes the download (CI stall fix) 52ms
+     ✓ a fetch that never settles is aborted and retried (CI stall fix 2) 52ms
+     ✓ a stalled download body is aborted and range-resumed (CI stall fix) 52ms
+     × #186: a storage promote that never settles fails closed with storage-error, never a silent hang 1007ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 'verifying' to be 'failed' // Object.is equality
+Expected: "failed"
+Received: "verifying"
+ ❯ src/model/manager.test.ts:526:39
+    524|     store.promoteTemp = () => new Promise<void>(() => {}); // never se…
+    525|     await Promise.race([manager.download(), new Promise((r) => setTime…
+    526|     expect(manager.getStatus().state).toBe('failed');
+       |                                       ^
+    527|     expect(manager.getStatus().reason).toBe('storage-error');
+    528|     expect(store.clears, 'the half-promoted cache is purged').toBeGrea…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  src/model/store.test.ts > OpfsModelStore.promoteTemp (#186) > promotes the verified temp by MOVING it (no second 397 MB copy)
+AssertionError: the temp was renamed into place: expected [] to deeply equal [ 'model-abc.gguf' ]
+- Expected
++ Received
+- [
+-   "model-abc.gguf",
+- ]
++ []
+ ❯ src/model/store.test.ts:106:60
+    104|     const dest = dir.files.get('model-abc.gguf');
+    105|     expect(dest, 'the cache entry exists').toBeDefined();
+    106|     expect(dest!.moves, 'the temp was renamed into place').toEqual(['m…
+       |                                                            ^
+    107|     expect(dest!.writablesOpened, 'exactly one writable: the streaming…
+    108|     expect(await store.size('model-abc.gguf')).toBe(1500);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  2 failed (2)
+      Tests  2 failed | 19 passed (21)
+   Start at  13:42:52
+   Duration  1.50s (tests 75%, setup 16%, transform 7%, import 2%)
+JUNIT report written to /home/user/smll/projects/postclip/docs/evidence/I186/junit/host-red.xml
+exit=1

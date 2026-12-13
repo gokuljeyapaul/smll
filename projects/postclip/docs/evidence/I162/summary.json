@@ -1,8 +1,11 @@
 {
   "slice": "I162",
-  "issue": "https://github.com/gokuljeyapaul/smll/issues/162",
+  "issue": [
+    "https://github.com/gokuljeyapaul/smll/issues/162",
+    "https://github.com/gokuljeyapaul/smll/issues/186"
+  ],
   "kind": "Review-queue fix (epic #164), owner decision on #162: the AI cleanup stays opt-in (rules remain the default), runs with no time limit, shows visible progress and a working Cancel, and can never keep the author/@handle header. Delivered in the owner-authorised single review-queue PR (the owner asked for all open review issues in one PR).",
-  "source_digest": "371f83b4b775e6b3b2ecd2f3ff27995c63f08be0e0204c241b15cd3a6e5152d4",
+  "source_digest": "a69dc118ac955e2981b31c5bcbddf0af79d26298f3a6aaf5c94d963a953c7c43",
   "tested_on": {
     "os": "Ubuntu 24.04.5 LTS, kernel 6.18.44",
     "node": "v22.23.5",
@@ -65,6 +68,40 @@
         "junit:docs/evidence/I162/junit/host.xml::the off-by-default decision rests on the measured numbers (R2-3, A41) > the recorded A19 note names the evidence the decision rests on"
       ],
       "notes": "The default stays rules; the re-measurement above is what the decision rests on."
+    },
+    "A12": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I186/junit/chromium-e2e-model.xml::a12_model_downloads_verifies_caches",
+        "junit:docs/evidence/I186/junit/webkit-e2e-model.xml::a12_model_downloads_verifies_caches",
+        "junit:docs/evidence/I186/junit/chromium-e2e-model.xml::a12_interrupted_download_resumes",
+        "junit:docs/evidence/I186/junit/webkit-e2e-model.xml::a12_interrupted_download_resumes",
+        "junit:docs/evidence/I186/junit/host.xml::ModelManager — download, verify, cache, fallback (S3) > #186: a storage promote that never settles fails closed with storage-error, never a silent hang",
+        "junit:docs/evidence/I186/junit/host.xml::OpfsModelStore.promoteTemp (#186) > promotes the verified temp by MOVING it (no second 397 MB copy)"
+      ],
+      "notes": "#186 (found getting PR #185 green): in CI the Chromium download reached 100% but never ended ready or showed a banner; the OPFS promote copied the 397 MB file a second time with no time bound. The verified temp is now renamed into place (FileSystemFileHandle.move; the streaming copy remains only where move is unavailable), the storage step is bounded (storage-error + purge, never a hang), and the inactivity watchdog is cleared once the body is read. Re-run on the #186 tree in both engines with retries off: 32/32 model e2e passed (docs/evidence/I186/e2e-model.log)."
+    },
+    "A13": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I186/junit/chromium-e2e-model.xml::a13_wrong_hash_falls_back_with_banner_and_purges",
+        "junit:docs/evidence/I186/junit/webkit-e2e-model.xml::a13_wrong_hash_falls_back_with_banner_and_purges",
+        "junit:docs/evidence/I186/junit/chromium-e2e-model.xml::a13_truncated_file_falls_back_and_purges",
+        "junit:docs/evidence/I186/junit/webkit-e2e-model.xml::a13_truncated_file_falls_back_and_purges",
+        "junit:docs/evidence/I186/junit/chromium-e2e-model.xml::a13_model_404_falls_back_and_purges",
+        "junit:docs/evidence/I186/junit/webkit-e2e-model.xml::a13_model_404_falls_back_and_purges",
+        "junit:docs/evidence/I186/junit/chromium-e2e-model.xml::a13_unsupported_browser_banner_and_picker_works",
+        "junit:docs/evidence/I186/junit/webkit-e2e-model.xml::a13_unsupported_browser_banner_and_picker_works"
+      ],
+      "notes": "Re-affirmed on the #186 tree: the fail-closed paths are unchanged; a storage step that cannot finish now also ends in a visible fallback (storage-error) instead of a silent wait."
+    },
+    "A14": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I186/junit/chromium-e2e-model.xml::a14_offline_processing_zero_network_requests",
+        "junit:docs/evidence/I186/junit/webkit-e2e-model.xml::a14_offline_processing_zero_network_requests"
+      ],
+      "notes": "Re-affirmed on the #186 tree (the cache written by the new promote is found offline with zero requests)."
     }
   },
   "commands": {
@@ -104,14 +141,33 @@
         "exit_code": 0,
         "runs": "6 passed; bundle CLEAN; audit OK",
         "evidence": "docs/evidence/I162/prod.log"
+      },
+      {
+        "command": "npx vitest run + typecheck + lint (#186 tree)",
+        "exit_code": 0,
+        "runs": "42 files / 371 tests passed; typecheck 0; lint 0",
+        "evidence": "docs/evidence/I186/green.log"
+      },
+      {
+        "command": "npx playwright test a12 a13 a14 r2_3 a21 (both engines, #186 tree)",
+        "exit_code": 0,
+        "runs": "32 passed, 0 flaky",
+        "evidence": "docs/evidence/I186/e2e-model.log"
       }
-    ]
+    ],
+    "red_186": {
+      "command": "npx vitest run src/model/store.test.ts src/model/manager.test.ts (pre-fix store.ts/manager.ts)",
+      "exit_code": 1,
+      "evidence": "docs/evidence/I186/red.log",
+      "expected_failure": "2 failed: the manager stays 'verifying' when the promote never settles; the OPFS promote copies instead of moving"
+    }
   },
   "limitations": [
     "The final full e2e run had one failure: chromium a12 timed out waiting for the model to be ready (the documented #58/#69 Chromium localhost download stall, unrelated to #162). Re-run three times on the same tree it passed 6/6 (chromium-download-repeat.log, junit/chromium-download-repeat.xml). Not skipped or loosened.",
     "Playwright wrote one junit file for both engines (junit/e2e-all.xml); it was split by testsuite hostname into junit/chromium-e2e.xml and junit/webkit-e2e.xml with a script, without editing any testcase.",
     "The A19 eval runs in Chromium only; WebKit skips it by design (as in R2-3), as it does the share-target/paste specs.",
     "The two chrome-shaped-candidate tests were added after the RED, while fixing a fault the eval exposed (the model was being offered content lines and the wrapped tail of an injected instruction); they have no separate RED log.",
-    "The model is worse than the rules on the standard set (0.990 vs 0.997, one wrong drop on clean03); it ships opt-in, as decided."
+    "The model is worse than the rules on the standard set (0.990 vs 0.997, one wrong drop on clean03); it ships opt-in, as decided.",
+    "The #186 hang never reproduced locally; the fix removes the second 397 MB copy and bounds the step, and CI on the PR head is the real test. The I186 junit was split by testsuite hostname into chromium-/webkit-e2e-model.xml, like the I162 split."
   ]
 }
