@@ -9,7 +9,9 @@
  *  - in the header zone (first lines) or the footer zone (last lines),
  *    where chrome lives;
  *  - short (a chrome line is a name, a count or a label, never a paragraph);
- *  - never an instruction-looking line (UC13: those are content, always).
+ *  - never an instruction-looking line (UC13: those are content, always);
+ *  - chrome-SHAPED only: no sentence ending, no hashtag, no list bullet,
+ *    and not the wrapped tail of the previous line's sentence.
  * The model may only DROP some of those candidates; it can never bring back
  * a line the rules removed, so the @handle header the S4 rewrite kept cannot
  * come back. With no candidates the model is not asked at all.
@@ -32,6 +34,25 @@ function wordCount(line: string): number {
   return line.split(/\s+/).filter((t) => t.length > 0).length;
 }
 
+/** Chrome is a name, a count or a label: it never ends a sentence, carries
+ *  no hashtag and is not a list item. A line that does any of those is the
+ *  author's content and is never offered to the model (the measured lesson:
+ *  offered content lines were the ones the model wrongly dropped). */
+export function chromeShaped(line: string): boolean {
+  const t = line.trim();
+  if (/[.!?:;…]["'”’)]?$/.test(t)) return false;
+  if (t.includes('#')) return false;
+  if (/^[•▪◦*\-–—]\s/.test(t)) return false;
+  return true;
+}
+
+/** A line that carries on the previous line's sentence (OCR wraps a long
+ *  line, e.g. the tail of an injected instruction: it starts in lowercase)
+ *  is content too. */
+export function continuesASentence(line: string): boolean {
+  return /^[a-z]/.test(line.trim());
+}
+
 /** The 0-based indexes of the lines the rules kept but cannot be sure about. */
 export function uncertainCandidates({ normalized, keep }: ChromeDecisions): number[] {
   const n = normalized.length;
@@ -43,6 +64,8 @@ export function uncertainCandidates({ normalized, keep }: ChromeDecisions): numb
     const line = normalized[i];
     if (wordCount(line) === 0 || wordCount(line) > MAX_CANDIDATE_WORDS) continue;
     if (looksLikeInjectionAttempt(line)) continue;
+    if (!chromeShaped(line)) continue;
+    if (continuesASentence(line)) continue;
     out.push(i);
   }
   return out;

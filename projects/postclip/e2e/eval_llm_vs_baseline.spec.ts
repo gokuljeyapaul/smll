@@ -213,6 +213,10 @@ test('eval_llm_vs_baseline_standard_and_injection_sets', async ({ page, browserN
     proposeDefault: atLeastAsGood,
     maxLatencyMs: Math.max(...applied.map((r) => r.latencyMs), 0),
     meanCheckedLines: mean(applied.map((r) => r.checkedLines)),
+    // a tie where the model was never asked, or dropped nothing, is not a
+    // model win: the owner reads these beside proposeDefault
+    standardLinesChecked: standardRows.reduce((a, r) => a + (r.checkedLines ?? 0), 0),
+    standardLinesDropped: standardRows.reduce((a, r) => a + (r.droppedLines ?? 0), 0),
   };
   const slug = browserName === 'chromium' ? 'chromium' : browserName;
   mkdirSync('docs/evidence/I162', { recursive: true });
