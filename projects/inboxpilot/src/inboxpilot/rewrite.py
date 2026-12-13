@@ -93,6 +93,8 @@ def clean_sentences(body: str, min_words: int = 4) -> list[str]:
         s = line.strip()
         if s.startswith(">") or _QUOTE_HEAD_RE.match(s):
             break  # everything below is the quoted thread history
+        if s.endswith(",") and len(s.split()) <= 4:
+            continue  # a salutation line ("Hi Priya,") never starts a sentence
         lines.append(s)
     text = " ".join(" ".join(lines).split())
     out = []
