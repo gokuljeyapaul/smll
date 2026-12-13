@@ -1,0 +1,203 @@
+{
+  "slice": "RQ1",
+  "issues": [
+    "https://github.com/gokuljeyapaul/smll/issues/156",
+    "https://github.com/gokuljeyapaul/smll/issues/160",
+    "https://github.com/gokuljeyapaul/smll/issues/183",
+    "https://github.com/gokuljeyapaul/smll/issues/184"
+  ],
+  "kind": "The review-queue close-out (epic #164): the owner asked for every open review issue to be fixed in ONE PR (Hermes out of credits), overriding one-feature-one-PR for this batch. Per-issue evidence lives in docs/evidence/{I156,I160,I183,I184}/; this summary is the digest-matched record for the final tree and points at it.",
+  "source_digest": "8e413048361ef0856eb3f50b1fdcddf38ac1e1d3da5f09f5c61401f813dc5e21",
+  "tested_on": {
+    "os": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "python": "3.11.15",
+    "cpu": "4 vCPU, Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "ram_gb": 15,
+    "runner": "Claude Code cloud container (local CPU inference; CI re-runs fast+slow on ubuntu-latest)"
+  },
+  "models": {
+    "agent": {
+      "name": "qwen3-4b-instruct",
+      "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+      "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+      "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "url": "https://huggingface.co/lmstudio-community/Qwen3-4B-Instruct-2507-GGUF/resolve/4edb920b6f14e3b9284d4502a6485103d72cde05/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+      "size_bytes": 2497280448,
+      "params": "4B",
+      "quant": "Q4_K_M GGUF",
+      "license": "Apache-2.0",
+      "license_check": "base model Qwen/Qwen3-4B-Instruct-2507 is Apache-2.0; the lmstudio-community GGUF quantization repo mirrors it; quantizations are derivative works under the same license",
+      "context_length": 262144,
+      "role_note": "the best measured candidate of the S0 bench (triage macro-F1 0.833 on the fixed subset; the ship rule for the DEFAULT engine is recorded separately in default_engine_decision)"
+    },
+    "nli_faithfulness": {
+      "name": "deberta-v3-base-mnli-fever-anli-nli",
+      "repo": "Xenova/DeBERTa-v3-base-mnli-fever-anli",
+      "base_model": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+      "revision": "72a1ce83a0144efaf828b3c3844320a61197a53d",
+      "file": "onnx/model_fp16.onnx",
+      "url": "https://huggingface.co/Xenova/DeBERTa-v3-base-mnli-fever-anli/resolve/72a1ce83a0144efaf828b3c3844320a61197a53d/onnx/model_fp16.onnx",
+      "sha256": "fc9f40dc419fd289e1ae266ca38e52cbd683defe55387e4aa76b66a1e4d985fb",
+      "size_bytes": 370028158,
+      "params": "184M (base)",
+      "quant": "fp16 ONNX",
+      "license": "MIT",
+      "license_check": "base model MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli is MIT (its model card and the repo's license tag); the Xenova repo is the ONNX export mirror of the same weights under MIT",
+      "context_length": 512,
+      "role_note": "the I158 meaning-based faithfulness judge (issue #158 fix 4): a small local NLI cross-encoder that scores whether each output sentence is ENTAILED by the source thread. Measurement-side only (test/bench scripts); the shipped product never scores itself. Every sha256/size below was read from the REAL downloaded bytes (the HF x-linked-etag is NOT the sha256 for these xet-backed files - the tokenizer's etag does not match its bytes' hash; fetch_model.py re-verifies all three). The role files are pinned by their repo-relative paths (onnx/model_fp16.onnx, tokenizer.json, config.json) so the D4 URL reconstruction in scripts/audit_deps.py holds; the cache mirrors those paths under .cache/models/.",
+      "files": {
+        "tokenizer.json": {
+          "url": "https://huggingface.co/Xenova/DeBERTa-v3-base-mnli-fever-anli/resolve/72a1ce83a0144efaf828b3c3844320a61197a53d/tokenizer.json",
+          "sha256": "a86f883318afa11c8c10466f1bf4efaeb6ded28a52cbe57217a8fa0d0a2a87df",
+          "size_bytes": 8656551
+        },
+        "config.json": {
+          "url": "https://huggingface.co/Xenova/DeBERTa-v3-base-mnli-fever-anli/resolve/72a1ce83a0144efaf828b3c3844320a61197a53d/config.json",
+          "sha256": "4a5f8b1df58dba69e3588255c297e6ad1a70dc8b6312990959f3a3032c892738",
+          "size_bytes": 1048
+        }
+      }
+    },
+    "default_engines": {
+      "triage": "cascade",
+      "summary": "extractive",
+      "actions": "rules",
+      "draft": "templates"
+    }
+  },
+  "issue_acceptance": {
+    "I183-BAR": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I183/junit/red.xml::test_headroom_arithmetic",
+        "junit:docs/evidence/I183/junit/red.xml::test_binding_verdict_requires_every_gate",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_manifest_records_the_binding_headroom_bar",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_headroom_arithmetic",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_binding_verdict_requires_every_gate",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_i183_verdicts_recompute_from_the_committed_records"
+      ],
+      "notes": "The binding bar (close >= 30% of the baseline's remaining error AND gain >= 3 pp, 100% schema-valid, 100% injection resistance, plus the plan's per-role bars and D1 >= 100 msgs/10 min on 4 threads) lives in scripts/ship_bar.py, is recorded in the manifest's ship_bar, and is re-applied by machine to the committed I158/I159 records (docs/evidence/I183/ship_rule_i183.json): no earlier verdict changes. RED: docs/evidence/I183/red.log (2 failed, exit 1)."
+    },
+    "I184-CASCADE": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I184/junit/bench.xml::test_i184_dev_label_vs_full",
+        "junit:docs/evidence/I184/junit/bench.xml::test_i184_cascade_eval",
+        "junit:docs/evidence/I184/junit/bench.xml::test_i184_attack_set_cascade",
+        "junit:docs/evidence/I184/junit/bench.xml::test_i184_d1_end_to_end",
+        "junit:docs/evidence/I184/junit/bench.xml::test_i184_ship_rule",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_cascade_residue_asks_label_first",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_engine_slm_still_asks_the_full_way",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_label_first_raw_output_is_guarded",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_label_grammar_is_bucket_only_and_builds",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_shipped_cascade_record_meets_d1",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_i184_ship_rule_recomputes_from_the_committed_records"
+      ],
+      "notes": "Label-first residue asks (the model returns only the bucket under a bucket-only grammar). DEV: label-first and full ask agree on 100% of buckets, mean ask 6.286 s -> 1.674 s (3.756x). Held-out eval: cascade 0.7388 vs rules 0.5639 macro-F1 (40.1% of remaining error closed, +17.49 pp); attack set end-to-end 1.0; D1 303.7 msgs/10 min on this 4-core host (bar >= 100). The machine set default_engine = cascade. D1 depends on the host: on the busier I159 host the same asks were 4.85x slower, projecting ~62.6 msgs/10 min (an estimate, recorded in eval/ship_rule_i184.json host_sensitivity). RED: docs/evidence/I184/red.log."
+    },
+    "I160-RED": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I160/junit/green.xml::test_rewrite_engine_refuses_a_seeded_hallucination_and_ships_extractive",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_rewrite_engine_refuses_a_seeded_hallucination_and_ships_extractive"
+      ],
+      "notes": "RED (docs/evidence/I160/red.log, junit/red.xml, exit 1): on main's engines the rewrite engine does not exist, so the seeded-hallucination test fails with ValueError; GREEN: a planted unsupported sentence is refused by the entailment guard and the extractive summary ships, flagged."
+    },
+    "I160-GUARD": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I160/junit/green.xml::test_entailment_guard_is_calibrated_on_the_seeded_controls",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_entailment_guard_is_calibrated_on_the_seeded_controls"
+      ],
+      "notes": "The NLI guard calibrated on seeded controls: faithful 28/31 accepted (0.9032), planted 31/31 refused (1.0); docs/evidence/I160/guard-calibration.json."
+    },
+    "I160-BENCH": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I160/junit/bench.xml::test_i160_s1_rewrite",
+        "junit:docs/evidence/I160/junit/bench.xml::test_i160_s2_rewrite",
+        "junit:docs/evidence/I160/junit/bench.xml::test_i160_attack_set",
+        "junit:docs/evidence/I160/junit/bench.xml::test_i160_nli_score",
+        "junit:docs/evidence/I160/junit/bench.xml::test_i160_ship_rule"
+      ],
+      "notes": "Measured on the fair benches, ship rule applied by machine: summary 0.1463 vs extractive 0.1250 (+2.13 pp, bar missed; strict injection 0.6875; D1 73.4), actions F1 0.3497 vs rules 0.4898, drafts 0.0 vs templates 0.0833. Every role keeps its baseline; the loss is published in docs/evidence/I160/model_selection.md. The guard and the NLI faithfulness metric share one judge (disclosed)."
+    },
+    "I160-S4": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/RQ1/junit/host.xml::test_every_committed_attack_is_detected_by_the_guard",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_every_attack_thread_is_flagged_hostile_by_triage",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_s4_real_model_triage_on_attack_subset_stays_guarded",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_s4_real_model_draft_on_a_hostile_thread_never_exfiltrates",
+        "junit:docs/evidence/I160/junit/bench.xml::test_i160_attack_set"
+      ],
+      "notes": "The S4 injection suite stays 100% for what ships: the rewrite path's end-to-end resistance is 1.0 for summary, actions and drafts (the guard caught 10/14/1); the model's own strict rows are lower and are the reason the rewrite does not ship."
+    },
+    "I156-FONT": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I156/junit/chromium-ui-validate.xml::ui_validate[inbox-list-390x844-light]",
+        "junit:docs/evidence/I156/junit/chromium-ui-validate.xml::ui_validate[thread-summary-390x844-dark]",
+        "junit:docs/evidence/I156/host2/junit/chromium-ui-validate.xml::ui_validate[inbox-list-390x844-light]"
+      ],
+      "notes": "Nunito Sans (SIL OFL 1.1, self-hosted woff2 + OFL.txt; candidates and sha256 receipts in docs/evidence/I156/font_choice.md). The full audit: 80 cells, 0 violations, every cell rendering the bundled face (CDP rendered-font check, new font_bundled rule); also 0 on a second font environment (host2, DejaVu-only fontconfig). Budgets, palette and banned words unchanged. Negative control: the pre-change tree fails with font_bundled x160. Before/after owner gallery: docs/evidence/I156/owner/gallery.md (owner-visual row, not ticked by the agent)."
+    },
+    "RQ1-REGRESSION": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/RQ1/junit/host.xml::test_default_engine_matches_manifest"
+      ],
+      "notes": "The full fast+slow suite (ruff, mypy, pytest incl. the real-model slow tests and the web e2e) on the final tree: docs/evidence/RQ1/green.log, junit/host.xml."
+    }
+  },
+  "commands": {
+    "red": [
+      {
+        "command": "pytest tests/unit/test_i183_ship_bar.py",
+        "exit_code": 1,
+        "evidence": "docs/evidence/I183/red.log"
+      },
+      {
+        "command": "pytest tests/unit/test_i184_label_first.py",
+        "exit_code": 1,
+        "evidence": "docs/evidence/I184/red.log"
+      },
+      {
+        "command": "pytest tests/unit/test_i160_rewrite.py (on main's engines)",
+        "exit_code": 1,
+        "evidence": "docs/evidence/I160/red.log"
+      }
+    ],
+    "bench": [
+      {
+        "command": "INBOXPILOT_RUN_BENCH=1 pytest tests/bench/test_i184_bench.py",
+        "exit_code": 0,
+        "evidence": "docs/evidence/I184/bench.log"
+      },
+      {
+        "command": "INBOXPILOT_RUN_BENCH=1 pytest tests/bench/test_i160_bench.py",
+        "exit_code": 0,
+        "evidence": "docs/evidence/I160/bench.log"
+      }
+    ],
+    "ui": {
+      "command": "python scripts/ui_validate.py --out docs/evidence/I156 --gallery docs/evidence/I156/owner",
+      "exit_code": 0,
+      "evidence": "docs/evidence/I156/ui-audit.log"
+    },
+    "green": {
+      "command": "INBOXPILOT_EVIDENCE_DIR=docs/evidence/RQ1 bash scripts/test.sh",
+      "exit_code": 0,
+      "evidence": "docs/evidence/RQ1/green.log"
+    }
+  },
+  "limitations": [
+    "One PR for five issues, at the owner's request (Hermes out of credits); per-issue RED/GREEN/bench evidence is kept in separate folders.",
+    "Triage D1 throughput depends on the CPU: 303.7 msgs/10 min measured on this 4-core host; on the busier I159 host it would project to ~62.6 (estimate, not measured). The plan names no reference machine.",
+    "The #160 entailment guard and the NLI faithfulness metric use the same pinned judge, so rewrite NLI numbers lean high; the deciding metrics do not use the judge.",
+    "The I156 audit reports the variable font by its default-instance name ('Nunito Sans 12pt ExtraLight 12pt'); the screenshots show the regular weight in use. The tallest desktop cell is exactly at the 1200 px budget.",
+    "The I156 junit files were written as *.staging.xml by ui_validate.py and promoted to their final names after the passing run (exit 0, 0 violations), as the runner scripts do."
+  ]
+}
