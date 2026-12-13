@@ -56,7 +56,7 @@ These exact strings go into the copy file's `states`.
 
 - **Accent:** `#4338ca` light / `#a5a1ff` dark. Indigo: fountain-pen blue. Serious, calm, a little formal.
 - **Palette:** in `personality.json`, light and dark. Every text pair the kit uses reaches 4.5:1 (checked when drafted, and measured again by `ui-validate`).
-- **Type:** body humanist, headings humanist. Local fonts only.
+- **Type:** body humanist, headings humanist. Local fonts only: the humanist face is **Nunito Sans** (SIL OFL 1.1), self-hosted from `static/fonts/`, so every OS renders the same face and the audit measures it. The system stack (Avenir Next, Segoe UI, …) remains only as the fallback for scripts outside the bundled Latin subsets. *(Type change approved by the owner on issue #156, 2026-12-12; palette, budgets and banned words unchanged.)*
 - **Radius:** sharp [4, 8]. **Density:** compact. **Motion:** subtle.
 
 ## 8. Screens

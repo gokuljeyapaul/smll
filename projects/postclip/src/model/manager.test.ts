@@ -510,4 +510,21 @@ describe('ModelManager — download, verify, cache, fallback (S3)', () => {
     expect(fetcher.calls[0]?.range).toBeNull();
     expect(fetcher.calls[1]?.range).toBe('bytes=2000-'); // resumed from the stall offset
   });
+
+  it('#186: a storage promote that never settles fails closed with storage-error, never a silent hang', async () => {
+    // The CI signature (PR #185): every byte arrived and verified, then the
+    // OPFS promote never settled - no ready, no banner, no purge. The
+    // storage step must be bounded and fail closed visibly.
+    const model = makeFakeManifest();
+    const fetcher = fakeFetch([{ make: () => chunked(model.chunks) }]);
+    const { manager, store } = freshManager(model, {
+      fetchImpl: fetcher.impl as typeof fetch,
+      storageTimeoutMs: 50,
+    } as Partial<ConstructorParameters<typeof ModelManager>[0]>);
+    store.promoteTemp = () => new Promise<void>(() => {}); // never settles
+    await Promise.race([manager.download(), new Promise((r) => setTimeout(r, 1000))]);
+    expect(manager.getStatus().state).toBe('failed');
+    expect(manager.getStatus().reason).toBe('storage-error');
+    expect(store.clears, 'the half-promoted cache is purged').toBeGreaterThan(0);
+  });
 });

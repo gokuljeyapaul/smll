@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -164,8 +165,15 @@ def test_serve_runs_the_approval_ui(cli, data_dir, imap_env):
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/approvals", timeout=5) as r:
             body = r.read().decode()
         assert "APPEND" in body, "the approvals page shows the exact IMAP operation"
-        assert "send" not in [w for w in body.lower().split() if w == "send"], \
+        # the page's OWN words and controls: email-derived data (the draft
+        # preview quotes the sender, e.g. "Could you send over ...") sits in
+        # data-dyn elements and is content, not an affordance
+        chrome = re.sub(r"<(\w+)[^>]*\bdata-dyn\b[^>]*>.*?</\1>", " ", body, flags=re.S)
+        assert "send" not in [w for w in chrome.lower().split() if w == "send"], \
             "the UI has no send affordance"
+        controls = re.findall(r"<(?:button|a|input|form)\b[^>]*>(?:[^<]*)", body, flags=re.I)
+        assert not [c for c in controls if re.search(r"\bsend\b", c, re.I)], \
+            "no button, link, input or form names a send action"
     finally:
         proc.terminate()
         try:

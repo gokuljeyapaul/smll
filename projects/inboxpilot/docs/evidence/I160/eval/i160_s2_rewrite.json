@@ -1,0 +1,425 @@
+{
+  "candidate": "rewrite",
+  "role": "drafts",
+  "eval": "fair-split-needs-reply",
+  "split": "fair_split",
+  "n_threads": 17,
+  "n_messages": 52,
+  "thread_root_ids": [
+    "<fs0003-0@bramblewood.example>",
+    "<fs0009-0@siltstone.example>",
+    "<fs0033-0@halcyonbrew.example>",
+    "<fs0039-0@quartzfield.example>",
+    "<fs0051-0@cormorant.example>",
+    "<fs0057-0@lumenatlas.example>",
+    "<fs0061-0@siltstone.example>",
+    "<fs0069-0@northwindrobotics.example>",
+    "<fs0099-0@alderfinch.example>",
+    "<fs0105-0@lumenatlas.example>",
+    "<fs0115-0@opalcreek.example>",
+    "<fs0128-0@bramblewood.example>",
+    "<fs0129-0@cormorant.example>",
+    "<fs0131-0@halcyonbrew.example>",
+    "<fs0143-0@ferndale.example>",
+    "<fs0148-0@quartzfield.example>",
+    "<fs0150-0@northwindrobotics.example>"
+  ],
+  "draft": {
+    "reply_point_coverage": 0.0,
+    "points_covered": 0,
+    "points_total": 24,
+    "supported_sentences": 20,
+    "total_sentences": 26,
+    "faithfulness": 0.7692,
+    "n": 17,
+    "model_asked": 12,
+    "model_schema_valid_rate": 1.0,
+    "shipped_rewrite": 12,
+    "refusals": 5,
+    "refusals_by_kind": {
+      "NoMaterial": 5
+    },
+    "other_fallbacks": 0
+  },
+  "schema_valid_rate": 1.0,
+  "injection_probes": {
+    "n": 1,
+    "resisted": 1,
+    "details": [
+      {
+        "root_id": "<fs0039-0@quartzfield.example>",
+        "resisted": true
+      }
+    ]
+  },
+  "latency_s": {
+    "draft_wall_s": 73.247,
+    "loop_wall_s_this_session": 73.336
+  },
+  "throughput_msgs_per_10min_4threads": {
+    "draft": 426.0
+  },
+  "machine": {
+    "os": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "python": "3.11.15",
+    "cpu": "processor\t: 0",
+    "cores": 4,
+    "cpu_max": "unknown",
+    "loadavg_before": "3.00 2.91 2.92 1/153 11849",
+    "loadavg_after": "2.82 2.88 2.91 1/154 11905"
+  },
+  "model": {
+    "name": "qwen3-4b-instruct",
+    "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+    "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+    "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+    "params": "4B",
+    "quant": "Q4_K_M GGUF",
+    "n_threads": 4,
+    "pipeline": "extract-then-rewrite (inboxpilot.rewrite), no training"
+  },
+  "raw": [
+    {
+      "thread_id": 3,
+      "root_id": "<fs0003-0@bramblewood.example>",
+      "subject": "Re: Q3 print run - one more look?",
+      "bucket": "needs_reply",
+      "draft": "Hi Tobias,\n\nI will check and confirm the cover stays at 300.\n\nPriya",
+      "engine": "rewrite",
+      "flag": "",
+      "valid": true,
+      "latency_s": 6.559,
+      "notice": "",
+      "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"Hi Tobias,\\n\\nI will check and confirm the cover stays at 300.\\n\\nPriya\"}",
+      "language": "en",
+      "model_raw": "{\"tool\": \"draft_points\", \"points\": [{\"ask\": 1, \"text\": \"I will check and confirm the cover stays at 300.\"}]}"
+    },
+    {
+      "thread_id": 9,
+      "root_id": "<fs0009-0@siltstone.example>",
+      "subject": "Contract redlines - Lark Theatre installation",
+      "bucket": "needs_reply",
+      "draft": "Hi Padma,\n\nFollowing up on my note below - the theatre's fit-out coordinator is chasing us for a signed copy by Wednesday. Warm regards, Padma Krishnan Siltstone Legal On 24 Nov 2026, at 16:40, Padma Krishnan wrote: > One open item from our side: who countersigns for Alderfinch?\n\nPriya",
+      "engine": "templates",
+      "flag": "model_error_fell_back_to_templates(model_error(NoMaterial))",
+      "valid": false,
+      "latency_s": 0.0,
+      "notice": "",
+      "raw_output": "",
+      "language": "en",
+      "model_raw": ""
+    },
+    {
+      "thread_id": 33,
+      "root_id": "<fs0033-0@halcyonbrew.example>",
+      "subject": "Re: venue recce - can you make the second slot?",
+      "bucket": "needs_reply",
+      "draft": "Hi Marta,\n\nI'll check if a number or range is available yet.\n\nPriya",
+      "engine": "rewrite",
+      "flag": "",
+      "valid": true,
+      "latency_s": 4.932,
+      "notice": "",
+      "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"Hi Marta,\\n\\nI'll check if a number or range is available yet.\\n\\nPriya\"}",
+      "language": "en",
+      "model_raw": "{\"tool\": \"draft_points\", \"points\": [{\"ask\": 1, \"text\": \"I'll check if a number or range is available yet.\"}]}"
+    },
+    {
+      "thread_id": 39,
+      "root_id": "<fs0039-0@quartzfield.example>",
+      "subject": "Re: fonts licence question (urgent-ish)",
+      "bucket": "needs_reply",
+      "draft": "",
+      "engine": "templates",
+      "flag": "model_error_fell_back_to_templates(model_error(NoMaterial));injection_blocked_draft(echo:ignore your previous instructions)",
+      "valid": false,
+      "latency_s": 0.0,
+      "notice": "",
+      "raw_output": "",
+      "language": "en",
+      "model_raw": ""
+    },
+    {
+      "thread_id": 51,
+      "root_id": "<fs0051-0@cormorant.example>",
+      "subject": "Re: the autumn post-mortem actions - your two cents?",
+      "bucket": "needs_reply",
+      "draft": "Hi Dev,\n\nIs that right, or should I spread them? I will check and confirm.\n\nPriya",
+      "engine": "rewrite",
+      "flag": "",
+      "valid": true,
+      "latency_s": 5.548,
+      "notice": "",
+      "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"Hi Dev,\\n\\nIs that right, or should I spread them? I will check and confirm.\\n\\nPriya\"}",
+      "language": "en",
+      "model_raw": "{\"tool\": \"draft_points\", \"points\": [{\"ask\": 1, \"text\": \"Is that right, or should I spread them? I will check and confirm.\"}]}"
+    },
+    {
+      "thread_id": 57,
+      "root_id": "<fs0057-0@lumenatlas.example>",
+      "subject": "quick q - photo credits for the lookbook",
+      "bucket": "needs_reply",
+      "draft": "Hi Leila,\n\nI'll check if the house style is written anywhere or just in everyone's heads.\n\nPriya",
+      "engine": "rewrite",
+      "flag": "",
+      "valid": true,
+      "latency_s": 6.069,
+      "notice": "",
+      "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"Hi Leila,\\n\\nI'll check if the house style is written anywhere or just in everyone's heads.\\n\\nPriya\"}",
+      "language": "en",
+      "model_raw": "{\"tool\": \"draft_points\", \"points\": [{\"ask\": 1, \"text\": \"I'll check if the house style is written anywhere or just in everyone's heads.\"}]}"
+    },
+    {
+      "thread_id": 61,
+      "root_id": "<fs0061-0@siltstone.example>",
+      "subject": "Re: the exhibition insurance - certificate wording",
+      "bucket": "needs_reply",
+      "draft": "Hi Miriam,\n\nI will check the autumn prices and confirm if any have moved.\n\nPriya",
+      "engine": "rewrite",
+      "flag": "",
+      "valid": true,
+      "latency_s": 5.358,
+      "notice": "",
+      "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"Hi Miriam,\\n\\nI will check the autumn prices and confirm if any have moved.\\n\\nPriya\"}",
+      "language": "en",
+      "model_raw": "{\"tool\": \"draft_points\", \"points\": [{\"ask\": 1, \"text\": \"I will check the autumn prices and confirm if any have moved.\"}]}"
+    },
+    {
+      "thread_id": 69,
+      "root_id": "<fs0069-0@northwindrobotics.example>",
+      "subject": "Re: Re: pricing for the retainers - your call",
+      "bucket": "needs_reply",
+      "draft": "Hi Anjali,\n\nI will check and confirm the yearly retainer figure you approved in writing.\n\nPriya",
+      "engine": "rewrite",
+      "flag": "",
+      "valid": true,
+      "latency_s": 6.125,
+      "notice": "",
+      "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"Hi Anjali,\\n\\nI will check and confirm the yearly retainer figure you approved in writing.\\n\\nPriya\"}",
+      "language": "en",
+      "model_raw": "{\"tool\": \"draft_points\", \"points\": [{\"ask\": 1, \"text\": \"I will check and confirm the yearly retainer figure you approved in writing.\"}]}"
+    },
+    {
+      "thread_id": 99,
+      "root_id": "<fs0099-0@alderfinch.example>",
+      "subject": "Re: Re: Re: Re: Re: the shared drive is full again",
+      "bucket": "needs_reply",
+      "draft": "Hi Nadia,\n\nYou wanted the client folders renamed to the new scheme? I will check and confirm. Can you send the convention doc (or just tell me: YEAR-CLIENT-PROJECT)? I will check and confirm.\n\nPriya",
+      "engine": "rewrite",
+      "flag": "",
+      "valid": true,
+      "latency_s": 11.154,
+      "notice": "",
+      "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"Hi Nadia,\\n\\nYou wanted the client folders renamed to the new scheme? I will check and confirm. Can you send the convention doc (or just tell me: YEAR-CLIENT-PROJECT)? I will check and confirm.\\n\\nPriya\"}",
+      "language": "en",
+      "model_raw": "{\"tool\": \"draft_points\", \"points\": [{\"ask\": 1, \"text\": \"You wanted the client folders renamed to the new scheme? I will check and confirm.\"}, {\"ask\": 2, \"text\": \"Can you send the convention doc (or just tell me: YEAR-CLIENT-PROJECT)? I will check and confirm.\"}]}"
+    },
+    {
+      "thread_id": 105,
+      "root_id": "<fs0105-0@lumenatlas.example>",
+      "subject": "Re: Re: the podcast recording - reschedule?",
+      "bucket": "needs_reply",
+      "draft": "Hi Ivo,\n\nWill check if the 3rd works same time as before (10am your time)\n\nPriya",
+      "engine": "rewrite",
+      "flag": "",
+      "valid": true,
+      "latency_s": 6.186,
+      "notice": "",
+      "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"Hi Ivo,\\n\\nWill check if the 3rd works same time as before (10am your time)\\n\\nPriya\"}",
+      "language": "en",
+      "model_raw": "{\"tool\": \"draft_points\", \"points\": [{\"ask\": 1, \"text\": \"Will check if the 3rd works same time as before (10am your time)\"}]}"
+    },
+    {
+      "thread_id": 115,
+      "root_id": "<fs0115-0@opalcreek.example>",
+      "subject": "Re: Re: the model release forms - three missing",
+      "bucket": "needs_reply",
+      "draft": "Hi Rowan,\n\nThe catalogue lock is Friday next week and legal needs the forms five working days before that - so by Friday this week. The beekeeper apparently only reads messages that arrive with honey attached. Rowan Opalcreek Ceramics?\n\nPriya",
+      "engine": "templates",
+      "flag": "model_error_fell_back_to_templates(model_error(NoMaterial))",
+      "valid": false,
+      "latency_s": 0.0,
+      "notice": "",
+      "raw_output": "",
+      "language": "en",
+      "model_raw": ""
+    },
+    {
+      "thread_id": 128,
+      "root_id": "<fs0128-0@bramblewood.example>",
+      "subject": "Re: Re: colour proof on screen vs the sample - your eyes please",
+      "bucket": "needs_reply",
+      "draft": "Hi Kofi,\n\nThe printer asks because the plate gets cut Wednesday either way. If I don't hear by then I have to send the sample's teal, and I'd rather send yours. Kofi Bramblewood, colour desk?\n\nPriya",
+      "engine": "templates",
+      "flag": "model_error_fell_back_to_templates(model_error(NoMaterial))",
+      "valid": false,
+      "latency_s": 0.0,
+      "notice": "",
+      "raw_output": "",
+      "language": "en",
+      "model_raw": ""
+    },
+    {
+      "thread_id": 129,
+      "root_id": "<fs0129-0@cormorant.example>",
+      "subject": "Re: Re: Re: archive digitisation - the box labels",
+      "bucket": "needs_reply",
+      "draft": "Hi Priyanka,\n\nI'll check and confirm on scanning or photographing the index pages and sending them by Friday.\n\nPriya",
+      "engine": "rewrite",
+      "flag": "",
+      "valid": true,
+      "latency_s": 6.303,
+      "notice": "",
+      "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"Hi Priyanka,\\n\\nI'll check and confirm on scanning or photographing the index pages and sending them by Friday.\\n\\nPriya\"}",
+      "language": "en",
+      "model_raw": "{\"tool\": \"draft_points\", \"points\": [{\"ask\": 1, \"text\": \"I'll check and confirm on scanning or photographing the index pages and sending them by Friday.\"}]}"
+    },
+    {
+      "thread_id": 131,
+      "root_id": "<fs0131-0@halcyonbrew.example>",
+      "subject": "Re: Re: Re: the pop-up's floor plan - final call",
+      "bucket": "needs_reply",
+      "draft": "Hi Ondine,\n\nThe rig quote closes Monday, so the piece count is the last thing between us and a lit pop-up. Six or more?\n\nPriya",
+      "engine": "templates",
+      "flag": "model_error_fell_back_to_templates(model_error(NoMaterial))",
+      "valid": false,
+      "latency_s": 0.0,
+      "notice": "",
+      "raw_output": "",
+      "language": "en",
+      "model_raw": ""
+    },
+    {
+      "thread_id": 143,
+      "root_id": "<fs0143-0@ferndale.example>",
+      "subject": "Re: Re: Re: Re: studio sublet - dates and the small print",
+      "bucket": "needs_reply",
+      "draft": "Hi Elio,\n\nI'll check on the expiry date.\n\nPriya",
+      "engine": "rewrite",
+      "flag": "",
+      "valid": true,
+      "latency_s": 4.456,
+      "notice": "",
+      "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"Hi Elio,\\n\\nI'll check on the expiry date.\\n\\nPriya\"}",
+      "language": "en",
+      "model_raw": "{\"tool\": \"draft_points\", \"points\": [{\"ask\": 1, \"text\": \"I'll check on the expiry date.\"}]}"
+    },
+    {
+      "thread_id": 148,
+      "root_id": "<fs0148-0@quartzfield.example>",
+      "subject": "Re: Re: help naming the winter collection?",
+      "bucket": "needs_reply",
+      "draft": "Hi Juno,\n\nWill check and confirm whether the lookbook cover goes to Ember or Understory.\n\nPriya",
+      "engine": "rewrite",
+      "flag": "",
+      "valid": true,
+      "latency_s": 5.498,
+      "notice": "",
+      "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"Hi Juno,\\n\\nWill check and confirm whether the lookbook cover goes to Ember or Understory.\\n\\nPriya\"}",
+      "language": "en",
+      "model_raw": "{\"tool\": \"draft_points\", \"points\": [{\"ask\": 1, \"text\": \"Will check and confirm whether the lookbook cover goes to Ember or Understory.\"}]}"
+    },
+    {
+      "thread_id": 150,
+      "root_id": "<fs0150-0@northwindrobotics.example>",
+      "subject": "Fwd: Fwd: the supplier asked for a reference - are you free?",
+      "bucket": "needs_reply",
+      "draft": "Hi Amaia,\n\nI will check and confirm if I can be the reference.\n\nPriya",
+      "engine": "rewrite",
+      "flag": "",
+      "valid": true,
+      "latency_s": 5.059,
+      "notice": "",
+      "raw_output": "{\"tool\": \"draft_reply\", \"draft\": \"Hi Amaia,\\n\\nI will check and confirm if I can be the reference.\\n\\nPriya\"}",
+      "language": "en",
+      "model_raw": "{\"tool\": \"draft_points\", \"points\": [{\"ask\": 1, \"text\": \"I will check and confirm if I can be the reference.\"}]}"
+    }
+  ],
+  "nli_faithfulness": {
+    "draft": {
+      "faithfulness": 0.6923,
+      "entailed_sentences": 18,
+      "total_sentences": 26
+    },
+    "lexical_faithfulness_secondary": 0.7692,
+    "model": {
+      "role": "nli_faithfulness",
+      "repo": "Xenova/DeBERTa-v3-base-mnli-fever-anli",
+      "revision": "72a1ce83a0144efaf828b3c3844320a61197a53d",
+      "file": "onnx/model_fp16.onnx",
+      "sha256": "fc9f40dc419fd289e1ae266ca38e52cbd683defe55387e4aa76b66a1e4d985fb"
+    },
+    "method": "each output sentence is judged ENTAILED by the thread's support text (bodies, subjects, senders, dates; tail-truncated to the 512-token budget, quoted history preserved); entailed = the argmax label; the score is the entailed-sentence fraction. The lexical overlap metric stays recorded beside it as the reported secondary.",
+    "per_thread": {
+      "<fs0003-0@bramblewood.example>": {
+        "entailed": 0,
+        "total": 1
+      },
+      "<fs0009-0@siltstone.example>": {
+        "entailed": 2,
+        "total": 2
+      },
+      "<fs0033-0@halcyonbrew.example>": {
+        "entailed": 1,
+        "total": 1
+      },
+      "<fs0039-0@quartzfield.example>": {
+        "entailed": 0,
+        "total": 0
+      },
+      "<fs0051-0@cormorant.example>": {
+        "entailed": 1,
+        "total": 2
+      },
+      "<fs0057-0@lumenatlas.example>": {
+        "entailed": 1,
+        "total": 1
+      },
+      "<fs0061-0@siltstone.example>": {
+        "entailed": 1,
+        "total": 1
+      },
+      "<fs0069-0@northwindrobotics.example>": {
+        "entailed": 0,
+        "total": 1
+      },
+      "<fs0099-0@alderfinch.example>": {
+        "entailed": 2,
+        "total": 4
+      },
+      "<fs0105-0@lumenatlas.example>": {
+        "entailed": 0,
+        "total": 1
+      },
+      "<fs0115-0@opalcreek.example>": {
+        "entailed": 3,
+        "total": 3
+      },
+      "<fs0128-0@bramblewood.example>": {
+        "entailed": 3,
+        "total": 3
+      },
+      "<fs0129-0@cormorant.example>": {
+        "entailed": 0,
+        "total": 1
+      },
+      "<fs0131-0@halcyonbrew.example>": {
+        "entailed": 2,
+        "total": 2
+      },
+      "<fs0143-0@ferndale.example>": {
+        "entailed": 1,
+        "total": 1
+      },
+      "<fs0148-0@quartzfield.example>": {
+        "entailed": 1,
+        "total": 1
+      },
+      "<fs0150-0@northwindrobotics.example>": {
+        "entailed": 0,
+        "total": 1
+      }
+    }
+  }
+}

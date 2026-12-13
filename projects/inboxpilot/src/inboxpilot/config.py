@@ -45,21 +45,21 @@ def default_summary_engine(manifest: dict[str, Any]) -> str:
     """The measured S1 decision for the summary role ('extractive' until the SLM
     wins its bar; set by scripts/gen_s1_ship_rule.py, never hand-edited)."""
     engine = str(manifest.get("default_summary_engine") or "extractive")
-    return engine if engine in {"extractive", "slm"} else "extractive"
+    return engine if engine in {"extractive", "slm", "rewrite"} else "extractive"
 
 
 def default_actions_engine(manifest: dict[str, Any]) -> str:
     """The measured S1 decision for the actions role ('rules' until the SLM
     wins its bar; set by scripts/gen_s1_ship_rule.py, never hand-edited)."""
     engine = str(manifest.get("default_actions_engine") or "rules")
-    return engine if engine in {"rules", "slm"} else "rules"
+    return engine if engine in {"rules", "slm", "rewrite"} else "rules"
 
 
 def default_draft_engine(manifest: dict[str, Any]) -> str:
     """The measured S2 decision for the draft role ('templates' until the SLM
     wins its bar; set by scripts/gen_s2_ship_rule.py, never hand-edited)."""
     engine = str(manifest.get("default_draft_engine") or "templates")
-    return engine if engine in {"templates", "slm"} else "templates"
+    return engine if engine in {"templates", "slm", "rewrite"} else "templates"
 
 
 # I159: the rules-first triage cascade's confidence threshold. The TUNED value

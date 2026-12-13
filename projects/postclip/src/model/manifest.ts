@@ -64,6 +64,9 @@ export interface TestFlags {
   forceUnsupported: boolean;
   /** R2-3 test-only storage-scenario override: 'volatile' | 'no-room' | null. */
   storage: 'volatile' | 'no-room' | null;
+  /** #162 test-only: hold each model cleanup this many ms before it runs,
+   *  so the a21 e2e exercises Cancel deterministically (0 = no hold). */
+  cleanupDelayMs: number;
 }
 export function parseTestFlags(search: string): TestFlags {
   const params = new URLSearchParams(search);
@@ -79,7 +82,9 @@ export function parseTestFlags(search: string): TestFlags {
   }
   const rawStorage = params.get('testStorage');
   const storage = rawStorage === 'volatile' || rawStorage === 'no-room' ? rawStorage : null;
-  return { modelUrl, forceUnsupported: params.get('testProbe') === 'unsupported', storage };
+  const delay = Number(params.get('testCleanupDelayMs') ?? '0');
+  const cleanupDelayMs = Number.isFinite(delay) && delay > 0 ? Math.min(delay, 600_000) : 0;
+  return { modelUrl, forceUnsupported: params.get('testProbe') === 'unsupported', storage, cleanupDelayMs };
 }
 
 /**
@@ -93,6 +98,17 @@ export function testModelUrlOverride(): string | null {
     return parseTestFlags(window.location.search).modelUrl;
   } catch {
     return null;
+  }
+}
+
+/** #162 TEST-ONLY: the Cancel e2e's cleanup hold (always 0 in production
+ *  builds: the branch is eliminated with __POSTCLIP_TEST_BUILD__, A29). */
+export function testCleanupDelayOverride(): number {
+  if (!__POSTCLIP_TEST_BUILD__) return 0;
+  try {
+    return parseTestFlags(window.location.search).cleanupDelayMs;
+  } catch {
+    return 0;
   }
 }
 

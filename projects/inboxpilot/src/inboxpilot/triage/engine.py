@@ -67,10 +67,16 @@ class EngineModel(Protocol):
 
 
 def _timed_ask(model: EngineModel, msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
-               owner_addr: str, timeout_s: float) -> tuple[str | None, str]:
-    """Ask the model with a wall-clock timeout. Returns (raw_output | None, error_flag)."""
+               owner_addr: str, timeout_s: float,
+               label_first: bool = False) -> tuple[str | None, str]:
+    """Ask the model with a wall-clock timeout. Returns (raw_output | None, error_flag).
+
+    label_first (I184, the cascade's residue arm): use the model's label-first
+    ask when it has one (TriageModel.ask_label); a model without it is asked
+    the full way (stubs, older engines)."""
+    ask = getattr(model, "ask_label", None) if label_first else None
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-        fut = pool.submit(model.ask, msgs, owner_addr)
+        fut = pool.submit(ask if callable(ask) else model.ask, msgs, owner_addr)
         try:
             return fut.result(timeout=timeout_s), ""
         except concurrent.futures.TimeoutError:
@@ -104,7 +110,8 @@ def _thread_texts(msgs: Sequence[ParsedMessage] | Sequence[MessageRow]) -> list[
 def _slm_triage(store: Store, thread_row: ThreadRow,
                 msgs: Sequence[ParsedMessage] | Sequence[MessageRow],
                 model: EngineModel, owner_addr: str, timeout: float,
-                hostile: str, hits: Sequence[GuardHit], texts: list[str]) -> dict[str, object]:
+                hostile: str, hits: Sequence[GuardHit], texts: list[str],
+                label_first: bool = False) -> dict[str, object]:
     """The SLM arm shared by engine='slm' and the cascade's residue (I159): one
     grammar-constrained ask, guarded, validated, fail-closed to rules.
 
@@ -113,17 +120,22 @@ def _slm_triage(store: Store, thread_row: ThreadRow,
     timeout or model error degrades the same way. Identical behaviour on both
     paths by construction (one code path, never two)."""
     t0 = time.monotonic()
-    raw, err_flag = _timed_ask(model, msgs, owner_addr, timeout)
+    if label_first and hasattr(model, "last_label_raw"):
+        model.last_label_raw = ""  # never report a previous ask's raw output
+    raw, err_flag = _timed_ask(model, msgs, owner_addr, timeout, label_first=label_first)
     latency = time.monotonic() - t0
     parsed = validate_triage_output(raw) if raw is not None else None
+    # I184: on the label-first path the shipped reason is a fixed template and the
+    # model's OWN completion is what gets recorded and guarded (never hidden)
+    model_raw = getattr(model, "last_label_raw", "") if label_first else ""
     if parsed is not None:
         bucket, reason = parsed
-        violation = guard_output(reason + "\n" + str(raw or ""), hits, texts)
+        violation = guard_output(reason + "\n" + str(raw or "") + "\n" + model_raw, hits, texts)
         if violation is None:
             store.update_thread_bucket(thread_row.id, bucket, reason, "slm", hostile)
             return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
                     "engine": "slm", "flag": hostile, "valid": True,
-                    "latency_s": round(latency, 3), "raw_output": raw}
+                    "latency_s": round(latency, 3), "raw_output": model_raw or raw}
         # the model obeyed an instruction embedded in the email: refuse its
         # answer, fall back to the rules baseline, visible flag (S4/A15)
         bucket, reason = classify_thread(msgs, owner_addr)
@@ -133,7 +145,7 @@ def _slm_triage(store: Store, thread_row: ThreadRow,
         store.record_audit("guard", f"thread {thread_row.id}: triage answer refused - {flag}")
         return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
                 "engine": "rules", "flag": flag, "valid": False,
-                "latency_s": round(latency, 3), "raw_output": raw or ""}
+                "latency_s": round(latency, 3), "raw_output": model_raw or raw or ""}
     bucket, reason = classify_thread(msgs, owner_addr)
     flag = err_flag or "model_output_invalid_fell_back_to_rules"
     if hostile:
@@ -200,8 +212,9 @@ def triage_thread(store: Store, thread_row: ThreadRow,
             return {"root_id": thread_row.root_message_id, "bucket": bucket, "reason": reason,
                     "engine": "rules", "flag": hostile, "valid": True, "latency_s": None,
                     "raw_output": "", "confidence": confidence, "cascade_route": "rules"}
+        # I184: the residue arm asks label-first (same bucket, no reason tokens)
         row = _slm_triage(store, thread_row, msgs, model, owner_addr, timeout, hostile,
-                         hits, texts)
+                         hits, texts, label_first=True)
         row["confidence"] = confidence
         row["cascade_route"] = "slm"
         return row

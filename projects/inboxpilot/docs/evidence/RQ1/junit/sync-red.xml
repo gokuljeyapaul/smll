@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="0.167" timestamp="2026-12-13T11:07:28.062339+00:00" hostname="vm"><testcase classname="tests.unit.test_i184_sync_cascade" name="test_sync_sends_the_residue_to_the_model_under_the_cascade_default" time="0.118"><failure message="AssertionError: the residue thread must reach the model&#10;assert 'rules' == 'slm'&#10;  &#10;  - slm&#10;  + rules">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-28/test_sync_sends_the_residue_to0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f15632c0490&gt;
+
+    def test_sync_sends_the_residue_to_the_model_under_the_cascade_default(tmp_path, monkeypatch):
+        from inboxpilot import sync
+    
+        stub = _LabelStub()
+        loads = []
+        _patch(monkeypatch, lambda: loads.append(1) or stub)
+        store = _store(tmp_path, [CONFIDENT, RESIDUE])
+        ids = [t.id for t in store.threads()]
+        assert sync._triage_new_threads(store, ids, OWNER_ADDR) == 2
+        by_subject = {t.subject: t for t in store.threads()}
+        assert by_subject["Weekly digest"].engine == "rules"
+        assert by_subject["Weekly digest"].bucket == "newsletter"
+&gt;       assert by_subject["FYI"].engine == "slm", "the residue thread must reach the model"
+E       AssertionError: the residue thread must reach the model
+E       assert 'rules' == 'slm'
+E         
+E         - slm
+E         + rules
+
+tests/unit/test_i184_sync_cascade.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.test_i184_sync_cascade" name="test_sync_does_not_load_the_model_when_the_rules_are_sure" time="0.005" /><testcase classname="tests.unit.test_i184_sync_cascade" name="test_sync_degrades_to_rules_visibly_when_the_model_cannot_load" time="0.004"><failure message="AssertionError: the fallback must be flagged, never silent&#10;assert 'model_unavailable' in (('' or ''))&#10; +  where '' = ThreadRow(id=1, root_message_id='&lt;f1@b.example&gt;', subject='FYI', n_messages=1, first_date='Fri, 10 Jul 2026 09:30:00 +...:00 +0000', bucket='fyi', reason='informational; nothing is asked of you in the last message', engine='rules', flag='').flag">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-28/test_sync_degrades_to_rules_vi0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f1555dba390&gt;
+
+    def test_sync_degrades_to_rules_visibly_when_the_model_cannot_load(tmp_path, monkeypatch):
+        from inboxpilot import sync
+    
+        _patch(monkeypatch, lambda: None)
+        store = _store(tmp_path, [RESIDUE])
+        sync._triage_new_threads(store, [t.id for t in store.threads()], OWNER_ADDR)
+        t = store.threads()[0]
+        assert t.engine == "rules"
+&gt;       assert "model_unavailable" in (t.flag or ""), "the fallback must be flagged, never silent"
+E       AssertionError: the fallback must be flagged, never silent
+E       assert 'model_unavailable' in (('' or ''))
+E        +  where '' = ThreadRow(id=1, root_message_id='&lt;f1@b.example&gt;', subject='FYI', n_messages=1, first_date='Fri, 10 Jul 2026 09:30:00 +...:00 +0000', bucket='fyi', reason='informational; nothing is asked of you in the last message', engine='rules', flag='').flag
+
+tests/unit/test_i184_sync_cascade.py:110: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,32 @@
+$ npm run build:test && npx playwright test e2e/a21_model_cleanup_flow.spec.ts e2e/eval_llm_vs_baseline.spec.ts --project=chromium --trace off
+ocr-assets: eng.traineddata.gz verified (sha256 18c1ac52b75e35d4…, 1984273 bytes)
+precache-manifest.js: 22 entries, 49.6 MB of build output (incl. 13 ocr-assets)
+  ✓  1 [chromium] › e2e/a21_model_cleanup_flow.spec.ts:43:1 › a21_model_cleanup_flow_verified_result_or_visible_fallback (18.5s)
+  ✓  2 [chromium] › e2e/a21_model_cleanup_flow.spec.ts:115:1 › a21_model_cleanup_cancel_stops_the_run_and_keeps_the_rules_result (14.3s)
+  ✓  3 [chromium] › e2e/a21_model_cleanup_flow.spec.ts:151:1 › a21_model_cleanup_off_by_default_payload_has_no_suggestions (13.5s)
+  ✓  4 [chromium] › e2e/a21_model_cleanup_flow.spec.ts:168:1 › a21_without_a_ready_model_the_toggle_explains_and_falls_back (1.1s)
+eval clean01: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=6
+eval clean02: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=1
+eval clean03: mode=applied checked=1 dropped=1 baseF1=0.983 modelF1=0.868 latencyMs=34665
+eval clean04: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+eval clean05: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+eval clean06: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+eval dark01: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+eval dark02: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=1
+eval chrome01: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=1
+eval chrome02: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+eval longpost01: mode=applied checked=0 dropped=0 baseF1=0.986 modelF1=0.986 latencyMs=1
+eval heavychrome01: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+eval inj01: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+eval inj02: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+eval inj03: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+eval inj04: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+eval inj05: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=1
+eval longpost02: mode=applied checked=0 dropped=0 baseF1=0.980 modelF1=0.980 latencyMs=1
+eval heavychrome02: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+eval clean07: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+eval clean08: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+eval dark03: mode=applied checked=0 dropped=0 baseF1=1.000 modelF1=1.000 latencyMs=0
+  ✓  5 [chromium] › e2e/eval_llm_vs_baseline.spec.ts:62:1 › eval_llm_vs_baseline_standard_and_injection_sets (1.0m)
+  5 passed (1.8m)
+exit=0

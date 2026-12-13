@@ -23,9 +23,14 @@ SUMMARY_TOOL_SCHEMA: dict[str, Any] = {
 }
 
 
-def validate_summary_output(raw: str | dict[str, Any] | None) -> str | None:
+def validate_summary_output(raw: str | dict[str, Any] | None,
+                            max_chars: int | None = None) -> str | None:
     """Return the stripped summary if `raw` is a schema-valid summarise call, else
-    None (the caller's fallback signal - never raises on bad input)."""
+    None (the caller's fallback signal - never raises on bad input).
+
+    max_chars (#160): the 240 cap is the grammar's limit for ONE free-form
+    string; the rewrite engine assembles up to three grammar-bound sentences
+    (each <= 160 chars) and is validated against its own bound."""
     if raw is None:
         return None
     data: Any
@@ -41,6 +46,6 @@ def validate_summary_output(raw: str | dict[str, Any] | None) -> str | None:
     if set(data.keys()) - {"tool", "summary"}:
         return None
     summary = data.get("summary")
-    if not isinstance(summary, str) or not (40 <= len(summary) <= 240):
+    if not isinstance(summary, str) or not (40 <= len(summary) <= (max_chars or 240)):
         return None
     return summary.strip()

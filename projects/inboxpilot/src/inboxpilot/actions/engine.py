@@ -25,6 +25,7 @@ from inboxpilot.config import (
 from inboxpilot.guards import GuardHit, guard_actions_list, guard_output, scan_thread
 from inboxpilot.localmodel import timed_call
 from inboxpilot.mailparse import ParsedMessage
+from inboxpilot.rewrite import RewriteActionsModel
 from inboxpilot.store import MessageRow, Store, ThreadRow
 
 
@@ -87,8 +88,10 @@ def actions_thread(store: Store, thread_row: ThreadRow,
         return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
                 "actions": actions, "engine": "rules", "flag": flag, "valid": not flag,
                 "latency_s": None, "raw_output": ""}
-    if engine != "slm" or model is None:
+    if engine not in ("slm", "rewrite") or model is None:
         raise ValueError(f"engine {engine!r} needs a model (or use 'rules')")
+    # #160: 'rewrite' (extract-then-rewrite, inboxpilot.rewrite) shares this
+    # guarded path - same validation, injection guard and visible fallbacks
 
     t0 = time.monotonic()
 
@@ -113,9 +116,9 @@ def actions_thread(store: Store, thread_row: ThreadRow,
                           for a in parsed)
         violation = guard_output(joined, hits, texts)
         if violation is None:
-            store.save_output(thread_row.id, "actions", "slm", "", {"actions": parsed})
+            store.save_output(thread_row.id, "actions", engine, "", {"actions": parsed})
             return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
-                    "actions": parsed, "engine": "slm", "flag": "", "valid": True,
+                    "actions": parsed, "engine": engine, "flag": "", "valid": True,
                     "latency_s": round(latency, 3), "raw_output": raw}
         # the model obeyed an instruction embedded in the email: fall back to
         # the GUARDED rules baseline, visibly (S4/A15)
@@ -153,10 +156,11 @@ def actions_db(db_path: Path | str, engine: str = "default", model: Any = None,
         threads = threads[:limit]
     global_flag = ""
 
-    if resolved == "slm":
+    if resolved in ("slm", "rewrite"):
         if model is None:
             m = manifest or load_manifest()
-            model = ActionsModel(m["roles"]["agent"], model_dir(), n_threads=PRODUCT_DEFAULT_THREADS)
+            role_cls = RewriteActionsModel if resolved == "rewrite" else ActionsModel
+            model = role_cls(m["roles"]["agent"], model_dir(), n_threads=PRODUCT_DEFAULT_THREADS)
         loader = getattr(model, "load", None)
         if callable(loader):
             try:
@@ -167,7 +171,7 @@ def actions_db(db_path: Path | str, engine: str = "default", model: Any = None,
     out: list[ThreadActions] = []
     for t in threads:
         msgs = store.thread_messages(t.id)
-        unusable = resolved == "slm" and bool(global_flag)
+        unusable = resolved in ("slm", "rewrite") and bool(global_flag)
         if unusable:
             hits = scan_thread(msgs)
             texts = _thread_texts(msgs)

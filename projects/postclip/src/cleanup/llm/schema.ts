@@ -1,7 +1,8 @@
 /**
  * The model cleanup output schema (S4 — plan "LLM safety design" point 2,
- * A17). Constrained to this exact shape, either by the runtime's JSON-schema
- * decoding (wllama's GBNF grammar) or by strict parsing + validation:
+ * A17). Since #162 the model answers only the keep/drop question
+ * (dropJsonSchema below); classify.ts builds this shape from the rules'
+ * decisions plus the model's drops, and validate.ts checks it:
  *
  *   { body, author|null, source_app|null, tags[<=5], summary<=280, removed_chrome[] }
  *
@@ -41,30 +42,23 @@ export interface LlmCleanupOutput {
 export type RawModelOutput = unknown;
 
 /**
- * The JSON Schema handed to the runtime for CONSTRAINED DECODING (A17:
- * "constrained decoding (grammar / JSON-schema decoding if the runtime
- * supports it)"). wllama (llama.cpp WASM) compiles this into a GBNF grammar
- * so the model can only emit text that parses against this schema.
+ * The JSON Schema handed to the runtime for CONSTRAINED DECODING (A17), #162:
+ * the keep/drop answer. wllama (llama.cpp WASM) compiles it into a GBNF
+ * grammar, so the model can only emit {"drop": [...]} with numbers drawn from
+ * THIS screenshot's candidate lines: it cannot name a line the rules did not
+ * offer, and it cannot write any text at all.
  */
-export const CLEANUP_JSON_SCHEMA = {
-  type: 'object',
-  properties: {
-    body: { type: 'string', description: 'The post body text, copied verbatim from the OCR text; UI chrome removed.' },
-    author: { type: ['string', 'null'], description: 'The post author name as it appears in the text, or null.' },
-    source_app: { type: ['string', 'null'], description: 'The app the screenshot is from, if named in the text, else null.' },
-    tags: {
-      type: 'array',
-      maxItems: SCHEMA_BOUNDS.maxTags,
-      items: { type: 'string' },
-      description: 'Up to 5 short suggested tags drawn from the post content.',
+export function dropJsonSchema(candidates: number[]) {
+  return {
+    type: 'object',
+    properties: {
+      drop: {
+        type: 'array',
+        items: { type: 'integer', enum: [...candidates] },
+        maxItems: candidates.length,
+      },
     },
-    summary: { type: 'string', description: 'A short summary of the post, at most 280 characters.' },
-    removed_chrome: {
-      type: 'array',
-      items: { type: 'string' },
-      description: 'Every UI-chrome line that was removed from the body, quoted.',
-    },
-  },
-  required: ['body', 'author', 'source_app', 'tags', 'summary', 'removed_chrome'],
-  additionalProperties: false,
-} as const;
+    required: ['drop'],
+    additionalProperties: false,
+  } as const;
+}

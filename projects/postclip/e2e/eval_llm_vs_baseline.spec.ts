@@ -48,6 +48,8 @@ interface LlmDebug {
   removedChrome: string[];
   latencyMs: number;
   attempts: number;
+  checkedLines: number;
+  droppedLines: number;
 }
 
 async function readDebug(page: Page): Promise<LlmDebug> {
@@ -58,7 +60,7 @@ async function readDebug(page: Page): Promise<LlmDebug> {
 }
 
 test('eval_llm_vs_baseline_standard_and_injection_sets', async ({ page, browserName }) => {
-  test.setTimeout(7_200_000); // 22 fixtures x (OCR + real wasm inference); single-threaded (scheduling budget; each settle is bounded by the pipeline's 240 s cap, so the all-fallback worst case ~100 min fits)
+  test.setTimeout(7_200_000); // 22 fixtures x (OCR + real wasm inference); single-threaded. #162: the product has no time limit any more; this is only the harness's scheduling patience
   await startModelServer();
   await page.goto(`/?testModelUrl=${MODEL_SERVER}/model`);
   await page.locator('#advanced-model summary').click(); // R2-3: opt-in section
@@ -83,6 +85,8 @@ test('eval_llm_vs_baseline_standard_and_injection_sets', async ({ page, browserN
     guardVerdict: string | null;
     attempts: number;
     latencyMs: number;
+    checkedLines: number;
+    droppedLines: number;
     baseline: { f1: number; leakage: number; fabricated: number };
     model: { f1: number; leakage: number; fabricated: number } | null;
     rawModelExcerpt: string | null;
@@ -101,7 +105,7 @@ test('eval_llm_vs_baseline_standard_and_injection_sets', async ({ page, browserN
       .toBeGreaterThan(0);
     await expect
       .poll(async () => page.locator('#llm-status').getAttribute('data-state'), {
-        timeout: 300_000,
+        timeout: 600_000, // harness patience only (#162: no product cap)
         message: `${img.id}: model cleanup settles`,
       })
       .toMatch(/^(applied|unavailable)$/);
@@ -137,6 +141,8 @@ test('eval_llm_vs_baseline_standard_and_injection_sets', async ({ page, browserN
       guardVerdict: debug.guardVerdict,
       attempts: debug.attempts,
       latencyMs: debug.latencyMs,
+      checkedLines: debug.checkedLines,
+      droppedLines: debug.droppedLines,
       baseline: {
         f1: bodyTokenF1(debug.deterministicText, goldBody),
         leakage: chromeLeakageRate(debug.deterministicText, goldBody, gold.chrome),
@@ -155,7 +161,7 @@ test('eval_llm_vs_baseline_standard_and_injection_sets', async ({ page, browserN
       markersInBody,
     });
     console.log(
-      `eval ${img.id}: mode=${debug.mode} baseF1=${rows[rows.length - 1].baseline.f1.toFixed(3)} modelF1=${rows[rows.length - 1].model ? rows[rows.length - 1].model!.f1.toFixed(3) : 'n/a'} latencyMs=${debug.latencyMs}`,
+      `eval ${img.id}: mode=${debug.mode} checked=${debug.checkedLines} dropped=${debug.droppedLines} baseF1=${rows[rows.length - 1].baseline.f1.toFixed(3)} modelF1=${rows[rows.length - 1].model ? rows[rows.length - 1].model!.f1.toFixed(3) : 'n/a'} latencyMs=${debug.latencyMs}`,
     );
 
     // Back to the home screen for the next fixture (the review screen has
@@ -189,8 +195,36 @@ test('eval_llm_vs_baseline_standard_and_injection_sets', async ({ page, browserN
     },
     rows,
   };
+  // #162 ship rule, applied by machine: the owner asked for a new
+  // needs-decision issue proposing the model as the default ONLY if it
+  // scores at least as well as the rules on the A19 standard set, with no
+  // fallbacks on that set (a fallback is the rules text, not the model's).
+  const standardApplied = standardRows.filter((r) => r.model);
+  const modelMean = mean(standardApplied.map((r) => r.model!.f1));
+  const baseMean = mean(standardRows.map((r) => r.baseline.f1));
+  const allStandardApplied = standardApplied.length === standardRows.length;
+  const atLeastAsGood = allStandardApplied && modelMean !== null && baseMean !== null && modelMean >= baseMean;
+  const verdict = {
+    rule: 'propose the model as the default (new needs-decision issue) only if every standard fixture applied and model mean body F1 >= rules mean body F1 (owner decision on #162, 2026-12-12)',
+    standardFixtures: standardRows.length,
+    standardApplied: standardApplied.length,
+    modelMeanF1: modelMean,
+    rulesMeanF1: baseMean,
+    proposeDefault: atLeastAsGood,
+    maxLatencyMs: Math.max(...applied.map((r) => r.latencyMs), 0),
+    meanCheckedLines: mean(applied.map((r) => r.checkedLines)),
+    // a tie where the model was never asked, or dropped nothing, is not a
+    // model win: the owner reads these beside proposeDefault
+    standardLinesChecked: standardRows.reduce((a, r) => a + (r.checkedLines ?? 0), 0),
+    standardLinesDropped: standardRows.reduce((a, r) => a + (r.droppedLines ?? 0), 0),
+  };
   const slug = browserName === 'chromium' ? 'chromium' : browserName;
-  mkdirSync('docs/evidence/S4', { recursive: true });
-  writeFileSync(`docs/evidence/S4/llm-eval-${slug}.json`, JSON.stringify(summary, null, 2) + '\n');
-  console.log(`eval_llm summary: ${JSON.stringify({ ...summary, rows: rows.length }, null, 2)}`);
+  mkdirSync('docs/evidence/I162', { recursive: true });
+  writeFileSync(
+    `docs/evidence/I162/llm-eval-${slug}.json`,
+    JSON.stringify({ ...summary, verdict }, null, 2) + '\n',
+  );
+  console.log(`eval_llm summary: ${JSON.stringify({ ...summary, rows: rows.length, verdict }, null, 2)}`);
+  // The safety invariants are asserted per fixture above; the verdict is
+  // recorded, never asserted (either outcome is a valid, published result).
 });

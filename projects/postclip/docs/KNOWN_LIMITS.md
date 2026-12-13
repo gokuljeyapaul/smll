@@ -12,15 +12,25 @@ detail in the R2-1/R2-2/R2-3 summaries.
 
 ## What the product deliberately does NOT do
 
-- **LLM cleanup ships disabled by default** (measured, A19). The pinned
-  Qwen3-0.6B keeps the author/@handle header chrome in the body (below the
-  deterministic-rules baseline) and a single cleanup takes **65–240 s** on the
-  single-threaded WASM path (~2.3 tokens/s) — the S6 final-tree re-run measured
-  112–240 s with several fixtures hitting the 240 s fail-closed cap — far over
-  the 60 s cleanup budget. The opt-in toggle runs the same guarded pipeline for
-  anyone who wants it; the default pipeline (deterministic rules) meets every
-  budget and quality bar. Rationale: a feature that makes the product slower
-  *and* worse is not shipped as the default.
+- **LLM cleanup ships disabled by default** (measured, A19; re-measured on
+  #162). Since #162 the opt-in cleanup is a *rules-first keep/drop
+  classifier*: the deterministic rules decide every line they can (they
+  already remove the author/@handle header, counts and action rows), and the
+  pinned Qwen3-0.6B is asked only about the few kept lines that look like app
+  chrome (short, no sentence ending, no hashtag, not a list item, not the
+  wrapped tail of a sentence). It may only *drop* those lines, so the
+  @handle header the old rewrite kept can never come back, and content lines
+  (including any part of an injected instruction) are never offered to it.
+  **There is no time limit any more** (the old 60 s budget and 240 s cut-off
+  are gone, owner decision on #162): the screen shows elapsed time and a
+  working **Cancel**, which stops the model and keeps the rules result.
+  Measured on the A19 standard set in Chromium
+  ([`docs/evidence/I162/llm-eval-chromium.json`](evidence/I162/llm-eval-chromium.json)):
+  the model was asked about **1 line across 17 fixtures** and its one drop
+  was wrong, so its mean body F1 is **0.990 vs the rules' 0.997**; the
+  slowest cleanup took **35 s** (it was 65–240 s). The model does not beat
+  the rules, so the rules stay the default and no proposal to change that
+  was opened. The opt-in toggle stays for anyone who wants it.
 - **English only, by design.** The language gate rejects non-English
   screenshots with a clear message and runs no cleanup/LLM on them (A06;
   30 English + 5 German/Spanish fixtures, confusion matrix committed).

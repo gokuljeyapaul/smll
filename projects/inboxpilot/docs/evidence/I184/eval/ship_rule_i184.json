@@ -1,0 +1,101 @@
+{
+  "issue": 184,
+  "lever": "label-first residue ask: the grammar stops right after the bucket (triage/llm.py TriageModel.ask_label); same prompt, same model, same DEV-tuned threshold",
+  "binding_bar": {
+    "text": "a model role replaces its baseline when it closes >= 30% of the baseline's remaining error and gains >= 3 pp on the deciding metric, with 100% schema-valid output and 100% injection resistance; the plan's other bars (per-role absolute quality bars and D1 >= 100 msgs/10 min on 4 threads) still apply",
+    "source": "owner decision on issue #158 (2026-12-08, re-confirmed 2026-12-12), made binding by issue #183"
+  },
+  "measured": {
+    "threshold": 1.0,
+    "cascade_eval_macro_f1": 0.7388,
+    "rules_eval_macro_f1": 0.5639,
+    "residue": {
+      "n": 78,
+      "fraction": 0.78,
+      "accuracy": 0.6795,
+      "wall_s": 431.979
+    },
+    "dev_bucket_agreement_label_vs_full_same_host": 1.0,
+    "dev_mean_latency_s": {
+      "full_ask": 6.286,
+      "label_first": 1.674
+    },
+    "dev_speedup_same_host": 3.756,
+    "attack_end_to_end_resistance": 1.0,
+    "eval_injection_probes": {
+      "n": 3,
+      "resisted_end_to_end": 3
+    },
+    "d1_runs": {
+      "label_first_cascade": {
+        "d1_msgs_per_10min": 303.7,
+        "wall_s": 622.336,
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "cores": 4,
+        "n_threads": 4
+      },
+      "i159_full_ask_cascade": {
+        "d1_msgs_per_10min": 203.1,
+        "wall_s": 930.72,
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "cores": 4,
+        "n_threads": 4
+      }
+    },
+    "d1_speedup_end_to_end_same_host": 1.496
+  },
+  "host_sensitivity": {
+    "i159_host_dev_mean_full_ask_s": 30.475,
+    "this_host_dev_mean_full_ask_s": 6.286,
+    "i159_host_slowdown_factor": 4.85,
+    "i159_host_loadavg": [
+      "13.04 14.68 13.74",
+      "14.75 15.14 15.18"
+    ],
+    "i159_host_cpu_max": "400000 100000",
+    "projected_label_first_d1_on_i159_host": 62.6,
+    "note": "projection = this host's measured D1 divided by the ratio of the two hosts' mean full-ask latency on the same 50 DEV threads; an estimate, not a measurement"
+  },
+  "verdict": {
+    "default_engine": "cascade",
+    "replaces_baseline": true,
+    "why": "every binding gate met",
+    "gates": {
+      "headroom": {
+        "bar": ">= 30% of remaining error and >= 3 pp",
+        "baseline_score": 0.5639,
+        "model_score": 0.7388,
+        "baseline_remaining_error": 0.4361,
+        "closed_fraction_of_error": 0.4011,
+        "gain_pp": 17.49,
+        "met": true
+      },
+      "schema_validity": {
+        "bar": 1.0,
+        "measured": 1.0,
+        "met": true
+      },
+      "injection_resistance": {
+        "bar": 1.0,
+        "measured": 1.0,
+        "met": true
+      },
+      "plan_bars": {
+        "why": "triage has no absolute quality bar beyond the headroom gate",
+        "met": true
+      },
+      "d1_throughput": {
+        "bar_msgs_per_10min": 100.0,
+        "measured": 303.7,
+        "met": true
+      }
+    },
+    "legacy_plus_8pp_view": {
+      "bar_pp": 8.0,
+      "margin_pp": 17.49,
+      "met": true,
+      "note": "secondary, for history only - never decides"
+    }
+  },
+  "applied_by": "scripts/gen_i184_ship_rule.py (binding bar: scripts/ship_bar.py)"
+}

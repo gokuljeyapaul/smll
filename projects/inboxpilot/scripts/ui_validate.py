@@ -492,8 +492,33 @@ def static_checks(pers: dict[str, Any], root: pathlib.Path | None = None) -> lis
 # ---------------------------------------------------------------------------
 # the audit run: screens x states x viewports x themes
 # ---------------------------------------------------------------------------
+def rendered_fonts(page: Any, cdp: Any) -> dict[str, Any]:
+    """#156: the ACTUALLY-rendered font per cell - the platform font Chromium
+    used for the body text and the main heading (CDP CSS.getPlatformFontsForNode),
+    plus the page height (so the layout headroom is on record, not only a
+    pass/fail). Never inferred from the CSS stack: the stack names what is
+    wanted, this names what the host drew."""
+    page.evaluate("document.fonts.ready.then(() => true)")
+    cdp.send("DOM.enable")
+    cdp.send("CSS.enable")
+    root = cdp.send("DOM.getDocument", {"depth": 0})["root"]["nodeId"]
+    out: dict[str, Any] = {}
+    for label, selector in (("body", "main p, main li, body"), ("heading", "h1, h2")):
+        node = 0
+        for sel in selector.split(", "):
+            node = cdp.send("DOM.querySelector", {"nodeId": root, "selector": sel})["nodeId"]
+            if node:
+                break
+        if not node:
+            continue
+        fonts = cdp.send("CSS.getPlatformFontsForNode", {"nodeId": node}).get("fonts", [])
+        out[label] = sorted({f["familyName"] for f in fonts if f.get("glyphCount", 0) > 0})
+    out["page_height_px"] = page.evaluate("document.documentElement.scrollHeight")
+    return out
+
+
 def audit_cells(server: Server, pers: dict[str, Any], out_dir: pathlib.Path,
-                gallery_dir: pathlib.Path | None = None
+                gallery_dir: pathlib.Path | None = None, gallery_label: str = "after"
                 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     from playwright.sync_api import sync_playwright
 
@@ -501,6 +526,7 @@ def audit_cells(server: Server, pers: dict[str, Any], out_dir: pathlib.Path,
     banned = [w for w in pers["words"]["banned"]]
     leak_allow = [re.compile(p) for p in pers.get("leak_allow", [])]
     budgets = pers["limits"]["screen_height_budget_px"]
+    bundled = str(pers.get("type", {}).get("bundled", {}).get("family", ""))
     cells: list[dict[str, Any]] = []
     violations: list[dict[str, Any]] = []
     seen_gallery: set[tuple[str, str, str, str]] = set()
@@ -513,6 +539,7 @@ def audit_cells(server: Server, pers: dict[str, Any], out_dir: pathlib.Path,
                 context = browser.new_context(viewport={"width": w, "height": h},
                                              color_scheme=theme)
                 page = context.new_page()
+                cdp = context.new_cdp_session(page)
                 for screen in pers["screens"]:
                     for state in screen["states"]:
                         path = screen["path"]
@@ -538,17 +565,33 @@ def audit_cells(server: Server, pers: dict[str, Any], out_dir: pathlib.Path,
                                 cell["violations"].append(v)
                             for bad_stop in focus_walk(page):
                                 cell["violations"].append(bad_stop)
+                            fonts = rendered_fonts(page, cdp)
+                            cell["rendered_fonts"] = fonts
+                            if bundled:
+                                for part in ("body", "heading"):
+                                    got = fonts.get(part) or []
+                                    if got and not all(bundled in f for f in got):
+                                        cell["violations"].append({
+                                            "check": "font_bundled",
+                                            "detail": f"{part} rendered in {got}, not the "
+                                                      f"bundled {bundled} (personality.json "
+                                                      "type.bundled)"})
                         except Exception as e:  # noqa: BLE001 — a cell that cannot load is a violation
                             cell["violations"].append(
                                 {"check": "load", "detail": f"{type(e).__name__}: {e}"})
                         cells.append(cell)
                         for v in cell["violations"]:
                             violations.append({**v, "cell": f"{screen['id']}-{state}-{vp_name}-{theme}"})
-                        if gallery_dir and not cell["violations"] \
+                        # a "before" gallery (#156) shoots the pre-change look: the only
+                        # violation it may carry is the one the change fixes (font_bundled)
+                        shootable = not cell["violations"] or (
+                            gallery_label == "before"
+                            and {v["check"] for v in cell["violations"]} == {"font_bundled"})
+                        if gallery_dir and shootable \
                                 and (screen["id"], state) in GALLERY_STATES \
                                 and (screen["id"], state, vp_name, theme) not in seen_gallery:
                             seen_gallery.add((screen["id"], state, vp_name, theme))
-                            gdir = gallery_dir / "after"
+                            gdir = gallery_dir / gallery_label
                             gdir.mkdir(parents=True, exist_ok=True)
                             page.screenshot(
                                 path=str(gdir / f"{screen['id']}-{state}-{vp_name}-{theme}.png"),
@@ -715,6 +758,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="store path for the audited server (default: a temp dir)")
     ap.add_argument("--gallery", default=None,
                     help="capture the owner gallery screenshots into this dir (from passing cells)")
+    ap.add_argument("--gallery-label", default="after", choices=["after", "before"],
+                    help="gallery subdir; 'before' also shoots cells whose ONLY violation "
+                         "is font_bundled (the pre-#156 look)")
     ap.add_argument("--self-test", action="store_true",
                     help="run the calibration self-test (seeded violations must be caught)")
     ap.add_argument("--audit", action="store_true", help="run the audit (default when no flags)")
@@ -755,7 +801,7 @@ def main(argv: list[str] | None = None) -> int:
         srv = Server(db_path)
         try:
             gallery = pathlib.Path(args.gallery) if args.gallery else None
-            cells, violations = audit_cells(srv, pers, out_dir, gallery)
+            cells, violations = audit_cells(srv, pers, out_dir, gallery, args.gallery_label)
         finally:
             srv.stop()
         static = static_checks(pers)

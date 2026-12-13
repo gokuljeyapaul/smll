@@ -6,6 +6,7 @@
  * What "test hooks" means here (the S3/S4 build-time-gated surface):
  *   - the test-only model-URL override    ?testModelUrl=…
  *   - the test-only capability override   ?testProbe=unsupported
+ *   - the test-only Cancel-e2e hold         ?testCleanupDelayMs=… (#162)
  *   - the test-only debug record           window.__postclipLlmDebug
  *   - the build gate itself                __POSTCLIP_TEST_BUILD__
  *   - the pure parser behind the flags     parseTestFlags
@@ -42,6 +43,7 @@ const MARKERS = [
   '__postclipLlmDebug',
   'testModelUrl',
   'testProbe',
+  'testCleanupDelayMs',
   'parseTestFlags',
   '__POSTCLIP_TEST_BUILD__',
 ];

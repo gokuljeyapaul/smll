@@ -116,12 +116,32 @@ def pw_browser():
         browser.close()
 
 
+def _fast_tests_run_without_the_model(request, monkeypatch, tmp_path_factory):
+    """I184: sync now triages new mail with the manifest's default, the
+    cascade, which asks the local model about the threads the rules are unsure
+    of. A FAST test that syncs must not run 2.5 GB model inference (or depend
+    on whether the weights are on disk), so it gets a copy of the manifest
+    whose triage default is 'rules' - same model pins, so doctor and the
+    other roles are unchanged. The cascade's routing in sync is covered with a
+    stub (tests/unit/test_i184_sync_cascade.py) and the real-model path by
+    tests/slow/test_i184_sync_real_model.py."""
+    if request.node.get_closest_marker("slow") or request.node.get_closest_marker("bench"):
+        return
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    data["default_engine"] = "rules"
+    copy = tmp_path_factory.mktemp("manifest") / "model_manifest.json"
+    copy.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setenv("INBOXPILOT_MANIFEST", str(copy))
+
+
 @pytest.fixture
-def fake_imap():
+def fake_imap(request, monkeypatch, tmp_path_factory):
     """The local pure-Python IMAP test server (D6/fixtures: started by the tests,
     driven by the recorded sanitized contract fixtures; no real account, no
     credentials - the synthetic pair from the contract)."""
     from fake_imap import FakeImapServer
+
+    _fast_tests_run_without_the_model(request, monkeypatch, tmp_path_factory)
 
     server = FakeImapServer(IMAP_CONTRACTS).start()
     yield server
@@ -179,10 +199,12 @@ def corpus_env(corpus_imap, monkeypatch):
 
 
 @pytest.fixture
-def fake_gmail():
+def fake_gmail(request, monkeypatch, tmp_path_factory):
     """The local fake Gmail API HTTP test server (A13's Gmail contract; the
     synthetic OAuth pair from the committed contract, 127.0.0.1 only)."""
     from fake_gmail import FakeGmailServer
+
+    _fast_tests_run_without_the_model(request, monkeypatch, tmp_path_factory)
 
     server = FakeGmailServer(GMAIL_CONTRACTS).start()
     yield server

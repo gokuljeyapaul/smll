@@ -1,0 +1,23 @@
+$ npm run test:e2e:prod
+✓ 62 modules transformed.
+✓ built in 293ms
+  ✓  1 [chromium] › e2e/prod/a29_production.spec.ts:61:1 › a29_production_smoke_pick_review_share_copy_from_dist (1.5s)
+  ✓  2 [chromium] › e2e/prod/a29_production.spec.ts:100:1 › a29_production_strict_csp_shipped_and_enforced (3.3s)
+  ✓  3 [chromium] › e2e/prod/a29_production.spec.ts:189:1 › a29_production_test_hooks_absent_and_inert (1.3s)
+  ✓  4 [webkit] › e2e/prod/a29_production.spec.ts:61:1 › a29_production_smoke_pick_review_share_copy_from_dist (1.7s)
+  ✓  5 [webkit] › e2e/prod/a29_production.spec.ts:100:1 › a29_production_strict_csp_shipped_and_enforced (3.4s)
+  ✓  6 [webkit] › e2e/prod/a29_production.spec.ts:189:1 › a29_production_test_hooks_absent_and_inert (1.5s)
+  6 passed (14.0s)
+exit=0
+$ node scripts/inspect_bundle.mjs dist prod
+# bundle inspection (prod mode) — dist
+CSP meta: matches the expected policy verbatim
+CSP policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://huggingface.co; base-uri 'none'; form-action 'none'; object-src 'none'
+index.html resource URLs: 3, all same-origin
+no source maps shipped
+scanned 10 .js files (21723775 bytes)
+PRODUCTION BUNDLE: CLEAN — no test hooks, no eval, strict CSP verbatim.
+exit=0
+$ bash scripts/cleanup_audit.sh
+cleanup_audit: OK (no mockup references, no TODO(round 2), no stall-chase stage logging, every ledger evidence path exists)
+exit=0

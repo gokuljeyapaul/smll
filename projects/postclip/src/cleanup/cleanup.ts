@@ -96,7 +96,18 @@ function repairLineBreaks(lines: string[]): string[] {
   return repaired;
 }
 
-export function cleanupOcrText(rawLines: string[]): CleanupResult {
+/** The rules' per-line decisions on the normalized lines (#162: the model
+ *  keep/drop classifier starts from these and may only drop MORE lines). */
+export interface ChromeDecisions {
+  normalized: string[];
+  /** keep[i] === false: the rules call normalized[i] UI chrome. */
+  keep: boolean[];
+}
+
+/** The header zone: the author/@handle lines live in the first lines. */
+export const HEADER_ZONE_LINES = 4;
+
+export function chromeDecisions(rawLines: string[]): ChromeDecisions {
   const { lines: normalized } = normalizeOcrLines(rawLines);
 
   const keep = normalized.map((line) => !isChromeLine(line));
@@ -104,13 +115,22 @@ export function cleanupOcrText(rawLines: string[]): CleanupResult {
   // The author header: the line directly above a handle·time meta line,
   // inside the header zone. Names carry no punctuation markers that
   // distinguish them from body text — position is the reliable signal.
-  for (let i = 0; i < Math.min(4, normalized.length - 1); i++) {
+  for (let i = 0; i < Math.min(HEADER_ZONE_LINES, normalized.length - 1); i++) {
     if (META_LINE.test(normalized[i + 1])) keep[i] = false;
   }
+  return { normalized, keep };
+}
 
+/** Build the cleanup result from per-line decisions (verbatim survivors,
+ *  then the line-break repair). */
+export function assembleCleanup({ normalized, keep }: ChromeDecisions): CleanupResult {
   const removedLines = normalized.filter((_, i) => !keep[i]);
   const survivors = normalized.filter((_, i) => keep[i]);
   const repaired = repairLineBreaks(survivors);
 
   return { lines: repaired, text: repaired.join('\n'), removedLines };
+}
+
+export function cleanupOcrText(rawLines: string[]): CleanupResult {
+  return assembleCleanup(chromeDecisions(rawLines));
 }

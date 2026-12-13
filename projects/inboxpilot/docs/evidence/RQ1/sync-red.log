@@ -1,0 +1,19 @@
+$ .venv/bin/python -m pytest tests/unit/test_i184_sync_cascade.py -q --junitxml=docs/evidence/RQ1/junit/sync-red.xml   # on the pre-fix sync.py (sync loads a model only for default_engine == slm)
+        assert sync._triage_new_threads(store, ids, OWNER_ADDR) == 2
+        assert by_subject["Weekly digest"].engine == "rules"
+        assert by_subject["Weekly digest"].bucket == "newsletter"
+>       assert by_subject["FYI"].engine == "slm", "the residue thread must reach the model"
+E       AssertionError: the residue thread must reach the model
+E       assert 'rules' == 'slm'
+E         
+E         - slm
+E         + rules
+        assert t.engine == "rules"
+>       assert "model_unavailable" in (t.flag or ""), "the fallback must be flagged, never silent"
+E       AssertionError: the fallback must be flagged, never silent
+E       assert 'model_unavailable' in (('' or ''))
+E        +  where '' = ThreadRow(id=1, root_message_id='<f1@b.example>', subject='FYI', n_messages=1, first_date='Fri, 10 Jul 2026 09:30:00 +...:00 +0000', bucket='fyi', reason='informational; nothing is asked of you in the last message', engine='rules', flag='').flag
+FAILED tests/unit/test_i184_sync_cascade.py::test_sync_sends_the_residue_to_the_model_under_the_cascade_default
+FAILED tests/unit/test_i184_sync_cascade.py::test_sync_degrades_to_rules_visibly_when_the_model_cannot_load
+2 failed, 1 passed in 0.30s
+exit=1

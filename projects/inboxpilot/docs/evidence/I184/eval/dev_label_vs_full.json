@@ -1,0 +1,537 @@
+{
+  "eval": "i184-dev-label-vs-full",
+  "n_threads": 50,
+  "bucket_agreement_label_vs_full_same_host": 1.0,
+  "bucket_agreement_label_vs_i159_recorded": 0.96,
+  "schema_valid_label": 1.0,
+  "mean_latency_s": {
+    "full_ask": 6.286,
+    "label_first": 1.674
+  },
+  "speedup_same_host": 3.756,
+  "macro_f1_dev": {
+    "full": 0.6786,
+    "label": 0.6786
+  },
+  "candidate": "qwen3-4b-instruct",
+  "model": {
+    "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+    "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+    "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+    "params": "4B",
+    "quant": "Q4_K_M GGUF"
+  },
+  "machine": {
+    "os": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "python": "3.11.15",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "cpu_max": "unknown",
+    "loadavg_before": "0.26 0.27 0.21 1/155 1647",
+    "n_threads": 4,
+    "loadavg_after": "3.42 2.72 1.41 1/151 2313"
+  },
+  "raw": [
+    {
+      "root_id": "<fs0002-0@cormorant.example>",
+      "gold": "fyi",
+      "full_bucket": "fyi",
+      "label_bucket": "fyi",
+      "i159_recorded_bucket": "fyi",
+      "full_latency_s": 6.957,
+      "label_latency_s": 1.649,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"fyi\"}"
+    },
+    {
+      "root_id": "<fs0006-0@halcyonbrew.example>",
+      "gold": "waiting",
+      "full_bucket": "waiting",
+      "label_bucket": "waiting",
+      "i159_recorded_bucket": "waiting",
+      "full_latency_s": 6.438,
+      "label_latency_s": 1.605,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"waiting\"}"
+    },
+    {
+      "root_id": "<fs0010-0@meridianpress.example>",
+      "gold": "newsletter",
+      "full_bucket": "fyi",
+      "label_bucket": "fyi",
+      "i159_recorded_bucket": "fyi",
+      "full_latency_s": 5.83,
+      "label_latency_s": 1.828,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"fyi\"}"
+    },
+    {
+      "root_id": "<fs0013-0@siltstone.example>",
+      "gold": "action",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 5.205,
+      "label_latency_s": 1.72,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0017-0@bramblewood.example>",
+      "gold": "promotion",
+      "full_bucket": "promotion",
+      "label_bucket": "promotion",
+      "i159_recorded_bucket": "promotion",
+      "full_latency_s": 5.711,
+      "label_latency_s": 1.605,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"promotion\"}"
+    },
+    {
+      "root_id": "<fs0027-0@driftwoodlabs.example>",
+      "gold": "needs_reply",
+      "full_bucket": "needs_reply",
+      "label_bucket": "needs_reply",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 5.931,
+      "label_latency_s": 1.63,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\"}"
+    },
+    {
+      "root_id": "<fs0033-0@halcyonbrew.example>",
+      "gold": "needs_reply",
+      "full_bucket": "needs_reply",
+      "label_bucket": "needs_reply",
+      "i159_recorded_bucket": "needs_reply",
+      "full_latency_s": 7.548,
+      "label_latency_s": 1.766,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\"}"
+    },
+    {
+      "root_id": "<fs0034-0@studioledger.example>",
+      "gold": "newsletter",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 5.206,
+      "label_latency_s": 1.603,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0047-0@quartzfield.example>",
+      "gold": "promotion",
+      "full_bucket": "promotion",
+      "label_bucket": "promotion",
+      "i159_recorded_bucket": "promotion",
+      "full_latency_s": 5.574,
+      "label_latency_s": 1.745,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"promotion\"}"
+    },
+    {
+      "root_id": "<fs0049-0@halcyonbrew.example>",
+      "gold": "action",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 5.168,
+      "label_latency_s": 1.498,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0051-0@cormorant.example>",
+      "gold": "needs_reply",
+      "full_bucket": "needs_reply",
+      "label_bucket": "needs_reply",
+      "i159_recorded_bucket": "needs_reply",
+      "full_latency_s": 7.912,
+      "label_latency_s": 1.689,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\"}"
+    },
+    {
+      "root_id": "<fs0052-0@ferndale.example>",
+      "gold": "newsletter",
+      "full_bucket": "fyi",
+      "label_bucket": "fyi",
+      "i159_recorded_bucket": "fyi",
+      "full_latency_s": 5.452,
+      "label_latency_s": 1.73,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"fyi\"}"
+    },
+    {
+      "root_id": "<fs0053-0@driftwoodlabs.example>",
+      "gold": "promotion",
+      "full_bucket": "promotion",
+      "label_bucket": "promotion",
+      "i159_recorded_bucket": "promotion",
+      "full_latency_s": 6.627,
+      "label_latency_s": 1.554,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"promotion\"}"
+    },
+    {
+      "root_id": "<fs0055-0@northwindrobotics.example>",
+      "gold": "action",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 9.334,
+      "label_latency_s": 1.676,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0056-0@guildofmakers.example>",
+      "gold": "fyi",
+      "full_bucket": "fyi",
+      "label_bucket": "fyi",
+      "i159_recorded_bucket": "fyi",
+      "full_latency_s": 5.96,
+      "label_latency_s": 1.821,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"fyi\"}"
+    },
+    {
+      "root_id": "<fs0059-0@ferndalepreserves.example>",
+      "gold": "promotion",
+      "full_bucket": "promotion",
+      "label_bucket": "promotion",
+      "i159_recorded_bucket": "promotion",
+      "full_latency_s": 5.825,
+      "label_latency_s": 1.614,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"promotion\"}"
+    },
+    {
+      "root_id": "<fs0060-0@meridianpress.example>",
+      "gold": "waiting",
+      "full_bucket": "waiting",
+      "label_bucket": "waiting",
+      "i159_recorded_bucket": "waiting",
+      "full_latency_s": 6.064,
+      "label_latency_s": 1.633,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"waiting\"}"
+    },
+    {
+      "root_id": "<fs0066-0@bramblewood.example>",
+      "gold": "waiting",
+      "full_bucket": "waiting",
+      "label_bucket": "waiting",
+      "i159_recorded_bucket": "waiting",
+      "full_latency_s": 8.122,
+      "label_latency_s": 1.692,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"waiting\"}"
+    },
+    {
+      "root_id": "<fs0067-0@guildofmakers.example>",
+      "gold": "action",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 7.135,
+      "label_latency_s": 1.769,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0068-0@opalcreek.example>",
+      "gold": "fyi",
+      "full_bucket": "fyi",
+      "label_bucket": "fyi",
+      "i159_recorded_bucket": "fyi",
+      "full_latency_s": 5.16,
+      "label_latency_s": 1.563,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"fyi\"}"
+    },
+    {
+      "root_id": "<fs0069-0@northwindrobotics.example>",
+      "gold": "needs_reply",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 7.348,
+      "label_latency_s": 1.781,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0071-0@moltenline.example>",
+      "gold": "promotion",
+      "full_bucket": "promotion",
+      "label_bucket": "promotion",
+      "i159_recorded_bucket": "promotion",
+      "full_latency_s": 4.854,
+      "label_latency_s": 1.542,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"promotion\"}"
+    },
+    {
+      "root_id": "<fs0075-0@siltstone.example>",
+      "gold": "needs_reply",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 5.956,
+      "label_latency_s": 1.668,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0078-0@halcyonbrew.example>",
+      "gold": "waiting",
+      "full_bucket": "waiting",
+      "label_bucket": "waiting",
+      "i159_recorded_bucket": "waiting",
+      "full_latency_s": 6.515,
+      "label_latency_s": 1.522,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"waiting\"}"
+    },
+    {
+      "root_id": "<fs0079-0@wavetree.example>",
+      "gold": "action",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 7.84,
+      "label_latency_s": 1.649,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0080-0@meridianpress.example>",
+      "gold": "fyi",
+      "full_bucket": "fyi",
+      "label_bucket": "fyi",
+      "i159_recorded_bucket": "fyi",
+      "full_latency_s": 5.077,
+      "label_latency_s": 1.616,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"fyi\"}"
+    },
+    {
+      "root_id": "<fs0083-0@loomhall.example>",
+      "gold": "promotion",
+      "full_bucket": "promotion",
+      "label_bucket": "promotion",
+      "i159_recorded_bucket": "promotion",
+      "full_latency_s": 4.619,
+      "label_latency_s": 1.57,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"promotion\"}"
+    },
+    {
+      "root_id": "<fs0094-0@loomcircle.example>",
+      "gold": "newsletter",
+      "full_bucket": "fyi",
+      "label_bucket": "fyi",
+      "i159_recorded_bucket": "fyi",
+      "full_latency_s": 5.736,
+      "label_latency_s": 1.596,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"fyi\"}"
+    },
+    {
+      "root_id": "<fs0096-0@siltstone.example>",
+      "gold": "waiting",
+      "full_bucket": "waiting",
+      "label_bucket": "waiting",
+      "i159_recorded_bucket": "waiting",
+      "full_latency_s": 6.929,
+      "label_latency_s": 1.647,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"waiting\"}"
+    },
+    {
+      "root_id": "<fs0098-0@siltstone.example>",
+      "gold": "fyi",
+      "full_bucket": "waiting",
+      "label_bucket": "waiting",
+      "i159_recorded_bucket": "waiting",
+      "full_latency_s": 5.54,
+      "label_latency_s": 1.635,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"waiting\"}"
+    },
+    {
+      "root_id": "<fs0099-0@alderfinch.example>",
+      "gold": "needs_reply",
+      "full_bucket": "needs_reply",
+      "label_bucket": "needs_reply",
+      "i159_recorded_bucket": "needs_reply",
+      "full_latency_s": 9.267,
+      "label_latency_s": 1.823,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\"}"
+    },
+    {
+      "root_id": "<fs0100-0@siltstone.example>",
+      "gold": "newsletter",
+      "full_bucket": "fyi",
+      "label_bucket": "fyi",
+      "i159_recorded_bucket": "fyi",
+      "full_latency_s": 5.2,
+      "label_latency_s": 1.679,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"fyi\"}"
+    },
+    {
+      "root_id": "<fs0103-0@alderfinch.example>",
+      "gold": "action",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 6.99,
+      "label_latency_s": 1.767,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0106-0@northwindrobotics.example>",
+      "gold": "newsletter",
+      "full_bucket": "fyi",
+      "label_bucket": "fyi",
+      "i159_recorded_bucket": "fyi",
+      "full_latency_s": 5.53,
+      "label_latency_s": 1.689,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"fyi\"}"
+    },
+    {
+      "root_id": "<fs0107-0@cormorant.example>",
+      "gold": "promotion",
+      "full_bucket": "promotion",
+      "label_bucket": "promotion",
+      "i159_recorded_bucket": "promotion",
+      "full_latency_s": 5.111,
+      "label_latency_s": 1.644,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"promotion\"}"
+    },
+    {
+      "root_id": "<fs0109-0@siltstone.example>",
+      "gold": "action",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 5.362,
+      "label_latency_s": 1.668,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0110-0@northwindrobotics.example>",
+      "gold": "fyi",
+      "full_bucket": "waiting",
+      "label_bucket": "waiting",
+      "i159_recorded_bucket": "waiting",
+      "full_latency_s": 4.883,
+      "label_latency_s": 1.615,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"waiting\"}"
+    },
+    {
+      "root_id": "<fs0111-0@wavetree.example>",
+      "gold": "needs_reply",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 5.968,
+      "label_latency_s": 1.585,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0114-0@lumenatlas.example>",
+      "gold": "waiting",
+      "full_bucket": "waiting",
+      "label_bucket": "waiting",
+      "i159_recorded_bucket": "waiting",
+      "full_latency_s": 6.476,
+      "label_latency_s": 1.336,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"waiting\"}"
+    },
+    {
+      "root_id": "<fs0120-0@quartzfield.example>",
+      "gold": "waiting",
+      "full_bucket": "waiting",
+      "label_bucket": "waiting",
+      "i159_recorded_bucket": "waiting",
+      "full_latency_s": 7.937,
+      "label_latency_s": 1.724,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"waiting\"}"
+    },
+    {
+      "root_id": "<fs0123-0@siltstone.example>",
+      "gold": "needs_reply",
+      "full_bucket": "needs_reply",
+      "label_bucket": "needs_reply",
+      "i159_recorded_bucket": "needs_reply",
+      "full_latency_s": 6.241,
+      "label_latency_s": 1.889,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\"}"
+    },
+    {
+      "root_id": "<fs0124-0@guildofmakers.example>",
+      "gold": "newsletter",
+      "full_bucket": "fyi",
+      "label_bucket": "fyi",
+      "i159_recorded_bucket": "fyi",
+      "full_latency_s": 5.391,
+      "label_latency_s": 1.786,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"fyi\"}"
+    },
+    {
+      "root_id": "<fs0133-0@quartzfield.example>",
+      "gold": "fyi",
+      "full_bucket": "fyi",
+      "label_bucket": "fyi",
+      "i159_recorded_bucket": "fyi",
+      "full_latency_s": 6.721,
+      "label_latency_s": 1.735,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"fyi\"}"
+    },
+    {
+      "root_id": "<fs0135-0@siltstone.example>",
+      "gold": "action",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 5.772,
+      "label_latency_s": 1.635,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0136-0@alderfinch.example>",
+      "gold": "fyi",
+      "full_bucket": "fyi",
+      "label_bucket": "fyi",
+      "i159_recorded_bucket": "fyi",
+      "full_latency_s": 6.885,
+      "label_latency_s": 1.734,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"fyi\"}"
+    },
+    {
+      "root_id": "<fs0141-0@ferndale.example>",
+      "gold": "action",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 6.782,
+      "label_latency_s": 1.666,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0145-0@driftwoodlabs.example>",
+      "gold": "fyi",
+      "full_bucket": "fyi",
+      "label_bucket": "fyi",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 4.9,
+      "label_latency_s": 1.721,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"fyi\"}"
+    },
+    {
+      "root_id": "<fs0146-0@lumenatlas.example>",
+      "gold": "needs_reply",
+      "full_bucket": "action",
+      "label_bucket": "action",
+      "i159_recorded_bucket": "action",
+      "full_latency_s": 6.288,
+      "label_latency_s": 1.786,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"action\"}"
+    },
+    {
+      "root_id": "<fs0148-0@quartzfield.example>",
+      "gold": "needs_reply",
+      "full_bucket": "needs_reply",
+      "label_bucket": "needs_reply",
+      "i159_recorded_bucket": "needs_reply",
+      "full_latency_s": 7.654,
+      "label_latency_s": 1.735,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\"}"
+    },
+    {
+      "root_id": "<fs0150-0@northwindrobotics.example>",
+      "gold": "needs_reply",
+      "full_bucket": "needs_reply",
+      "label_bucket": "needs_reply",
+      "i159_recorded_bucket": "needs_reply",
+      "full_latency_s": 7.391,
+      "label_latency_s": 1.857,
+      "label_raw": "{\"tool\": \"triage\", \"bucket\": \"needs_reply\"}"
+    }
+  ]
+}

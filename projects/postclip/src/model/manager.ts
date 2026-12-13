@@ -43,6 +43,9 @@ export interface ModelManagerOptions {
   maxAttempts?: number;
   /** Download inactivity watchdog (no chunk for this long => abort + resume). */
   inactivityTimeoutMs?: number;
+  /** #186: bound on the storage step (promote + marker) after verification;
+   *  past it the download fails closed with storage-error, never a hang. */
+  storageTimeoutMs?: number;
 }
 
 export const INITIAL_MODEL_PROGRESS: ModelProgress = {
@@ -67,6 +70,7 @@ export class ModelManager {
   private readonly probe: () => Promise<ModelCapabilities>;
   private readonly maxAttempts: number;
   private readonly inactivityTimeoutMs: number;
+  private readonly storageTimeoutMs: number;
   private progress: ModelProgress = { ...INITIAL_MODEL_PROGRESS };
   private listeners = new Set<ModelListener>();
   private inFlight: Promise<void> | null = null;
@@ -86,6 +90,7 @@ export class ModelManager {
     // raised so one unlucky context stops killing a whole CI run.
     this.maxAttempts = options.maxAttempts ?? 6;
     this.inactivityTimeoutMs = options.inactivityTimeoutMs ?? 20_000;
+    this.storageTimeoutMs = options.storageTimeoutMs ?? 90_000;
   }
 
   /** Current status snapshot (poll-friendly for tests and the UI). */
@@ -395,6 +400,10 @@ export class ModelManager {
           received += value.length;
           await this.emitProgress(received, attempt);
         }
+        // #186: the body is fully read; the watchdog must not fire during the
+        // storage step below (that step has its own bound).
+        if (watchdog !== null) clearTimeout(watchdog);
+        watchdog = null;
         this.apply({ type: 'STREAM_COMPLETE' }, { receivedBytes: received, attemptsUsed: attempt });
 
         // Verified BEFORE cached (A12/A13): size first, then the pinned sha256.
@@ -410,21 +419,27 @@ export class ModelManager {
           this.apply({ type: 'VERIFY_FAILED' }, { reason: verdict.reason });
           return;
         }
-        try {
+        // #186: the storage step is bounded. On CI runners the OPFS promote
+        // intermittently never settled, leaving the UI with no ready and no
+        // banner; now it fails closed (purge + storage-error) instead.
+        const stored = await this.bounded(async () => {
           await store.promoteTemp(this.cacheKey());
-        } catch {
-          await store.discardTemp();
-          await store.clear();
+          // R2-3 (A37): record the verified sha256 marker so the NEXT launch
+          // trusts the cache cheaply (size + marker; no 397 MB re-hash).
+          try {
+            await store.putText(this.markerKey(), JSON.stringify(this.markerPayload()));
+          } catch {
+            // best effort: a missing marker only costs the next launch a
+            // one-time re-hash before it trusts the cache
+          }
+        }, this.storageTimeoutMs);
+        if (stored !== 'ok') {
+          await this.bounded(async () => {
+            await store.discardTemp();
+            await store.clear();
+          }, this.storageTimeoutMs);
           this.apply({ type: 'GIVE_UP' }, { reason: 'storage-error' });
           return;
-        }
-        // R2-3 (A37): record the verified sha256 marker so the NEXT launch
-        // trusts the cache cheaply (size + marker; no 397 MB re-hash).
-        try {
-          await store.putText(this.markerKey(), JSON.stringify(this.markerPayload()));
-        } catch {
-          // best effort: a missing marker only costs the next launch a
-          // one-time re-hash before it trusts the cache
         }
         this.apply({ type: 'VERIFY_OK' }, { receivedBytes: received });
         return;
@@ -458,6 +473,24 @@ export class ModelManager {
         // 'resume' keeps the temp bytes/hash state and continues from `received`.
         this.apply({ type: 'DOWNLOAD_START' }, { receivedBytes: received, attemptsUsed: attempt });
       }
+    }
+  }
+
+  /** #186: run a storage step with a time bound: 'ok', 'error' or 'timeout'
+   *  (never throws, never waits past the bound). */
+  private async bounded(step: () => Promise<void>, ms: number): Promise<'ok' | 'error' | 'timeout'> {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const timeout = new Promise<'timeout'>((resolve) => {
+      timer = setTimeout(() => resolve('timeout'), ms);
+    });
+    const run = step().then(
+      () => 'ok' as const,
+      () => 'error' as const,
+    );
+    try {
+      return await Promise.race([run, timeout]);
+    } finally {
+      if (timer !== null) clearTimeout(timer);
     }
   }
 

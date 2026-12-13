@@ -4,7 +4,7 @@ Local email triage, summaries and approved drafts — never sends. **SLM showcas
 
 A local email assistant that fetches mail over IMAP/Gmail/.mbox and uses a small tool-calling model on CPU to triage, summarise, extract deadlines and draft replies in the sender's language; every mailbox effect waits for approval and it can never send email.
 
-**Status:** all nine slices delivered and merged (S0–S8; the final conformance accounting is in [`docs/evidence/S8/conformance_report.md`](docs/evidence/S8/conformance_report.md) — 22 PASS + A12 the owner's live mailbox, honestly `NOT_RUN` with its [committed checklist](docs/evidence/S3/A12_LIVE_CHECKLIST.md)). **Watch it:** [demo 🎬](docs/demo/inboxpilot-demo.mp4) (51 s, one continuous real run, no time-compression needed). Honest scorecard: the pinned small model (qwen3-4b-instruct) lost **all five** measured ship-rule fights — triage, summaries, actions, drafts, hostile email — to deterministic baselines, so rules/extractive/templates ship every role and every number is published. Hindi and Tamil passed the language bars by measurement; six Indian languages were honestly refused with their numbers. The UI ships the owner-approved personality, machine-validated (0 violations across 80 cells); see [`docs/PERSONALITY.md`](docs/PERSONALITY.md) and the [`docs/status.md`](docs/status.md) ledger.
+**Status:** all nine slices delivered and merged (S0–S8; the final conformance accounting is in [`docs/evidence/S8/conformance_report.md`](docs/evidence/S8/conformance_report.md) — 22 PASS + A12 the owner's live mailbox, honestly `NOT_RUN` with its [committed checklist](docs/evidence/S3/A12_LIVE_CHECKLIST.md)). **Watch it:** [demo 🎬](docs/demo/inboxpilot-demo.mp4) (51 s, one continuous real run, no time-compression needed). Honest scorecard: the pinned small model (qwen3-4b-instruct) lost **all five** of its original ship-rule fights to deterministic baselines. After the fair-bench review it won one: **triage now ships the label-first cascade** (rules decide confident threads, the model labels the rest; 0.7388 vs rules 0.5639 macro-F1, 303.7 msgs/10 min on a 4-core CPU, [I184](docs/evidence/I184/model_selection.md)). Summaries, actions and drafts still ship extractive/rules/templates: the extract-then-rewrite path lost on the fair bench ([I160](docs/evidence/I160/model_selection.md)). Every number is published. Hindi and Tamil passed the language bars by measurement; six Indian languages were honestly refused with their numbers. The UI ships the owner-approved personality, machine-validated (0 violations across 80 cells); see [`docs/PERSONALITY.md`](docs/PERSONALITY.md) and the [`docs/status.md`](docs/status.md) ledger.
 
 | What | Where |
 |---|---|
@@ -16,7 +16,7 @@ A local email assistant that fetches mail over IMAP/Gmail/.mbox and uses a small
 | Known limits (the honest boundary) | [docs/KNOWN_LIMITS.md](docs/KNOWN_LIMITS.md) |
 | The personality (owner-approved) | [docs/PERSONALITY.md](docs/PERSONALITY.md) |
 | Demo video + manifest | [docs/demo/](docs/demo/) |
-| Measured model selection, per round | [S0 triage](docs/evidence/S0/model_selection.md) · [S1 summaries/actions](docs/evidence/S1/model_selection.md) · [S2 drafts](docs/evidence/S2/model_selection.md) · [S4 hostile email](docs/evidence/S4/attack_report.md) · [S5 languages](docs/evidence/S5/) |
+| Measured model selection, per round | [S0 triage](docs/evidence/S0/model_selection.md) · [I184 triage cascade](docs/evidence/I184/model_selection.md) · [I160 rewrite](docs/evidence/I160/model_selection.md) · [I156 font](docs/evidence/I156/font_choice.md) · [S1 summaries/actions](docs/evidence/S1/model_selection.md) · [S2 drafts](docs/evidence/S2/model_selection.md) · [S4 hostile email](docs/evidence/S4/attack_report.md) · [S5 languages](docs/evidence/S5/) |
 
 ## Commands
 
@@ -44,7 +44,7 @@ bash scripts/run_s8_final_evidence.sh           # S8 staged full evidence run (i
 .venv/bin/python -m inboxpilot triage
 ```
 
-prints each thread's bucket (`needs_reply | action | waiting | fyi | newsletter | promotion`) and a one-line reason from the engine the S0 bench measured to be the best choice (`docs/evidence/S0/model_selection.md`); a `doctor` command verifies the pinned model byte-for-byte offline. Invalid model output, a missing model or a per-thread timeout falls back to the rules baseline with a visible flag — never silently dropped.
+prints each thread's bucket (`needs_reply | action | waiting | fyi | newsletter | promotion`) and a one-line reason from the engine the benches measured to be the best choice (since #184 the label-first cascade, [`docs/evidence/I184/model_selection.md`](docs/evidence/I184/model_selection.md); `--engine rules` runs the rules alone); a `doctor` command verifies the pinned model byte-for-byte offline. Invalid model output, a missing model or a per-thread timeout falls back to the rules baseline with a visible flag — never silently dropped.
 
 ## The S1 observable result
 

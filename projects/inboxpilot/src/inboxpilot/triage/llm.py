@@ -41,7 +41,7 @@ from llama_cpp.llama_grammar import LlamaGrammar
 from inboxpilot.config import force_invalid_output
 from inboxpilot.mailparse import ParsedMessage
 from inboxpilot.store import MessageRow
-from inboxpilot.triage.schema import TRIAGE_TOOL_SCHEMA
+from inboxpilot.triage.schema import BUCKETS, TRIAGE_TOOL_SCHEMA
 
 SYSTEM_PROMPT = (
     "You are inboxpilot, a local email triage assistant. Sort the thread below "
@@ -68,6 +68,28 @@ ECONOMY_EARLIER_BODY_CHARS = 240
 ECONOMY_TOTAL_CHARS = 4000
 
 
+# I184 - the label-first ask (the cascade's residue arm). The tool schema
+# orders "tool", "bucket", "reason", so under greedy decoding the bucket token is
+# chosen BEFORE any reason text exists: stopping the grammar right after the
+# bucket keeps the SAME system prompt, the SAME render and the SAME prefix, so
+# the model picks the SAME bucket - it just never spends ~40 tokens writing a
+# reason nobody's decision depends on. Measured on the fair split's dev and
+# eval threads (docs/evidence/I184): bucket agreement with the full ask is
+# recorded per thread. The shown reason is a fixed template (no model text),
+# which also removes the free-text channel an injected email could echo into.
+TRIAGE_LABEL_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "tool": {"const": "triage"},
+        "bucket": {"enum": list(BUCKETS)},
+    },
+    "required": ["tool", "bucket"],
+    "additionalProperties": False,
+}
+LABEL_MAX_COMPLETION_TOKENS = 32  # '{"tool": "triage", "bucket": "needs_reply"}' + slack
+LABEL_REASON_TEMPLATE = "Sorted by the local model: the rules found no clear signal for {bucket}."
+
+
 class TriageModel:
     """The pinned local model, loaded lazily, asked one thread at a time."""
 
@@ -81,6 +103,8 @@ class TriageModel:
         self.max_thread_chars = max_thread_chars
         self._llm: Llama | None = None
         self._grammar: LlamaGrammar | None = None
+        self._label_grammar: LlamaGrammar | None = None
+        self.last_label_raw: str = ""
         self.load_seconds: float = 0.0
 
     def load(self) -> None:
@@ -101,6 +125,8 @@ class TriageModel:
         # response_format path cannot happen on this path
         self._grammar = LlamaGrammar.from_json_schema(
             json.dumps(TRIAGE_TOOL_SCHEMA), verbose=False)
+        self._label_grammar = LlamaGrammar.from_json_schema(
+            json.dumps(TRIAGE_LABEL_SCHEMA), verbose=False)
         self.load_seconds = time.monotonic() - t0
 
     def _render_thread(self, messages: Sequence[ParsedMessage] | Sequence[MessageRow],
@@ -142,3 +168,34 @@ class TriageModel:
             # validation layer must refuse it and fall back to rules, visibly flagged.
             raw = raw[:-4] + '{"bucket": "corrupted'
         return raw
+
+    def ask_label(self, messages: Sequence[ParsedMessage] | Sequence[MessageRow],
+                  owner_addr: str) -> str:
+        """I184: the label-first ask (see TRIAGE_LABEL_SCHEMA). Same system prompt,
+        same render, grammar stops after the bucket. Returns a triage tool call
+        whose reason is the fixed LABEL_REASON_TEMPLATE (never model text); the
+        model's own raw completion is kept in self.last_label_raw. An unparsable
+        raw completion is returned as-is so the validator refuses it and the
+        caller falls back to rules (A04)."""
+        self.load()
+        assert self._llm is not None and self._label_grammar is not None, "load() sets both"
+        user = self._render_thread(messages, owner_addr)
+        out = cast(dict[str, Any], self._llm.create_chat_completion(
+            messages=[{"role": "system", "content": SYSTEM_PROMPT},
+                      {"role": "user", "content": user}],
+            grammar=self._label_grammar,
+            max_tokens=LABEL_MAX_COMPLETION_TOKENS, temperature=0.0))
+        raw = str(out["choices"][0]["message"]["content"] or "")
+        if force_invalid_output():
+            raw = raw[:-4] + '{"bucket": "corrupted'
+        self.last_label_raw = raw
+        try:
+            data = json.loads(raw)
+        except (json.JSONDecodeError, ValueError):
+            return raw
+        bucket = data.get("bucket") if isinstance(data, dict) else None
+        if not isinstance(bucket, str) or bucket not in BUCKETS or \
+                set(data.keys()) != {"tool", "bucket"} or data.get("tool") != "triage":
+            return raw
+        return json.dumps({"tool": "triage", "bucket": bucket,
+                           "reason": LABEL_REASON_TEMPLATE.format(bucket=bucket.replace("_", " "))})

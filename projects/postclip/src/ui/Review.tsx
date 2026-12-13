@@ -6,7 +6,7 @@ import {
   type ExportFormat,
   type ShareExtras,
 } from '../output/payload';
-import type { OcrStatus, LlmStatus, LlmSuggestions } from '../App';
+import type { OcrStatus, LlmStatus, LlmSuggestions, LlmProgress, LlmApplied } from '../App';
 import type { ModelState } from '../model/state';
 
 export interface ReviewProps {
@@ -25,7 +25,13 @@ export interface ReviewProps {
   llmStatus: LlmStatus;
   /** S4 (UC05): the guard-passed suggestions, when the model cleanup applied. */
   llmSuggestions: LlmSuggestions | null;
+  /** #162: progress of the running opt-in cleanup (no time limit). */
+  llmProgress: LlmProgress | null;
+  /** #162: what the applied model cleanup did. */
+  llmApplied: LlmApplied | null;
   onLlmToggle: (enabled: boolean) => void;
+  /** #162: stop the running model cleanup now. */
+  onLlmCancel: () => void;
   onTextChange: (text: string) => void;
   onStartOver: () => void;
 }
@@ -36,13 +42,40 @@ const EXPORT_ITEMS: { format: ExportFormat; id: string; label: string }[] = [
   { format: 'json', id: 'export-json', label: 'JSON (.json)' },
 ];
 
-/** The model-cleanup status line (A21's visible "says so"). */
-function llmStatusMessage(status: LlmStatus): string {
+/** The elapsed time as m:ss (the opt-in cleanup has no time limit, so the
+ *  user sees how long it has been running). */
+export function formatElapsed(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+/** The model-cleanup status line (A21's visible "says so"; #162 progress). */
+export function llmStatusMessage(
+  status: LlmStatus,
+  progress: LlmProgress | null = null,
+  applied: LlmApplied | null = null,
+  now: number = Date.now(),
+): string {
   switch (status) {
-    case 'running':
-      return 'Tidying with the on-device model — this can take a minute.';
+    case 'running': {
+      const elapsed = progress ? ` ${formatElapsed(now - progress.startedAt)}` : '';
+      if (progress?.phase === 'checking') {
+        const n = progress.lines;
+        return `Checking ${n} uncertain line${n === 1 ? '' : 's'} with the on-device model…${elapsed}`;
+      }
+      if (progress?.phase === 'loading') return `Loading the on-device model…${elapsed}`;
+      return `Starting the on-device model…${elapsed}`;
+    }
     case 'applied':
+      if (applied && applied.checkedLines === 0) {
+        return 'Model cleanup applied — the rules were sure of every line, so the model had nothing to check.';
+      }
+      if (applied) {
+        return `Model cleanup applied — it checked ${applied.checkedLines} uncertain line${applied.checkedLines === 1 ? '' : 's'} and removed ${applied.droppedLines}. Every word is from the screenshot.`;
+      }
       return 'Model cleanup applied — every word verified against the screenshot.';
+    case 'cancelled':
+      return 'Model cleanup cancelled — showing the standard rules cleanup.';
     case 'unavailable':
       return "Model cleanup couldn't run for this screenshot — showing the standard rules cleanup.";
     case 'off':
@@ -70,7 +103,10 @@ export function Review({
   llmEnabled,
   llmStatus,
   llmSuggestions,
+  llmProgress,
+  llmApplied,
   onLlmToggle,
+  onLlmCancel,
   onTextChange,
   onStartOver,
 }: ReviewProps) {
@@ -149,7 +185,20 @@ export function Review({
     }
   };
 
-  const suggestions = llmSuggestions?.output ?? null;
+  const output = llmSuggestions?.output ?? null;
+  // #162: the classifier writes no metadata; show the suggestions box only
+  // when there is something to suggest.
+  const suggestions =
+    output && (output.author !== null || output.tags.length > 0 || output.summary !== null) ? output : null;
+
+  // #162: tick the elapsed time once a second while the cleanup runs.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (llmStatus !== 'running') return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [llmStatus]);
 
   return (
     <main className="app" aria-labelledby="review-title">
@@ -236,9 +285,22 @@ export function Review({
           </p>
         </details>
       ) : null}
-      <p className="llm-status" id="llm-status" data-state={llmStatus}>
-        {llmStatusMessage(llmStatus)}
-      </p>
+      {/* a live region only while the opt-in cleanup is in play: one status
+          region per screen when it is off (the reading progress owns it) */}
+      <div
+        className="llm-status"
+        id="llm-status"
+        data-state={llmStatus}
+        role={llmStatus === 'off' ? undefined : 'status'}
+        aria-live={llmStatus === 'off' ? undefined : 'polite'}
+      >
+        <span id="llm-status-text">{llmStatusMessage(llmStatus, llmProgress, llmApplied, now)}</span>
+        {llmStatus === 'running' ? (
+          <button type="button" className="btn-secondary llm-cancel" id="llm-cancel-btn" onClick={onLlmCancel}>
+            Cancel
+          </button>
+        ) : null}
+      </div>
       {suggestions ? (
         <section className="llm-suggestions" id="llm-suggestions" aria-label="Model suggestions">
           <h2 className="llm-suggestions-title">From the model — checked against the screenshot</h2>

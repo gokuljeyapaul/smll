@@ -16,6 +16,12 @@
  * (over the plan's 60 s WASM budget, A22). The LLM therefore ships
  * DISABLED BY DEFAULT: the user may still opt in per session (the
  * toggle), and every opt-in run goes through the same guards.
+ *
+ * #162 (owner decision 2026-12-12): the opt-in path became a rules-first
+ * keep/drop classifier over chrome-shaped lines only, with NO time limit
+ * (progress + Cancel instead of the 60 s budget / 240 s cut-off). Re-measured
+ * (docs/evidence/I162/llm-eval-*.json): the model still does not beat the
+ * rules on the A19 standard set, so the default stays off.
  */
 export const LLM_CLEANUP_ENABLED_BY_DEFAULT = false;
 

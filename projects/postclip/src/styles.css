@@ -490,6 +490,19 @@ body {
   border-left: 4px solid var(--accent);
 }
 
+.llm-status[data-state='running'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.llm-cancel {
+  flex: none;
+  min-height: 44px;
+}
+
+.llm-status[data-state='cancelled'],
 .llm-status[data-state='unavailable'] {
   border-left: 4px solid #c2622a;
 }
