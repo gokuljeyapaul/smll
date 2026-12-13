@@ -7,7 +7,7 @@
     "https://github.com/gokuljeyapaul/smll/issues/184"
   ],
   "kind": "The review-queue close-out (epic #164): the owner asked for every open review issue to be fixed in ONE PR (Hermes out of credits), overriding one-feature-one-PR for this batch. Per-issue evidence lives in docs/evidence/{I156,I160,I183,I184}/; this summary is the digest-matched record for the final tree and points at it.",
-  "source_digest": "8e413048361ef0856eb3f50b1fdcddf38ac1e1d3da5f09f5c61401f813dc5e21",
+  "source_digest": "a391297c90bde30afed416bf3940f5101e3cb3b42ccaafbed173f2e0adc00f69",
   "tested_on": {
     "os": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
     "python": "3.11.15",
@@ -96,6 +96,17 @@
         "junit:docs/evidence/RQ1/junit/host.xml::test_i184_ship_rule_recomputes_from_the_committed_records"
       ],
       "notes": "Label-first residue asks (the model returns only the bucket under a bucket-only grammar). DEV: label-first and full ask agree on 100% of buckets, mean ask 6.286 s -> 1.674 s (3.756x). Held-out eval: cascade 0.7388 vs rules 0.5639 macro-F1 (40.1% of remaining error closed, +17.49 pp); attack set end-to-end 1.0; D1 303.7 msgs/10 min on this 4-core host (bar >= 100). The machine set default_engine = cascade. D1 depends on the host: on the busier I159 host the same asks were 4.85x slower, projecting ~62.6 msgs/10 min (an estimate, recorded in eval/ship_rule_i184.json host_sensitivity). RED: docs/evidence/I184/red.log."
+    },
+    "I184-SYNC": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/RQ1/junit/sync-red.xml::test_sync_does_not_load_the_model_when_the_rules_are_sure",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_sync_sends_the_residue_to_the_model_under_the_cascade_default",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_sync_does_not_load_the_model_when_the_rules_are_sure",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_sync_degrades_to_rules_visibly_when_the_model_cannot_load",
+        "junit:docs/evidence/RQ1/junit/host.xml::test_sync_runs_the_cascade_with_the_real_model"
+      ],
+      "notes": "Found by the independent validation pass on PR #185: sync loaded a model only for default_engine == 'slm', so after the flip to 'cascade' new mail was still bucketed by plain rules. Sync now routes like triage_thread: confident or non-English threads take the rules decision; residue threads go to the model's label-first ask; the model loads lazily, once per run, only if a residue thread exists; a model that cannot load gives the rules decision with the visible model_load_failed_fell_back_to_rules flag. RED: docs/evidence/RQ1/sync-red.log (2 failed, exit 1, on the pre-fix sync.py; the flag was renamed from model_unavailable to model_load_failed afterwards to match the CLI's existing flag). Fast tests that sync use a manifest copy with default 'rules' (tests/conftest.py) so they never run 2.5 GB inference; the real-model sync path is tests/slow/test_i184_sync_real_model.py."
     },
     "I160-RED": {
       "status": "PASS",
