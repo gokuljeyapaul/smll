@@ -520,10 +520,10 @@ def run_audit(site_dirs: list[pathlib.Path], requirements: pathlib.Path,
         if "htmx" not in text or ("bsd" not in text and "zero-clause" not in text):
             problems.append("D5: LICENSES.md does not name htmx with its license terms")
             vendored_problems.append("LICENSES.md does not name htmx + terms")
-        elif missing_font_terms:
+        if missing_font_terms:
             problems.append(f"D5: vendored fonts without recorded licence terms: {missing_font_terms}")
             vendored_problems.append("fonts missing licence terms")
-        else:
+        if not vendored_problems:
             licenses_md_state = "present"
     vendored: dict = {"assets": vendored_assets, "problems": vendored_problems,
                       "licenses_md": licenses_md_state}
@@ -570,6 +570,9 @@ def seed_violations() -> tuple[list[str], dict]:
     # D3b: a UI static asset + a source file that phone home
     src = tmp / "src"
     (src / "static" / "vendor").mkdir(parents=True)
+    # D5 (#156): a vendored font with no recorded licence and no OFL.txt beside it
+    (src / "static" / "fonts").mkdir(parents=True)
+    (src / "static" / "fonts" / "seeded-unlicensed.woff2").write_bytes(b"wOF2 seeded")
     (src / "static" / "app.js").write_text(
         "// SEEDED VIOLATION: a remote telemetry pixel in the UI static layer\n"
         'fetch("https://cdn.example.net/pixel.gif?e=collect");\n', encoding="utf-8")

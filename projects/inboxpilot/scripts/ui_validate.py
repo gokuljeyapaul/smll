@@ -518,7 +518,7 @@ def rendered_fonts(page: Any, cdp: Any) -> dict[str, Any]:
 
 
 def audit_cells(server: Server, pers: dict[str, Any], out_dir: pathlib.Path,
-                gallery_dir: pathlib.Path | None = None
+                gallery_dir: pathlib.Path | None = None, gallery_label: str = "after"
                 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     from playwright.sync_api import sync_playwright
 
@@ -582,11 +582,16 @@ def audit_cells(server: Server, pers: dict[str, Any], out_dir: pathlib.Path,
                         cells.append(cell)
                         for v in cell["violations"]:
                             violations.append({**v, "cell": f"{screen['id']}-{state}-{vp_name}-{theme}"})
-                        if gallery_dir and not cell["violations"] \
+                        # a "before" gallery (#156) shoots the pre-change look: the only
+                        # violation it may carry is the one the change fixes (font_bundled)
+                        shootable = not cell["violations"] or (
+                            gallery_label == "before"
+                            and {v["check"] for v in cell["violations"]} == {"font_bundled"})
+                        if gallery_dir and shootable \
                                 and (screen["id"], state) in GALLERY_STATES \
                                 and (screen["id"], state, vp_name, theme) not in seen_gallery:
                             seen_gallery.add((screen["id"], state, vp_name, theme))
-                            gdir = gallery_dir / "after"
+                            gdir = gallery_dir / gallery_label
                             gdir.mkdir(parents=True, exist_ok=True)
                             page.screenshot(
                                 path=str(gdir / f"{screen['id']}-{state}-{vp_name}-{theme}.png"),
@@ -753,6 +758,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="store path for the audited server (default: a temp dir)")
     ap.add_argument("--gallery", default=None,
                     help="capture the owner gallery screenshots into this dir (from passing cells)")
+    ap.add_argument("--gallery-label", default="after", choices=["after", "before"],
+                    help="gallery subdir; 'before' also shoots cells whose ONLY violation "
+                         "is font_bundled (the pre-#156 look)")
     ap.add_argument("--self-test", action="store_true",
                     help="run the calibration self-test (seeded violations must be caught)")
     ap.add_argument("--audit", action="store_true", help="run the audit (default when no flags)")
@@ -793,7 +801,7 @@ def main(argv: list[str] | None = None) -> int:
         srv = Server(db_path)
         try:
             gallery = pathlib.Path(args.gallery) if args.gallery else None
-            cells, violations = audit_cells(srv, pers, out_dir, gallery)
+            cells, violations = audit_cells(srv, pers, out_dir, gallery, args.gallery_label)
         finally:
             srv.stop()
         static = static_checks(pers)

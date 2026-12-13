@@ -1,0 +1,4 @@
+# HOST 2 (simulated): the same machine with fontconfig restricted to DejaVu only (FONTCONFIG_FILE, the review host's fallback family) - no Inter, no Avenir/Segoe
+$ FONTCONFIG_FILE=fonts-dejavu-only.conf .venv/bin/python scripts/ui_validate.py --out docs/evidence/I156/host2
+audit: 80 cells (5 screens x states x 2 viewports x 2 themes), 0 violation(s) (0 static-check findings)
+exit=0

@@ -1,0 +1,9 @@
+# BEFORE: the same tree with origin/main's tokens.css (the system font stack, no bundled font). The audit FAILS on font_bundled - the #156 detector tripping on the old look (the negative control); the gallery shoots cells whose only violation is font_bundled
+$ .venv/bin/python scripts/ui_validate.py --out <scratch> --gallery docs/evidence/I156/owner --gallery-label before
+  VIOLATION [font_bundled] briefing-briefing-390x844-light: heading rendered in ['Inter'], not the bundled Nunito Sans (personality.json type.bundled)
+  VIOLATION [font_bundled] briefing-full-390x844-light: body rendered in ['Inter'], not the bundled Nunito Sans (personality.json type.bundled)
+  VIOLATION [font_bundled] briefing-full-390x844-light: heading rendered in ['Inter'], not the bundled Nunito Sans (personality.json type.bundled)
+  VIOLATION [font_bundled] connect-empty-390x844-light: body rendered in ['Inter'], not the bundled Nunito Sans (personality.json type.bundled)
+  VIOLATION [font_bundled] connect-empty-390x844-light: heading rendered in ['Inter'], not the bundled Nunito Sans (personality.json type.bundled)
+  … and 132 more (see /tmp/claude-0/s/480611720070/scratchpad/before-audit/ui-audit/summary.json)
+exit=1
