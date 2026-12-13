@@ -285,7 +285,15 @@ export function Review({
           </p>
         </details>
       ) : null}
-      <div className="llm-status" id="llm-status" data-state={llmStatus} role="status" aria-live="polite">
+      {/* a live region only while the opt-in cleanup is in play: one status
+          region per screen when it is off (the reading progress owns it) */}
+      <div
+        className="llm-status"
+        id="llm-status"
+        data-state={llmStatus}
+        role={llmStatus === 'off' ? undefined : 'status'}
+        aria-live={llmStatus === 'off' ? undefined : 'polite'}
+      >
         <span id="llm-status-text">{llmStatusMessage(llmStatus, llmProgress, llmApplied, now)}</span>
         {llmStatus === 'running' ? (
           <button type="button" className="btn-secondary llm-cancel" id="llm-cancel-btn" onClick={onLlmCancel}>
