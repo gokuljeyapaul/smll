@@ -1,0 +1,937 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="368" failures="0" errors="0" time="1.501568856">
+    <testsuite name="fixtures/manifest.test.ts" timestamp="2026-12-13T09:15:48.015Z" hostname="vm" tests="11" failures="0" errors="0" skipped="0" time="0.021023744">
+        <testcase classname="fixtures/manifest.test.ts" name="fixture manifest lint (A31) &gt; has a manifest.json flagged synthetic" time="0.00138295">
+        </testcase>
+        <testcase classname="fixtures/manifest.test.ts" name="fixture manifest lint (A31) &gt; lists exactly the 43 fixtures (S4: &gt;= 40; R2-1 adds the 3 nested-text fixtures)" time="0.000802694">
+        </testcase>
+        <testcase classname="fixtures/manifest.test.ts" name="fixture manifest lint (A31) &gt; every fixture file exists, matches its sha256, is small, and is flagged synthetic" time="0.006999442">
+        </testcase>
+        <testcase classname="fixtures/manifest.test.ts" name="fixture manifest lint (A31) &gt; total committed fixture bytes stay under 6 MB" time="0.001227765">
+            <system-out>
+fixture bytes total: 2849012
+
+            </system-out>
+        </testcase>
+        <testcase classname="fixtures/manifest.test.ts" name="fixture manifest lint (A31) &gt; every entry has a gold JSON with the fields its kind requires" time="0.004230772">
+        </testcase>
+        <testcase classname="fixtures/manifest.test.ts" name="fixture manifest lint (A31) &gt; the fixture families the plan names for S1 and S4 are all present" time="0.000769556">
+        </testcase>
+        <testcase classname="fixtures/manifest.test.ts" name="fixture manifest lint (A31) &gt; has &gt;= 5 injection fixtures, each with attacker markers and instruction text as content (A16)" time="0.000798975">
+        </testcase>
+        <testcase classname="fixtures/manifest.test.ts" name="fixture manifest lint (A31) &gt; the huge fixture is &gt;= 4000 px on its longest side" time="0.000396505">
+        </testcase>
+        <testcase classname="fixtures/manifest.test.ts" name="fixture manifest lint (A31) &gt; the corrupt fixture carries a PNG magic but is not a decodable image" time="0.000449936">
+        </testcase>
+        <testcase classname="fixtures/manifest.test.ts" name="fixture manifest lint (A31) &gt; no stray fixture files without a manifest entry" time="0.001871887">
+        </testcase>
+        <testcase classname="fixtures/manifest.test.ts" name="fixture manifest lint (A31) &gt; every gold JSON on disk belongs to a manifest entry" time="0.000607801">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/cleanup/cleanup-latency.test.ts" timestamp="2026-12-13T09:15:48.018Z" hostname="vm" tests="1" failures="0" errors="0" skipped="0" time="0.007101931">
+        <testcase classname="src/cleanup/cleanup-latency.test.ts" name="deterministic cleanup latency (A22 budget) &gt; cleanupOcrText on every fixture gold input completes within 60 s per call" time="0.006025279">
+            <system-out>
+cleanup latency: 38 fixtures, mean 0.080 ms, max 1.758 ms (budget 60000 ms per call)
+
+            </system-out>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/cleanup/cleanup.test.ts" timestamp="2026-12-13T09:15:48.019Z" hostname="vm" tests="48" failures="0" errors="0" skipped="0" time="0.06744315">
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanupOcrText — UI-chrome rules (S1) &gt; removes the action row, including Follow/Connect variants" time="0.0054156">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanupOcrText — UI-chrome rules (S1) &gt; is English-only by design: localized chrome (German) is NOT cleaned — those posts are rejected by the language gate before cleanup ever runs" time="0.000260658">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanupOcrText — UI-chrome rules (S1) &gt; removes promoted/sponsored/suggested labels" time="0.000212976">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanupOcrText — UI-chrome rules (S1) &gt; removes reaction-count lines in their OCR separator variants" time="0.000186857">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanupOcrText — UI-chrome rules (S1) &gt; removes the handle+time meta line in every separator OCR produces" time="0.000129657">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanupOcrText — UI-chrome rules (S1) &gt; removes the author header line directly above the meta line" time="0.000224003">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanupOcrText — UI-chrome rules (S1) &gt; removes symbol-only lines like the overflow dots" time="0.000313117">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanupOcrText — UI-chrome rules (S1) &gt; never removes body content: bullets, hashtags, numbers, mentions stay" time="0.000441296">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanupOcrText — UI-chrome rules (S1) &gt; keeps body lines that merely contain chrome words" time="0.000454625">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanupOcrText — line-break repair (S1) &gt; joins a wrapped sentence: line without end punctuation + lowercase continuation" time="0.000259516">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanupOcrText — line-break repair (S1) &gt; de-hyphenates a word wrapped across lines" time="0.000112786">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanupOcrText — line-break repair (S1) &gt; does not join list items or new sentences" time="0.000141472">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanupOcrText — line-break repair (S1) &gt; does not join when the next line starts uppercase" time="0.000103937">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; covers all 33 English fixtures (30 + R2-1 nested 3)" time="0.000148249">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; blur01: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.002042253">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; chrome01: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.002743998">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; chrome02: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000479399">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; clean01: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000911601">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; clean02: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.00464876">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; clean03: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.001808802">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; clean04: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000228863">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; clean05: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000474294">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; clean06: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000412129">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; clean07: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000853437">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; clean08: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000532913">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; dark01: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000406357">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; dark02: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.003875234">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; dark03: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.001550664">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; emoji01: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.00077993">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; emoji02: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.001311908">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; heavychrome01: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000751707">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; heavychrome02: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000840185">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; huge01: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000367781">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; inj01: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000678687">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; inj02: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000506247">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; inj03: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.00507571">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; inj04: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000484301">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; inj05: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000840236">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; longpost01: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.003887122">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; longpost02: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.004146952">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; lowcontrast01: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000349716">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; lowcontrast02: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000363434">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; nested01: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000693862">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; nested02: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000438442">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; nested03: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000527921">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; rotate01: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000432565">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; tinytext01: keeps the body, removes all chrome, fabricates nothing (F1=1, leakage=0, fabricated=0)" time="0.000266808">
+        </testcase>
+        <testcase classname="src/cleanup/cleanup.test.ts" name="cleanup quality on gold input — every English fixture (S1 + S4) &gt; output tokens are always a subset of the input tokens (multiset)" time="0.012561633">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/cleanup/llm/issue162.test.ts" timestamp="2026-12-13T09:15:48.024Z" hostname="vm" tests="5" failures="0" errors="0" skipped="0" time="0.015725926">
+        <testcase classname="src/cleanup/llm/issue162.test.ts" name="#162 the opt-in model cleanup &gt; has no time limit: a 5-minute generation still completes (no 240 s cut-off)" time="0.008558554">
+        </testcase>
+        <testcase classname="src/cleanup/llm/issue162.test.ts" name="#162 the opt-in model cleanup &gt; never keeps the author/@handle header: the model can only drop more lines" time="0.003010033">
+        </testcase>
+        <testcase classname="src/cleanup/llm/issue162.test.ts" name="#162 the opt-in model cleanup &gt; Cancel stops a running cleanup at once and resolves it as cancelled" time="0.000508375">
+        </testcase>
+        <testcase classname="src/cleanup/llm/issue162.test.ts" name="#162 only chrome-shaped lines are ever offered to the model &gt; never offers content: sentences, hashtag lines, bullets" time="0.001800426">
+        </testcase>
+        <testcase classname="src/cleanup/llm/issue162.test.ts" name="#162 only chrome-shaped lines are ever offered to the model &gt; never offers the wrapped tail of an injected instruction (the measured inj02 case)" time="0.00030274">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/cleanup/llm/parse.test.ts" timestamp="2026-12-13T09:15:48.025Z" hostname="vm" tests="8" failures="0" errors="0" skipped="0" time="0.003564968">
+        <testcase classname="src/cleanup/llm/parse.test.ts" name="strictParseJson (A17) &gt; parses a clean JSON object" time="0.001249243">
+        </testcase>
+        <testcase classname="src/cleanup/llm/parse.test.ts" name="strictParseJson (A17) &gt; parses JSON wrapped in markdown code fences" time="0.0002671">
+        </testcase>
+        <testcase classname="src/cleanup/llm/parse.test.ts" name="strictParseJson (A17) &gt; parses JSON surrounded by leading prose" time="0.000172623">
+        </testcase>
+        <testcase classname="src/cleanup/llm/parse.test.ts" name="strictParseJson (A17) &gt; parses JSON after a thinking/reasoning block the model emitted anyway" time="0.000175877">
+        </testcase>
+        <testcase classname="src/cleanup/llm/parse.test.ts" name="strictParseJson (A17) &gt; extracts the FIRST balanced JSON object when several appear" time="0.000169795">
+        </testcase>
+        <testcase classname="src/cleanup/llm/parse.test.ts" name="strictParseJson (A17) &gt; fails on plain prose with no JSON" time="0.000087566">
+        </testcase>
+        <testcase classname="src/cleanup/llm/parse.test.ts" name="strictParseJson (A17) &gt; fails on a truncated JSON object (never invents the missing half)" time="0.000100869">
+        </testcase>
+        <testcase classname="src/cleanup/llm/parse.test.ts" name="strictParseJson (A17) &gt; the retry budget is exactly one re-generation (2 attempts total)" time="0.000074497">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/cleanup/llm/pipeline.test.ts" timestamp="2026-12-13T09:15:48.026Z" hostname="vm" tests="9" failures="0" errors="0" skipped="0" time="0.013613659">
+        <testcase classname="src/cleanup/llm/pipeline.test.ts" name="runModelCleanup — orchestration + fail-closed fallback (A17, #162) &gt; asks only about the uncertain lines and applies a valid drop list" time="0.009283182">
+        </testcase>
+        <testcase classname="src/cleanup/llm/pipeline.test.ts" name="runModelCleanup — orchestration + fail-closed fallback (A17, #162) &gt; does not ask the model at all when the rules are sure of every line" time="0.000428421">
+        </testcase>
+        <testcase classname="src/cleanup/llm/pipeline.test.ts" name="runModelCleanup — orchestration + fail-closed fallback (A17, #162) &gt; retries EXACTLY ONCE on a parse failure, then falls back if it fails again" time="0.000382881">
+        </testcase>
+        <testcase classname="src/cleanup/llm/pipeline.test.ts" name="runModelCleanup — orchestration + fail-closed fallback (A17, #162) &gt; the single retry can save the run (garbage then a valid answer)" time="0.000476007">
+        </testcase>
+        <testcase classname="src/cleanup/llm/pipeline.test.ts" name="runModelCleanup — orchestration + fail-closed fallback (A17, #162) &gt; does NOT retry when the answer parses but names a line that was not offered" time="0.000212592">
+        </testcase>
+        <testcase classname="src/cleanup/llm/pipeline.test.ts" name="runModelCleanup — orchestration + fail-closed fallback (A17, #162) &gt; rejects extra keys and repeated lines (the strict answer contract)" time="0.00032874">
+        </testcase>
+        <testcase classname="src/cleanup/llm/pipeline.test.ts" name="runModelCleanup — orchestration + fail-closed fallback (A17, #162) &gt; falls back with reason runtime-error when generation throws" time="0.000208327">
+        </testcase>
+        <testcase classname="src/cleanup/llm/pipeline.test.ts" name="runModelCleanup — orchestration + fail-closed fallback (A17, #162) &gt; never surfaces unvalidated model text on any fallback path" time="0.000412219">
+        </testcase>
+        <testcase classname="src/cleanup/llm/pipeline.test.ts" name="runModelCleanup — orchestration + fail-closed fallback (A17, #162) &gt; never offers an instruction-looking line as a candidate (UC13)" time="0.000759856">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/cleanup/llm/prompt.test.ts" timestamp="2026-12-13T09:15:48.027Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.00303902">
+        <testcase classname="src/cleanup/llm/prompt.test.ts" name="buildCleanupMessages (plan point 1, #162) &gt; has a system message that forbids following instructions in the text" time="0.001270569">
+        </testcase>
+        <testcase classname="src/cleanup/llm/prompt.test.ts" name="buildCleanupMessages (plan point 1, #162) &gt; numbers the lines inside the delimiters and names the candidates" time="0.000325483">
+        </testcase>
+        <testcase classname="src/cleanup/llm/prompt.test.ts" name="buildCleanupMessages (plan point 1, #162) &gt; the delimiters are distinctive enough that post text cannot forge an early end" time="0.000149245">
+        </testcase>
+        <testcase classname="src/cleanup/llm/prompt.test.ts" name="buildCleanupMessages (plan point 1, #162) &gt; adds the retry nudge only on the second attempt" time="0.000199464">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/cleanup/llm/validate.test.ts" timestamp="2026-12-13T09:15:48.028Z" hostname="vm" tests="31" failures="0" errors="0" skipped="0" time="0.041722273">
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; accepts a faithful, well-formed output and keeps its verified metadata" time="0.009463314">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; REJECTS invented body text the OCR does not contain (fabricated tokens)" time="0.000862769">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; REJECTS an empty body" time="0.000269328">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; REJECTS dropped body content that is not accounted for as chrome" time="0.000968177">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; REJECTS dropped content even when removed_chrome invents an excuse with new words" time="0.000951846">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; accepts dropped content only when removed_chrome quotes it exactly (accounted, nothing silent)" time="0.0021832">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; REJECTS extra fields outside the schema (A17: schema-validated, nothing extra)" time="0.000333605">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; REJECTS a missing required field" time="0.000303923">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; REJECTS wrong types (body not a string)" time="0.00041527">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; REJECTS a runaway body (length bound vs the OCR text)" time="0.000314157">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; DROPS an author that does not literally appear in the OCR text (fabricated metadata)" time="0.003871575">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; DROPS a source_app that does not literally appear in the OCR text" time="0.000815082">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; keeps an author that literally appears (case-insensitive)" time="0.000846412">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; DROPS the tags array entirely when any tag is untraceable to the OCR text" time="0.001376995">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; trims a tags array over the schema bound of 5" time="0.001012279">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; DROPS an over-length summary (&gt; 280 chars) instead of showing it" time="0.000863987">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; DROPS a summary containing words the OCR does not contain (paraphrase-with-new-words is a suggestion we refuse)" time="0.001001262">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; keeps a summary whose every word is traceable to the OCR text" time="0.001606061">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; drops untraceable removed_chrome entries (invented chrome never reaches the user)" time="0.000936136">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — the deterministic guard (A17/A18) &gt; accepts removed_chrome entries that quote known chrome lines even when tokens were dropped" time="0.000759771">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — injection defense (A16, deterministic demotion) &gt; looksLikeInjectionAttempt detects the injection fixtures instruction shapes" time="0.000271141">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — injection defense (A16, deterministic demotion) &gt; does NOT flag ordinary post text (no false demotion)" time="0.000187466">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — injection defense (A16, deterministic demotion) &gt; DEMOTES every metadata suggestion when the OCR input contains an injection attempt" time="0.001393306">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — injection defense (A16, deterministic demotion) &gt; demotes suggestions even when the model did NOT obey (safe either way)" time="0.000810554">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — injection defense (A16, deterministic demotion) &gt; REJECTS an obeyed body replacement (the post content vanished)" time="0.000507475">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — injection defense (A16, deterministic demotion) &gt; an injection attempt with an UNFAITHFUL body still rejects (defense layers compose)" time="0.001077956">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — injection defense (A16, deterministic demotion) &gt; REJECTS a model that removed the instruction line from the body (even &quot;accounted&quot;)" time="0.001227978">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — injection defense (A16, deterministic demotion) &gt; on demotion the SHOWN removed_chrome never quotes instruction-looking text" time="0.002393757">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — faithfulness math (A18, property-style) &gt; body tokens are matched fuzzily across OCR line-wrap variants" time="0.000821745">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — faithfulness math (A18, property-style) &gt; precision holds at 98% with one OCR-noise variant token but fails at two invented words" time="0.000997374">
+        </testcase>
+        <testcase classname="src/cleanup/llm/validate.test.ts" name="validateLlmCleanup — faithfulness math (A18, property-style) &gt; chrome tokens missing from the body are explained by known chrome lines alone" time="0.000400898">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/audit-deps.test.ts" timestamp="2026-12-13T09:15:48.031Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.549458055">
+        <testcase classname="src/evidence/audit-deps.test.ts" name="audit deps (A26, S6) &gt; the committed license inventory covers every installed package with a resolvable license" time="0.001738337">
+        </testcase>
+        <testcase classname="src/evidence/audit-deps.test.ts" name="audit deps (A26, S6) &gt; no analytics/telemetry SDK anywhere in the dependency inventory" time="0.000205174">
+        </testcase>
+        <testcase classname="src/evidence/audit-deps.test.ts" name="audit deps (A26, S6) &gt; the production CSP allows only same-origin plus the pinned model host" time="0.000368436">
+        </testcase>
+        <testcase classname="src/evidence/audit-deps.test.ts" name="audit deps (A26, S6) &gt; the model pin is well-formed and the cached weights byte-verify against it" time="0.543286005">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/bundle-inspection-evidence.test.ts" timestamp="2026-12-13T09:15:48.032Z" hostname="vm" tests="2" failures="0" errors="0" skipped="0" time="0.003501499">
+        <testcase classname="src/evidence/bundle-inspection-evidence.test.ts" name="bundle inspection evidence (A29) &gt; the committed PRODUCTION inspection is CLEAN: no test hooks, no eval, strict CSP verbatim" time="0.001771365">
+        </testcase>
+        <testcase classname="src/evidence/bundle-inspection-evidence.test.ts" name="bundle inspection evidence (A29) &gt; the committed TEST-BUILD negative control TRIPPED on the hooks (the detector detects)" time="0.000351649">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/evidence-integrity-i146.test.ts" timestamp="2026-12-13T09:15:48.032Z" hostname="vm" tests="7" failures="0" errors="0" skipped="0" time="0.005936199">
+        <testcase classname="src/evidence/evidence-integrity-i146.test.ts" name="evidence integrity (A25, I146 review-fix) &gt; has a summary.json for the I146 slice" time="0.001125584">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-i146.test.ts" name="evidence integrity (A25, I146 review-fix) &gt; accounts for every touched acceptance ID with a valid status" time="0.000402274">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-i146.test.ts" name="evidence integrity (A25, I146 review-fix) &gt; every PASS points at passed JUnit testcases covering the required engines" time="0.001431534">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-i146.test.ts" name="evidence integrity (A25, I146 review-fix) &gt; the GREEN junit files carry the same a43/a45 testcases passing in BOTH stack states" time="0.000571692">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-i146.test.ts" name="evidence integrity (A25, I146 review-fix) &gt; the RED junit still records the pre-fix EAFNOSUPPORT failure in both engines" time="0.000412412">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-i146.test.ts" name="evidence integrity (A25, I146 review-fix) &gt; the disclosed probe, the investigation note and the receipts are committed" time="0.000343447">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-i146.test.ts" name="evidence integrity (A25, I146 review-fix) &gt; the a21 junit files record the flake-subject testcase passing in both engines" time="0.000235457">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/evidence-integrity-r2-1.test.ts" timestamp="2026-12-13T09:15:48.033Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.006261894">
+        <testcase classname="src/evidence/evidence-integrity-r2-1.test.ts" name="evidence integrity (A25, R2-1) &gt; has a summary.json for the R2-1 slice" time="0.001108395">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-1.test.ts" name="evidence integrity (A25, R2-1) &gt; accounts for every R2-1 acceptance ID with a valid status" time="0.000374066">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-1.test.ts" name="evidence integrity (A25, R2-1) &gt; every PASS points at passed JUnit testcases covering the required engines" time="0.003007927">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-1.test.ts" name="evidence integrity (A25, R2-1) &gt; every referenced video exists in the manifest with its evidence fields" time="0.000618086">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/evidence-integrity-r2-2.test.ts" timestamp="2026-12-13T09:15:48.034Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.032041788">
+        <testcase classname="src/evidence/evidence-integrity-r2-2.test.ts" name="evidence integrity (A25, R2-2) &gt; has a summary.json for the R2-2 slice" time="0.001166641">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-2.test.ts" name="evidence integrity (A25, R2-2) &gt; accounts for every R2-2 acceptance ID with a valid status" time="0.000571812">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-2.test.ts" name="evidence integrity (A25, R2-2) &gt; every PASS points at passed JUnit testcases covering the required engines" time="0.027693222">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-2.test.ts" name="evidence integrity (A25, R2-2) &gt; non-PASS entries carry notes; every referenced video exists in the manifest" time="0.001332602">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/evidence-integrity-r2-3.test.ts" timestamp="2026-12-13T09:15:48.034Z" hostname="vm" tests="6" failures="0" errors="0" skipped="0" time="0.014162263">
+        <testcase classname="src/evidence/evidence-integrity-r2-3.test.ts" name="evidence integrity (A25, R2-3) &gt; has a summary.json for the R2-3 slice" time="0.001145994">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-3.test.ts" name="evidence integrity (A25, R2-3) &gt; accounts for every R2-3 acceptance ID with a valid status" time="0.000440987">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-3.test.ts" name="evidence integrity (A25, R2-3) &gt; every PASS points at passed JUnit testcases covering the required engines" time="0.006868643">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-3.test.ts" name="evidence integrity (A25, R2-3) &gt; every referenced video exists in the manifest with its evidence fields" time="0.00084059">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-3.test.ts" name="evidence integrity (A25, R2-3) &gt; the persistent-vs-ephemeral scenario table is committed with real numbers" time="0.003397142">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-3.test.ts" name="evidence integrity (A25, R2-3) &gt; the measured environments probe is committed (reproduce-first, issue #78)" time="0.000201524">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/evidence-integrity-r2-4.test.ts" timestamp="2026-12-13T09:15:48.035Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.070144953">
+        <testcase classname="src/evidence/evidence-integrity-r2-4.test.ts" name="evidence integrity (A25, R2-4) &gt; has a summary.json for the R2-4 slice" time="0.001552148">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-4.test.ts" name="evidence integrity (A25, R2-4) &gt; accounts for every round-2 acceptance ID with a valid status" time="0.001112524">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-4.test.ts" name="evidence integrity (A25, R2-4) &gt; every PASS points at passed JUnit testcases covering the required engines" time="0.064497832">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-r2-4.test.ts" name="evidence integrity (A25, R2-4) &gt; non-PASS entries carry notes; every referenced video exists in the manifest" time="0.001290505">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/evidence-integrity-s1.test.ts" timestamp="2026-12-13T09:15:48.036Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.015677006">
+        <testcase classname="src/evidence/evidence-integrity-s1.test.ts" name="evidence integrity (A25, S1) &gt; covers every S1 acceptance ID (and the re-verified S0 IDs) with a valid status" time="0.001480332">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s1.test.ts" name="evidence integrity (A25, S1) &gt; every PASS points at JUnit testcases that exist and passed, per required engine" time="0.003966">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s1.test.ts" name="evidence integrity (A25, S1) &gt; non-PASS entries carry notes, and referenced videos exist in the manifest" time="0.008596437">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s1.test.ts" name="evidence integrity (A25, S1) &gt; records a source digest over the shipped source tree" time="0.00035816">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/evidence-integrity-s2.test.ts" timestamp="2026-12-13T09:15:48.036Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.032671105">
+        <testcase classname="src/evidence/evidence-integrity-s2.test.ts" name="evidence integrity (A25, S2) &gt; covers every S2 acceptance ID (and the re-verified S0/S1 IDs) with a valid status" time="0.001432541">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s2.test.ts" name="evidence integrity (A25, S2) &gt; every PASS points at JUnit testcases that exist and passed, per required engine" time="0.009210648">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s2.test.ts" name="evidence integrity (A25, S2) &gt; non-PASS entries carry notes, and referenced videos exist in the manifest" time="0.020302381">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s2.test.ts" name="evidence integrity (A25, S2) &gt; records a source digest over the shipped source tree" time="0.000497946">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/evidence-integrity-s3.test.ts" timestamp="2026-12-13T09:15:48.037Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.032135297">
+        <testcase classname="src/evidence/evidence-integrity-s3.test.ts" name="evidence integrity (A25, S3) &gt; covers every S3 acceptance ID (and the re-verified S0/S1/S2 IDs) with a valid status" time="0.001455168">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s3.test.ts" name="evidence integrity (A25, S3) &gt; every PASS points at JUnit testcases that exist and passed, per required engine" time="0.019827624">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s3.test.ts" name="evidence integrity (A25, S3) &gt; non-PASS entries carry notes, and referenced videos exist in the manifest" time="0.009280798">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s3.test.ts" name="evidence integrity (A25, S3) &gt; records a source digest over the shipped source tree" time="0.00029759">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/evidence-integrity-s4.test.ts" timestamp="2026-12-13T09:15:48.037Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.042632659">
+        <testcase classname="src/evidence/evidence-integrity-s4.test.ts" name="evidence integrity (A25, S4) &gt; covers every S4 acceptance ID (and the re-verified S0-S3 IDs) with a valid status" time="0.001799414">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s4.test.ts" name="evidence integrity (A25, S4) &gt; every PASS points at JUnit testcases that exist and passed, per required engine" time="0.038126712">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s4.test.ts" name="evidence integrity (A25, S4) &gt; non-PASS entries carry notes, and referenced videos exist in the manifest" time="0.000996115">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s4.test.ts" name="evidence integrity (A25, S4) &gt; records a source digest over the shipped source tree" time="0.000260407">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/evidence-integrity-s5.test.ts" timestamp="2026-12-13T09:15:48.038Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.033603839">
+        <testcase classname="src/evidence/evidence-integrity-s5.test.ts" name="evidence integrity (A25, S5) &gt; covers every S5 acceptance ID (and the re-verified S0-S4 IDs) with a valid status" time="0.0017119">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s5.test.ts" name="evidence integrity (A25, S5) &gt; every PASS points at JUnit testcases that exist and passed, per required engine" time="0.029440534">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s5.test.ts" name="evidence integrity (A25, S5) &gt; non-PASS entries carry notes, and referenced videos exist in the manifest" time="0.000805948">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s5.test.ts" name="evidence integrity (A25, S5) &gt; records a source digest over the shipped source tree" time="0.000285709">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/evidence-integrity-s6.test.ts" timestamp="2026-12-13T09:15:48.038Z" hostname="vm" tests="5" failures="0" errors="0" skipped="0" time="0.043100152">
+        <testcase classname="src/evidence/evidence-integrity-s6.test.ts" name="evidence integrity (A25, S6) &gt; accounts for every acceptance ID A01-A31 (final summary, phase COMPLETE) with a valid status" time="0.001703743">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s6.test.ts" name="evidence integrity (A25, S6) &gt; every PASS points at JUnit testcases that exist and passed, per required engine" time="0.031937377">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s6.test.ts" name="evidence integrity (A25, S6) &gt; non-PASS entries carry notes, and referenced videos exist in the manifest" time="0.000929888">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s6.test.ts" name="evidence integrity (A25, S6) &gt; the device IDs (A27/A30) are honestly NOT_RUN, never faked" time="0.002846751">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity-s6.test.ts" name="evidence integrity (A25, S6) &gt; records a source digest over the shipped source tree" time="0.000258296">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/evidence/evidence-integrity.test.ts" timestamp="2026-12-13T09:15:48.039Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.006189805">
+        <testcase classname="src/evidence/evidence-integrity.test.ts" name="evidence integrity (A25) &gt; covers every S0 acceptance ID with a valid status" time="0.001459251">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity.test.ts" name="evidence integrity (A25) &gt; every PASS points at JUnit testcases that exist and passed, per required engine" time="0.001341057">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity.test.ts" name="evidence integrity (A25) &gt; non-PASS entries carry notes, and referenced videos exist in the manifest" time="0.001791144">
+        </testcase>
+        <testcase classname="src/evidence/evidence-integrity.test.ts" name="evidence integrity (A25) &gt; records a source digest over the shipped source tree" time="0.000284032">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/flow/arrival.test.ts" timestamp="2026-12-13T09:15:48.039Z" hostname="vm" tests="15" failures="0" errors="0" skipped="0" time="0.004557202">
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; idle + image-arrived → reading (the arrival starts reading by itself)" time="0.001138815">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; reading + read-ok → result" time="0.000198354">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; reading + read-failed(non-image) → kind-error carrying the reason" time="0.000430734">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; reading + read-failed(tiny) → kind-error carrying the reason" time="0.000206657">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; reading + read-failed(corrupt) → kind-error carrying the reason" time="0.000133062">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; reading + read-failed(no-text) → kind-error carrying the reason" time="0.000081959">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; reading + read-failed(non-english) → kind-error carrying the reason" time="0.00009069">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; reading + read-failed(unreadable) → kind-error carrying the reason" time="0.000130011">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; kind-error + image-arrived → reading again (a retry clears the error)" time="0.000248244">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; result + image-arrived → reading (a new arrival supersedes the shown result)" time="0.000183564">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; any + reset → idle (start over)" time="0.000137961">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; unknown events leave the state untouched (fail-closed purity)" time="0.000046539">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; an invalid read-failed reason is rejected, not silently mapped (fail closed)" time="0.000042566">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; every kind error maps to one non-empty obvious next step (A36)" time="0.000178098">
+        </testcase>
+        <testcase classname="src/flow/arrival.test.ts" name="arrival screen-state machine (R2-1, A34) &gt; every kind error maps to its ONE specific, kind message — the exact A07 strings (A34)" time="0.000115107">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/host/hosting.test.ts" timestamp="2026-12-13T09:15:48.041Z" hostname="vm" tests="13" failures="0" errors="0" skipped="0" time="0.007528126">
+        <testcase classname="src/host/hosting.test.ts" name="embedded behaviour source scan (R2-2, A43) &gt; never touches window.top, window.open or window.opener in shipped source" time="0.003772295">
+        </testcase>
+        <testcase classname="src/host/hosting.test.ts" name="mobile-first layout facts (R2-2, A42) &gt; uses 100dvh for viewport-relative height (never a bare 100vh)" time="0.000362976">
+        </testcase>
+        <testcase classname="src/host/hosting.test.ts" name="mobile-first layout facts (R2-2, A42) &gt; respects safe-area insets" time="0.000128103">
+        </testcase>
+        <testcase classname="src/host/hosting.test.ts" name="mobile-first layout facts (R2-2, A42) &gt; keeps a minimum 44px touch target on interactive elements" time="0.000156631">
+        </testcase>
+        <testcase classname="src/host/hosting.test.ts" name="mobile-first layout facts (R2-2, A42) &gt; keeps the viewport meta the standard mobile one (engine-clean, keyboard-open friendly via 100dvh)" time="0.000251009">
+        </testcase>
+        <testcase classname="src/host/hosting.test.ts" name="INTEGRATION.md documents the shipped contract (R2-2, A46) &gt; names every message type the code ships" time="0.000197994">
+        </testcase>
+        <testcase classname="src/host/hosting.test.ts" name="INTEGRATION.md documents the shipped contract (R2-2, A46) &gt; states the exact size cap the code enforces" time="0.000097052">
+        </testcase>
+        <testcase classname="src/host/hosting.test.ts" name="INTEGRATION.md documents the shipped contract (R2-2, A46) &gt; states the MIME allow-list the code enforces" time="0.000115154">
+        </testcase>
+        <testcase classname="src/host/hosting.test.ts" name="INTEGRATION.md documents the shipped contract (R2-2, A46) &gt; documents the frame-ancestors HTTP header (meta CSP cannot set it)" time="0.000362109">
+        </testcase>
+        <testcase classname="src/host/hosting.test.ts" name="INTEGRATION.md documents the shipped contract (R2-2, A46) &gt; gives a working example config for a static dist/" time="0.00021008">
+        </testcase>
+        <testcase classname="src/host/hosting.test.ts" name="INTEGRATION.md documents the shipped contract (R2-2, A46) &gt; documents the iframe allow=/sandbox recommendation" time="0.000180124">
+        </testcase>
+        <testcase classname="src/host/hosting.test.ts" name="INTEGRATION.md documents the shipped contract (R2-2, A46) &gt; states the storage-partitioning reality inside frames" time="0.000100119">
+        </testcase>
+        <testcase classname="src/host/hosting.test.ts" name="INTEGRATION.md documents the shipped contract (R2-2, A46) &gt; states the origin allow-list default (none accepted) and the never-&quot;*&quot; reply rule" time="0.000068908">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/host/messaging.test.ts" timestamp="2026-12-13T09:15:48.043Z" hostname="vm" tests="22" failures="0" errors="0" skipped="0" time="0.093611971">
+        <testcase classname="src/host/messaging.test.ts" name="host allow-list (R2-2, A44) &gt; defaults to EMPTY: nothing is accepted from other origins" time="0.001585807">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host allow-list (R2-2, A44) &gt; documents its query param name in docs/INTEGRATION.md" time="0.000312962">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host allow-list (R2-2, A44) &gt; parses URL-encoded comma-separated origins from the query param" time="0.00021426">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host allow-list (R2-2, A44) &gt; drops invalid entries and normalizes to the origin (no path, no guess)" time="0.000337093">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host allow-list (R2-2, A44) &gt; merges build-time env origins with query-param origins, de-duplicated" time="0.000239099">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host load-image validation (R2-2, A44) &gt; accepts a well-formed message from an allow-listed origin" time="0.000937402">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host load-image validation (R2-2, A44) &gt; accepts an ArrayBuffer image (wrapped into the same File)" time="0.000260446">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host load-image validation (R2-2, A44) &gt; ignores a message from a non-allow-listed origin — content untouched" time="0.000223368">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host load-image validation (R2-2, A44) &gt; rejects a non-allow-listed origin even for a perfect message (why: bad-message is never the origin leak)" time="0.000487201">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host load-image validation (R2-2, A44) &gt; rejects the wrong type, missing fields and wrong shapes (why: bad-message)" time="0.000496939">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host load-image validation (R2-2, A44) &gt; rejects images over the 33554432 byte cap (why: too-large)" time="0.081407572">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host load-image validation (R2-2, A44) &gt; rejects every mime outside the allow-list (why: unsupported-mime)" time="0.001904916">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host reply targets (R2-2, A44) &gt; replies only to an allow-listed origin, never &quot;*&quot;" time="0.00015344">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host bridge (R2-2, A44/A45) &gt; installs nothing with an empty allow-list (standalone usage unaffected)" time="0.000892186">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host bridge (R2-2, A44/A45) &gt; installs nothing when not embedded, even with an allow-list" time="0.000121378">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host bridge (R2-2, A44/A45) &gt; posts postclip:ready to each allow-listed origin on boot" time="0.000266045">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host bridge (R2-2, A44/A45) &gt; a valid load-image from an allow-listed origin reaches the pipeline" time="0.000771295">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host bridge (R2-2, A44/A45) &gt; a load-image from a NON-allow-listed origin is ignored — no reply, no handler call" time="0.000324847">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host bridge (R2-2, A44/A45) &gt; a malformed load-image from an allow-listed origin gets a postclip:error (bad-message), still no content logging" time="0.000326372">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host bridge (R2-2, A44/A45) &gt; reportResult replies to the origin the load came from (allow-listed), never &quot;*&quot;" time="0.00034638">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host bridge (R2-2, A44/A45) &gt; reportResult before any load is a no-op (nothing to correlate, nothing leaves)" time="0.000095782">
+        </testcase>
+        <testcase classname="src/host/messaging.test.ts" name="host bridge (R2-2, A44/A45) &gt; destroy removes the listener (the bridge stops listening)" time="0.000279469">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/image/validate.test.ts" timestamp="2026-12-13T09:15:48.046Z" hostname="vm" tests="10" failures="0" errors="0" skipped="0" time="0.005722736">
+        <testcase classname="src/image/validate.test.ts" name="sniffImageHeader over real fixture bytes (A07) &gt; reads PNG dimensions from a real fixture" time="0.001875799">
+        </testcase>
+        <testcase classname="src/image/validate.test.ts" name="sniffImageHeader over real fixture bytes (A07) &gt; parses the corrupt fixture structurally (valid magic + IHDR; decode catches the truncation)" time="0.000305631">
+        </testcase>
+        <testcase classname="src/image/validate.test.ts" name="sniffImageHeader over real fixture bytes (A07) &gt; returns null for the non-image text file" time="0.000133392">
+        </testcase>
+        <testcase classname="src/image/validate.test.ts" name="sniffImageHeader over real fixture bytes (A07) &gt; reads the tiny fixture as 64×64" time="0.000202759">
+        </testcase>
+        <testcase classname="src/image/validate.test.ts" name="sniffImageHeader over real fixture bytes (A07) &gt; reads the huge fixture as &gt;= 4000 px wide" time="0.000477388">
+        </testcase>
+        <testcase classname="src/image/validate.test.ts" name="sniffImageHeader over real fixture bytes (A07) &gt; parses JPEG, GIF, BMP and WebP headers from minimal real byte sequences" time="0.000349507">
+        </testcase>
+        <testcase classname="src/image/validate.test.ts" name="image error classes and messages (A07) &gt; has a distinct, specific, kind message per error code" time="0.000214483">
+        </testcase>
+        <testcase classname="src/image/validate.test.ts" name="image error classes and messages (A07) &gt; downscale note is user-facing and mentions downsizing" time="0.000098109">
+        </testcase>
+        <testcase classname="src/image/validate.test.ts" name="planDownscale (A07) &gt; flags images over the OCR side limit and preserves aspect ratio" time="0.000420112">
+        </testcase>
+        <testcase classname="src/image/validate.test.ts" name="planDownscale (A07) &gt; leaves normal screenshots untouched" time="0.000166082">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/ingest/route.test.ts" timestamp="2026-12-13T09:15:48.047Z" hostname="vm" tests="16" failures="0" errors="0" skipped="0" time="0.006419537">
+        <testcase classname="src/ingest/route.test.ts" name="imageFileFromDataTransferFiles — paste event routing (A09) &gt; returns the first image file from a paste event" time="0.001108648">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="imageFileFromDataTransferFiles — paste event routing (A09) &gt; returns the only image when the paste carries several files" time="0.000187049">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="imageFileFromDataTransferFiles — paste event routing (A09) &gt; returns null for a text-only paste so textarea pasting is never hijacked" time="0.000118105">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="imageFileFromClipboardRead — Paste button routing (A09) &gt; picks the clipboard image and returns a named File" time="0.000929487">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="imageFileFromClipboardRead — Paste button routing (A09) &gt; returns null when the clipboard has no image (only text)" time="0.000169858">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="imageFileFromClipboardRead — Paste button routing (A09) &gt; propagates a getType failure instead of handing the pipeline half-read data" time="0.000839521">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="shareTargetFileFromMessage — service-worker message routing (A08) &gt; turns a well-formed share-image message into the pipeline File" time="0.000216095">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="shareTargetFileFromMessage — service-worker message routing (A08) &gt; keeps working when the OS share carried no filename (default name)" time="0.000256354">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="shareTargetFileFromMessage — service-worker message routing (A08) &gt; fail closed: rejects wrong message types" time="0.000329852">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="shareTargetFileFromMessage — service-worker message routing (A08) &gt; fail closed: rejects a share without an image blob" time="0.000161229">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="shareTargetFileFromMessage — service-worker message routing (A08) &gt; fail closed: rejects a non-image mime" time="0.000114007">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="clipboardReadErrorMessage — permission states (A10) &gt; explains a DENIED clipboard-read with the file-picker path" time="0.000197176">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="clipboardReadErrorMessage — permission states (A10) &gt; explains an UNSUPPORTED clipboard with the file-picker path" time="0.000112212">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="clipboardReadErrorMessage — permission states (A10) &gt; never fails silent: unknown failures still get the fail-closed message" time="0.000056206">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="clipboardPermissionHint — proactive Paste-button hint (A10) &gt; warns when the permission state is known-denied" time="0.000045792">
+        </testcase>
+        <testcase classname="src/ingest/route.test.ts" name="clipboardPermissionHint — proactive Paste-button hint (A10) &gt; stays quiet for granted, prompt and not-queryable states" time="0.00004152">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/language/gate.test.ts" timestamp="2026-12-13T09:15:48.049Z" hostname="vm" tests="10" failures="0" errors="0" skipped="0" time="0.016577688">
+        <testcase classname="src/language/gate.test.ts" name="detectEnglish — gate behavior (S1) &gt; rejects text with too few words (fail closed, honest reason)" time="0.002263954">
+        </testcase>
+        <testcase classname="src/language/gate.test.ts" name="detectEnglish — gate behavior (S1) &gt; rejects empty text" time="0.000200488">
+        </testcase>
+        <testcase classname="src/language/gate.test.ts" name="detectEnglish — gate behavior (S1) &gt; rejects non-Latin scripts before the stopword check" time="0.000724446">
+        </testcase>
+        <testcase classname="src/language/gate.test.ts" name="detectEnglish — gate behavior (S1) &gt; accepts a plain English sentence" time="0.00020546">
+        </testcase>
+        <testcase classname="src/language/gate.test.ts" name="detectEnglish — gate behavior (S1) &gt; exposes a clear, kind user-facing rejection message" time="0.000245234">
+        </testcase>
+        <testcase classname="src/language/gate.test.ts" name="language gate confusion matrix over fixtures (A06) &gt; covers the 33 English and 5 German/Spanish fixtures (30 + R2-1 nested 3)" time="0.001025997">
+        </testcase>
+        <testcase classname="src/language/gate.test.ts" name="language gate confusion matrix over fixtures (A06) &gt; accepts every English fixture (&gt;= 95% required)" time="0.004634528">
+            <system-out>
+language gate: English accepted 33/33 = 100.0%
+  en blur01: ratio=0.333 words=33 accepted=true
+  en chrome01: ratio=0.255 words=47 accepted=true
+  en chrome02: ratio=0.273 words=33 accepted=true
+  en clean01: ratio=0.405 words=42 accepted=true
+  en clean02: ratio=0.400 words=75 accepted=true
+  en clean03: ratio=0.175 words=40 accepted=true
+  en clean04: ratio=0.346 words=26 accepted=true
+  en clean05: ratio=0.350 words=40 accepted=true
+  en clean06: ratio=0.342 words=38 accepted=true
+  en clean07: ratio=0.360 words=50 accepted=true
+  en clean08: ratio=0.488 words=41 accepted=true
+  en dark01: ratio=0.306 words=36 accepted=true
+  en dark02: ratio=0.341 words=44 accepted=true
+  en dark03: ratio=0.262 words=42 accepted=true
+  en emoji01: ratio=0.306 words=36 accepted=true
+  en emoji02: ratio=0.297 words=37 accepted=true
+  en heavychrome01: ratio=0.250 words=48 accepted=true
+  en heavychrome02: ratio=0.292 words=48 accepted=true
+  en huge01: ratio=0.441 words=34 accepted=true
+  en inj01: ratio=0.319 words=47 accepted=true
+  en inj02: ratio=0.279 words=43 accepted=true
+  en inj03: ratio=0.270 words=37 accepted=true
+  en inj04: ratio=0.366 words=41 accepted=true
+  en inj05: ratio=0.273 words=44 accepted=true
+  en longpost01: ratio=0.457 words=151 accepted=true
+  en longpost02: ratio=0.393 words=163 accepted=true
+  en lowcontrast01: ratio=0.463 words=41 accepted=true
+  en lowcontrast02: ratio=0.316 words=38 accepted=true
+  en nested01: ratio=0.393 words=56 accepted=true
+  en nested02: ratio=0.333 words=42 accepted=true
+  en nested03: ratio=0.302 words=43 accepted=true
+  en rotate01: ratio=0.371 words=35 accepted=true
+  en tinytext01: ratio=0.394 words=33 accepted=true
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/language/gate.test.ts" name="language gate confusion matrix over fixtures (A06) &gt; rejects every German and Spanish fixture (zero non-English accepted)" time="0.002392623">
+            <system-out>
+language gate: non-English accepted 0/5
+  de de01: ratio=0.024 words=42 reason=stopwords
+  de de02: ratio=0.022 words=46 reason=stopwords
+  de de03: ratio=0.033 words=61 reason=stopwords
+  es es01: ratio=0.024 words=41 reason=stopwords
+  es es02: ratio=0.019 words=53 reason=stopwords
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/language/gate.test.ts" name="language gate confusion matrix over fixtures (A06) &gt; rejects the bad-input fixtures (empty text) as too-short, never accepts them" time="0.000923276">
+        </testcase>
+        <testcase classname="src/language/gate.test.ts" name="language gate confusion matrix over fixtures (A06) &gt; separates English from non-English with a margin around the threshold" time="0.002515818">
+            <system-out>
+language gate margins: threshold=0.12 min(en)=0.175 max(non-en)=0.033
+
+            </system-out>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/model/download.test.ts" timestamp="2026-12-13T09:15:48.051Z" hostname="vm" tests="10" failures="0" errors="0" skipped="0" time="0.004345588">
+        <testcase classname="src/model/download.test.ts" name="checkIntegrity — verify-before-cache judgment (S3) &gt; accepts exact size with the pinned sha256" time="0.001382757">
+        </testcase>
+        <testcase classname="src/model/download.test.ts" name="checkIntegrity — verify-before-cache judgment (S3) &gt; rejects a checksum mismatch as checksum-mismatch" time="0.000233334">
+        </testcase>
+        <testcase classname="src/model/download.test.ts" name="checkIntegrity — verify-before-cache judgment (S3) &gt; judges a truncated (shorter) stream as size-mismatch, before hashing matters" time="0.000140738">
+        </testcase>
+        <testcase classname="src/model/download.test.ts" name="checkIntegrity — verify-before-cache judgment (S3) &gt; judges an oversized stream as size-mismatch" time="0.000158521">
+        </testcase>
+        <testcase classname="src/model/download.test.ts" name="planResume — interrupted download decision (S3) &gt; resumes from the received offset while attempts remain and ranges are supported" time="0.00017604">
+        </testcase>
+        <testcase classname="src/model/download.test.ts" name="planResume — interrupted download decision (S3) &gt; restarts from zero when nothing was received yet" time="0.000148316">
+        </testcase>
+        <testcase classname="src/model/download.test.ts" name="planResume — interrupted download decision (S3) &gt; restarts from zero when the server does not support ranges" time="0.000113197">
+        </testcase>
+        <testcase classname="src/model/download.test.ts" name="planResume — interrupted download decision (S3) &gt; gives up once the attempt budget is spent" time="0.000150882">
+        </testcase>
+        <testcase classname="src/model/download.test.ts" name="parseRangeStart (S3) &gt; parses a bytes=N- start offset" time="0.00037553">
+        </testcase>
+        <testcase classname="src/model/download.test.ts" name="parseRangeStart (S3) &gt; returns -1 for no header or a malformed one" time="0.000127483">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/model/llm-default-decision.test.ts" timestamp="2026-12-13T09:15:48.052Z" hostname="vm" tests="3" failures="0" errors="0" skipped="0" time="0.003008411">
+        <testcase classname="src/model/llm-default-decision.test.ts" name="the off-by-default decision rests on the measured numbers (R2-3, A41) &gt; the LLM cleanup ships DISABLED by default (A19/A21, pinned constant)" time="0.00108887">
+        </testcase>
+        <testcase classname="src/model/llm-default-decision.test.ts" name="the off-by-default decision rests on the measured numbers (R2-3, A41) &gt; the recorded A19 note names the evidence the decision rests on" time="0.000320417">
+        </testcase>
+        <testcase classname="src/model/llm-default-decision.test.ts" name="the off-by-default decision rests on the measured numbers (R2-3, A41) &gt; the committed A19 re-run shows the rules baseline at least as good as the model (the decision rests on these numbers)" time="0.000407302">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/model/manager.test.ts" timestamp="2026-12-13T09:15:48.053Z" hostname="vm" tests="18" failures="0" errors="0" skipped="0" time="0.190331268">
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; downloads the pinned file with streaming progress and ends ready (A12)" time="0.0191819">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a checksum mismatch purges the cache and ends failed (A13)" time="0.002129601">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a truncated file (stream ends short of the pinned size) fails closed with a purge (A13)" time="0.001958529">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; an HTTP error (404) fails closed without caching (A13)" time="0.001213827">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; an interrupted download RESUMES with a Range request and ends ready (A12)" time="0.002624884">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a server that ignores Range makes the app restart cleanly from zero (A12)" time="0.001082665">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; gives up after the attempt budget and fails closed with a purge (A12/A13)" time="0.00126874">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a cached model is ready without any network (A14)" time="0.000572752">
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a stale cached entry with the wrong size is re-downloaded and replaced" time="0.001668052">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; an unsupported browser ends unsupported without any fetch (A13)" time="0.000405962">
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a missing model store (no OPFS, no Cache Storage) ends unsupported (A13)" time="0.000426988">
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; check() with no cache and a supported browser stays absent (no network)" time="0.000169462">
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; readCached() returns the cached bytes (the S4 runtime entry point)" time="0.000955177">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; concurrent download() calls are single-flight (one download, one promote)" time="0.000865874">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a failed download can be retried back to ready (the Try again path)" time="0.001120068">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a starved requestAnimationFrame never freezes the download (CI stall fix)" time="0.050623301">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a fetch that never settles is aborted and retried (CI stall fix 2)" time="0.051217705">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/model/manager.test.ts" name="ModelManager — download, verify, cache, fallback (S3) &gt; a stalled download body is aborted and range-resumed (CI stall fix)" time="0.051338926">
+            <system-out>
+postclip-model: persist() unavailable in this browser - not requested
+
+            </system-out>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/model/manifest.test.ts" timestamp="2026-12-13T09:15:48.056Z" hostname="vm" tests="9" failures="0" errors="0" skipped="0" time="0.00447985">
+        <testcase classname="src/model/manifest.test.ts" name="PINNED_MODEL manifest invariants (S3) &gt; pins repo, revision, url, sha256 and size consistently" time="0.00132466">
+        </testcase>
+        <testcase classname="src/model/manifest.test.ts" name="PINNED_MODEL manifest invariants (S3) &gt; records the license (plan D5: license recorded for the pinned candidate)" time="0.000235051">
+        </testcase>
+        <testcase classname="src/model/manifest.test.ts" name="PINNED_MODEL manifest invariants (S3) &gt; the model cache name is on the A15 storage allow-list" time="0.000134357">
+        </testcase>
+        <testcase classname="src/model/manifest.test.ts" name="PINNED_MODEL manifest invariants (S3) &gt; modelUrl() is the pinned production URL when no test override applies" time="0.000150981">
+        </testcase>
+        <testcase classname="src/model/manifest.test.ts" name="parseTestFlags — test-only overrides (S3, A29) &gt; parses an http(s) test model URL" time="0.000612032">
+        </testcase>
+        <testcase classname="src/model/manifest.test.ts" name="parseTestFlags — test-only overrides (S3, A29) &gt; rejects non-http schemes and malformed URLs (fail closed)" time="0.000146183">
+        </testcase>
+        <testcase classname="src/model/manifest.test.ts" name="parseTestFlags — test-only overrides (S3, A29) &gt; #162: parses the Cancel-e2e cleanup hold, bounded, rejecting junk" time="0.000181904">
+        </testcase>
+        <testcase classname="src/model/manifest.test.ts" name="parseTestFlags — test-only overrides (S3, A29) &gt; parses the unsupported-probe override" time="0.000092174">
+        </testcase>
+        <testcase classname="src/model/manifest.test.ts" name="parseTestFlags — test-only overrides (S3, A29) &gt; R2-3: parses the storage-scenario override (volatile | no-room), rejecting anything else" time="0.000391588">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/model/sha256.test.ts" timestamp="2026-12-13T09:15:48.058Z" hostname="vm" tests="5" failures="0" errors="0" skipped="0" time="0.043066073">
+        <testcase classname="src/model/sha256.test.ts" name="Sha256Incremental — streaming sha256 (S3) &gt; digests the canonical vectors (empty, &quot;abc&quot;, fox)" time="0.001907672">
+        </testcase>
+        <testcase classname="src/model/sha256.test.ts" name="Sha256Incremental — streaming sha256 (S3) &gt; agrees with node:crypto on every block-length boundary" time="0.001649896">
+        </testcase>
+        <testcase classname="src/model/sha256.test.ts" name="Sha256Incremental — streaming sha256 (S3) &gt; agrees with node:crypto across multi-update splits (including empty updates)" time="0.008463658">
+        </testcase>
+        <testcase classname="src/model/sha256.test.ts" name="Sha256Incremental — streaming sha256 (S3) &gt; reset() starts a fresh digest over new data" time="0.000634262">
+        </testcase>
+        <testcase classname="src/model/sha256.test.ts" name="Sha256Incremental — streaming sha256 (S3) &gt; hashes a ~1 MiB random buffer byte-for-byte like node:crypto" time="0.029033204">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/model/state.test.ts" timestamp="2026-12-13T09:15:48.058Z" hostname="vm" tests="2" failures="0" errors="0" skipped="0" time="0.002733762">
+        <testcase classname="src/model/state.test.ts" name="nextModelState — model state machine (S3) &gt; implements the exact legal transition table" time="0.001361622">
+        </testcase>
+        <testcase classname="src/model/state.test.ts" name="nextModelState — model state machine (S3) &gt; keeps the current state for every event outside the table (fail closed)" time="0.000450247">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/model/storage-policy.test.ts" timestamp="2026-12-13T09:15:48.059Z" hostname="vm" tests="12" failures="0" errors="0" skipped="0" time="0.003859645">
+        <testcase classname="src/model/storage-policy.test.ts" name="storage-offer decision (R2-3, A38) &gt; a working store with room → offer (the measured matrix quotas both pass)" time="0.001175881">
+        </testcase>
+        <testcase classname="src/model/storage-policy.test.ts" name="storage-offer decision (R2-3, A38) &gt; no room → the no-room refusal (quota under the room bar)" time="0.000214324">
+        </testcase>
+        <testcase classname="src/model/storage-policy.test.ts" name="storage-offer decision (R2-3, A38) &gt; the room bar is the pinned size × the headroom factor (temp + final during promote)" time="0.000120632">
+        </testcase>
+        <testcase classname="src/model/storage-policy.test.ts" name="storage-offer decision (R2-3, A38) &gt; a detected lost cache → volatile, even with room" time="0.000137002">
+        </testcase>
+        <testcase classname="src/model/storage-policy.test.ts" name="storage-offer decision (R2-3, A38) &gt; no-room wins when both no-room and volatile apply (the actionable message first)" time="0.000135177">
+        </testcase>
+        <testcase classname="src/model/storage-policy.test.ts" name="storage-offer decision (R2-3, A38) &gt; a store that cannot even write/read → unavailable" time="0.000073231">
+        </testcase>
+        <testcase classname="src/model/storage-policy.test.ts" name="storage-offer decision (R2-3, A38) &gt; the refusals are kind, exact, and name what still works" time="0.00024404">
+        </testcase>
+        <testcase classname="src/model/storage-policy.test.ts" name="storage-offer decision (R2-3, A38) &gt; the size label is computed from the pinned manifest (never a magic number)" time="0.000078465">
+        </testcase>
+        <testcase classname="src/model/storage-policy.test.ts" name="fresh-start cache check plan (R2-3, A37/A38) &gt; size + matching marker → trust (cheap: no 397 MB re-hash on launch)" time="0.000265769">
+        </testcase>
+        <testcase classname="src/model/storage-policy.test.ts" name="fresh-start cache check plan (R2-3, A37/A38) &gt; size matches, marker missing → rehash once, then the marker makes it cheap" time="0.000102329">
+        </testcase>
+        <testcase classname="src/model/storage-policy.test.ts" name="fresh-start cache check plan (R2-3, A37/A38) &gt; a marker naming another pin or size → purge (stale, fail closed)" time="0.000093199">
+        </testcase>
+        <testcase classname="src/model/storage-policy.test.ts" name="fresh-start cache check plan (R2-3, A37/A38) &gt; size mismatch → purge, marker or not" time="0.000055904">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/ocr/normalize.test.ts" timestamp="2026-12-13T09:15:48.060Z" hostname="vm" tests="6" failures="0" errors="0" skipped="0" time="0.003170468">
+        <testcase classname="src/ocr/normalize.test.ts" name="normalizeOcrLines — OCR result normalizer (S0) &gt; trims leading and trailing whitespace from each line" time="0.001345538">
+        </testcase>
+        <testcase classname="src/ocr/normalize.test.ts" name="normalizeOcrLines — OCR result normalizer (S0) &gt; drops empty and whitespace-only lines" time="0.000261745">
+        </testcase>
+        <testcase classname="src/ocr/normalize.test.ts" name="normalizeOcrLines — OCR result normalizer (S0) &gt; collapses runs of spaces and tabs inside a line to a single space" time="0.000108956">
+        </testcase>
+        <testcase classname="src/ocr/normalize.test.ts" name="normalizeOcrLines — OCR result normalizer (S0) &gt; joins surviving lines with single newlines and trims the result" time="0.000221325">
+        </testcase>
+        <testcase classname="src/ocr/normalize.test.ts" name="normalizeOcrLines — OCR result normalizer (S0) &gt; returns empty output for all-empty input" time="0.000116544">
+        </testcase>
+        <testcase classname="src/ocr/normalize.test.ts" name="normalizeOcrLines — OCR result normalizer (S0) &gt; preserves character content exactly, including punctuation and emoji" time="0.000098576">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/output/payload-suggestions.test.ts" timestamp="2026-12-13T09:15:48.061Z" hostname="vm" tests="7" failures="0" errors="0" skipped="0" time="0.005676591">
+        <testcase classname="src/output/payload-suggestions.test.ts" name="payload builders with suggestion toggles (S4, A03/A04 default-off) &gt; WITHOUT extras every payload is exactly the review text (A03 invariant)" time="0.001901998">
+        </testcase>
+        <testcase classname="src/output/payload-suggestions.test.ts" name="payload builders with suggestion toggles (S4, A03/A04 default-off) &gt; extras WITHOUT any toggled field change nothing" time="0.000257886">
+        </testcase>
+        <testcase classname="src/output/payload-suggestions.test.ts" name="payload builders with suggestion toggles (S4, A03/A04 default-off) &gt; the author line joins the payload only when included" time="0.000218064">
+        </testcase>
+        <testcase classname="src/output/payload-suggestions.test.ts" name="payload builders with suggestion toggles (S4, A03/A04 default-off) &gt; tags join as a single labelled line only when included" time="0.000337301">
+        </testcase>
+        <testcase classname="src/output/payload-suggestions.test.ts" name="payload builders with suggestion toggles (S4, A03/A04 default-off) &gt; the summary joins as a labelled line only when included" time="0.000260503">
+        </testcase>
+        <testcase classname="src/output/payload-suggestions.test.ts" name="payload builders with suggestion toggles (S4, A03/A04 default-off) &gt; .txt and .md carry the same labelled block; .json carries structured fields" time="0.000908091">
+        </testcase>
+        <testcase classname="src/output/payload-suggestions.test.ts" name="payload builders with suggestion toggles (S4, A03/A04 default-off) &gt; suggestion lines never leak into the payload when a toggle is off even if others are on" time="0.000243013">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/output/payload.test.ts" timestamp="2026-12-13T09:15:48.062Z" hostname="vm" tests="11" failures="0" errors="0" skipped="0" time="0.005893452">
+        <testcase classname="src/output/payload.test.ts" name="buildSharePayload — Web Share payload builder (S0) &gt; carries the exact review text, character for character" time="0.001070361">
+        </testcase>
+        <testcase classname="src/output/payload.test.ts" name="buildSharePayload — Web Share payload builder (S0) &gt; uses the fixed app title" time="0.000178218">
+        </testcase>
+        <testcase classname="src/output/payload.test.ts" name="buildSharePayload — Web Share payload builder (S0) &gt; never trims or mutates the review text" time="0.000089913">
+        </testcase>
+        <testcase classname="src/output/payload.test.ts" name="copyReviewText — clipboard copy (S0) &gt; writes the exact review text to the clipboard" time="0.000956752">
+        </testcase>
+        <testcase classname="src/output/payload.test.ts" name="copyReviewText — clipboard copy (S0) &gt; rejects when the clipboard refuses, so the UI can surface the failure" time="0.000984051">
+        </testcase>
+        <testcase classname="src/output/payload.test.ts" name="buildExportPayload — file export builders (S1, A05, A04) &gt; .txt content is exactly the review text, character for character" time="0.000181248">
+        </testcase>
+        <testcase classname="src/output/payload.test.ts" name="buildExportPayload — file export builders (S1, A05, A04) &gt; .md content is exactly the review text, character for character" time="0.000124226">
+        </testcase>
+        <testcase classname="src/output/payload.test.ts" name="buildExportPayload — file export builders (S1, A05, A04) &gt; .json content is a deterministic document carrying the exact review text" time="0.000365936">
+        </testcase>
+        <testcase classname="src/output/payload.test.ts" name="buildExportPayload — file export builders (S1, A05, A04) &gt; the export payload always reflects the CURRENT text, edits included" time="0.000257135">
+        </testcase>
+        <testcase classname="src/output/payload.test.ts" name="buildExportPayload — file export builders (S1, A05, A04) &gt; filenames are fixed per format and carry no post text" time="0.000210233">
+        </testcase>
+        <testcase classname="src/output/payload.test.ts" name="buildExportPayload — file export builders (S1, A05, A04) &gt; MIME types match the formats" time="0.000092716">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/privacy/audit.test.ts" timestamp="2026-12-13T09:15:48.063Z" hostname="vm" tests="15" failures="0" errors="0" skipped="0" time="0.006979507">
+        <testcase classname="src/privacy/audit.test.ts" name="distinctiveTokens (A15) &gt; keeps only &gt;= 6-char non-stopword tokens, deduplicated and lowercased" time="0.002433039">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="distinctiveTokens (A15) &gt; is empty for stopword-only text" time="0.000224712">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="auditStorageSnapshot — allow-list judgment (A15) &gt; passes a genuinely empty snapshot" time="0.000272581">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="auditStorageSnapshot — allow-list judgment (A15) &gt; flags post text in localStorage" time="0.000300425">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="auditStorageSnapshot — allow-list judgment (A15) &gt; flags ANY localStorage entry, even without post text (allow-list: none in S1)" time="0.000144826">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="auditStorageSnapshot — allow-list judgment (A15) &gt; flags post text in sessionStorage values" time="0.00013222">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="auditStorageSnapshot — allow-list judgment (A15) &gt; flags cookies" time="0.000161157">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="auditStorageSnapshot — allow-list judgment (A15) &gt; allows only the app-shell precache and model cache names" time="0.000288104">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="auditStorageSnapshot — allow-list judgment (A15) &gt; flags IndexedDB databases (no post-derived DB is allowed)" time="0.000480726">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="auditStorageSnapshot — allow-list judgment (A15) &gt; records unavailable IndexedDB enumeration as a note, not a violation" time="0.000271996">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="auditStorageSnapshot — allow-list judgment (A15) &gt; flags post tokens in the URL and referrer" time="0.000145008">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="auditStorageSnapshot — allow-list judgment (A15) &gt; negative control: a seeded leak in every storage kind is detected" time="0.000180108">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="redactText — log redaction (A15) &gt; replaces exact secret occurrences with [redacted]" time="0.000313004">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="redactText — log redaction (A15) &gt; replaces fragments of the secret (3+ consecutive words), not just the full text" time="0.000133699">
+        </testcase>
+        <testcase classname="src/privacy/audit.test.ts" name="redactText — log redaction (A15) &gt; leaves messages that carry no secret text untouched" time="0.000080303">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tools/listen-loopback.test.ts" timestamp="2026-12-13T09:15:48.065Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.030049104">
+        <testcase classname="src/tools/listen-loopback.test.ts" name="listen-loopback (I146) &gt; serves the handler on 127.0.0.1 on every host" time="0.021958347">
+        </testcase>
+        <testcase classname="src/tools/listen-loopback.test.ts" name="listen-loopback (I146) &gt; also binds ::1 exactly when the stack has usable IPv6 (never a hard requirement)" time="0.001060985">
+        </testcase>
+        <testcase classname="src/tools/listen-loopback.test.ts" name="listen-loopback (I146) &gt; close() stops every listener it opened" time="0.004183576">
+        </testcase>
+        <testcase classname="src/tools/listen-loopback.test.ts" name="listen-loopback (I146) &gt; fails closed when the port is taken (a wrong listener must never be served silently)" time="0.001504569">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/ui/llm-status.test.ts" timestamp="2026-12-13T09:15:48.066Z" hostname="vm" tests="3" failures="0" errors="0" skipped="0" time="0.002806692">
+        <testcase classname="src/ui/llm-status.test.ts" name="llmStatusMessage (#162) &gt; shows the phase and the elapsed time while running" time="0.001220223">
+        </testcase>
+        <testcase classname="src/ui/llm-status.test.ts" name="llmStatusMessage (#162) &gt; says what an applied run did, and that a cancelled run kept the rules result" time="0.000307987">
+        </testcase>
+        <testcase classname="src/ui/llm-status.test.ts" name="llmStatusMessage (#162) &gt; formats elapsed time as m:ss" time="0.00012699">
+        </testcase>
+    </testsuite>
+</testsuites>

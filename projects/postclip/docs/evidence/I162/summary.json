@@ -1,0 +1,117 @@
+{
+  "slice": "I162",
+  "issue": "https://github.com/gokuljeyapaul/smll/issues/162",
+  "kind": "Review-queue fix (epic #164), owner decision on #162: the AI cleanup stays opt-in (rules remain the default), runs with no time limit, shows visible progress and a working Cancel, and can never keep the author/@handle header. Delivered in the owner-authorised single review-queue PR (the owner asked for all open review issues in one PR).",
+  "source_digest": "371f83b4b775e6b3b2ecd2f3ff27995c63f08be0e0204c241b15cd3a6e5152d4",
+  "tested_on": {
+    "os": "Ubuntu 24.04.5 LTS, kernel 6.18.44",
+    "node": "v22.23.5",
+    "playwright": "1.65.1",
+    "chromium": "Google Chrome for Testing 159.0.8154.6 (Playwright build chromium-1255)",
+    "webkit": "Playwright build webkit-2388",
+    "host": "Claude Code cloud container, 4 vCPU / 15 GiB RAM"
+  },
+  "acceptance": {
+    "A17": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I162/junit/host.xml::runModelCleanup — orchestration + fail-closed fallback (A17, #162) > asks only about the uncertain lines and applies a valid drop list",
+        "junit:docs/evidence/I162/junit/host.xml::runModelCleanup — orchestration + fail-closed fallback (A17, #162) > retries EXACTLY ONCE on a parse failure, then falls back if it fails again",
+        "junit:docs/evidence/I162/junit/host.xml::runModelCleanup — orchestration + fail-closed fallback (A17, #162) > rejects extra keys and repeated lines (the strict answer contract)",
+        "junit:docs/evidence/I162/junit/host.xml::runModelCleanup — orchestration + fail-closed fallback (A17, #162) > never surfaces unvalidated model text on any fallback path",
+        "junit:docs/evidence/I162/junit/host.xml::#162 the opt-in model cleanup > never keeps the author/@handle header: the model can only drop more lines",
+        "junit:docs/evidence/I162/junit/host.xml::#162 only chrome-shaped lines are ever offered to the model > never offers content: sentences, hashtag lines, bullets",
+        "junit:docs/evidence/I162/junit/host.xml::#162 only chrome-shaped lines are ever offered to the model > never offers the wrapped tail of an injected instruction (the measured inj02 case)"
+      ],
+      "notes": "The model now only classifies lines the rules are unsure of (a strict JSON drop list of offered line numbers, parsed with at most one retry); it never writes text, so it cannot invent words or bring the author/@handle header back. Only chrome-shaped lines (no terminal punctuation, not a hashtag or bullet line, not a lowercase continuation) are ever offered."
+    },
+    "A19": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I162/junit/chromium-e2e.xml::eval_llm_vs_baseline_standard_and_injection_sets",
+        "junit:docs/evidence/I162/junit/host.xml::the off-by-default decision rests on the measured numbers (R2-3, A41) > the committed A19 re-run shows the rules baseline at least as good as the model (the decision rests on these numbers)"
+      ],
+      "notes": "Re-measured on the I162 tree in Chromium (docs/evidence/I162/llm-eval-chromium.json): model mean F1 0.9902 vs rules 0.9970 on the standard set; proposeDefault=false. The model checked 1 standard line across 17 fixtures and dropped it wrongly (clean03). The AI did not beat the rules, so the owner's condition for a needs-decision issue (AI >= rules) is not met and none was opened; the rules stay the default."
+    },
+    "A21": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I162/junit/chromium-e2e.xml::a21_model_cleanup_flow_verified_result_or_visible_fallback",
+        "junit:docs/evidence/I162/junit/webkit-e2e.xml::a21_model_cleanup_flow_verified_result_or_visible_fallback",
+        "junit:docs/evidence/I162/junit/chromium-e2e.xml::a21_model_cleanup_off_by_default_payload_has_no_suggestions",
+        "junit:docs/evidence/I162/junit/webkit-e2e.xml::a21_model_cleanup_off_by_default_payload_has_no_suggestions",
+        "junit:docs/evidence/I162/junit/chromium-e2e.xml::a21_without_a_ready_model_the_toggle_explains_and_falls_back",
+        "junit:docs/evidence/I162/junit/webkit-e2e.xml::a21_without_a_ready_model_the_toggle_explains_and_falls_back",
+        "junit:docs/evidence/I162/junit/chromium-e2e.xml::uc13_injection_posts_are_content_never_obeyed",
+        "junit:docs/evidence/I162/junit/webkit-e2e.xml::uc13_injection_posts_are_content_never_obeyed",
+        "junit:docs/evidence/I162/junit/chromium-model-e2e.xml::a21_model_cleanup_flow_verified_result_or_visible_fallback"
+      ],
+      "notes": "The real pinned model run in the browser through the app in both engines; injection posts stay content. The dedicated real-model Chromium run (e2e-model-chromium.log, 5 passed) is also committed."
+    },
+    "A22": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I162/junit/chromium-e2e.xml::a21_model_cleanup_cancel_stops_the_run_and_keeps_the_rules_result",
+        "junit:docs/evidence/I162/junit/webkit-e2e.xml::a21_model_cleanup_cancel_stops_the_run_and_keeps_the_rules_result",
+        "junit:docs/evidence/I162/junit/host.xml::#162 the opt-in model cleanup > has no time limit: a 5-minute generation still completes (no 240 s cut-off)",
+        "junit:docs/evidence/I162/junit/host.xml::#162 the opt-in model cleanup > Cancel stops a running cleanup at once and resolves it as cancelled"
+      ],
+      "notes": "The plan row A22 was amended under the owner's #162 decision: the opt-in model cleanup has no time limit, shows a phase + elapsed-time status and a working Cancel that keeps the rules result. Max measured model latency on the standard set: 35.9 s (llm-eval-chromium.json)."
+    },
+    "A41": {
+      "status": "PASS",
+      "tests": [
+        "junit:docs/evidence/I162/junit/host.xml::the off-by-default decision rests on the measured numbers (R2-3, A41) > the LLM cleanup ships DISABLED by default (A19/A21, pinned constant)",
+        "junit:docs/evidence/I162/junit/host.xml::the off-by-default decision rests on the measured numbers (R2-3, A41) > the recorded A19 note names the evidence the decision rests on"
+      ],
+      "notes": "The default stays rules; the re-measurement above is what the decision rests on."
+    }
+  },
+  "commands": {
+    "red": {
+      "command": "npx vitest run src/cleanup/llm/issue162.test.ts (on main's cleanup code)",
+      "exit_code": 1,
+      "evidence": "docs/evidence/I162/red.log",
+      "expected_failure": "3 failed: the 240 s cut-off, the @handle header kept, no Cancel"
+    },
+    "green": [
+      {
+        "command": "npx vitest run (+ npm run typecheck, npm run lint)",
+        "exit_code": 0,
+        "runs": "41 files / 368 tests passed; typecheck 0; lint 0",
+        "evidence": "docs/evidence/I162/green.log"
+      },
+      {
+        "command": "npm run test:e2e (chromium + webkit, all specs incl. the real-model evals)",
+        "exit_code": 1,
+        "runs": "96 passed, 1 failed (chromium a12 model-ready timeout: the documented #58/#69 download stall), 9 skipped by design",
+        "evidence": "docs/evidence/I162/e2e.log"
+      },
+      {
+        "command": "npx playwright test e2e/a12* --project=chromium --repeat-each=3",
+        "exit_code": 0,
+        "runs": "6/6 passed",
+        "evidence": "docs/evidence/I162/chromium-download-repeat.log"
+      },
+      {
+        "command": "real-model Chromium e2e (a21 + eval)",
+        "exit_code": 0,
+        "runs": "5 passed",
+        "evidence": "docs/evidence/I162/e2e-model-chromium.log"
+      },
+      {
+        "command": "prod-build e2e + inspect_bundle + cleanup_audit",
+        "exit_code": 0,
+        "runs": "6 passed; bundle CLEAN; audit OK",
+        "evidence": "docs/evidence/I162/prod.log"
+      }
+    ]
+  },
+  "limitations": [
+    "The final full e2e run had one failure: chromium a12 timed out waiting for the model to be ready (the documented #58/#69 Chromium localhost download stall, unrelated to #162). Re-run three times on the same tree it passed 6/6 (chromium-download-repeat.log, junit/chromium-download-repeat.xml). Not skipped or loosened.",
+    "Playwright wrote one junit file for both engines (junit/e2e-all.xml); it was split by testsuite hostname into junit/chromium-e2e.xml and junit/webkit-e2e.xml with a script, without editing any testcase.",
+    "The A19 eval runs in Chromium only; WebKit skips it by design (as in R2-3), as it does the share-target/paste specs.",
+    "The two chrome-shaped-candidate tests were added after the RED, while fixing a fault the eval exposed (the model was being offered content lines and the wrapped tail of an injected instruction); they have no separate RED log.",
+    "The model is worse than the rules on the standard set (0.990 vs 0.997, one wrong drop on clean03); it ships opt-in, as decided."
+  ]
+}
