@@ -116,7 +116,7 @@
     "I162": {
       "status": "READY_FOR_MERGE",
       "issue": 162,
-      "pr": "PENDING",
+      "pr": "https://github.com/gokuljeyapaul/smll/pull/185",
       "note": "Review-queue fix (issue #162, epic #164; owner decision: opt-in, no time limit). The AI cleanup now only classifies the chrome-shaped lines the rules are unsure of (strict JSON drop list, one retry, fail-closed), so it cannot write text or keep the author/@handle header; no 240 s cut-off; phase + elapsed-time status and a working Cancel that keeps the rules result. Re-measured in Chromium: model F1 0.990 vs rules 0.997 (1 standard line checked across 17 fixtures, dropped wrongly on clean03), so the rules stay the default and no needs-decision issue was opened (the owner's condition AI >= rules is not met). Plan row A22 amended per the owner decision; KNOWN_LIMITS updated. Full e2e 96 passed / 1 failed (chromium a12 model-ready stall, #58/#69; rerun 6/6) / 9 skipped by design. Evidence: docs/evidence/I162/. Delivered in the owner-authorised single review-queue PR."
     }
   },

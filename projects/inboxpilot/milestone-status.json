@@ -230,7 +230,7 @@
         184
       ],
       "branch": "claude/review-queue-close-1797141053",
-      "pr": "PENDING",
+      "pr": "https://github.com/gokuljeyapaul/smll/pull/185",
       "evidence": "docs/evidence/RQ1/ (digest-matched summary) + docs/evidence/{I183,I184,I160,I156}/",
       "note": "The owner asked for every open review issue to be fixed in one PR (Hermes out of credits), overriding one-feature-one-PR for this batch. #183: scripts/ship_bar.py + the manifest ship_bar; re-applied to the committed I158/I159 records, no verdict changes. #184: label-first residue asks (bucket-only grammar); DEV agreement 100%, mean ask 3.756x faster; held-out cascade 0.7388 vs rules 0.5639 (40.1% closed, +17.49 pp), attack set 1.0, D1 303.7 msgs/10 min on a 4-core host -> the machine set default_engine = cascade (host sensitivity disclosed: ~62.6 projected on the I159 host). #160: extract-then-rewrite with the pinned model, no training; the seeded hallucination is refused, the NLI guard calibrated (28/31 faithful kept, 31/31 planted refused); fair-bench result summary 0.1463 vs 0.1250 (+2.13 pp, bar missed), actions 0.3497 vs 0.4898, drafts 0.0 vs 0.0833 -> every role keeps its baseline; shipped end-to-end injection resistance stays 1.0. #156: Nunito Sans (OFL) self-hosted; audit 80 cells 0 violations, all rendering the bundled face; negative control fails (font_bundled x160); budgets, palette and banned words unchanged; before/after owner gallery posted for the owner."
     }
