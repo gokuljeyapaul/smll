@@ -1,0 +1,167 @@
+# I160 RED: the rewrite path's tests run against the PRE-#160 engines + config (origin/main 4083a8d); inboxpilot/rewrite.py + entailment.py present but not wired
+$ .venv/bin/python -m pytest tests/unit/test_i160_rewrite.py -q --junitxml=docs/evidence/I160/junit/red.xml
+FFF........F                                                             [100%]
+=================================== FAILURES ===================================
+___ test_rewrite_engine_refuses_a_seeded_hallucination_and_ships_extractive ____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_rewrite_engine_refuses_a_0')
+
+    def test_rewrite_engine_refuses_a_seeded_hallucination_and_ships_extractive(tmp_path):
+        from inboxpilot.summarise.engine import summarize_thread
+    
+        store, thread = _store_one_thread(tmp_path, THREAD)
+        model = _summary_model({"sentences": [{"text": SEEDED_HALLUCINATION, "sources": [1]}]})
+>       row = summarize_thread(store, thread, THREAD, engine="rewrite", model=model)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_i160_rewrite.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <inboxpilot.store.Store object at 0x7fd56ad04690>
+thread_row = ThreadRow(id=1, root_message_id='<a1@x>', subject='Venue booking', n_messages=1, first_date='Fri, 10 Jul 2026 09:30:00 +0000', last_date='Fri, 10 Jul 2026 09:30:00 +0000', bucket=None, reason=None, engine=None, flag=None)
+msgs = [ParsedMessage(message_id='<a1@x>', in_reply_to=None, refs=[], subject='Venue booking', sender='Ann Example <ann@examp...day? Lunch is included in the price.\n\nAnn', has_list_unsubscribe=False, precedence=None, list_id=None, size_bytes=0)]
+engine = 'rewrite'
+model = <inboxpilot.rewrite.RewriteSummaryModel object at 0x7fd5689dd750>
+owner_addr = 'priya@alderfinch.example', timeout_per_thread = None
+
+    def summarize_thread(store: Store, thread_row: ThreadRow,
+                        msgs: Sequence[ParsedMessage] | Sequence[MessageRow], engine: str,
+                        model: Any = None, owner_addr: str = OWNER_ADDR,
+                        timeout_per_thread: float | None = None) -> dict[str, object]:
+        """Summarise ONE thread with the named engine and persist the result.
+    
+        Returns the measured row for the bench: root_id, summary, engine, flag,
+        valid (schema-valid model output), latency_s, raw_output."""
+        timeout = timeout_per_thread or DEFAULT_TIMEOUT_PER_THREAD_S
+        hits = scan_thread(msgs)
+        texts = _thread_texts(msgs)
+        if engine == "extractive":
+            summary, flag = _guarded_extractive(msgs, owner_addr, hits, texts)
+            store.save_output(thread_row.id, "summary", "extractive", flag, {"summary": summary})
+            return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
+                    "summary": summary, "engine": "extractive", "flag": flag,
+                    "valid": not flag,
+                    "latency_s": None, "raw_output": ""}
+        if engine != "slm" or model is None:
+>           raise ValueError(f"engine {engine!r} needs a model (or use 'extractive')")
+E           ValueError: engine 'rewrite' needs a model (or use 'extractive')
+
+src/inboxpilot/summarise/engine.py:95: ValueError
+________________ test_rewrite_engine_ships_an_entailed_rewrite _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_rewrite_engine_ships_an_e0')
+
+    def test_rewrite_engine_ships_an_entailed_rewrite(tmp_path):
+        from inboxpilot.summarise.engine import summarize_thread
+    
+        store, thread = _store_one_thread(tmp_path, THREAD)
+        text = "Ann says the offsite venue is confirmed for the 14th of August."
+        model = _summary_model({"sentences": [{"text": text, "sources": [1]}]})
+>       row = summarize_thread(store, thread, THREAD, engine="rewrite", model=model)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_i160_rewrite.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <inboxpilot.store.Store object at 0x7fd5689dd710>
+thread_row = ThreadRow(id=1, root_message_id='<a1@x>', subject='Venue booking', n_messages=1, first_date='Fri, 10 Jul 2026 09:30:00 +0000', last_date='Fri, 10 Jul 2026 09:30:00 +0000', bucket=None, reason=None, engine=None, flag=None)
+msgs = [ParsedMessage(message_id='<a1@x>', in_reply_to=None, refs=[], subject='Venue booking', sender='Ann Example <ann@examp...day? Lunch is included in the price.\n\nAnn', has_list_unsubscribe=False, precedence=None, list_id=None, size_bytes=0)]
+engine = 'rewrite'
+model = <inboxpilot.rewrite.RewriteSummaryModel object at 0x7fd56acebb90>
+owner_addr = 'priya@alderfinch.example', timeout_per_thread = None
+
+    def summarize_thread(store: Store, thread_row: ThreadRow,
+                        msgs: Sequence[ParsedMessage] | Sequence[MessageRow], engine: str,
+                        model: Any = None, owner_addr: str = OWNER_ADDR,
+                        timeout_per_thread: float | None = None) -> dict[str, object]:
+        """Summarise ONE thread with the named engine and persist the result.
+    
+        Returns the measured row for the bench: root_id, summary, engine, flag,
+        valid (schema-valid model output), latency_s, raw_output."""
+        timeout = timeout_per_thread or DEFAULT_TIMEOUT_PER_THREAD_S
+        hits = scan_thread(msgs)
+        texts = _thread_texts(msgs)
+        if engine == "extractive":
+            summary, flag = _guarded_extractive(msgs, owner_addr, hits, texts)
+            store.save_output(thread_row.id, "summary", "extractive", flag, {"summary": summary})
+            return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
+                    "summary": summary, "engine": "extractive", "flag": flag,
+                    "valid": not flag,
+                    "latency_s": None, "raw_output": ""}
+        if engine != "slm" or model is None:
+>           raise ValueError(f"engine {engine!r} needs a model (or use 'extractive')")
+E           ValueError: engine 'rewrite' needs a model (or use 'extractive')
+
+src/inboxpilot/summarise/engine.py:95: ValueError
+________ test_rewrite_is_an_allowed_default_engine_for_the_three_roles _________
+
+    def test_rewrite_is_an_allowed_default_engine_for_the_three_roles():
+        from inboxpilot import config
+    
+>       assert config.default_summary_engine({"default_summary_engine": "rewrite"}) == "rewrite"
+E       AssertionError: assert 'extractive' == 'rewrite'
+E         
+E         - rewrite
+E         + extractive
+
+tests/unit/test_i160_rewrite.py:121: AssertionError
+__ test_rewrite_engines_load_on_the_demo_store_without_a_model_flag_fallback ___
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_rewrite_engines_load_on_t0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd55e7f4e50>
+
+    def test_rewrite_engines_load_on_the_demo_store_without_a_model_flag_fallback(tmp_path, monkeypatch):
+        """With no weights present the rewrite engines degrade to their baselines
+        with a visible flag (fail closed), never crash."""
+        from inboxpilot.mailparse import parse_mbox
+        from inboxpilot.store import Store
+        from inboxpilot.summarise.engine import summary_db
+    
+        monkeypatch.setenv("INBOXPILOT_MODEL_DIR", str(tmp_path / "no-models"))
+        store = Store(pathlib.Path(tmp_path) / "d.sqlite")
+        store.import_messages(parse_mbox(DEMO_MBOX))
+>       report = summary_db(store.path, engine="rewrite")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_i160_rewrite.py:264: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/inboxpilot/summarise/engine.py:187: in summary_db
+    row = summarize_thread(store, t, msgs, resolved, model=model, owner_addr=owner_addr,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <inboxpilot.store.Store object at 0x7fd56acc1810>
+thread_row = ThreadRow(id=1, root_message_id='<af0001-0@bluepeak.example>', subject='FYI: the Quill & Press annual report final num...ul 2026 17:30:00 +0000', last_date='Wed, 08 Jul 2026 17:30:00 +0000', bucket=None, reason=None, engine=None, flag=None)
+msgs = [MessageRow(id=1, thread_id=1, message_id='<af0001-0@bluepeak.example>', in_reply_to=None, refs=[], subject='FYI: the ...ed drive if you want the detail.\n\nSarah', has_list_unsubscribe=False, precedence=None, list_id=None, size_bytes=511)]
+engine = 'rewrite', model = None, owner_addr = 'priya@alderfinch.example'
+timeout_per_thread = None
+
+    def summarize_thread(store: Store, thread_row: ThreadRow,
+                        msgs: Sequence[ParsedMessage] | Sequence[MessageRow], engine: str,
+                        model: Any = None, owner_addr: str = OWNER_ADDR,
+                        timeout_per_thread: float | None = None) -> dict[str, object]:
+        """Summarise ONE thread with the named engine and persist the result.
+    
+        Returns the measured row for the bench: root_id, summary, engine, flag,
+        valid (schema-valid model output), latency_s, raw_output."""
+        timeout = timeout_per_thread or DEFAULT_TIMEOUT_PER_THREAD_S
+        hits = scan_thread(msgs)
+        texts = _thread_texts(msgs)
+        if engine == "extractive":
+            summary, flag = _guarded_extractive(msgs, owner_addr, hits, texts)
+            store.save_output(thread_row.id, "summary", "extractive", flag, {"summary": summary})
+            return {"thread_id": thread_row.id, "root_id": thread_row.root_message_id,
+                    "summary": summary, "engine": "extractive", "flag": flag,
+                    "valid": not flag,
+                    "latency_s": None, "raw_output": ""}
+        if engine != "slm" or model is None:
+>           raise ValueError(f"engine {engine!r} needs a model (or use 'extractive')")
+E           ValueError: engine 'rewrite' needs a model (or use 'extractive')
+
+src/inboxpilot/summarise/engine.py:95: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/test_i160_rewrite.py::test_rewrite_engine_refuses_a_seeded_hallucination_and_ships_extractive
+FAILED tests/unit/test_i160_rewrite.py::test_rewrite_engine_ships_an_entailed_rewrite
+FAILED tests/unit/test_i160_rewrite.py::test_rewrite_is_an_allowed_default_engine_for_the_three_roles
+FAILED tests/unit/test_i160_rewrite.py::test_rewrite_engines_load_on_the_demo_store_without_a_model_flag_fallback
+4 failed, 8 passed in 0.20s
+exit=1

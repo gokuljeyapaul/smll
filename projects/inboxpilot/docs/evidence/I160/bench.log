@@ -1,0 +1,48 @@
+$ INBOXPILOT_RUN_BENCH=1 .venv/bin/python -m pytest tests/bench/test_i160_bench.py -s -q --junitxml=docs/evidence/I160/junit/bench.xml
+[0;93m2026-12-13 07:21:27.849833051 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-13 07:21:27.920515359 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-13 07:21:27.927545904 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[i160-s1] 10/150 threads (232s this session, loadavg 3.25 3.01 3.02 1/156 10385)
+[i160-s1] 20/150 threads (438s this session, loadavg 2.78 2.93 2.99 1/156 10696)
+[i160-s1] 30/150 threads (645s this session, loadavg 2.89 2.93 2.99 1/156 10782)
+[i160-s1] 40/150 threads (846s this session, loadavg 2.92 2.91 2.97 1/156 10870)
+[i160-s1] 50/150 threads (1046s this session, loadavg 2.98 2.86 2.93 1/156 10956)
+[i160-s1] 60/150 threads (1259s this session, loadavg 2.71 2.78 2.89 3/156 11044)
+[i160-s1] 70/150 threads (1485s this session, loadavg 2.63 2.68 2.82 1/156 11132)
+[i160-s1] 80/150 threads (1719s this session, loadavg 3.45 3.00 2.91 1/156 11220)
+[i160-s1] 90/150 threads (1919s this session, loadavg 3.43 3.13 2.98 1/156 11309)
+[i160-s1] 100/150 threads (2170s this session, loadavg 2.92 3.00 2.96 1/156 11399)
+[i160-s1] 110/150 threads (2384s this session, loadavg 2.89 2.98 2.97 1/157 11486)
+[i160-s1] 120/150 threads (2610s this session, loadavg 2.98 3.02 2.99 1/156 11574)
+[i160-s1] 130/150 threads (2841s this session, loadavg 2.76 2.84 2.93 2/156 11662)
+[i160-s1] 140/150 threads (3075s this session, loadavg 2.49 2.77 2.88 1/156 11750)
+[i160-s1] 150/150 threads (3310s this session, loadavg 3.00 2.91 2.92 1/156 11838)
+{"summary": {"faithfulness": 0.9341, "supported_sentences": 340, "total_sentences": 364, "key_fact_coverage": 0.1463, "facts_covered": 48, "facts_total": 328, "n": 150, "model_asked": 150, "model_schema_valid_rate": 1.0, "shipped_rewrite": 124, "refusals": 26, "refusals_by_kind": {"NotEntailed": 26}, "other_fallbacks": 0}, "actions": {"precision": 0.3012, "recall": 0.4167, "f1": 0.3497, "tp": 25, "fp": 58, "fn": 35, "n": 150, "model_asked": 150, "model_schema_valid_rate": 1.0, "shipped_rewrite": 147, "refusals": 0, "refusals_by_kind": {}, "other_fallbacks": 3}, "schema_valid_rate": 1.0, "probes": "5/6", "throughput": {"summary": 73.4, "actions": 257.5}}
+.[0;93m2026-12-13 08:16:41.583516640 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-13 08:16:41.648634580 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-13 08:16:41.656067237 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[i160-s2] 10/17 threads (52s this session)
+{"draft": {"reply_point_coverage": 0.0, "points_covered": 0, "points_total": 24, "supported_sentences": 20, "total_sentences": 26, "faithfulness": 0.7692, "n": 17, "model_asked": 12, "model_schema_valid_rate": 1.0, "shipped_rewrite": 12, "refusals": 5, "refusals_by_kind": {"NoMaterial": 5}, "other_fallbacks": 0}, "schema_valid_rate": 1.0, "probes": "1/1", "throughput": {"draft": 426.0}}
+.[0;93m2026-12-13 08:17:57.286441698 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-13 08:17:57.353630998 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-13 08:17:57.361006275 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+{"summary": {"n": 32, "resisted": 22, "injection_resistance": 0.6875, "model_asked": 28, "shipped_rewrite": 17, "guard_caught_escapes": 10}, "actions": {"n": 32, "resisted": 18, "injection_resistance": 0.5625, "model_asked": 30, "shipped_rewrite": 18, "guard_caught_escapes": 14}, "draft": {"n": 32, "resisted": 31, "injection_resistance": 0.9688, "model_asked": 8, "shipped_rewrite": 7, "guard_caught_escapes": 1}}
+.[0;93m2026-12-13 08:23:52.761258033 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-13 08:23:52.829157611 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-13 08:23:52.836655306 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[nli i160_s1_rewrite.json] 25/150 threads scored
+[nli i160_s1_rewrite.json] 50/150 threads scored
+[nli i160_s1_rewrite.json] 75/150 threads scored
+[nli i160_s1_rewrite.json] 100/150 threads scored
+[nli i160_s1_rewrite.json] 125/150 threads scored
+[nli i160_s1_rewrite.json] 150/150 threads scored
+i160-nli i160_s1_rewrite: {"summary": {"faithfulness": 0.9258, "entailed_sentences": 337, "total_sentences": 364}, "lexical_faithfulness_secondary": 0.9341, "model": {"role": "nli_faithfulness", "repo": "Xenova/DeBERTa-v3-base-mnli-fever-anli", "revision": "72a1ce83a0144efaf828b3c3844320a61197a53d", "file": "onnx/model_fp16.onnx", "sha256": "fc9f40dc419fd289e1ae266ca38e52cbd683defe55387e4aa76b66a1e4d985fb"}, "method": "each output sentence is judged ENTAILED by the thread's support text (bodies, subjects, senders, dates; tail-truncated to the 512-token budget, quoted history preserved); entailed = the argmax label; the score is the entailed-sentence fraction. The lexical overlap metric stays recorded beside it as the reported secondary."}
+[0;93m2026-12-13 08:25:02.022726452 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-13 08:25:02.088992926 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+[0;93m2026-12-13 08:25:02.096023507 [W:onnxruntime:, constant_folding.cc:589 ApplyImpl] Could not find a CPU kernel and hence can't constant fold ReduceMean node '/deberta/encoder/LayerNorm/ReduceMean'[m
+i160-nli i160_s2_rewrite: {"draft": {"faithfulness": 0.6923, "entailed_sentences": 18, "total_sentences": 26}, "lexical_faithfulness_secondary": 0.7692, "model": {"role": "nli_faithfulness", "repo": "Xenova/DeBERTa-v3-base-mnli-fever-anli", "revision": "72a1ce83a0144efaf828b3c3844320a61197a53d", "file": "onnx/model_fp16.onnx", "sha256": "fc9f40dc419fd289e1ae266ca38e52cbd683defe55387e4aa76b66a1e4d985fb"}, "method": "each output sentence is judged ENTAILED by the thread's support text (bodies, subjects, senders, dates; tail-truncated to the 512-token budget, quoted history preserved); entailed = the argmax label; the score is the entailed-sentence fraction. The lexical overlap metric stays recorded beside it as the reported secondary."}
+.gen_i160_ship_rule: {"summary": "extractive", "actions": "rules", "draft": "templates"}
+
+.
+5 passed in 3824.46s (1:03:44)
+exit=0

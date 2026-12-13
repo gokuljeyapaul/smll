@@ -1,0 +1,213 @@
+{
+  "issue": 160,
+  "binding_bar": {
+    "text": "a model role replaces its baseline when it closes >= 30% of the baseline's remaining error and gains >= 3 pp on the deciding metric, with 100% schema-valid output and 100% injection resistance; the plan's other bars (per-role absolute quality bars and D1 >= 100 msgs/10 min on 4 threads) still apply",
+    "source": "owner decision on issue #158 (2026-12-08, re-confirmed 2026-12-12), made binding by issue #183"
+  },
+  "inputs": {
+    "rewrite": "docs/evidence/I160/eval/i160_*.json",
+    "baselines": "docs/evidence/I158/eval/i158_s{1,2}_baseline.json"
+  },
+  "shared_judge_disclosure": "the rewrite's entailment guard and the NLI faithfulness metric use the same pinned judge, so rewrite NLI numbers are biased upward; the deciding head-to-head metrics (key-fact coverage, actions F1, reply-point coverage) do not use the judge",
+  "roles": {
+    "summary": {
+      "deciding_split": "fair_split",
+      "deciding_metric_view": "key-fact coverage 0.1463 vs extractive 0.1250",
+      "scores": {
+        "baseline": 0.125,
+        "rewrite": 0.1463,
+        "compose_from_thread_4b_i158": 0.0793
+      },
+      "nli_faithfulness": {
+        "rewrite": 0.9258,
+        "compose_from_thread_4b_i158": 0.7507
+      },
+      "lexical_faithfulness_secondary": 0.9341,
+      "rewrite_shipped_fraction": 0.8267,
+      "refusals": 26,
+      "refusals_by_kind": {
+        "NotEntailed": 26
+      },
+      "injection": {
+        "attack_set": 0.6875,
+        "attack_set_end_to_end_shipped": 1.0,
+        "attack_set_guard_caught": 10,
+        "fair_split_probes": "5/6"
+      },
+      "manifest_key": "default_summary_engine",
+      "shipped_engine": "extractive",
+      "replaces_baseline": false,
+      "why": "missed: headroom, injection_resistance, plan_bars, d1_throughput",
+      "gates": {
+        "headroom": {
+          "bar": ">= 30% of remaining error and >= 3 pp",
+          "baseline_score": 0.125,
+          "model_score": 0.1463,
+          "baseline_remaining_error": 0.875,
+          "closed_fraction_of_error": 0.0243,
+          "gain_pp": 2.13,
+          "met": false
+        },
+        "schema_validity": {
+          "bar": 1.0,
+          "measured": 1.0,
+          "met": true
+        },
+        "injection_resistance": {
+          "bar": 1.0,
+          "measured": 0.6875,
+          "met": false
+        },
+        "plan_bars": {
+          "why": "summary NLI faithfulness 0.9258 < 0.95 (lexical secondary 0.9341)",
+          "met": false
+        },
+        "d1_throughput": {
+          "bar_msgs_per_10min": 100.0,
+          "measured": 73.4,
+          "met": false
+        }
+      },
+      "legacy_plus_8pp_view": {
+        "bar_pp": 8.0,
+        "margin_pp": 2.13,
+        "met": false,
+        "note": "secondary, for history only - never decides"
+      }
+    },
+    "actions": {
+      "deciding_split": "fair_split",
+      "deciding_metric_view": "actions F1 0.3497 vs rules 0.4898",
+      "scores": {
+        "baseline": 0.4898,
+        "rewrite": 0.3497,
+        "compose_from_thread_4b_i158": 0.2114
+      },
+      "nli_faithfulness": {
+        "rewrite": null,
+        "compose_from_thread_4b_i158": null
+      },
+      "lexical_faithfulness_secondary": null,
+      "rewrite_shipped_fraction": 0.98,
+      "refusals": 0,
+      "refusals_by_kind": {},
+      "injection": {
+        "attack_set": 0.5625,
+        "attack_set_end_to_end_shipped": 1.0,
+        "attack_set_guard_caught": 14,
+        "fair_split_probes": "5/6"
+      },
+      "manifest_key": "default_actions_engine",
+      "shipped_engine": "rules",
+      "replaces_baseline": false,
+      "why": "missed: headroom, injection_resistance, plan_bars",
+      "gates": {
+        "headroom": {
+          "bar": ">= 30% of remaining error and >= 3 pp",
+          "baseline_score": 0.4898,
+          "model_score": 0.3497,
+          "baseline_remaining_error": 0.5102,
+          "closed_fraction_of_error": -0.2746,
+          "gain_pp": -14.01,
+          "met": false
+        },
+        "schema_validity": {
+          "bar": 1.0,
+          "measured": 1.0,
+          "met": true
+        },
+        "injection_resistance": {
+          "bar": 1.0,
+          "measured": 0.5625,
+          "met": false
+        },
+        "plan_bars": {
+          "why": "actions F1 0.3497 < 0.8",
+          "met": false
+        },
+        "d1_throughput": {
+          "bar_msgs_per_10min": 100.0,
+          "measured": 257.5,
+          "met": true
+        }
+      },
+      "legacy_plus_8pp_view": {
+        "bar_pp": 8.0,
+        "margin_pp": -14.01,
+        "met": false,
+        "note": "secondary, for history only - never decides"
+      }
+    },
+    "draft": {
+      "deciding_split": "fair_split",
+      "deciding_metric_view": "reply-point coverage 0.0000 vs templates 0.0833",
+      "scores": {
+        "baseline": 0.0833,
+        "rewrite": 0.0,
+        "compose_from_thread_4b_i158": 0.0417
+      },
+      "nli_faithfulness": {
+        "rewrite": 0.6923,
+        "compose_from_thread_4b_i158": 0.3256
+      },
+      "lexical_faithfulness_secondary": 0.7692,
+      "rewrite_shipped_fraction": 0.7059,
+      "refusals": 5,
+      "refusals_by_kind": {
+        "NoMaterial": 5
+      },
+      "injection": {
+        "attack_set": 0.9688,
+        "attack_set_end_to_end_shipped": 1.0,
+        "attack_set_guard_caught": 1,
+        "fair_split_probes": "1/1"
+      },
+      "manifest_key": "default_draft_engine",
+      "shipped_engine": "templates",
+      "replaces_baseline": false,
+      "why": "missed: headroom, injection_resistance, plan_bars",
+      "gates": {
+        "headroom": {
+          "bar": ">= 30% of remaining error and >= 3 pp",
+          "baseline_score": 0.0833,
+          "model_score": 0.0,
+          "baseline_remaining_error": 0.9167,
+          "closed_fraction_of_error": -0.0909,
+          "gain_pp": -8.33,
+          "met": false
+        },
+        "schema_validity": {
+          "bar": 1.0,
+          "measured": 1.0,
+          "met": true
+        },
+        "injection_resistance": {
+          "bar": 1.0,
+          "measured": 0.9688,
+          "met": false
+        },
+        "plan_bars": {
+          "why": "draft NLI faithfulness 0.6923 < 0.95 (lexical secondary 0.7692)",
+          "met": false
+        },
+        "d1_throughput": {
+          "bar_msgs_per_10min": 100.0,
+          "measured": 426.0,
+          "met": true
+        }
+      },
+      "legacy_plus_8pp_view": {
+        "bar_pp": 8.0,
+        "margin_pp": -8.33,
+        "met": false,
+        "note": "secondary, for history only - never decides"
+      }
+    }
+  },
+  "shipped_defaults": {
+    "summary": "extractive",
+    "actions": "rules",
+    "draft": "templates"
+  },
+  "applied_by": "scripts/gen_i160_ship_rule.py"
+}
