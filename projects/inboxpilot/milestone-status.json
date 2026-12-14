@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0",
   "project": "inboxpilot",
-  "phase": "DELIVERED_PENDING_OWNER",
+  "phase": "COMPLETE",
   "current_slice": "RQ1",
   "owner_decisions": {
     "product_inference": "local CPU only, open-weight models pinned per project",
     "builder": "Hermes via Ollama Cloud (build-time only)"
   },
-  "owner_decision": "PENDING - the O rows (O01-O05, the owner-visual items) and A12's live row have NOT been confirmed by the owner; per issue #157 the phase is DELIVERED_PENDING_OWNER (every slice S0-S8 and the security batch I148-I155 MERGED, the ledger agreeing with GitHub); the owner's explicit message flips it to COMPLETE, as they did for folderchat #99 and postclip #60",
+  "owner_decision": "2026-12-12 Telegram DM (the owner): \"the issues needs to be closed to as well, so please vet the completeness of the issue and close them too\" - epic #133 vetted complete (all nine slices MERGED, the 2026-12-08 review closed in full, the ledger-consistency gate green, main green at 325a1e6) and CLOSED at that direction; the phase flips DELIVERED_PENDING_OWNER -> COMPLETE per the folderchat #122 / postclip #123 precedent. O01-O05 and A12 stay recorded as PENDING_OWNER_REVIEW, never agent-ticked; they never block this bookkeeping.",
   "slices": {
     "S0": {
       "title": "Triage an inbox: pick the model by measurement",
