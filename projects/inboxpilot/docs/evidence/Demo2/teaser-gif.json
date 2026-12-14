@@ -1,0 +1,27 @@
+{
+  "file": "assets/inboxpilot-demo.gif",
+  "size_bytes": 321022,
+  "supersedes_size_bytes": 424591,
+  "window": {
+    "start_s": 44.0,
+    "len_s": 10.6,
+    "source": "projects/inboxpilot/docs/demo/inboxpilot-demo.mp4 (the Demo2 record, sha256 f34041e5d40595a20c89fda772063354547d82d78dc020df7acd7e6352555f66)"
+  },
+  "window_segments_covered": [
+    "thread-draft (tail)",
+    "approval-confirmation",
+    "draft-executed",
+    "draft-exactly-once (start)"
+  ],
+  "selection_method": "the manifest's own segment table (docs/demo/video_manifest.json) per the readme-lineup-graduation reference - cumulative shown-durations pre-caption-band",
+  "encode": "fps=8 scale=760 lanczos palettegen 96 colors paletteuse bayer bayer_scale=4, loop",
+  "structural_check": {
+    "frames": 85,
+    "fps": 8,
+    "bright_app_frames": "11/11 (avg luma 235.4-236.8, all above the 120 bar)"
+  },
+  "window_landing_proof": "extracted frame 60 vs the committed boundary-frames/boundary-approval-confirmation.png: mean pixel diff 10.9 (< 12 bar) - the window lands on the two-step approval confirmation",
+  "linked_from": "the root README's Built-table row (the GIF inline, the mp4 the authoritative artifact)",
+  "retired_gif": "the S8-era teaser (424,591 bytes, cut from the retired S8 record) - superseded by this slice of the current committed record",
+  "generated": "2026-12-14"
+}
