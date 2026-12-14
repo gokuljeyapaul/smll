@@ -66,19 +66,21 @@ ENC = ["-vcodec", "libx264", "-profile:v", "baseline", "-level", "3.0", "-pix_fm
 # a second; the cascade asks the local model on the rules-unsure residue),
 # and its output (the two arms visible + the engine=cascade summary) earns
 # the extra shown time; the factor is computed from the real duration and
-# printed on screen either way.
+# printed on screen either way. The sync stages carry the same reality: an
+# unsure arrival asks the model mid-pass (the S8-era rules sync ran ~1 s).
 TERMINAL_SHOWN = {"import-demo": 4.0, "import-multilingual": 3.0, "triage": 8.0,
-                  "summary": 4.0, "actions": 4.0, "connect": 3.0, "sync": 5.0,
-                  "sync-incremental": 4.0}
+                  "summary": 4.0, "actions": 4.0, "connect": 3.0,
+                  "sync-inbox": 5.0, "sync-archive": 4.0, "sync-incremental": 4.0}
 # the labels the driver's sessions arrive in, in order (terminal-sessions.json)
 SESSION_LABELS = ["import-demo", "import-multilingual", "triage", "summary", "actions",
-                  "connect", "sync", "sync-incremental"]
+                  "connect", "sync-inbox", "sync-archive", "sync-incremental"]
 # per-stage on-screen disclosure of what the CURRENT app does there (the
 # record shows the shipped behavior, and says so)
 STAGE_NOTES = {
     "triage": "the CASCADE default: rules decide the confident threads; "
               "the local model labels the rest",
-    "sync": "arrivals are triaged as they arrive — the cascade default applies",
+    "sync-inbox": "arrivals are triaged as they arrive — the cascade default applies",
+    "sync-archive": "one folder per command; arrivals triaged on arrival",
     "sync-incremental": "the new arrival is triaged on arrival — the cascade default applies",
 }
 # the S8-era record this re-record retires (the keep-the-latest rule; the
@@ -299,7 +301,8 @@ def main() -> int:
             "summary": "inboxpilot summary",
             "actions": "inboxpilot actions",
             "connect": "inboxpilot connect --no-keyring",
-            "sync": "inboxpilot sync --folders INBOX --folders Archive",
+            "sync-inbox": "inboxpilot sync --folders INBOX",
+            "sync-archive": "inboxpilot sync --folders Archive",
             "sync-incremental": "inboxpilot sync --folders INBOX   # a new message arrived"}
     for label, session in zip(SESSION_LABELS, sessions, strict=True):
         seg, meta = terminal_segment(build, session, label, CMDS[label],
@@ -456,7 +459,12 @@ def main() -> int:
                         "the CASCADE default (the summary line says engine=cascade; the "
                         "confident threads carry the rules decision, the residue the "
                         "model's label-first line) and the sync triages arrivals the "
-                        "same way",
+                        "same way; the sync stages run ONE FOLDER PER COMMAND (the "
+                        "local fake test server closes an idle connection after 30 s "
+                        "and the cascade's mid-pass model asks idle it longer than "
+                        "that between folders; the product's logout tolerates the "
+                        "dead socket, so a single-folder pass always completes — "
+                        "arrivals still triaged by the REAL cascade, never staged)",
             "browser": "Playwright Chromium 1280x720 recordVideo of the live personality "
                        "UI (localhost server, the self-hosted Nunito Sans rendering): "
                        "the connect screen, the inbox, the briefing with Share (clipboard "

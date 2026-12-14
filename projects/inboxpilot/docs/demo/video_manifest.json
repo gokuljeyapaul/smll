@@ -1,24 +1,24 @@
 {
   "file": "docs/demo/inboxpilot-demo.mp4",
-  "sha256": "5b014e64e0af052b6e6f0554aabf694c25b59262829075552e5f6053980a2e15",
-  "size_bytes": 1001655,
+  "sha256": "f34041e5d40595a20c89fda772063354547d82d78dc020df7acd7e6352555f66",
+  "size_bytes": 1168883,
   "size_budget_bytes": 15728640,
   "budget_check": "PASS (\u2264 15 MB)",
-  "duration_s": 51.4,
+  "duration_s": 71.07,
   "resolution": "1280x720",
   "fps": 15,
   "codec": "H.264 Constrained Baseline, yuv420p, no audio",
   "encode": "CRF 30 one-pass (under budget directly)",
   "records": {
-    "product": "inboxpilot \u2014 the finished S7 personality UI (every visible string from static/copy.json; internals behind closed disclosures; the one primary action per screen), the shipped measured engines (rules triage, extractive summaries, templates drafts)",
-    "recorded_on_commit": "7aebb3add3132d84cc20875ece8b978a18d446e5",
-    "branch": "feature/inboxpilot/S8-conformance"
+    "product": "inboxpilot \u2014 the CURRENT shipped app: the CASCADE default triage (I184, the repo's first general-model win: rules decide the confident threads, the pinned local model labels the rest \u2014 0.7388 vs rules 0.5639 macro-F1), the TWO-STEP approval (I149: the approve renders the confirmation with the exact effect and its fingerprint; only the execute runs the APPEND), the self-hosted Nunito Sans OFL font (I156); every visible string from static/copy.json, internals behind closed disclosures, the one primary action per screen; the other measured engines (extractive summaries, rules actions, templates drafts)",
+    "recorded_on_commit": "8c1fc164be358421fe26a8f85dcdf9bc53aaa3b8",
+    "branch": "demo/inboxpilot-current-ui"
   },
   "segments": [
     {
       "label": "terminal-import-demo",
       "source": "terminal (real pty session, rendered)",
-      "real_duration_s": 0.7,
+      "real_duration_s": 0.57,
       "shown_duration_s": 1.6,
       "compression_factor": 1,
       "caption": "$ inboxpilot import fixtures/mailboxes/demo.mbox \u2014 natural pace"
@@ -26,7 +26,7 @@
     {
       "label": "terminal-import-multilingual",
       "source": "terminal (real pty session, rendered)",
-      "real_duration_s": 0.61,
+      "real_duration_s": 0.53,
       "shown_duration_s": 1.6,
       "compression_factor": 1,
       "caption": "$ inboxpilot import fixtures/mailboxes/multilingual.mbox \u2014 natural pace"
@@ -34,15 +34,15 @@
     {
       "label": "terminal-triage",
       "source": "terminal (real pty session, rendered)",
-      "real_duration_s": 0.95,
-      "shown_duration_s": 1.6,
-      "compression_factor": 1,
-      "caption": "$ inboxpilot triage \u2014 natural pace"
+      "real_duration_s": 79.83,
+      "shown_duration_s": 7.98,
+      "compression_factor": 10,
+      "caption": "$ inboxpilot triage \u2014 \u00d710 time-compression"
     },
     {
       "label": "terminal-summary",
       "source": "terminal (real pty session, rendered)",
-      "real_duration_s": 0.81,
+      "real_duration_s": 0.73,
       "shown_duration_s": 1.6,
       "compression_factor": 1,
       "caption": "$ inboxpilot summary \u2014 natural pace"
@@ -50,7 +50,7 @@
     {
       "label": "terminal-actions",
       "source": "terminal (real pty session, rendered)",
-      "real_duration_s": 0.7,
+      "real_duration_s": 0.82,
       "shown_duration_s": 1.6,
       "compression_factor": 1,
       "caption": "$ inboxpilot actions \u2014 natural pace"
@@ -58,80 +58,96 @@
     {
       "label": "terminal-connect",
       "source": "terminal (real pty session, rendered)",
-      "real_duration_s": 0.98,
-      "shown_duration_s": 2.53,
+      "real_duration_s": 1.0,
+      "shown_duration_s": 1.6,
       "compression_factor": 1,
       "caption": "$ inboxpilot connect --no-keyring \u2014 natural pace"
     },
     {
-      "label": "terminal-sync",
+      "label": "terminal-sync-inbox",
       "source": "terminal (real pty session, rendered)",
-      "real_duration_s": 1.33,
-      "shown_duration_s": 1.6,
-      "compression_factor": 1,
-      "caption": "$ inboxpilot sync --folders INBOX --folders Archive \u2014 natural pace"
+      "real_duration_s": 73.47,
+      "shown_duration_s": 4.89,
+      "compression_factor": 15,
+      "caption": "$ inboxpilot sync --folders INBOX \u2014 \u00d715 time-compression"
+    },
+    {
+      "label": "terminal-sync-archive",
+      "source": "terminal (real pty session, rendered)",
+      "real_duration_s": 19.95,
+      "shown_duration_s": 3.98,
+      "compression_factor": 5,
+      "caption": "$ inboxpilot sync --folders Archive \u2014 \u00d75 time-compression"
     },
     {
       "label": "terminal-sync-incremental",
       "source": "terminal (real pty session, rendered)",
-      "real_duration_s": 0.99,
-      "shown_duration_s": 1.6,
-      "compression_factor": 1,
-      "caption": "$ inboxpilot sync --folders INBOX   # a new message arrived \u2014 natural pace"
+      "real_duration_s": 21.32,
+      "shown_duration_s": 4.25,
+      "compression_factor": 5,
+      "caption": "$ inboxpilot sync --folders INBOX   # a new message arrived \u2014 \u00d75 time-compression"
     },
     {
       "label": "connect",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 3.23,
-      "shown_duration_s": 3.23,
+      "real_duration_s": 3.61,
+      "shown_duration_s": 3.61,
       "compression_factor": 1,
       "caption": "Connect \u2014 one mailbox at a time; the password lives in the keyring or env, never in the app"
     },
     {
       "label": "inbox",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 2.97,
-      "shown_duration_s": 2.97,
+      "real_duration_s": 2.94,
+      "shown_duration_s": 2.94,
       "compression_factor": 1,
       "caption": "The inbox \u2014 needs-reply first; Sync now the one primary; the model choice behind 'How this works'"
     },
     {
       "label": "briefing",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 3.1,
-      "shown_duration_s": 3.1,
+      "real_duration_s": 3.04,
+      "shown_duration_s": 3.04,
       "compression_factor": 1,
       "caption": "The daily briefing \u2014 the three sections, every entry a real thread link; Share copies the plain text"
     },
     {
       "label": "thread-draft",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 9.99,
-      "shown_duration_s": 9.99,
+      "real_duration_s": 11.74,
+      "shown_duration_s": 11.74,
       "compression_factor": 1,
-      "caption": "A thread \u2014 the summary quotes, the actions with dates, and the EXACT operation approval will run"
+      "caption": "A thread \u2014 the summary quotes, the actions with dates, the EXACT operation approval will run; the draft edited on camera"
     },
     {
-      "label": "draft-approved",
+      "label": "approval-confirmation",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 1.63,
-      "shown_duration_s": 1.63,
+      "real_duration_s": 2.5,
+      "shown_duration_s": 2.5,
       "compression_factor": 1,
-      "caption": "Approved \u2014 the draft lands in the Drafts folder; nothing sends"
+      "caption": "Approve, step one \u2014 the confirmation shows the exact effect and this exact draft's fingerprint; the mailbox is still untouched"
+    },
+    {
+      "label": "draft-executed",
+      "source": "browser (Playwright Chromium 1280x720 recordVideo)",
+      "real_duration_s": 1.69,
+      "shown_duration_s": 1.69,
+      "compression_factor": 1,
+      "caption": "Execute, step two \u2014 the draft lands in the Drafts folder; nothing sends"
     },
     {
       "label": "draft-exactly-once",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 1.54,
-      "shown_duration_s": 1.54,
+      "real_duration_s": 1.49,
+      "shown_duration_s": 1.49,
       "compression_factor": 1,
       "caption": "Exactly once \u2014 the second approval is refused; the mailbox is untouched"
     },
     {
       "label": "language-notice",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 2.85,
-      "shown_duration_s": 2.85,
+      "real_duration_s": 2.82,
+      "shown_duration_s": 2.82,
       "compression_factor": 1,
       "caption": "A below-bar language \u2014 the human notice on screen; the code stays behind the disclosure"
     },
@@ -146,17 +162,17 @@
     {
       "label": "back-online",
       "source": "browser (Playwright Chromium 1280x720 recordVideo)",
-      "real_duration_s": 1.57,
-      "shown_duration_s": 1.57,
+      "real_duration_s": 1.19,
+      "shown_duration_s": 1.19,
       "compression_factor": 1,
       "caption": "Back online \u2014 the banner clears itself"
     }
   ],
   "capture": {
-    "terminal": "real pty sessions of the CLI import/triage/summary/actions and the S3 connect/sync flow against the local fake IMAP test server, rendered with their real chunk timing",
-    "browser": "Playwright Chromium 1280x720 recordVideo of the live personality UI (localhost server): the connect screen, the inbox, the briefing with Share (clipboard read back), a thread with its summary/actions/why-disclosure, the draft edit + the exact APPEND preview, approval (exactly one APPEND to the fake server's Drafts folder; the second click refused), the below-bar language notice, the offline banner",
-    "driver_junit": "docs/evidence/S8/junit/web-demo.xml::test_a21_real_end_to_end_demo_recorded",
-    "driver_assertions": "in-run assertions at every stage (the video records a PASSING run; exit 0 junit committed as web-demo.xml)",
+    "terminal": "real pty sessions of the CLI import/triage/summary/actions and the S3 connect/sync flow against the local fake IMAP test server, rendered with their real chunk timing \u2014 triage runs the CASCADE default (the summary line says engine=cascade; the confident threads carry the rules decision, the residue the model's label-first line) and the sync triages arrivals the same way; the sync stages run ONE FOLDER PER COMMAND (the local fake test server closes an idle connection after 30 s and the cascade's mid-pass model asks idle it longer than that between folders; the product's logout tolerates the dead socket, so a single-folder pass always completes \u2014 arrivals still triaged by the REAL cascade, never staged)",
+    "browser": "Playwright Chromium 1280x720 recordVideo of the live personality UI (localhost server, the self-hosted Nunito Sans rendering): the connect screen, the inbox, the briefing with Share (clipboard read back), a thread with its summary/actions/why-disclosure, the draft edit + the exact APPEND preview, the TWO-STEP approval (the approve renders the confirmation \u2014 the exact effect and this exact draft's fingerprint, the fake-server log still empty; the execute runs exactly one APPEND to the Drafts folder; the second approval refused), the below-bar language notice, the offline banner, back online",
+    "driver_junit": "docs/evidence/Demo2/junit/web-demo.xml::test_a21_demo2_real_end_to_end_demo_recorded",
+    "driver_assertions": "in-run assertions at every stage incl. the personality's copy.json strings, the cascade's visible arms, the two-step confirmation's fingerprint + exact effect, and the fake-server log as the untouched-mailbox control (the video records a PASSING run; exit 0 junit committed as web-demo.xml)",
     "personality_copy_asserted": [
       "One mailbox at a time.",
       "inboxpilot runs on this machine. Replies are drafts until you approve them. Nothing is ever sent.",
@@ -171,26 +187,99 @@
       "Actions",
       "A draft for you to edit. It only reaches your Drafts folder when you approve it.",
       "Exactly what approving will do",
+      "You're saving exactly this draft. If anything changed since you opened the page, it's refused.",
+      "Fingerprint of this exact draft:",
+      "Not now",
       "Approved. Your draft is in the Drafts folder.",
       "Refused. Nothing new touched the mailbox.",
       "You're offline",
       "Summaries and drafts still work. New mail arrives when you're back."
     ],
-    "closed_disclosures": "the password home, 'How this works' (the model choice), 'Why this bucket' and the language detail all ship CLOSED (PERSONALITY \u00a78/\u00a79); the video opens them on camera and closes them again",
-    "raw_markers": ".cache/demo-video/s8/markers.json (gitignored raw capture)",
-    "terminal_transcript": "committed in docs/evidence/S8/demo-video-terminal-transcript.txt",
-    "structural_verification": "docs/evidence/S8/video-structural-verify.log (frame math, luminance, caption-band and null-decode checks; NOT human-watched \u2014 see the log's caveat)"
+    "host_load": {
+      "recorded_at": "2026-12-14T04:01:56Z",
+      "terminal_stages": [
+        {
+          "stage": "import",
+          "real_duration_s": 0.57,
+          "loadavg_before": "2.60 2.61 2.76 1/5873 1319913",
+          "loadavg_after": "2.60 2.61 2.76 3/5874 1319925"
+        },
+        {
+          "stage": "import",
+          "real_duration_s": 0.53,
+          "loadavg_before": "2.60 2.61 2.76 3/5874 1319925",
+          "loadavg_after": "2.60 2.61 2.76 2/5874 1319951"
+        },
+        {
+          "stage": "triage",
+          "real_duration_s": 79.83,
+          "loadavg_before": "2.60 2.61 2.76 2/5874 1319951",
+          "loadavg_after": "9.82 4.98 3.58 2/5876 1320064"
+        },
+        {
+          "stage": "summary",
+          "real_duration_s": 0.73,
+          "loadavg_before": "9.82 4.98 3.58 3/5876 1320064",
+          "loadavg_after": "9.82 4.98 3.58 14/5878 1320076"
+        },
+        {
+          "stage": "actions",
+          "real_duration_s": 0.82,
+          "loadavg_before": "9.82 4.98 3.58 14/5878 1320076",
+          "loadavg_after": "9.82 4.98 3.58 4/5883 1320088"
+        },
+        {
+          "stage": "connect",
+          "real_duration_s": 1.0,
+          "loadavg_before": "9.82 4.98 3.58 6/5883 1320088",
+          "loadavg_after": "9.82 4.98 3.58 4/5955 1320116"
+        },
+        {
+          "stage": "sync",
+          "real_duration_s": 73.47,
+          "loadavg_before": "9.82 4.98 3.58 4/5955 1320116",
+          "loadavg_after": "14.46 7.57 4.60 4/5983 1320246"
+        },
+        {
+          "stage": "sync",
+          "real_duration_s": 19.95,
+          "loadavg_before": "14.46 7.57 4.60 6/5983 1320246",
+          "loadavg_after": "13.72 7.83 4.75 9/5991 1320289"
+        },
+        {
+          "stage": "sync",
+          "real_duration_s": 21.32,
+          "loadavg_before": "13.72 7.83 4.75 8/5991 1320289",
+          "loadavg_after": "12.72 7.99 4.87 2/5978 1320401"
+        }
+      ],
+      "browser_stage": {
+        "before": "11.86 7.89 4.85 3/5990 1320414",
+        "after": "8.26 7.40 4.79 1/5963 1320587"
+      },
+      "note": "the host is a 4-CPU cgroup with variable co-tenant load; per-stage loadavg recorded raw (the driver wrote loadavg.json)"
+    },
+    "raw_markers": ".cache/demo-video/demo2/markers.json (gitignored raw capture)",
+    "terminal_transcript": "committed in docs/evidence/Demo2/demo-video-terminal-transcript.txt",
+    "structural_verification": "docs/evidence/Demo2/video-structural-verify.log (frame math, luminance, caption-band and null-decode checks; NOT human-watched \u2014 see the log's caveat)"
   },
-  "compression_disclosure": "the shipped default path is deterministic and fast: every terminal stage ran under its target shown time, so NO segment needed time-compression \u2014 factor 1 (natural pace) everywhere, captioned as such on screen per segment and recorded here; had any stage exceeded its target, the computed factor would be printed on screen and recorded here (the demo-video-capture discipline)",
+  "compression_disclosure": "the inherently slow stages are time-compressed with the factor computed from each stage's REAL measured duration and printed on screen for that segment (and recorded per segment here): terminal-triage \u00d710 (real 79.83s -> shown 7.98s), terminal-sync-inbox \u00d715 (real 73.47s -> shown 4.89s), terminal-sync-archive \u00d75 (real 19.95s -> shown 3.98s), terminal-sync-incremental \u00d75 (real 21.32s -> shown 4.25s); every browser stage runs at natural pace (factor 1), captioned as such",
   "gif_comparison": {
-    "file": ".cache/demo-video/s8/build/inboxpilot-demo.gif (raw build dir, not committed)",
-    "size_bytes": 1426066,
+    "file": ".cache/demo-video/demo2/build/inboxpilot-demo.gif (raw build dir, not committed)",
+    "size_bytes": 1806858,
     "smaller": "mp4",
     "note": "the plan's committed artifact is the mp4 (docs/demo/inboxpilot-demo.mp4); both sizes are recorded here for the comparison"
   },
   "retirement": {
-    "prior_records": "none \u2014 this is the first committed demo record; the owner's keep-the-latest rule retires any future re-record's predecessor when one is committed",
-    "supersedes": null
+    "supersedes": {
+      "file": "docs/demo/inboxpilot-demo.mp4",
+      "sha256": "5b014e64e0af052b6e6f0554aabf694c25b59262829075552e5f6053980a2e15",
+      "size_bytes": 1001655,
+      "duration_s": 51.4,
+      "recorded_on_commit": "7aebb3add3132d84cc20875ece8b978a18d446e5",
+      "retired_by": "the owner's keep-the-latest rule (the postclip DV2 same-path precedent) at the owner's demo re-record instruction (Telegram, 2026-12-14: \"Please rerun demos on the projects changed and update the demo video too please\") \u2014 the S8-era record predates the review's changes (the one-click approval, the OS web font, the rules-only triage default); the Demo2 re-record replaces it at the same path"
+    },
+    "prior_records": "the S8-era record (built by scripts/make_demo_video_s8.py from the S8 driver's run, recorded on 7aebb3a) was the first committed demo record; it is retired by THIS re-record per the owner's keep-the-latest rule \u2014 its receipts stay as written in docs/evidence/S8/ (they describe the tree they were produced on)"
   },
-  "generated": "2026-12-07T18:44:45Z"
+  "generated": "2026-12-14T04:02:39Z"
 }

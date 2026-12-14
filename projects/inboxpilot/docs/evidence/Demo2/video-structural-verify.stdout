@@ -1,0 +1,24 @@
+  PASS: full-file null decode exits 0
+  PASS: null decode produced no error lines
+  PASS: 720p — 1280x720
+  PASS: 1280 wide — 1280
+  PASS: yuv420p — yuv420p
+  PASS: fps ~15 — 15/1
+  PASS: no audio stream
+  PASS: frame count ~= fps x duration (5%) — 1066 frames vs 1066 expected over 71.07s
+  PASS: manifest sha256 matches the bytes — f34041e5d40595a2…
+  PASS: manifest size matches — 1168883 bytes
+  PASS: size <= 15 MB budget — 1168883 <= 15728640
+  PASS: manifest duration matches probe (<= 2s) — manifest 71.07s vs probe 71.07s
+  PASS: every time-compressed segment discloses its factor — []
+  PASS: no segment claims compression it did not apply — []
+  PASS: the manifest records the retirement (supersedes entry) — {'file': 'docs/demo/inboxpilot-demo.mp4', 'sha256': '5b014e64e0af052b6e6f0554aab
+  PASS: the retired S8-era record is identified by its real committed sha256 — 5b014e64e0af052b6e6f…
+  PASS: the retired record's size/duration recorded — 1001655 bytes / 51.4s
+  PASS: the retirement cites the owner's keep-the-latest rule + the 2026-12-14 instruction — the owner's keep-the-latest rule (the postclip dv2 same-path precedent) at the o
+  PASS: one boundary frame per segment extracted (evidence PNGs) — 20/20 in /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/Demo2/boundary-frames
+  PASS: every sampled frame carries content (YMAX > 40)
+  PASS: every content segment shows its caption band (YAVG > 15)
+
+verify_demo2_video: 21/21 checks passed
+CAVEAT (honesty): this video was NOT watched by a human end to end; the checks above are structural (decode, geometry, frame math, luminance, caption-band presence, manifest agreement, the retirement record) plus the driver's in-run assertions and the committed boundary-frame PNGs — the sample frames are in docs/evidence/Demo2/boundary-frames/. The owner's O04 confirmation is the authoritative visual review.
