@@ -1,11 +1,26 @@
 """A21/O04 — the S8 demo video driver: ONE continuous real run, recorded.
 
+[Demo2 re-point, the owner's keep-the-latest rule (the postclip DV2
+same-path precedent; the owner's Telegram instruction 2026-12-14: "Please
+rerun demos on the projects changed and update the demo video too
+please"): the committed record `docs/demo/inboxpilot-demo.mp4` is now the
+Demo2 re-record of the CURRENT app — the cascade default triage, the
+two-step approval, the self-hosted Nunito Sans — cut from THIS suite's
+replacement, tests/e2e/web/test_demo_video_demo2.py (its receipts:
+docs/evidence/Demo2/). THIS suite stays as the S8-era recorder: it produced
+the record retired by the Demo2 re-record (sha256 5b014e64..., 1,001,655
+bytes, 51.4 s; the supersedes entry in docs/demo/video_manifest.json names
+it; its receipts stay as written in docs/evidence/S8/). It is kept runnable
+(it records to its own INBOXPILOT_DEMO_VIDEO_DIR, never the committed
+record) because it documents how the S8-era record was made; the current
+record's driver is test_demo_video_demo2.py.]
+
 The S8 deliverable `docs/demo/inboxpilot-demo.mp4` (<= 15 MB, 720p, built by
-`scripts/make_demo_video_s8.py`) is cut from THIS recording, so the driver
-runs the finished product end to end — the S7 personality UI (every visible
-string from static/copy.json, internals behind closed disclosures, the one
-primary action per screen) — with in-run assertions at every stage: the
-video is a recording of a PASSING run, never a re-enactment.
+`scripts/make_demo_video_s8.py`) was cut from THIS recording at the S8 slice,
+so the driver ran the finished product end to end — the S7 personality UI
+(every visible string from static/copy.json, internals behind closed
+disclosures, the one primary action per screen) — with in-run assertions at
+every stage: the video is a recording of a PASSING run, never a re-enactment.
 
 Stages (one chronological run, two stores, all real components):
   terminal (real pty capture, rendered with real timing by the builder):
