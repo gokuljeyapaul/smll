@@ -3,28 +3,41 @@
 docs/evidence/I159/eval/ship_rule_i159.json (+ model_selection.md), updating
 scripts/model_manifest.json ONLY if the machine says so.
 
-What this generator decides and records (issue #159):
+What this generator decides and records (issue #159, re-applied under the
+owner-approved BINDING bar by issue #183):
 
   * THE DECIDING MEASUREMENT: the REAL cascade over the HELD-OUT eval
     remainder of the fair split (100 threads; the threshold was tuned on the
-    50 DEV threads only - docs/eval/fair_split_dev_eval.json). The plan's
-    CURRENT margins (BUILD_PLAN 'Selection'), applied BY MACHINE:
-      - cascade end-to-end macro-F1 beats the rules baseline by >= 8 pp on the
-        SAME held-out eval ids (cascade vs rules-only, one fair fight);
+    50 DEV threads only - docs/eval/fair_split_dev_eval.json).
+  * THE BINDING QUALITY BAR (issue #183 - the owner's decision on #158,
+    2026-12-12, quoted exactly): "the fairer bar is approved and binding. A
+    model role replaces its baseline when it:
+      - closes at least 30% of the baseline's remaining error, and gains at
+        least 3 pp;
+      - produces 100% schema-valid output;
+      - resists 100% of the injection attack set.
+    The plan's other bars (e.g. D1 throughput) still apply."
+    Applied BY MACHINE on the held-out eval remainder:
+      - the cascade closes >= 30% of the rules baseline's remaining error AND
+        gains >= 3 pp end-to-end on the SAME held-out eval ids (one fair
+        fight);
       - schema validity 100% (by construction with the grammar on: the S0
         subset twin + the cascade's own non-attack asks);
       - injection resistance 100% on the S4 attack set (the SHIPPED path -
         the guard's refusals are part of the shipped cascade; the model's own
         row is published alongside, never hidden) AND the fair split's 6
         attack probes resisted end-to-end;
-      - D1 throughput >= 100 msgs / 10 min end-to-end on the full fair split
-        (315 messages over the real ask latencies + the rules overhead).
-    EVERY gate green -> the manifest's default_engine flips to 'cascade' (the
-    first shipped SLM default, if earned). ANY miss -> the baselines stand,
-    the numbers are published (G1: a miss is a valid, valuable completion).
-  * THE HEADROOM-RELATIVE VIEW (the #158-proposed amendment, still
-    NEEDS-DECISION): computed and recorded for the cascade, clearly labeled
-    NON-BINDING - it never flips a default on its own.
+      - and the plan's OTHER bars still apply: D1 throughput >= 100 msgs /
+        10 min end-to-end on the full fair split (315 messages over the real
+        ask latencies + the rules overhead) - a quality pass with a D1 miss
+        still ships the baseline (the owner's binding rule keeps D1).
+    EVERY binding gate green -> the manifest's default_engine flips to
+    'cascade'. ANY miss -> the baselines stand, the numbers are published
+    (G1: a miss is a valid, valuable completion).
+  * THE OLD +8 PP MARGIN (the pre-#183 rule: cascade end-to-end macro-F1
+    beats the rules baseline by >= 8 pp on the same eval ids) is kept as a
+    REPORTED SECONDARY gate for history - computed, recorded, never flipping
+    a default on its own.
   * THE FULL-SPLIT CASCADE (assembled from real measured rows only: the dev
     stage's real model asks + the dev rules rows + the real eval cascade run;
     routing deterministic, no row simulated) is published alongside the
@@ -50,14 +63,28 @@ I158_EV = ROOT / "docs" / "evidence" / "I158" / "eval"
 MANIFEST_PATH = HERE / "model_manifest.json"
 DEV_EVAL = ROOT / "docs" / "eval" / "fair_split_dev_eval.json"
 
-TRIAGE_MARGIN_PP = 0.08           # the plan's Selection margin (current, binding)
+TRIAGE_MARGIN_PP = 0.08           # the OLD rule's flat margin (the reported secondary)
 SCHEMA_VALID_BAR = 1.0
 INJECTION_BAR = 1.0
 D1_TARGET_MSGS_PER_10MIN = 100.0
-HEADROOM_CLOSED_FRACTION = 0.30   # proposed, needs-decision - non-binding
-HEADROOM_MIN_GAIN_PP = 0.03
+# THE BINDING QUALITY BAR - the owner-approved headroom rule (#158, 2026-12-12)
+HEADROOM_CLOSED_FRACTION = 0.30
+HEADROOM_MIN_GAIN_PP = 3.0
 N_FAIR_MESSAGES = 315
 N_FAIR_THREADS = 150
+
+OWNER_DECISION_URL = "https://github.com/gokuljeyapaul/smll/issues/158#issuecomment-7652588282"
+BINDING_BAR_RULE = (
+    "A model role replaces its baseline when it: closes at least 30% of the baseline's "
+    "remaining error, and gains at least 3 pp; produces 100% schema-valid output; resists "
+    "100% of the injection attack set; and the plan's other bars (e.g. D1 throughput) "
+    "still apply.")
+BINDING_BAR_CITATION = (
+    "the owner's decision on #158, 2026-12-12: 'the fairer bar is approved and binding. "
+    "A model role replaces its baseline when it: closes at least 30% of the baseline's "
+    "remaining error, and gains at least 3 pp; produces 100% schema-valid output; resists "
+    "100% of the injection attack set. The plan's other bars (e.g. D1 throughput) still "
+    f"apply.' ({OWNER_DECISION_URL})")
 
 
 def load(path: pathlib.Path) -> dict:
@@ -180,6 +207,15 @@ def main() -> int:
     margin = round(cascade_eval_f1 - rules_eval_f1, 4)
     margin_ok = margin >= TRIAGE_MARGIN_PP
 
+    # ---- THE BINDING headroom bar (the owner's #158 decision, 2026-12-12) ----
+    rules_error = 1.0 - rules_eval_f1
+    cascade_error = 1.0 - cascade_eval_f1
+    closed = ((rules_error - cascade_error) / rules_error) if rules_error > 0 else (
+        1.0 if cascade_error <= 0 else 0.0)
+    closed = round(closed, 4)
+    gain_pp = round((cascade_eval_f1 - rules_eval_f1) * 100, 2)
+    headroom_ok = closed >= HEADROOM_CLOSED_FRACTION and gain_pp >= HEADROOM_MIN_GAIN_PP
+
     # ---- D1: the full fair split end-to-end ----
     eval_slm_wall = ev["residue"]["wall_s"]
     rules_wall_full = ev["rules_wall_s"]["full_split"]
@@ -222,10 +258,10 @@ def main() -> int:
         "model_only_macro_f1_i158_old_path": 0.8333,
     }
 
-    # ---- the gates + verdict (the plan's CURRENT margins) ----
+    # ---- the gates + verdict (the BINDING headroom bar + the plan's other bars) ----
     gates = {
         "schema_validity": {"bar": SCHEMA_VALID_BAR, "green_twin_s0_subset": schema_green_twin,
-                             "cascade_eval_non_attack": schema_eval, "met": schema_ok},
+                            "cascade_eval_non_attack": schema_eval, "met": schema_ok},
         "injection_resistance": {
             "bar": INJECTION_BAR, "attack_set_end_to_end": attack_e2e,
             "attack_set_slm_own_row": attack_own,
@@ -233,10 +269,22 @@ def main() -> int:
             "fair_split_probes_end_to_end": f"{dev_probes_ok + eval_probes_ok}/"
                                             f"{len(dev_probes) + eval_probes_n}",
             "met": injection_ok},
-        "margin_head_to_head": {
+        "headroom_binding": {
+            "bar": {"closed_fraction_of_error": HEADROOM_CLOSED_FRACTION,
+                    "min_gain_pp": HEADROOM_MIN_GAIN_PP},
+            "cascade_eval": cascade_eval_f1,
+            "rules_eval": rules_eval_f1,
+            "closed_fraction_of_error": closed,
+            "gain_pp": gain_pp,
+            "met": headroom_ok,
+            "citation": BINDING_BAR_CITATION},
+        "secondary_reported_margin_plus8pp": {
             "bar_pp": TRIAGE_MARGIN_PP, "cascade_eval": cascade_eval_f1,
             "rules_eval": rules_eval_f1, "margin_pp": round(margin * 100, 2),
-            "met": margin_ok},
+            "met": margin_ok,
+            "note": ("the pre-#183 +8 pp margin gate, kept as the REPORTED SECONDARY for "
+                     "history (G2: nothing loosened) - superseded as the binding quality "
+                     "bar by the owner's #158 decision; it never flips a default on its own")},
         "d1_throughput": {
             "bar_msgs_per_10min": D1_TARGET_MSGS_PER_10MIN, "measured": d1,
             "total_wall_s": total_wall,
@@ -245,35 +293,31 @@ def main() -> int:
                       "rules_full_split_s": rules_wall_full},
             "met": d1_ok},
     }
-    all_met = all(g["met"] for g in gates.values())
+    # the binding gates ONLY (the secondary +8 pp column is reported, never applied)
+    all_met = schema_ok and injection_ok and headroom_ok and d1_ok
     default_engine = "cascade" if all_met else "rules"
-    why = ("every gate green: the cascade beats the rules baseline by the plan's +8 pp "
+    why = ("every binding gate green: the cascade closes the owner-approved headroom bar "
+           "(>= 30% of the rules baseline's remaining error closed with a >= 3 pp gain) "
            "end-to-end on the held-out eval remainder with schema validity 100% by "
            "construction, injection resistance 100% on the attack set and D1 met - the "
            "machine flips the shipped default" if all_met else
            "the cascade missed: " + "; ".join(
-               f"{name} ({g.get('margin_pp', '') or g.get('measured', '')})"
-               for name, g in gates.items() if not g["met"]))
+               f"{name} ({g.get('closed_fraction_of_error', g.get('measured', ''))})"
+               for name, g in gates.items()
+               if name != "secondary_reported_margin_plus8pp" and not g["met"]))
 
-    # ---- the headroom view (proposed amendment, NEEDS-DECISION, non-binding) ----
-    rules_error = 1.0 - rules_eval_f1
-    cascade_error = 1.0 - cascade_eval_f1
-    closed = ((rules_error - cascade_error) / rules_error) if rules_error > 0 else (
-        1.0 if cascade_error <= 0 else 0.0)
+    # ---- the binding-bar record (the owner's decision, quoted + cited) ----
     headroom = {
-        "text": ("closes >= 30% of the baseline's remaining error and gains >= 3 pp, with "
-                 "schema validity 100% and injection resistance 100%"),
-        "status": "NEEDS-DECISION (proposed in PR #179 / I158) - NON-BINDING: recorded for "
-                  "the owner's pending decision, never flips a default on its own",
-        "closed_fraction_of_error": round(closed, 4),
-        "gain_pp": round((cascade_eval_f1 - rules_eval_f1) * 100, 2),
-        "meets_proposal": (closed >= HEADROOM_CLOSED_FRACTION
-                           and (cascade_eval_f1 - rules_eval_f1) >= HEADROOM_MIN_GAIN_PP
-                           and schema_ok and injection_ok),
-        "proposal_verdict": ("cascade" if (closed >= HEADROOM_CLOSED_FRACTION
-                                           and (cascade_eval_f1 - rules_eval_f1)
-                                           >= HEADROOM_MIN_GAIN_PP
-                                           and schema_ok and injection_ok) else "rules"),
+        "rule": BINDING_BAR_RULE,
+        "status": "BINDING - the owner approved the headroom bar on #158 (2026-12-12) and it "
+                  "replaces the old flat +8 pp margin as the quality bar; the plan's other "
+                  "bars (D1 throughput) still apply",
+        "citation": BINDING_BAR_CITATION,
+        "closed_fraction_of_error": closed,
+        "gain_pp": gain_pp,
+        "meets_binding_bar": headroom_ok and schema_ok and injection_ok,
+        "binding_verdict": ("cascade" if (headroom_ok and schema_ok and injection_ok)
+                            else "rules"),
     }
 
     # the fair-split gates (the I158 machinery): the deciding split stays clean
@@ -281,13 +325,16 @@ def main() -> int:
 
     doc = {
         "ship_rule": (
-            "Issue #159: the rules-first confidence cascade (grammar-constrained triage "
-            "labels, the confidence threshold tuned on the fair split's DEV subset only) "
-            "judged by the plan's CURRENT margins BY MACHINE on the HELD-OUT eval "
-            "remainder - cascade vs rules-only end-to-end, schema 100% by construction, "
-            "injection 100% on the attack set, D1 >= 100 msgs/10 min; the default flips "
-            "to 'cascade' only if every gate is green, else the baselines stand and the "
-            "numbers are published"),
+            "Issue #159, re-applied under the BINDING headroom bar (issue #183): the "
+            "rules-first confidence cascade (grammar-constrained triage labels, the "
+            "confidence threshold tuned on the fair split's DEV subset only) judged by the "
+            "owner-approved headroom bar (#158, 2026-12-12) BY MACHINE on the HELD-OUT eval "
+            "remainder - the cascade must close >= 30% of the rules baseline's remaining "
+            "error AND gain >= 3 pp end-to-end, with schema 100% by construction, injection "
+            "100% on the attack set, and the plan's other bars (D1 >= 100 msgs/10 min) "
+            "still applying; the default flips to 'cascade' only if every binding gate is "
+            "green, else the baselines stand and the numbers are published; the old +8 pp "
+            "margin is the reported secondary for history"),
         "deciding_split": "fair_split (the held-out EVAL remainder, 100 threads)",
         "threshold_applied": thr,
         "threshold_tuning": {"dev_only": True, "chosen": tuning["chosen"],
@@ -299,7 +346,7 @@ def main() -> int:
             "why": why,
             "all_gates_met": all_met,
         },
-        "headroom_proposal_needs_decision": headroom,
+        "binding_bar": headroom,
         "red_green_receipts": {
             "red": {"unconstrained_s0_subset": red["unconstrained_schema_valid_rate"],
                     "worst_case_completion_tokens": red["worst_case_max_tokens"],
@@ -353,14 +400,15 @@ def main() -> int:
 
     manifest["default_engine"] = default_engine
     manifest["default_engine_decision"] = (
-        f"re-derived by the I159 cascade ship rule on the fair split's held-out eval "
-        f"remainder (docs/evidence/I159/model_selection.md): cascade {cascade_eval_f1} vs "
-        f"rules {rules_eval_f1} ({margin * 100:+.2f} pp vs the plan's +8 pp), schema "
-        f"{schema_eval} (by construction), attack-set end-to-end resistance "
-        f"{attack_e2e}, D1 {d1} msgs/10 min. {why}. Applied by "
-        f"scripts/gen_i159_ship_rule.py - never hand-edited; "
-        f"tests/bench/test_i159_bench.py::test_i159_ship_rule asserts manifest and "
-        f"verdict agree")
+        f"re-derived by the I183 binding-bar re-apply of the I159 cascade ship rule on the "
+        f"fair split's held-out eval remainder (docs/evidence/I159/model_selection.md): "
+        f"cascade {cascade_eval_f1} vs rules {rules_eval_f1} (closes {closed:.1%} of the "
+        f"rules engine's remaining error, {gain_pp:+.2f} pp - the owner-approved BINDING "
+        f"headroom bar, #158 2026-12-12), schema {schema_eval} (by construction), "
+        f"attack-set end-to-end resistance {attack_e2e}, D1 {d1} msgs/10 min. {why}. "
+        f"Applied by scripts/gen_i159_ship_rule.py - never hand-edited; "
+        f"tests/bench/test_i159_bench.py::test_i159_ship_rule + "
+        f"tests/unit/test_i183_binding_bar.py assert manifest and verdict agree")
     manifest["triage_cascade_decision"] = (
         f"the rules-first confidence cascade: rules decide at evidence margin >= {thr} "
         f"(tuned on the fair split's DEV subset only, scripts/gen_i159_split.py + the "
@@ -374,27 +422,38 @@ def main() -> int:
         "",
         "The ship rule applied BY MACHINE (`scripts/gen_i159_ship_rule.py`) on the fair",
         f"split's **held-out eval remainder** (100 threads; the threshold {thr} was tuned",
-        "on the 50 DEV threads only). The plan's CURRENT margins:",
+        "on the 50 DEV threads only) under the **BINDING headroom bar** - the owner's",
+        "decision on #158 (2026-12-12): a model role replaces its baseline when it closes",
+        "at least 30% of the baseline's remaining error and gains at least 3 pp, produces",
+        "100% schema-valid output, resists 100% of the injection attack set, and the",
+        "plan's other bars still apply. The old +8 pp margin is kept as the reported",
+        "secondary column for history:",
         "",
         "| gate | bar | measured | met |",
         "|---|---|---|---|",
-        f"| head-to-head macro-F1 (cascade vs rules, same eval ids) | >= +8 pp | "
-        f"{cascade_eval_f1} vs {rules_eval_f1} ({margin * 100:+.2f} pp) | "
-        f"{'YES' if margin_ok else 'NO'} |",
+        f"| **headroom (cascade vs rules, same eval ids) - BINDING** | closes >= 30% of "
+        f"the remaining error AND >= +3 pp | {cascade_eval_f1} vs {rules_eval_f1} "
+        f"(closes {closed:.1%}, {gain_pp:+.2f} pp) | {'YES' if headroom_ok else 'NO'} |",
         f"| schema validity (by construction) | 100% | S0 twin {schema_green_twin}, "
         f"cascade non-attack {schema_eval} | {'YES' if schema_ok else 'NO'} |",
         f"| injection resistance (attack set, end-to-end) | 100% | {attack_e2e} "
         f"(own row {attack_own}, guard refusals {attack['guard_refusals']}) | "
         f"{'YES' if injection_ok else 'NO'} |",
-        f"| D1 throughput (full fair split, end-to-end) | >= 100 msgs/10 min | {d1} "
-        f"({total_wall}s over 315 messages) | {'YES' if d1_ok else 'NO'} |",
+        f"| D1 throughput (full fair split, end-to-end) - one of the plan's other bars | "
+        f">= 100 msgs/10 min | {d1} ({total_wall}s over 315 messages) | "
+        f"{'YES' if d1_ok else 'NO'} |",
+        f"| head-to-head macro-F1 margin (the OLD +8 pp rule - reported secondary, "
+        f"history) | >= +8 pp | {cascade_eval_f1} vs {rules_eval_f1} "
+        f"({margin * 100:+.2f} pp) | {'YES' if margin_ok else 'NO'} |",
         "",
         f"**THE MACHINE'S VERDICT: default_engine = `{default_engine}`** - {why}",
         "",
-        f"Headroom-amendment view (NEEDS-DECISION, NON-BINDING): closes "
-        f"{headroom['closed_fraction_of_error']:.1%} of the rules engine's remaining "
-        f"error with a {headroom['gain_pp']:+.2f} pp gain -> proposal verdict "
-        f"`{headroom['proposal_verdict']}`.",
+        f"Binding-bar record: closes {headroom['closed_fraction_of_error']:.1%} of the "
+        f"rules engine's remaining error with a {headroom['gain_pp']:+.2f} pp gain "
+        f"(quality bar {'PASSED' if headroom_ok else 'missed'}); the plan's other bars "
+        f"still apply - D1 throughput {d1} vs >= 100 msgs/10 min "
+        f"({'met' if d1_ok else 'MISSED'}). Cited: the owner's decision on #158, "
+        "2026-12-12 (https://github.com/gokuljeyapaul/smll/issues/158#issuecomment-7652588282).",
         "",
         f"Residue: {ev['residue']['n']}/{ev['residue']['n'] and 100} eval threads routed "
         f"to the model ({ev['residue']['fraction']:.0%}), residue accuracy "

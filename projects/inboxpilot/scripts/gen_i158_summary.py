@@ -197,16 +197,28 @@ def main() -> int:
             f"metric stays recorded in every record as the reported secondary.")
     acceptance["I158-NLI"] = nli
 
-    # ---- I158-MARGIN: the headroom amendment, needs-decision ----
+    # ---- I158-MARGIN: the headroom bar (BINDING since the owner's #158 decision) ----
     margin = ref("bench-i158-ship.xml", "test_i158_ship_rule")
     ship_path = EV / "eval" / "ship_rule_i158.json"
     if ship_path.is_file():
         ship = load(ship_path)
-        margin["notes"] = (
-            f"proposed in the PR: \"{ship['margins']['proposed_headroom_amendment']['text']}\" - "
-            f"STATUS: {ship['margins']['proposed_headroom_amendment']['status']}. The "
-            f"current-plan margins apply unchanged until the owner answers; the proposed "
-            f"verdicts are computed and recorded per role but never flip a default on their own.")
+        # the I183 re-apply replaced the needs-decision proposal with the
+        # BINDING headroom bar; the old +8 pp rule became the reported
+        # secondary - read whichever shape the committed verdict carries
+        margins = ship.get("margins") or {}
+        proposal = margins.get("proposed_headroom_amendment")
+        if proposal is not None:
+            margin["notes"] = (
+                f"proposed in the PR: \"{proposal['text']}\" - "
+                f"STATUS: {proposal['status']}. The "
+                f"current-plan margins apply unchanged until the owner answers; the proposed "
+                f"verdicts are computed and recorded per role but never flip a default on their own.")
+        else:
+            margin["notes"] = (
+                f"BINDING: \"{margins['binding_bar']['rule']}\" - "
+                f"STATUS: {margins['binding_bar']['status']} ({margins['binding_bar']['citation']}). "
+                f"The old +8 pp rule is the reported secondary; every role's verdict is "
+                f"recomputed from the committed records under the binding bar.")
     margin["status"] = "PASS" if all(_passed_ref(t) for t in margin["tests"]) else "NOT_RUN"
     acceptance["I158-MARGIN"] = margin
 

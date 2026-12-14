@@ -249,19 +249,19 @@ def main() -> int:
                 "notes": (f"the ship rule recomputed BY MACHINE (scripts/gen_i159_ship_rule.py -> "
                           f"eval/ship_rule_i159.json + model_selection.md) under the plan's CURRENT "
                           f"margins on the held-out eval remainder: margin "
-                          f"{gates['margin_head_to_head']['margin_pp']:+.2f} pp (bar +8 pp), schema "
+                          f"{(gates.get('secondary_reported_margin_plus8pp') or gates.get('margin_head_to_head') or {}).get('margin_pp', 0):+.2f} pp (the old +8 pp bar, the reported secondary), schema "
                           f"{gates['schema_validity']['cascade_eval_non_attack']} (by construction), "
                           f"attack-set end-to-end {gates['injection_resistance']['attack_set_end_to_end']}, "
                           f"D1 {gates['d1_throughput']['measured']} msgs/10 min. THE MACHINE'S "
                           f"VERDICT: default_engine={verdict['verdict']['default_engine']} - "
                           f"{verdict['verdict']['why']}. The shipped default changed ONLY because "
-                          f"the machine said so. The headroom-amendment view (needs-decision, "
-                          f"PR #179) is recorded NON-BINDING: closes "
-                          f"{verdict['headroom_proposal_needs_decision']['closed_fraction_of_error']:.1%} "
+                          f"the machine said so. The headroom view (the I183 re-apply made the "
+                          f"owner-approved #158 bar BINDING; the earlier needs-decision record "
+                          f"read the same arithmetic): closes "
+                          f"{(verdict.get('binding_bar') or verdict.get('headroom_proposal_needs_decision'))['closed_fraction_of_error']:.1%} "
                           f"of the rules engine's remaining error with "
-                          f"{verdict['headroom_proposal_needs_decision']['gain_pp']:+.2f} pp -> "
-                          f"proposal verdict "
-                          f"{verdict['headroom_proposal_needs_decision']['proposal_verdict']}."),
+                          f"{(verdict.get('binding_bar') or verdict.get('headroom_proposal_needs_decision'))['gain_pp']:+.2f} pp -> "
+                          f"{(verdict.get('binding_bar') or {}).get('binding_verdict', (verdict.get('headroom_proposal_needs_decision') or {}).get('proposal_verdict'))}."),
             },
         },
         "commands": {
