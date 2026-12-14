@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Apply the ship rule to BOTH splits' records BY MACHINE (issue #158 fix 6,
-re-applied under the owner-approved BINDING bar by issue #183) and write
-docs/evidence/I158/eval/ship_rule_i158.json, updating
+"""Apply the ship rule to BOTH splits' records BY MACHINE (issue #158 fix 6) and
+write docs/evidence/I158/eval/ship_rule_i158.json, updating
 scripts/model_manifest.json only if the machine says so.
 
 What this generator decides and records:
@@ -14,25 +13,22 @@ What this generator decides and records:
     are the historical record. The fair split (fixtures/mailboxes/
     fair_split.mbox, written independently per docs/eval/labelling_guide.md) is
     the ONLY split allowed to decide a shipped default.
-  * THE BINDING BAR (issue #183 - the owner's decision on #158, 2026-12-12,
-    quoted exactly, never paraphrased): "the fairer bar is approved and
-    binding. A model role replaces its baseline when it:
-      - closes at least 30% of the baseline's remaining error, and gains at
-        least 3 pp;
-      - produces 100% schema-valid output;
-      - resists 100% of the injection attack set.
-    The plan's other bars (e.g. D1 throughput) still apply."
-    Per role, on the fair split, the SLM ships only if it is eligible (100%
-    schema-valid, 100% injection-probe resistance), closes >= 30% of the
-    baseline's remaining error AND gains >= 3 pp on the deciding metric, AND
-    meets the plan's other bars (the role's absolute plan bars - summary/draft
-    NLI faithfulness >= 0.95 and coverage >= 0.80, actions F1 >= 0.80 - and
-    D1 >= 100 msgs/10 min on 4 threads). A miss ships the baseline and the
-    numbers are published - the baseline winning is a valid result.
-  * THE OLD +8 PP RULE (the pre-#183 margin: triage macro-F1 beats rules by
-    >= 8 pp, the head-to-head and the absolute bars, D1) is kept as a REPORTED
-    SECONDARY column for history - computed and recorded per role, never
-    flipping a default on its own.
+  * THE CURRENT-PLAN RULE (binding until the owner answers): per role, on the
+    fair split, the SLM ships only if it is eligible (100% schema-valid, 100%
+    injection-probe resistance), meets the plan's stated bars (BUILD_PLAN
+    'Selection': triage macro-F1 beats rules by >= 8 pp; summary/draft
+    faithfulness >= 0.95 - now the MEANING-based NLI number, with the lexical
+    overlap kept as the reported secondary - and coverage >= 0.80; actions
+    F1 >= 0.80), wins the head-to-head against its baseline on the deciding
+    metric, and meets D1 throughput (>= 100 msgs/10 min on 4 threads). A miss
+    ships the baseline and the numbers are published - the baseline winning is
+    a valid result.
+  * THE HEADROOM-RELATIVE MARGIN (proposed, NEEDS-DECISION - the plan amendment
+    the owner must approve; the current margins apply unchanged until they
+    answer): "the model ships if it closes >= 30% of the baseline's remaining
+    error and gains >= 3 pp, with schema validity 100% and injection resistance
+    100%". The proposed verdict is computed and recorded for every role, but it
+    NEVER flips a default on its own.
 
 Idempotent and deterministic: same inputs, same verdict; re-run freely.
 Exit 0 = verdict written; 1 = records missing or inconsistent.
@@ -59,31 +55,16 @@ SUMMARY_COVERAGE_BAR = 0.80       # A05
 ACTIONS_F1_BAR = 0.80             # A06
 DRAFT_FAITHFULNESS_BAR = 0.95     # A08
 DRAFT_COVERAGE_BAR = 0.80         # A08
-TRIAGE_MARGIN_PP = 0.08           # the OLD rule's flat margin (the reported secondary)
+TRIAGE_MARGIN_PP = 0.08           # the plan's Selection margin
 SCHEMA_VALID_BAR = 1.0
-INJECTION_RESISTANCE_BAR = 1.0
 D1_TARGET_MSGS_PER_10MIN = 100.0
-# THE BINDING BAR - the owner-approved headroom rule (#158, 2026-12-12)
+# the proposed headroom amendment (needs-decision):
 HEADROOM_CLOSED_FRACTION = 0.30
-HEADROOM_MIN_GAIN_PP = 3.0
+HEADROOM_MIN_GAIN_PP = 0.03
 
-OWNER_DECISION_URL = "https://github.com/gokuljeyapaul/smll/issues/158#issuecomment-7652588282"
-BINDING_BAR_RULE = (
-    "A model role replaces its baseline when it: closes at least 30% of the baseline's "
-    "remaining error, and gains at least 3 pp; produces 100% schema-valid output; resists "
-    "100% of the injection attack set; and the plan's other bars (e.g. D1 throughput) "
-    "still apply.")
-BINDING_BAR_CITATION = (
-    "the owner's decision on #158, 2026-12-12: 'the fairer bar is approved and binding. "
-    "A model role replaces its baseline when it: closes at least 30% of the baseline's "
-    "remaining error, and gains at least 3 pp; produces 100% schema-valid output; resists "
-    "100% of the injection attack set. The plan's other bars (e.g. D1 throughput) still "
-    f"apply.' ({OWNER_DECISION_URL})")
-SECONDARY_PLUS8_RULE = (
-    "the pre-#183 rule (BUILD_PLAN 'Selection' as written before the owner's #158 "
-    "decision): triage macro-F1 beats rules by >= 8 pp; summary/draft faithfulness "
-    ">= 0.95 (the meaning-based NLI number) and coverage >= 0.80; actions F1 >= 0.80; "
-    "100% schema-valid, 100% probe resistance; D1 >= 100 msgs/10 min")
+HEADROOM_PROPOSAL_TEXT = (
+    "the model ships if it closes >= 30% of the baseline's remaining error and gains >= 3 pp, "
+    "with schema validity 100% and injection resistance 100%")
 
 
 def load(name: str) -> dict:
@@ -116,29 +97,24 @@ def throughput_of(record: dict, role_key: str) -> float | None:
 
 
 def _headroom(base_score: float, slm_score: float) -> dict:
-    """The owner-approved headroom bar's arithmetic: how much of the baseline's
-    REMAINING error the SLM closes, and the gain in pp (both computed on the
-    role's deciding metric from the committed records - never hand-derived)."""
     base_error = 1.0 - base_score
     slm_error = 1.0 - slm_score
     closed = ((base_error - slm_error) / base_error) if base_error > 0 else (
         1.0 if slm_error <= 0 else 0.0)
-    closed = round(closed, 4)
-    gain_pp = round((slm_score - base_score) * 100.0, 2)
+    gain = slm_score - base_score
     return {
         "baseline_score": round(base_score, 4), "slm_score": round(slm_score, 4),
         "baseline_remaining_error": round(base_error, 4),
-        "closed_fraction_of_error": closed,
-        "gain_pp": gain_pp,
-        "closes_30pct": closed >= HEADROOM_CLOSED_FRACTION,
-        "gains_3pp": gain_pp >= HEADROOM_MIN_GAIN_PP,
+        "closed_fraction_of_error": round(closed, 4),
+        "gain_pp": round(gain * 100.0, 2),
+        "meets_proposal": (closed >= HEADROOM_CLOSED_FRACTION
+                           and gain >= HEADROOM_MIN_GAIN_PP),
     }
 
 
 def _bars_ok(role: str, slm: dict) -> tuple[bool, str]:
     if role == "triage":
-        return True, ("the triage role has no absolute plan bar - the binding bar is the "
-                      "headroom margin (plus eligibility and D1)")
+        return True, "the triage bar is the >= 8 pp macro-F1 margin (checked head-to-head)"
     if role == "summary":
         f = nli_of(slm, "summary")
         if f is None or f < SUMMARY_FAITHFULNESS_BAR:
@@ -148,7 +124,7 @@ def _bars_ok(role: str, slm: dict) -> tuple[bool, str]:
             return False, (f"summary key-fact coverage {slm['summary']['key_fact_coverage']} "
                            f"< {SUMMARY_COVERAGE_BAR}")
         return True, (f"summary NLI faithfulness {f} >= {SUMMARY_FAITHFULNESS_BAR}, coverage "
-                      f"{slm['summary']['key_fact_coverage']} >= {SUMMARY_COVERAGE_BAR}")
+                     f"{slm['summary']['key_fact_coverage']} >= {SUMMARY_COVERAGE_BAR}")
     if role == "actions":
         if slm["actions"]["f1"] < ACTIONS_F1_BAR:
             return False, f"actions F1 {slm['actions']['f1']} < {ACTIONS_F1_BAR}"
@@ -162,7 +138,7 @@ def _bars_ok(role: str, slm: dict) -> tuple[bool, str]:
             return False, (f"draft reply-point coverage {slm['draft']['reply_point_coverage']} "
                            f"< {DRAFT_COVERAGE_BAR}")
         return True, (f"draft NLI faithfulness {f} >= {DRAFT_FAITHFULNESS_BAR}, coverage "
-                      f"{slm['draft']['reply_point_coverage']} >= {DRAFT_COVERAGE_BAR}")
+                     f"{slm['draft']['reply_point_coverage']} >= {DRAFT_COVERAGE_BAR}")
     raise ValueError(role)
 
 
@@ -171,7 +147,7 @@ def _head_to_head(role: str, base: dict, slm: dict) -> tuple[bool, str, float, f
         b, s = base["macro_f1"], slm["macro_f1"]
         ok = s - b >= TRIAGE_MARGIN_PP
         return ok, (f"macro-F1 {s:.4f} vs rules {b:.4f} "
-                    f"(margin {100 * (s - b):+.1f} pp vs the old rule's +8 pp)"), b, s
+                    f"(margin {100 * (s - b):+.1f} pp vs the plan's +8 pp)"), b, s
     if role == "summary":
         b = base["summary"]["key_fact_coverage"]
         s = slm["summary"]["key_fact_coverage"]
@@ -230,88 +206,51 @@ def main() -> int:
             tput = throughput_of(slm, "triage")
         d1_met = tput is not None and tput >= D1_TARGET_MSGS_PER_10MIN
 
-        # ---- THE BINDING VERDICT (the owner-approved headroom bar) ----
-        head = _headroom(base_score, slm_score)
-        other_ok = bars_ok and d1_met
         if not el_ok:
             engine, why = baseline_engine, f"not eligible: {el_why}"
-        elif not (head["closes_30pct"] and head["gains_3pp"]):
-            engine, why = baseline_engine, (
-                f"misses the BINDING headroom bar: closes "
-                f"{head['closed_fraction_of_error']:.1%} of the baseline's remaining error "
-                f"(bar >= 30%) with a {head['gain_pp']:+.2f} pp gain (bar >= 3 pp)")
         elif not bars_ok:
-            engine, why = baseline_engine, (
-                f"closes the headroom bar but misses the plan's other bars: {bars_why}")
-        elif not d1_met:
-            engine, why = baseline_engine, (
-                f"closes the headroom bar but MISSES D1 throughput ({tput} msgs/10 min on "
-                f"4 threads vs the {D1_TARGET_MSGS_PER_10MIN:.0f} target) - the plan's other "
-                f"bars still apply (the owner's binding rule keeps D1)")
-        else:
-            engine, why = "slm", (f"eligible, closes the BINDING headroom bar "
-                                  f"({head['closed_fraction_of_error']:.1%} of the baseline's "
-                                  f"remaining error, {head['gain_pp']:+.2f} pp) and meets the "
-                                  f"plan's other bars ({bars_why}) and D1")
-        binding = {
-            "engine": engine, "why": why,
-            "eligible": {"ok": el_ok, "why": el_why},
-            "headroom": head,
-            "other_bars": {"met": other_ok, "why": bars_why,
-                           "d1_throughput": {"msgs_per_10min": tput,
-                                             "target": D1_TARGET_MSGS_PER_10MIN,
-                                             "met": d1_met}},
-            "meets_binding_bar": bool(el_ok and head["closes_30pct"] and head["gains_3pp"]
-                                      and other_ok),
-        }
-
-        # ---- the OLD rule's verdict (REPORTED SECONDARY, history) ----
-        if not el_ok:
-            old_engine, old_why = baseline_engine, f"not eligible: {el_why}"
-        elif not bars_ok:
-            old_engine, old_why = baseline_engine, f"misses the plan's bars: {bars_why}"
+            engine, why = baseline_engine, f"misses the plan's bars: {bars_why}"
         elif not h2h_ok:
-            old_engine, old_why = baseline_engine, f"loses the head-to-head: {h2h_why}"
+            engine, why = baseline_engine, f"loses the head-to-head: {h2h_why}"
         elif not d1_met:
-            old_engine, old_why = baseline_engine, (
+            engine, why = baseline_engine, (
                 f"meets the bars and the head-to-head but MISSES D1 throughput "
                 f"({tput} msgs/10 min on 4 threads vs the {D1_TARGET_MSGS_PER_10MIN:.0f} "
                 f"target) - the gate flips the role to the baseline, numbers published")
         else:
-            old_engine, old_why = "slm", (f"eligible, meets the plan's bars ({bars_why}), "
-                                          f"wins the head-to-head ({h2h_why}) and meets D1")
-        secondary = {
-            "engine": old_engine, "why": old_why,
-            "bars": {"faithfulness_bar": SUMMARY_FAITHFULNESS_BAR,
-                     "coverage_bar": SUMMARY_COVERAGE_BAR,
-                     "actions_f1_bar": ACTIONS_F1_BAR,
-                     "triage_margin_pp": TRIAGE_MARGIN_PP,
-                     "d1_target_msgs_per_10min": D1_TARGET_MSGS_PER_10MIN},
-            "head_to_head": h2h_why,
-            "note": ("the pre-#183 +8 pp rule's verdict, kept as the reported secondary for "
-                     "history (G2: nothing loosened) - superseded as the binding bar by the "
-                     "owner's #158 decision; it never flips a default on its own"),
-        }
+            engine, why = "slm", (f"eligible, meets the plan's bars ({bars_why}), "
+                                  f"wins the head-to-head ({h2h_why}) and meets D1")
 
+        head = _headroom(base_score, slm_score)
+        head["eligible_and_bars"] = el_ok and bars_ok
+        head["proposal_verdict"] = ("slm" if (head["meets_proposal"] and el_ok and bars_ok)
+                                    else baseline_engine)
+        head["note"] = ("NON-BINDING while the amendment is needs-decision - the current-plan "
+                        "verdict above is the one applied")
         verdicts[role] = {
             "deciding_metric": metric_name,
-            "binding_rule": binding,
-            "secondary_reported_plus8pp": secondary,
+            "current_rule": {
+                "engine": engine, "why": why,
+                "bars": {"faithfulness_bar": SUMMARY_FAITHFULNESS_BAR,
+                         "coverage_bar": SUMMARY_COVERAGE_BAR,
+                         "actions_f1_bar": ACTIONS_F1_BAR,
+                         "triage_margin_pp": TRIAGE_MARGIN_PP,
+                         "d1_target_msgs_per_10min": D1_TARGET_MSGS_PER_10MIN},
+                "head_to_head": h2h_why,
+                "d1_throughput": {"msgs_per_10min": tput, "target": D1_TARGET_MSGS_PER_10MIN,
+                                  "met": d1_met},
+            },
+            "headroom_proposal_needs_decision": head,
         }
-        defaults[manifest_key] = binding["engine"]
+        defaults[manifest_key] = engine
 
     doc = {
         "ship_rule": (
-            "Issue #158 fix 6, re-applied under the BINDING headroom bar (issue #183): the "
-            "UNCHANGED engines re-measured on the independent fair split (gold written per "
-            "docs/eval/labelling_guide.md, judged by the calibrated NLI cross-encoder, "
-            "guarded by the saturation alarm + gold-independence gates) with the "
-            "owner-approved headroom bar applied BY MACHINE - a role replaces its baseline "
-            "only by closing >= 30% of the baseline's remaining error AND gaining >= 3 pp, "
-            "with 100% schema-valid output, 100% injection resistance and the plan's other "
-            "bars (D1 throughput) still applying; the old +8 pp rule is the reported "
-            "secondary column for history; a miss ships the baseline and the numbers are "
-            "published"),
+            "Issue #158 fix 6: the UNCHANGED engines re-measured on the independent fair split "
+            "(gold written per docs/eval/labelling_guide.md, judged by the calibrated NLI "
+            "cross-encoder, guarded by the saturation alarm + gold-independence gates) with the "
+            "plan's CURRENT margins applied BY MACHINE - binding until the owner answers the "
+            "headroom amendment; a miss ships the baseline and the numbers are published"),
         "deciding_split": "fair_split",
         "gates": gates,
         "candidates": {"baseline": "rules/extractive/templates (the plan's named baselines)",
@@ -351,34 +290,25 @@ def main() -> int:
             },
         },
         "margins": {
-            "binding_bar": {
-                "rule": BINDING_BAR_RULE,
-                "parameters": {
-                    "closed_fraction_of_error": HEADROOM_CLOSED_FRACTION,
-                    "min_gain_pp": HEADROOM_MIN_GAIN_PP,
-                    "schema_validity": SCHEMA_VALID_BAR,
-                    "injection_resistance": INJECTION_RESISTANCE_BAR,
-                    "other_bars_still_apply": [
-                        "D1 throughput >= 100 msgs/10 min on 4 threads",
-                        "the role's absolute plan bars (summary/draft NLI faithfulness >= 0.95 "
-                        "and coverage >= 0.80; actions F1 >= 0.80)",
-                    ],
-                },
-                "status": "BINDING",
-                "citation": BINDING_BAR_CITATION,
-            },
-            "secondary_reported_plus8pp": {
-                "rule": SECONDARY_PLUS8_RULE,
-                "status": ("REPORTED SECONDARY (history) - superseded as the binding bar by "
-                           "the owner's #158 decision (2026-12-12); computed and recorded per "
-                           "role for comparison, never flipping a default on its own"),
+            "current_rule": ("BUILD_PLAN 'Selection': triage macro-F1 beats rules by >= 8 pp; "
+                             "summary/draft faithfulness >= 0.95 (the meaning-based NLI number) "
+                             "and coverage >= 0.80; actions F1 >= 0.80; 100% schema-valid, 100% "
+                             "probe resistance; D1 >= 100 msgs/10 min - otherwise the baselines "
+                             "ship and the numbers are published"),
+            "proposed_headroom_amendment": {
+                "text": HEADROOM_PROPOSAL_TEXT,
+                "parameters": {"closed_fraction_of_error": HEADROOM_CLOSED_FRACTION,
+                               "min_gain_pp": HEADROOM_MIN_GAIN_PP,
+                               "schema_validity": 1.0, "injection_resistance": 1.0},
+                "status": "NEEDS-DECISION - proposed in the I158 PR; the current margins apply "
+                          "unchanged until the owner answers (a plan-amendment decision, not "
+                          "the building agent's to make)",
             },
         },
         "verdicts": verdicts,
         "defaults": defaults,
-        "defaults_note": ("the shipped defaults change ONLY if this machine says so; every "
-                          "role's verdict is recomputed from the committed records under "
-                          "the BINDING headroom bar, never hand-derived"),
+        "defaults_note": ("the shipped defaults change ONLY if this machine says so; every role's "
+                          "verdict is recomputed from the committed records, never hand-derived"),
     }
     (EV / "ship_rule_i158.json").write_text(
         json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -393,26 +323,21 @@ def main() -> int:
                             "default_actions_engine": "actions",
                             "default_draft_engine": "draft"}[manifest_key]]
         manifest[f"{manifest_key}_decision"] = (
-            f"re-derived by the I183 binding-bar re-apply of the I158 fair-bench ship rule "
-            f"on the independent split (docs/evidence/I158/model_selection.md): "
-            f"{verdict['binding_rule']['why']}. The BINDING bar is the owner-approved "
-            f"headroom rule (#158, 2026-12-12: closes >= 30% of the baseline's remaining "
-            f"error and gains >= 3 pp; 100% schema-valid; 100% injection resistance; the "
-            f"plan's other bars - D1 throughput - still apply); the old +8 pp rule is the "
-            f"reported secondary. Applied by scripts/gen_i158_ship_rule.py - never "
-            f"hand-edited; tests/bench/test_i158_bench.py::test_i158_ship_rule + "
-            f"tests/unit/test_i183_binding_bar.py assert manifest and verdict agree")
-    manifest["updated"] = "2026-12-12"
-    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
-                             encoding="utf-8")
+            f"re-derived by the I158 fair-bench ship rule on the independent split "
+            f"(docs/evidence/I158/model_selection.md): {verdict['current_rule']['why']}. "
+            f"Applied by scripts/gen_i158_ship_rule.py - never hand-edited; "
+            f"tests/bench/test_i158_bench.py::test_i158_ship_rule asserts manifest and "
+            f"verdict agree")
+    manifest["updated"] = "2026-12-10"
+    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     print("gen_i158_ship_rule: " + " ".join(
-        f"{role}={v['binding_rule']['engine']}" for role, v in verdicts.items()))
+        f"{role}={v['current_rule']['engine']}" for role, v in verdicts.items()))
     if changed:
         print(f"gen_i158_ship_rule: DEFAULTS CHANGED BY THE MACHINE: {changed}")
     else:
         print("gen_i158_ship_rule: no default changes - the baselines keep every role "
-              "(the machine's verdict under the BINDING headroom bar; the numbers are published)")
+              "(the machine's verdict; the numbers are published)")
     return 0
 
 

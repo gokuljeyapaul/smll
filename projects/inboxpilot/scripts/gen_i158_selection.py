@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Generate docs/evidence/I158/model_selection.md - the published I158 fair-bench
 results: both splits' numbers for every role, the gates (saturation alarm +
-gold-independence), the machine verdicts (the BINDING headroom bar + the old
-+8 pp rule reported as the secondary), the agreement stats and the NLI
-calibration. Every number is read from the committed records - this generator
-is the only writer; edit the generator, not the output. Run AFTER
-gen_i158_ship_rule.py."""
+gold-independence), the machine verdicts (current rule, binding + the headroom
+proposal, needs-decision), the agreement stats and the NLI calibration. Every
+number is read from the committed records - this generator is the only writer;
+edit the generator, not the output. Run AFTER gen_i158_ship_rule.py."""
 from __future__ import annotations
 
 import json
@@ -159,34 +158,31 @@ def main() -> int:
       f"coverage 0.750 |")
     a("")
     a("The templated split's historical S0/S1/S2 numbers (the record of those slices, untouched):"
-      " rules triage macro-F1 0.7669 vs the best SLM 0.8333 (a 1 pp miss of the plan's"
-      " then-stated +8 pp margin - the historical rule before the owner's #158 headroom"
-      " decision); extractive summary coverage 1.000 and rules actions F1 1.000 **by"
+      " rules triage macro-F1 0.7669 vs the best SLM 0.8333 (a 1 pp miss of the plan's +8 pp"
+      " margin); extractive summary coverage 1.000 and rules actions F1 1.000 **by"
       " construction** (the disease this slice fixes); templates draft coverage 1.000 by"
       " construction.")
     a("")
     a("## The verdicts (applied by machine, `scripts/gen_i158_ship_rule.py`)")
     a("")
-    a("| Role | Shipped default (the BINDING headroom bar) | Why | Old +8 pp rule (reported secondary) |")
+    a("| Role | Shipped default (the CURRENT rule, binding) | Why | Headroom proposal (needs-decision) |")
     a("|---|---|---|---|")
     for role in ("triage", "summary", "actions", "draft"):
         v = ship["verdicts"][role]
-        b = v["binding_rule"]
-        h = b["headroom"]
-        s = v["secondary_reported_plus8pp"]
-        a(f"| {role} | **{b['engine']}** | {b['why']} (closes "
-          f"{pct(h['closed_fraction_of_error'])} of the baseline's remaining error, "
-          f"{h['gain_pp']:+.1f} pp) | {s['engine']} — {s['why']} |")
+        h = v["headroom_proposal_needs_decision"]
+        a(f"| {role} | **{v['current_rule']['engine']}** | {v['current_rule']['why']} | "
+          f"{'ships the SLM' if h['proposal_verdict'] == 'slm' else h['proposal_verdict']}"
+          f" (closes {pct(h['closed_fraction_of_error'])} of the baseline's remaining error, "
+          f"{h['gain_pp']:+.1f} pp) — non-binding until the owner answers |")
     a("")
-    a("### The binding bar — approved by the owner (2026-12-12, #158)")
+    a("### The headroom-margin plan amendment (NEEDS-DECISION)")
     a("")
-    a(f"> **\"{ship['margins']['binding_bar']['rule']}\"**")
+    a(f"> Proposed: **\"{ship['margins']['proposed_headroom_amendment']['text']}\"**")
     a("")
-    a("The owner approved the headroom bar on #158 and it is **BINDING** for every model"
-      " role; the plan's other bars (D1 throughput, the role's absolute plan bars) still"
-      " apply. The old flat +8 pp margin is kept as the reported secondary column for"
-      " history - nothing loosened, nothing hand-derived. Cited:")
-    a(f"{ship['margins']['binding_bar']['citation']}")
+    a("A flat +8 pp jump over a near-perfect score is impossible to earn; margins stated")
+    a("against the remaining headroom are the fair form. Changing the plan's bars needs the")
+    a("owner's message: this proposal is flagged `needs-decision` and the CURRENT margins above")
+    a("apply unchanged until the owner answers.")
     a("")
     a("## The gold's own quality (the double-labelling)")
     a("")
