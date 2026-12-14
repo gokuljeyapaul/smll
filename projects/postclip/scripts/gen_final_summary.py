@@ -7,9 +7,11 @@ verify_evidence.py ranks above every Stage-L slice (slice_num: D* > S*).
 
 Honesty rules honored here:
   - every entry is copied VERBATIM from the committed summaries that earned
-    it (S6 for A01-A31, DV2's restated A24 - the current demo record - and
-    R2-4 for A32-A46, the full-suite re-affirmation on the cleaned final
-    tree); nothing is re-stated by hand and no test is re-run here;
+    it (S6 for A01-A31, DV3's restated A24 - the current demo record, after
+    the owner's 2026-12-14 re-record retired the DV2-era record per the
+    keep-the-latest rule - and R2-4 for A32-A46, the full-suite re-affirmation
+    on the cleaned final tree); nothing is re-stated by hand and no test is
+    re-run here;
   - verify_evidence.py independently re-validates every PASS against the
     committed JUnit receipts;
   - the source_digest is computed fresh from the working tree, so the
@@ -30,20 +32,22 @@ def load(name: str) -> dict:
 
 def main() -> int:
     s6 = load("S6")
-    dv2 = load("DV2")
+    dv3 = load("DV3")
     r24 = load("R2-4")
 
     acceptance = {}
-    # A01-A31 as earned by the S6 conformance run, EXCEPT A24, which VC1
-    # restated onto the round-2 full demo (the only committed record).
+    # A01-A31 as earned by the S6 conformance run, EXCEPT A24, which is
+    # restated onto the CURRENT full demo record (DV3 after the owner's
+    # 2026-12-14 re-record; the DV2-era record was retired per the
+    # keep-the-latest rule — supersedes record in video_manifest.json).
     for aid, entry in s6["acceptance"].items():
         if aid == "A24":
             continue
         acceptance[aid] = entry
-    if "A24" not in dv2["acceptance"]:
-        print("gen_final_summary: DV2 summary has no A24 (the current record)", file=sys.stderr)
+    if "A24" not in dv3["acceptance"]:
+        print("gen_final_summary: DV3 summary has no A24 (the current record)", file=sys.stderr)
         return 1
-    acceptance["A24"] = dv2["acceptance"]["A24"]
+    acceptance["A24"] = dv3["acceptance"]["A24"]
     # A32-A46 as re-affirmed on the cleaned final tree by R2-4's full-suite run.
     for aid, entry in r24["acceptance"].items():
         acceptance[aid] = entry
@@ -61,7 +65,7 @@ def main() -> int:
         "commands": [
             "Final accounting aggregation (no test re-run; the receipts are committed):",
             "  A01-A31 (minus A24): verbatim from docs/evidence/S6/summary.json (the S6 conformance run)",
-            "  A24: verbatim from docs/evidence/DV2/summary.json (the round-2 full demo record - the only committed asset per the owner's VC1 instruction)",
+            "  A24: verbatim from docs/evidence/DV3/summary.json (the current full demo record - the owner's 2026-12-14 re-record on the current app; the DV2-era record was retired per the keep-the-latest rule)",
             "  A32-A46: verbatim from docs/evidence/R2-4/summary.json (the full-suite re-affirmation on the cleaned final tree)",
             "  statuses independently re-validated against the committed JUnit by scripts/verify_evidence.py (COMPLETE-phase rule: every ID accounted for in the newest summary)",
         ],

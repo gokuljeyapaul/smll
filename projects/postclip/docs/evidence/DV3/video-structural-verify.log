@@ -1,0 +1,55 @@
+PASS full-file null decode (exit 0)
+PASS duration 77.8s matches the marker math (expected ~77.8s: intro 4 + natural 55.4 + shown run-2 wait 7.3 + natural 8.1 + end 3)
+PASS NO audio track (audio streams: 0)
+PASS exactly one H.264 video stream ([{'codec_name': 'h264', 'codec_type': 'video', 'width': 1280, 'height': 720, 'avg_frame_rate': '15/1'}])
+PASS 1280x720 (1280x720)
+PASS frame count 1167 ~= fps(15.0) x duration(77.8) = 1167 (within 50% slack)
+PASS +faststart: moov@36 before mdat@5549
+PASS stage 'intro card' @ 2.0s: YAVG=43.404 (not blank, not blown out)
+PASS stage 'home screen (paste stage)' @ 8.0s: YAVG=219.554 (not blank, not blown out)
+PASS stage 'result screen (copy/share/export)' @ 10.5s: YAVG=217.528 (not blank, not blown out)
+PASS stage 'responsive 390x844 segment' @ 26.9s: YAVG=84.4655 (not blank, not blown out)
+PASS stage 'model download progress' @ 40.8s: YAVG=226.024 (not blank, not blown out)
+PASS stage 'model ready' @ 47.7s: YAVG=221.525 (not blank, not blown out)
+PASS stage 'run-1 cleanup: progress ticking (the reframed flow)' @ 53.2s: YAVG=217.431 (not blank, not blown out)
+PASS stage 'run-1 cleanup: CANCELLED status (rules result kept)' @ 53.9s: YAVG=218.455 (not blank, not blown out)
+PASS stage 'run-2 inference (segB)' @ 63.0s: YAVG=225.728 (not blank, not blown out)
+PASS stage 'applied result (segC)' @ 68.7s: YAVG=205.922 (not blank, not blown out)
+PASS stage 'host round trip (segC)' @ 70.3s: YAVG=206.816 (not blank, not blown out)
+PASS stage 'end card' @ 76.8s: YAVG=37.8668 (not blank, not blown out)
+PASS responsive: both padding strips are the dark card background (left YAVG=33.9243, right YAVG=34.5; the intro card measures 43.404)
+PASS responsive: the centered 390px strip carries the bright app content (strip YAVG=198.959 vs pads 33.9243/34.5)
+PASS lower-third caption present at the paste window, absent on the intro card (179.441 > 33.0+3)
+PASS lower-third caption absent on the end card (179.441 > 33.0+3)
+PASS (not applicable) no compressed segment: the whole video is natural pace (factor 1)
+PASS committed sha256 matches size-comparison.json (75dd1ed45e282ac1…)
+PASS manifest entry matches the file (sha256 75dd1ed45e282ac1…, 622176 bytes)
+PASS size 622176 bytes <= 15 MB budget
+PASS the mp4 was committed as the smaller render (mp4 622176 vs gif 919062)
+PASS the manifest entry carries the supersedes retirement record
+PASS the retired record names the same-path file it was overwritten at (docs/demo/postclip-full-demo.mp4)
+PASS the retired record names the DV2-era sha256 (299b22cc…; got 299b22cc1f9a3bbf…)
+PASS the retired record names the DV2-era size (684904 bytes; got 684904)
+PASS the retired record names the DV2-era duration (101.3 s; got 101.3)
+PASS retired_by cites the owner's keep-the-latest rule + the 2026-12-14 demo re-record instruction
+PASS the committed sha256 differs from the retired one (the record really changed)
+PASS the entry is built from the DV3 capture (artifacts/dv3/postclip-full-run.webm (sha256 be2d0badce1198489e254debbbac9db4d5696e3b6d8b8e0f5dc625cb2ebc7eee))
+PASS the segment table is present (8 segments with final-timeline windows)
+PASS the capture markers record the Cancel demonstration (llm1_running / cancel_click / llm1_cancelled)
+PASS the Cancel was clicked MID-RUN (2.1s into the running state) and resolved cancelled 0.2s later
+PASS the progress status was TICKING on camera (samples differ: 'Loading the on-device model… 0:00' -> 'Loading the on-device model… 0:02')
+PASS the cancelled status says so on screen ('Model cleanup cancelled — showing the standard rules cleanup.')
+PASS the applied status is recorded verbatim ('Model cleanup applied — the rules were sure of every line, so the model had nothing to check.')
+PASS the completed run (applied @ 61.5s) came after the cancelled one (49.4s)
+PASS boundary frame committed: boundary-paste-result.png (146283 bytes)
+PASS boundary frame committed: boundary-download-mid.png (99525 bytes)
+PASS boundary frame committed: boundary-cancel-running.png (143987 bytes)
+PASS boundary frame committed: boundary-cancelled.png (144586 bytes)
+PASS boundary frame committed: boundary-applied.png (153596 bytes)
+PASS boundary frame committed: boundary-host-result.png (189066 bytes)
+PASS boundary frame committed: boundary-responsive-mid.png (130841 bytes)
+
+duration=77.8s  size=622176  sha256=75dd1ed45e282ac11cc6671a77f67e7e03354ab865505a38fb2694300a7a2e14
+time_compression: none — the whole video is natural pace
+caveat: verified structurally; no human watched this video on this runner
+VERIFY: ALL CHECKS PASSED

@@ -1,0 +1,90 @@
+[full-demo-dv3] verifying cached model sha256 (396705472 bytes)...
+[full-demo-dv3] model sha256=ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a
+[full-demo-dv3] starting model server (serves the CACHED pinned file; /model-slow paces the download)
+serve_model: serving /opt/data/workspace/smll/projects/postclip/.cache/models/Qwen3-0.6B-Q4_K_M.gguf
+serve_model: size=396705472 sha256=ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a
+serve_model: wrong-hash sha256=36005419135a620d750a781264d65beff0732917521d8a3817442e96566f71bb (differs from the pinned one)
+serve_model: truncated size=198352736 (half of 396705472)
+serve_model: listening on http://127.0.0.1:4599 (file size 396705472)
+serve_model: logging requests to /opt/data/workspace/smll/projects/postclip/artifacts/dv3/model-server.log
+[full-demo-dv3] starting vite preview (direct, explicit IPv4 host) on the TEST dist/
+[full-demo-dv3] starting the demo host server (second origin; the R2-2 e2e host page)
+[full-demo-dv3] app origin: http://127.0.0.1:4173; host origin: http://localhost:4199 (cross-origin by design)
+[full-demo-dv3] launching chromium (headless, 1280x720, video on)
+[full-demo-dv3] home screen loaded (test build; model URL -> local cached file)
+[full-demo-dv3] marker home_loaded @ 0.3s (loadavg 2.91 2.80 2.66)
+[full-demo-dv3] real PNG written to the real clipboard
+[full-demo-dv3] marker paste_click @ 3.5s (loadavg 3.08 2.84 2.67)
+[full-demo-dv3] marker result_screen @ 3.6s (loadavg 3.08 2.84 2.67)
+[full-demo-dv3] marker ocr_done @ 4.2s (loadavg 3.08 2.84 2.67)
+[full-demo-dv3] real OCR done: 184 chars — landed on "Your text", Copy first
+[full-demo-dv3] marker copy_click @ 6.4s (loadavg 3.08 2.84 2.67)
+[full-demo-dv3] marker copied_confirmed @ 6.5s (loadavg 3.08 2.84 2.67)
+[full-demo-dv3] copy confirmed: the real clipboard holds exactly the result text
+[full-demo-dv3] marker share_click @ 7.9s (loadavg 2.99 2.82 2.66)
+[full-demo-dv3] marker export_menu_open @ 9.4s (loadavg 2.99 2.82 2.66)
+[full-demo-dv3] marker export-md_click @ 10.1s (loadavg 2.99 2.82 2.66)
+[full-demo-dv3] export export-md -> postclip-export.md (184 bytes, real browser download)
+[full-demo-dv3] marker export-txt_click @ 10.8s (loadavg 2.99 2.82 2.66)
+[full-demo-dv3] export export-txt -> postclip-export.txt (184 bytes, real browser download)
+[full-demo-dv3] marker export-json_click @ 11.6s (loadavg 2.99 2.82 2.66)
+[full-demo-dv3] export export-json -> postclip-export.json (240 bytes, real browser download)
+[full-demo-dv3] marker exports_done @ 12.3s (loadavg 2.83 2.79 2.66)
+[full-demo-dv3] marker edit_start @ 13.6s (loadavg 2.83 2.79 2.66)
+[full-demo-dv3] marker edit_done @ 16.4s (loadavg 2.83 2.79 2.66)
+[full-demo-dv3] edited review text: 226 chars
+[full-demo-dv3] marker raw_ocr_shown @ 18.0s (loadavg 2.76 2.78 2.65)
+[full-demo-dv3] marker resp_start @ 20.3s (loadavg 2.76 2.78 2.65)
+[full-demo-dv3] responsive: Copy fully above the fold, >=44px target, no horizontal overflow at 390x844
+[full-demo-dv3] marker resp_mid @ 22.9s (loadavg 2.62 2.75 2.64)
+[full-demo-dv3] marker resp_end @ 25.6s (loadavg 2.62 2.75 2.64)
+[full-demo-dv3] marker start_over_click @ 26.9s (loadavg 2.62 2.75 2.64)
+[full-demo-dv3] marker back_home @ 27.0s (loadavg 2.62 2.75 2.64)
+[full-demo-dv3] marker advanced_open @ 28.7s (loadavg 2.49 2.72 2.63)
+[full-demo-dv3] Advanced section open: the tidy-up model download is opt-in, one click deep
+[full-demo-dv3] marker model_download_click @ 30.2s (loadavg 2.49 2.72 2.63)
+[full-demo-dv3] marker model_progress_visible @ 30.2s (loadavg 2.49 2.72 2.63)
+serve_model: GET /model-slow range=- status=200 sent=396705472
+(node:1341472) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 drain listeners added to [ServerResponse]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+[full-demo-dv3] marker model_progress_25 @ 33.7s (loadavg 2.45 2.71 2.63)
+[full-demo-dv3] marker model_progress_50 @ 36.8s (loadavg 2.45 2.71 2.63)
+[full-demo-dv3] marker model_progress_75 @ 40.2s (loadavg 2.42 2.70 2.63)
+[full-demo-dv3] marker model_ready @ 43.2s (loadavg 2.62 2.73 2.64)
+[full-demo-dv3] model downloaded (real bytes over HTTP), sha256-verified, promoted by rename-into-place — #model-ready visible
+[full-demo-dv3] marker llm_toggle_click @ 45.2s (loadavg 2.62 2.73 2.64)
+[full-demo-dv3] marker pick1_click @ 46.7s (loadavg 2.62 2.73 2.64)
+[full-demo-dv3] same screenshot picked again, model cleanup now ON (run 1 — the Cancel demonstration)
+[full-demo-dv3] marker ocr1_deterministic_visible @ 47.1s (loadavg 2.62 2.73 2.64)
+[full-demo-dv3] marker llm1_running @ 47.1s (loadavg 2.62 2.73 2.64)
+[full-demo-dv3] marker llm1_progress_ticking @ 49.2s (loadavg 2.65 2.74 2.64)
+[full-demo-dv3] progress visible and ticking: "Loading the on-device model… 0:00" -> "Loading the on-device model… 0:02" (phase + elapsed time)
+[full-demo-dv3] marker cancel_click @ 49.2s (loadavg 2.65 2.74 2.64)
+[full-demo-dv3] marker llm1_cancelled @ 49.4s (loadavg 2.65 2.74 2.64)
+[full-demo-dv3] REAL cancel mid-run: status "Model cleanup cancelled — showing the standard rules cleanup.", the rules result kept byte-identical (184 chars), run 1 wall 2s
+[full-demo-dv3] marker start_over2_click @ 52.4s (loadavg 2.44 2.69 2.63)
+[full-demo-dv3] marker back_home2 @ 52.5s (loadavg 2.44 2.69 2.63)
+[full-demo-dv3] marker pick2_click @ 54.1s (loadavg 2.44 2.69 2.63)
+[full-demo-dv3] same screenshot picked again (run 2 — the real model pass to the guard-verified result)
+[full-demo-dv3] marker ocr2_deterministic_visible @ 54.4s (loadavg 2.44 2.69 2.63)
+[full-demo-dv3] marker llm2_running @ 54.4s (loadavg 2.44 2.69 2.63)
+[full-demo-dv3] model cleanup running (the fresh worker reloads the cached weights — no network)
+[full-demo-dv3] marker llm2_applied @ 61.5s (loadavg 2.56 2.72 2.63)
+[full-demo-dv3] model cleanup applied: "Model cleanup applied — the rules were sure of every line, so the model had nothing to check." (run 2 wall 7.1s)
+[full-demo-dv3] final review text = validated model output (184 chars; checked 0 uncertain line(s), removed 0, guard pass, 5 ms model latency)
+[full-demo-dv3] applied status verbatim: "Model cleanup applied — the rules were sure of every line, so the model had nothing to check."
+[full-demo-dv3] share payload = the result text on screen at the click (spy-asserted)
+[full-demo-dv3] marker host_segment_start @ 62.7s (loadavg 2.44 2.69 2.63)
+[full-demo-dv3] marker host_page_loaded @ 63.0s (loadavg 2.44 2.69 2.63)
+[full-demo-dv3] demo host page loaded (cross-origin: the host app embeds PostClip below)
+[full-demo-dv3] marker host_frame_home @ 63.0s (loadavg 2.44 2.69 2.63)
+[full-demo-dv3] the embedded instance shows "Tidy-up model ready (cached)" — downloaded once, no re-download
+[full-demo-dv3] marker host_send_click @ 65.4s (loadavg 2.44 2.69 2.63)
+[full-demo-dv3] marker host_result @ 66.3s (loadavg 2.44 2.69 2.63)
+[full-demo-dv3] cross-origin round trip: host sent the screenshot, got 184 chars back (origin-checked, allow-listed)
+[full-demo-dv3] marker final_hold_start @ 66.3s (loadavg 2.44 2.69 2.63)
+[full-demo-dv3] marker final_hold_end @ 70.5s (loadavg 2.40 2.68 2.62)
+[full-demo-dv3] video saved: /opt/data/workspace/smll/projects/postclip/artifacts/dv3/postclip-full-run.webm (3328877 bytes)
+[full-demo-dv3] markers.json written
+[full-demo-dv3] CAPTURE OK
+CAPTURE_EXIT=0

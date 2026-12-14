@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-12-14T07:06:30Z",
+  "purpose": "the root README's teaser GIF regenerated from the NEW committed demo record per the readme-lineup-graduation reference (the front page follows the board)",
+  "window_selection": "chosen from the committed manifest entry's own segment table (docs/evidence/video_manifest.json, id postclip_full_demo, the segments array written by scripts/compress_full_demo_dv3.mjs): the money shot is 'paste-ocr-result' (shown 7.5s -> 9.7s: a real screenshot goes in; real in-browser OCR; the share-first result screen lands) run into 'copy-share-save' (shown 10.4s -> 16.8s: copy read back, share, the saves) — one 10.6s window cut generously over both, starting 0.3s before the paste click so the click is seen",
+  "window": { "start_s": 7.2, "duration_s": 10.6, "source": "docs/demo/postclip-full-demo.mp4 (the committed DV3 record, sha256 75dd1ed45e282ac11cc6671a77f67e7e03354ab865505a38fb2694300a7a2e14)" },
+  "command": "ffmpeg -y -ss 7.2 -t 10.6 -i docs/demo/postclip-full-demo.mp4 -vf \"fps=8,scale=760:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4\" -loop 0 assets/postclip-demo.gif",
+  "committed": {
+    "path": "assets/postclip-demo.gif",
+    "size_bytes": 200266,
+    "sha256": "d44dd142de64d2631d5263e5d758ba8f14a7d0e74536be973b5247ab287e68cf",
+    "geometry": "760x428, 8 fps, 96-color palette, bayer dither"
+  },
+  "replaces": {
+    "path": "assets/postclip-demo.gif",
+    "size_bytes": 219171,
+    "geometry": "1100x560, 12.5 fps",
+    "note": "the DV2-era teaser cut from the retired record (Nov 27) — same path, overwritten; the new teaser is SMALLER (200266 < 219171 bytes) and is a slice of the CURRENT committed record"
+  },
+  "window_verification": "no vision endpoint on this runner — verified structurally per the demo-video-capture skill and the graduation reference: three frames extracted from the committed GIF (n=10/45/80) all carry the bright app content (YAVG 223.9/215.6/218.6), matching the source mp4's app-screen luminance at the same offsets (217.6/217.3/220.3) and clearly not the dark cards (YAVG ~37-43) — the window lands on the intended app-screen segments",
+  "claims": "the GIF makes no new claims: it is a slice of the committed record, linked to it from the root README's Built table"
+}

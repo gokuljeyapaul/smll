@@ -1,0 +1,18 @@
+[compress-dv3] capture: /opt/data/workspace/smll/projects/postclip/artifacts/dv3/postclip-full-run.webm — 70.8s, 3.33 MB
+[compress-dv3] run-2 inference wait: 55.4s → 62.7s (7.3s real) — natural pace (under the 20s threshold — nothing compressed)
+[compress-dv3] responsive segment: 20.3s → 25.6s (5.3s real, re-centered, natural pace)
+[compress-dv3] rendering title/end cards
+[compress-dv3] cutting segments (natural pace everywhere except run 2's inference wait)
+[compress-dv3]   segA1: 20.3s (expected ~20.3s)
+[compress-dv3]   segR (re-centered 390px phone viewport): 5.4s (expected ~5.3s)
+[compress-dv3]   segA2: 29.8s (expected ~29.8s)
+[compress-dv3]   segB (natural pace — under the compression threshold): 7.3s (expected ~7.3s)
+[compress-dv3]   segC: 8.0s (expected ~8.1s)
+[compress-dv3] assembling (cards + natural + re-centered responsive + natural + run-2 wait + natural)
+[compress-dv3] assembled: 77.8s, 1.23 MB (intermediate)
+[compress-dv3] CRF 30 -> 0.62 MB
+[compress-dv3] docs/demo/postclip-full-demo.mp4: 0.62 MB, 77.8s, 720p, crf=30, no audio track
+[compress-dv3] rendering the comparison GIF of the same run
+[compress-dv3] GIF (full run): 0.92 MB
+[compress-dv3] video_manifest.json: entry postclip_full_demo (0.62 MB, sha256 75dd1ed45e282ac1…) + the supersedes record of the retired DV2-era record
+[compress-dv3] DONE
