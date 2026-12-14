@@ -1,0 +1,64 @@
+{
+ "slice": "Demo2",
+ "issue": null,
+ "owner_instruction": "Telegram, 2026-12-14: \"Please rerun demos on the projects changed and update the demo video too please\" — the demo re-record + the keep-the-latest retirement of the S8-era record at the same path (the postclip DV2 precedent)",
+ "source_digest": "d01f838bbc5d82a699df5f263aac3c31acc834a6867e3be166cc838a2e801a5c",
+ "tested_on": {
+  "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.41",
+  "python": "3.11.18",
+  "cpu": "12 visible cores; cgroup 400000 100000 (co-tenant load)",
+  "ram_gb": 31.3,
+  "runner": "Hermes building host (Linux container)",
+  "host_load_recorded": true
+ },
+ "models": {
+  "agent": {
+   "repo": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF",
+   "revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+   "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+   "sha256": "8cdb57cbb880d313736a9bc4e3d3d2485f145b5e19cf33783746e753e82641fc",
+   "license": "Apache-2.0"
+  }
+ },
+ "acceptance": {
+  "A21": {
+   "status": "PASS",
+   "tests": [
+    "junit:docs/evidence/Demo2/junit/web-demo.xml::test_a21_demo2_real_end_to_end_demo_recorded",
+    "junit:docs/evidence/Demo2/junit/host.xml::test_a21_demo_video_committed_under_budget_with_manifest",
+    "junit:docs/evidence/Demo2/junit/host.xml::test_a21_demo_video_structural_verification_committed"
+   ],
+   "notes": "The Demo2 re-record on the CURRENT shipped app: docs/demo/inboxpilot-demo.mp4 — 1168883 bytes (budget 15728640), 71.07s at 1280x720, CRF 30 one-pass (under budget directly); sha256 f34041e5d40595a2… (full hash + per-stage durations in docs/demo/video_manifest.json). ONE continuous real run of the CURRENT app — the CASCADE default triage (I184: the rules decide the confident threads, the pinned local model labels the residue; the summary line says engine=cascade and the residue lines carry the label-first reason), the TWO-STEP approval (I149: the approve renders the confirmation with the exact effect and this exact draft's fingerprint, the fake-server log still empty — the execute runs exactly one APPEND; the second approval refused), the self-hosted Nunito Sans OFL font (I156) — with in-run assertions at every stage, including the personality's own copy (20 strings asserted in-run; junit: web-demo.xml). Time-compression only on the inherently slow stages, factors computed from the REAL measured durations and disclosed on screen: {'terminal-triage': 10, 'terminal-sync-inbox': 15, 'terminal-sync-archive': 5, 'terminal-sync-incremental': 5}; every browser stage natural pace. mp4-vs-GIF measured: 1168883 vs 1806858 bytes — the mp4 committed (the plan's artifact is the mp4). Structural verification (frame math, luminance, caption-band, null decode, manifest agreement, the retirement record) all checks green with the NOT-human-watched caveat stated (video-structural-verify.log + boundary-frames/). RETIREMENT: the S8-era record (docs/demo/inboxpilot-demo.mp4, 1001655 bytes, 51.4s, sha256 5b014e64e0af052b…) OVERWRITTEN at the same path by the owner's keep-the-latest rule (the postclip DV2 precedent; the owner's Telegram instruction 2026-12-14) — the supersedes record in the manifest names the retired record's real sha256/size/duration; the A21 conformance gates re-pointed to the current record's receipts (docs/evidence/Demo2/) at the same strength, nothing loosened; the historical S8 evidence stays as written in docs/evidence/S8/. Host load recorded per stage (the manifest's host_load, from the driver's loadavg.json)."
+  }
+ },
+ "commands": {
+  "green": {
+   "command": "bash scripts/run_demo2_final_evidence.sh",
+   "exit_code": 0,
+   "evidence": "docs/evidence/Demo2/green.log"
+  },
+  "demo_video_driver": {
+   "command": "INBOXPILOT_RUN_BENCH=1 INBOXPILOT_DEMO_VIDEO_DIR=.cache/demo-video/demo2 .venv/bin/python -m pytest tests/e2e/web/test_demo_video_demo2.py",
+   "exit_code": 0,
+   "evidence": "docs/evidence/Demo2/chromium-demo.log + junit/web-demo.xml"
+  },
+  "demo_video_builder": {
+   "command": ".venv/bin/python scripts/make_demo_video_demo2.py",
+   "exit_code": 0,
+   "evidence": "docs/evidence/Demo2/video-build.log"
+  },
+  "structural_verify": {
+   "command": ".venv/bin/python scripts/verify_demo2_video.py",
+   "exit_code": 0,
+   "evidence": "docs/evidence/Demo2/video-structural-verify.log"
+  }
+ },
+ "limitations": [
+  "The video was NOT watched by a human end to end: the committed verification is structural (null decode, geometry, frame math, luminance, caption-band presence, manifest agreement, the retirement record) plus the driver's in-run assertions and the committed boundary-frame PNGs — the owner's O04 confirmation is the authoritative visual review, never agent-ticked.",
+  "The record runs on the committed fixtures (demo.mbox + multilingual.mbox) and the local fake IMAP test server with its sanitized contract corpus (G3: the synthetic pair) — never a real mailbox; A12's live row stays NOT_RUN owner-gated.",
+  "The cascade triage stage's real duration depends on the host's CPU and co-tenant load (a 4-CPU cgroup with variable load; the driver recorded the per-stage loadavg in the manifest's host_load): the on-screen compression factor is computed from THIS run's real duration and disclosed — a quieter or busier host changes the factor, never the honesty of the disclosure.",
+  "The recording is a building-host bench stage (INBOXPILOT_RUN_BENCH=1): CI re-runs the app suites and the committed fast gates but never re-records the demo.",
+  "Every stage's frames come from THIS run's real capture; time-compressed stages carry the computed factor on screen and in the manifest; the browser stages are natural pace as recorded — nothing was sped up silently, re-enacted, or composited from other runs.",
+  "What a green suite does not prove: visual quality beyond the committed boundary frames and the owner's own viewing, behaviour on hardware or browsers not tested (Chromium only), or accuracy on mail outside the fixtures."
+ ]
+}

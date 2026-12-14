@@ -112,18 +112,33 @@ Limits that come with the triage win:
 ## The demo video
 
 `docs/demo/inboxpilot-demo.mp4` (with `video_manifest.json`) records one
-continuous real run of the finished UI, recorded before #184 made the
-label-first cascade the triage default. The default path it shows was
-deterministic and fast, so **no segment needed time-compression** — factor 1
-(natural pace) everywhere, disclosed per segment on screen and in the
-manifest; the policy is: time-compression only ever applies to inherently
-slow stages, with the factor computed from the real measured duration and
-printed on screen. The video's committed verification is **structural —
-NOT watched by a human end to end** (frame math, luminance, caption-band
-presence, null decode, manifest agreement, plus the driver's in-run
-assertions and the committed boundary frames;
-[`docs/evidence/S8/video-structural-verify.log`](evidence/S8/video-structural-verify.log)
-states the caveat). The owner's O04 review is the authoritative visual check.
+continuous real run of the CURRENT app — the label-first cascade triage
+default (#184), the two-step approve-then-execute approval (#149), the
+self-hosted Nunito Sans OFL font (#156) — re-recorded at the owner's
+direction (Telegram 2026-12-14) OVER the same path, retiring the S8-era
+record per the keep-the-latest rule (the postclip DV2 precedent; the
+retired record's facts — sha256 `5b014e64…`, 1,001,655 bytes, 51.4 s — are
+preserved in the manifest's supersedes entry, and its receipts stay as
+written in [`docs/evidence/S8/`](evidence/S8/)). The inherently slow
+stages are time-compressed with the factor computed from each stage's REAL
+measured duration and printed on screen for that segment (and recorded per
+segment in the manifest): the **cascade triage ×10** (real 79.8 s shown
+8.0 s — a real CPU model labelling the rules-unsure residue), the **sync
+passes ×15/×5/×5** (real 73.5/20.0/21.3 s — arrivals are triaged as they
+arrive, and an unsure arrival asks the model mid-pass); every other stage —
+all the browser flow, the imports, summary, actions, connect — runs at
+natural pace, captioned as such on screen. The measured factors are
+host-load-dependent (the recording host is a 4-CPU cgroup with variable
+co-tenant load; the driver recorded the per-stage loadavg, in the
+manifest's `host_load`) — a quieter or busier host changes the factors,
+never the honesty of the disclosure. The video's committed verification is
+**structural — NOT watched by a human end to end** (frame math, luminance,
+caption-band presence, null decode, manifest agreement, the retirement
+record, plus the driver's in-run assertions and the committed boundary
+frames;
+[`docs/evidence/Demo2/video-structural-verify.log`](evidence/Demo2/video-structural-verify.log)
+states the caveat). The owner's O04 review is the authoritative visual
+check.
 
 ## What a green suite does not prove
 

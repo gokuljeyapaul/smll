@@ -31,10 +31,23 @@ import pytest
 PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
 REPORT = PROJECT_ROOT / "docs" / "evidence" / "S8" / "conformance_report.md"
 KNOWN_LIMITS = PROJECT_ROOT / "docs" / "KNOWN_LIMITS.md"
+# The demo-video gates verify the CURRENT committed record (the owner's
+# keep-the-latest rule, the postclip DV2 same-path precedent). Demo2 (the
+# owner's Telegram instruction, 2026-12-14: "Please rerun demos on the
+# projects changed and update the demo video too please") OVERWRITES
+# docs/demo/inboxpilot-demo.mp4 at the same path — the S8-era record
+# (sha256 5b014e64..., 1,001,655 bytes, 51.4 s) predates the review's
+# changes (the one-click approval, the OS web font, the rules-only triage
+# default) and is retired by the re-record; the retirement is recorded in
+# the manifest's supersedes entry. The gates below are re-pointed to the
+# CURRENT record's receipts (docs/evidence/Demo2/) — the criterion strength
+# is unchanged, nothing else is loosened; the historical S8 receipts stay
+# as written in docs/evidence/S8/ (they describe the tree they were
+# produced on).
 DEMO_MP4 = PROJECT_ROOT / "docs" / "demo" / "inboxpilot-demo.mp4"
 DEMO_MANIFEST = PROJECT_ROOT / "docs" / "demo" / "video_manifest.json"
-STRUCTURAL_LOG = PROJECT_ROOT / "docs" / "evidence" / "S8" / "video-structural-verify.log"
-BOUNDARY_FRAMES = PROJECT_ROOT / "docs" / "evidence" / "S8" / "boundary-frames"
+STRUCTURAL_LOG = PROJECT_ROOT / "docs" / "evidence" / "Demo2" / "video-structural-verify.log"
+BOUNDARY_FRAMES = PROJECT_ROOT / "docs" / "evidence" / "Demo2" / "boundary-frames"
 INVENTORY = PROJECT_ROOT / "docs" / "evidence" / "S8" / "license_inventory.json"
 AUDIT = PROJECT_ROOT / "scripts" / "audit_deps.py"
 STATUSES = {"PASS", "PARTIAL", "NOT_RUN", "BLOCKED"}
@@ -195,9 +208,14 @@ def test_a21_demo_video_committed_under_budget_with_manifest():
     assert "playwright" in json.dumps(doc).lower(), \
         "the manifest must disclose how the video was captured"
     # the demo records the finished personality UI: the in-run assertions must
-    # be listed, and the recorded run's junit must be named
+    # be listed, and the recorded run's junit must be named — Demo2 re-points
+    # this to the CURRENT record's driver (the keep-the-latest re-record's
+    # junit; the retired S8-era record's junit stays in docs/evidence/S8/):
+    # a named exact ref, stronger than the old truthy-name check
     capture = doc.get("capture", {})
-    assert capture.get("driver_junit"), "the manifest must name the driver's junit testcase"
+    assert capture.get("driver_junit") == (
+        "docs/evidence/Demo2/junit/web-demo.xml::test_a21_demo2_real_end_to_end_demo_recorded"), \
+        f"the manifest must name the CURRENT record's passing driver junit: {capture.get('driver_junit')!r}"
     assert capture.get("driver_assertions"), \
         "the manifest must state the in-run assertions (the video records a PASSING run)"
     ffprobe = shutil.which("ffprobe")
@@ -220,12 +238,19 @@ def test_a21_demo_video_committed_under_budget_with_manifest():
 def test_a21_demo_video_structural_verification_committed():
     """The not-eyes verification receipts: the structural log (frame math,
     luminance, caption-band presence, null decode, manifest agreement) with
-    its NOT-human-watched caveat stated, plus the committed boundary frames."""
+    its NOT-human-watched caveat stated, plus the committed boundary frames.
+
+    Demo2 (the keep-the-latest re-record): re-pointed to the CURRENT
+    record's receipts (docs/evidence/Demo2/) — the same checks at the same
+    strength as the retired S8-era record's gate, nothing loosened — plus
+    the retirement itself: the manifest's supersedes entry must identify
+    the retired S8-era record by its real committed sha256/size/duration
+    and cite the owner's keep-the-latest rule."""
     if not STRUCTURAL_LOG.is_file():
-        pytest.fail("docs/evidence/S8/video-structural-verify.log is not committed — the "
+        pytest.fail("docs/evidence/Demo2/video-structural-verify.log is not committed — the "
                     "demo video's structural verification is an A21 receipt")
     text = STRUCTURAL_LOG.read_text(encoding="utf-8")
-    m = re.search(r"verify_s8_demo_video:\s*(\d+)/(\d+) checks passed", text)
+    m = re.search(r"verify_demo2_video:\s*(\d+)/(\d+) checks passed", text)
     assert m, "the structural log must carry its check count"
     assert m.group(1) == m.group(2), \
         f"the structural verification must pass every check, got {m.group(1)}/{m.group(2)}"
@@ -234,3 +259,15 @@ def test_a21_demo_video_structural_verification_committed():
     frames = sorted(BOUNDARY_FRAMES.glob("boundary-*.png")) if BOUNDARY_FRAMES.is_dir() else []
     assert len(frames) >= 5, \
         f"the committed boundary-frame PNGs are evidence; found {len(frames)} in {BOUNDARY_FRAMES}"
+    # the retirement is part of the record's honesty: the supersedes entry
+    # identifies the retired S8-era record by its real committed facts
+    doc = json.loads(DEMO_MANIFEST.read_text(encoding="utf-8"))
+    sup = (doc.get("retirement") or {}).get("supersedes")
+    assert isinstance(sup, dict) and sup.get("sha256") == \
+        "5b014e64e0af052b6e6f0554aabf694c25b59262829075552e5f6053980a2e15", \
+        "the manifest's supersedes entry must record the retired S8-era record's real sha256"
+    assert sup.get("size_bytes") == 1001655 and sup.get("duration_s") == 51.4, \
+        "the retired record's committed size/duration must be recorded honestly"
+    reason = str(sup.get("retired_by", "")).lower()
+    assert "keep-the-latest" in reason and "2026-12-14" in reason, \
+        "the retirement must cite the owner's keep-the-latest rule and the 2026-12-14 instruction"

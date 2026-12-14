@@ -1,0 +1,29 @@
+== lint: ruff + mypy (fresh caches) == 
+All checks passed!
+Success: no issues found in 47 source files
+ruff=0 mypy=0
+== pytest fast (the prior regression + the re-pointed A21 gates verifying the CURRENT record at the same strength) ==
+host context: cpu.max=400000 100000 loadavg=4.10 6.22 4.59 date=2026-12-14T04:03:54Z
+........................................................................ [ 70%]
+........................................................................ [ 87%]
+...................................................                      [100%]
+411 passed, 69 deselected in 2361.86s (0:39:21)
+fast exit=0
+== e2e web (the browser flows incl. the two-step approval + exactly-once rows on the current UI) ==
+...................                                                      [100%]
+19 passed, 2 deselected in 42.11s
+e2e-web exit=0
+== versions.json (dependency closure + model metadata from the GGUF bytes) ==
+gen_versions: wrote /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/Demo2/versions.json
+versions exit=0
+== gen_demo2_summary.py (A21 restated on the Demo2 record, COMPUTED from the committed Demo2 JUnit; requires the ledger/milestone flip first) ==
+gen_demo2_summary: A21 -> /opt/data/workspace/smll/projects/inboxpilot/docs/evidence/Demo2/summary.json
+  A21: PASS
+ALL ACCEPTANCE PASS (computed from the committed JUnit)
+source_digest: d01f838bbc5d82a699df5f263aac3c31acc834a6867e3be166cc838a2e801a5c
+summary exit=0
+== verify: plan lint + evidence integrity ==
+plan_lint OK: 13 use cases, 23 acceptance IDs, 9 slices, 5 owner-visual items
+verify_evidence: OK (current slice: Demo2)
+verify exits: plan_lint=0 verify_evidence=0
+ALL STAGES GREEN — Demo2 evidence complete (the re-record + the same-path retirement + the re-pointed gates verified)
