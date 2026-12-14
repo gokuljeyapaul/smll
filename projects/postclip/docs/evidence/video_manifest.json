@@ -873,20 +873,73 @@
     {
       "id": "postclip_full_demo",
       "path": "docs/demo/postclip-full-demo.mp4",
-      "sha256": "299b22cc1f9a3bbf710ebcca212ad734d845c66b133933c9d673f7a9b2a44aeb",
-      "size_bytes": 684904,
-      "duration_s": 101.3,
+      "sha256": "75dd1ed45e282ac11cc6671a77f67e7e03354ab865505a38fb2694300a7a2e14",
+      "size_bytes": 622176,
+      "duration_s": 77.8,
       "engine": "chromium",
-      "junit": "junit:docs/evidence/R2-4/junit/chromium-e2e.xml::uc01_pick_ocr_review_share",
+      "junit": "junit:docs/evidence/I162/junit/chromium-e2e.xml::uc01_pick_ocr_review_share",
       "junit_verified": true,
-      "note": "DV2 (the owner's post-round-2 re-record instruction, epic #80): the natural-pace FULL-WORKING demo re-recorded on the ROUND-2 app — ONE continuous real run: real clipboard paste -> real in-browser OCR -> the share-first RESULT screen (\"Your text\", Copy primary/first) -> real copy (read back and asserted) / share-spy / Save-as-file (.md/.txt/.json) -> deliberate edit -> the SAME result screen at 390x844 (responsive, re-centered in post; assertions live) -> Start over -> the opt-in tidy-up model opened from the collapsed \"Advanced\" section -> real 377 MiB download with visible progress served from the LOCAL cache by scripts/serve_model.mjs (never re-fetched) -> cleanup switched on -> real WASM inference to the guard-verified output -> then a host app on a SECOND origin (e2e/fixtures/host/host.html) embeds PostClip cross-origin, sends a screenshot through the postMessage contract and receives the real OCR text back (the embedded instance shows the model cached — downloaded once). Driver: scripts/make_full_demo_video.mjs (logs: docs/evidence/DV2/capture.log); post-production: scripts/compress_full_demo.mjs. The LLM-inference wait is the ONLY time-compressed segment, factor disclosed in a persistent on-screen caption and in artifacts/dv/size-comparison.json; every other stage is natural pace. The junit field points at the committed passing testcase of the primary constituent flow (uc01 pick->OCR->review->share) on the final round-2 tree, the same convention the S6 compilation entry uses; the capture run itself is logged, not a junit testcase.",
-      "compressed_segment": {
-        "stage": "llm inference",
-        "real_duration_s": 235.8,
-        "shown_duration_s": 21.4,
-        "factor": 11
+      "note": "DV3 (the owner's demo re-record instruction, Telegram 2026-12-14: \"Please rerun demos on the projects changed and update the demo video too please\"; postclip is the second changed project — the DV2 record predates the #162 reframe and the #186 download fix): the natural-pace FULL-WORKING demo re-recorded on the CURRENT app — ONE continuous real run: real clipboard paste -> real in-browser OCR -> the share-first RESULT screen (\"Your text\", Copy primary/first) -> real copy (read back and asserted) / share-spy / Save-as-file (.md/.txt/.json) -> deliberate edit -> the SAME result screen at 390x844 (responsive, re-centered in post; assertions live) -> Start over -> the opt-in Advanced model download on the CURRENT #186 path (real 377 MiB with visible progress served from the LOCAL cache by scripts/serve_model.mjs, streamed sha256 verify, then the rename-into-place cache promote — never re-fetched) -> THE REFRAMED CLEAN-UP FLOW (#162: opt-in, NO time limit): the cleanup switched on, the same screenshot picked again, the deterministic rules result shown first, the VISIBLE PROGRESS (the phase + the elapsed time ticking in #llm-status-text, asserted live), then a REAL Cancel clicked mid-run (no test hold; the worker is genuinely loading — the run stops at once and the RULES RESULT STAYS, asserted byte-identical, debug mode cancelled) -> Start over -> the same opt-in picked again -> the real model pass to the GUARD-VERIFIED applied result (the review text IS the validated model output; the model only classifies the lines the rules are unsure of — on this clean fixture the rules were sure of every line and the applied status says so, recorded verbatim) -> then a host app on a SECOND origin (e2e/fixtures/host/host.html) embeds PostClip cross-origin, sends a screenshot through the postMessage contract and receives the real OCR text back (the embedded instance shows the model cached — downloaded once). Driver: scripts/make_full_demo_video_dv3.mjs (logs: docs/evidence/DV3/capture.log); post-production: scripts/compress_full_demo_dv3.mjs. The ONLY time-compressed segment (if any) is the second run's inference wait, compressed only when its real duration exceeded the 20s watchable threshold, the factor computed from the real duration and disclosed in a persistent on-screen caption and in artifacts/dv3/size-comparison.json; the Cancel demonstration is NEVER compressed; every other stage is natural pace. The junit field points at the committed passing testcase of the primary constituent flow (uc01 pick->OCR->review->share) on the current tree (the I162 full-suite junit), the same convention the S6 compilation and DV2 entries use; the capture run itself is logged, not a junit testcase.",
+      "compression": "none — the whole video is natural pace (the only candidate wait was under the 20s threshold)",
+      "supersedes": {
+        "file": "docs/demo/postclip-full-demo.mp4",
+        "sha256": "299b22cc1f9a3bbf710ebcca212ad734d845c66b133933c9d673f7a9b2a44aeb",
+        "size_bytes": 684904,
+        "duration_s": 101.3,
+        "recorded_on_commit": "9ab6f4005b77ed5c88faf849511c4bb7931e70a1",
+        "retired_by": "the owner's keep-the-latest rule (the inboxpilot Demo2 same-path precedent) at the owner's demo re-record instruction (Telegram, 2026-12-14: \"Please rerun demos on the projects changed and update the demo video too please\") — the DV2-era record predates the #162 reframe (it shows the old 60 s/240 s caps, no visible progress, no Cancel, and the model-writes-text flow) and the #186 download fix; the DV3 re-record replaces it at the same path, and the historical DV2 evidence + builder/verifier scripts stay as written in docs/evidence/DV2/"
       },
-      "built_from": "artifacts/dv/postclip-full-run.webm (sha256 4a2963fe7aa1cba1dbe3f84fe9b091865152b2056c3d4a7baeaf040e7b230059)"
+      "segments": [
+        {
+          "label": "paste-ocr-result",
+          "shown_start_s": 7.5,
+          "shown_end_s": 9.7,
+          "caption": "a real screenshot goes in; real in-browser OCR; the share-first result screen lands"
+        },
+        {
+          "label": "copy-share-save",
+          "shown_start_s": 10.4,
+          "shown_end_s": 16.8,
+          "caption": "copy (read back), share (spy), .md/.txt/.json saves"
+        },
+        {
+          "label": "edit",
+          "shown_start_s": 17.6,
+          "shown_end_s": 20.9,
+          "caption": "a deliberate edit"
+        },
+        {
+          "label": "responsive-390x844",
+          "shown_start_s": 24.3,
+          "shown_end_s": 29.6,
+          "caption": "the same result screen at 390x844 (re-centered real strip)"
+        },
+        {
+          "label": "model-download",
+          "shown_start_s": 34.2,
+          "shown_end_s": 47.7,
+          "caption": "the opt-in download: visible progress, sha256 verify, rename-into-place (the #186 path)"
+        },
+        {
+          "label": "cleanup-cancel",
+          "shown_start_s": 49.2,
+          "shown_end_s": 54.9,
+          "caption": "the reframed opt-in cleanup: visible progress (phase + elapsed) and a REAL Cancel that keeps the rules result"
+        },
+        {
+          "label": "cleanup-applied",
+          "shown_start_s": 58.1,
+          "shown_end_s": 67,
+          "caption": "the same opt-in completes for real: the guard-verified result"
+        },
+        {
+          "label": "host-round-trip",
+          "shown_start_s": 67,
+          "shown_end_s": 71.3,
+          "caption": "a host app on a second origin embeds PostClip and receives the text"
+        }
+      ],
+      "built_from": "artifacts/dv3/postclip-full-run.webm (sha256 be2d0badce1198489e254debbbac9db4d5696e3b6d8b8e0f5dc625cb2ebc7eee)"
     },
     {
       "id": "s0_negative_corrupt_input_fails_closed_chromium",

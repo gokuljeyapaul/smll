@@ -1,0 +1,35 @@
+== dv3 local gates 2026-12-14T07:07:20Z ==
+-- typecheck
+npm notice run postclip@0.1.0 typecheck
+npm notice run tsc --noEmit
+TYPECHECK_EXIT=0
+-- lint
+npm notice run postclip@0.1.0 lint
+npm notice run eslint .
+LINT_EXIT=0
+-- vitest (host suite)
+      Tests  371 passed (371)
+   Start at  07:07:27
+   Duration  4.14s (setup 39%, environment 27%, tests 22%, transform 6%, import 4%, worker 2%)
+
+Environment  jsdom was created 42 times · 2.11s total, 27% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+VITEST_EXIT=0
+TYPECHECK_EXIT=0
+LINT_EXIT=0
+cleanup_audit: OK (no mockup references, no TODO(round 2), no stall-chase stage logging, every ledger evidence path exists)
+CLEANUP_AUDIT_EXIT=0
+verify_evidence: OK (phase COMPLETE, 46 acceptance IDs defined)
+VERIFY_EVIDENCE_EXIT=0
+-- cleanup_audit (final tree)
+cleanup_audit: OK (no mockup references, no TODO(round 2), no stall-chase stage logging, every ledger evidence path exists)
+CLEANUP_AUDIT_EXIT=0
+-- verify_evidence (final tree)
+verify_evidence: OK (phase COMPLETE, 46 acceptance IDs defined)
+VERIFY_EVIDENCE_EXIT=0
+-- structural verification (final committed asset)
+STRUCTURAL_VERIFY_EXIT=0 (50 checks, receipt: docs/evidence/DV3/video-structural-verify.log)
+-- teaser gif sha
+d44dd142de64d2631d5263e5d758ba8f14a7d0e74536be973b5247ab287e68cf  ../../assets/postclip-demo.gif

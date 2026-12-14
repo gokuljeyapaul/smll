@@ -1,0 +1,123 @@
+{
+  "measured_at": "2026-12-14T07:06:04.225Z",
+  "mp4": {
+    "path": "docs/demo/postclip-full-demo.mp4",
+    "size_bytes": 622176,
+    "sha256": "75dd1ed45e282ac11cc6671a77f67e7e03354ab865505a38fb2694300a7a2e14",
+    "duration_s": 77.8,
+    "height": 720,
+    "crf": 30,
+    "audio": "none (silent by construction)"
+  },
+  "gif_full": {
+    "path": "artifacts/dv3/postclip-full-demo.gif",
+    "size_bytes": 919062,
+    "sha256": "093b65dd3ee57f8f95fb02ba42c0b43098e5960ac742f8fdb09108ac423b108b",
+    "note": "same run, 640px wide, 8 fps, 128-color palette"
+  },
+  "committed": "mp4",
+  "reason": "the smaller of the same-run mp4/GIF pair is committed; both sizes recorded above",
+  "time_compression": {
+    "stage": "none",
+    "factor": 1,
+    "policy": "the second run's real inference wait (7.3s) was under the 20s watchable threshold — the whole video ships at natural pace"
+  },
+  "cancel_segment": {
+    "stage": "the REAL Cancel demonstration (run 1)",
+    "real_duration_s": 2.1,
+    "note": "natural pace, never compressed — the click lands while the model genuinely loads in the worker (no ?testCleanupDelayMs hold); the rules result is kept byte-identical (asserted in the driver)",
+    "status_samples": [
+      "Loading the on-device model… 0:00",
+      "Loading the on-device model… 0:00",
+      "Loading the on-device model… 0:02"
+    ]
+  },
+  "responsive_segment": {
+    "stage": "the same result screen at 390x844, inside the same continuous run",
+    "real_duration_s": 5.3,
+    "framing": "the screencast holds the 390px phone viewport at native scale in the top-left of the fixed 1280x720 video; the real strip is cropped and re-centered on the card background — a framing change of real frames, disclosed in the on-screen caption; the duration is untouched (natural pace)"
+  },
+  "embedded_host_segment": {
+    "stage": "a host app on a second origin (localhost:4199) embeds PostClip cross-origin and receives the OCR text through the postMessage contract",
+    "note": "real two-origin round trip inside the same continuous run (e2e/fixtures/host/host.html); natural pace"
+  },
+  "segments": [
+    {
+      "label": "paste-ocr-result",
+      "from": 7.5169999999999995,
+      "to": 9.705,
+      "caption": "a real screenshot goes in; real in-browser OCR; the share-first result screen lands",
+      "shown_start_s": 7.5,
+      "shown_end_s": 9.7,
+      "shown_duration_s": 2.2
+    },
+    {
+      "label": "copy-share-save",
+      "from": 10.425,
+      "to": 16.805999999999997,
+      "caption": "copy (read back), share (spy), .md/.txt/.json saves",
+      "shown_start_s": 10.4,
+      "shown_end_s": 16.8,
+      "shown_duration_s": 6.4
+    },
+    {
+      "label": "edit",
+      "from": 17.557000000000002,
+      "to": 20.891,
+      "caption": "a deliberate edit",
+      "shown_start_s": 17.6,
+      "shown_end_s": 20.9,
+      "shown_duration_s": 3.3
+    },
+    {
+      "label": "responsive-390x844",
+      "from": 24.271,
+      "to": 29.617,
+      "caption": "the same result screen at 390x844 (re-centered real strip)",
+      "shown_start_s": 24.3,
+      "shown_end_s": 29.6,
+      "shown_duration_s": 5.3
+    },
+    {
+      "label": "model-download",
+      "from": 34.204,
+      "to": 47.745,
+      "caption": "the opt-in download: visible progress, sha256 verify, rename-into-place (the #186 path)",
+      "shown_start_s": 34.2,
+      "shown_end_s": 47.7,
+      "shown_duration_s": 13.5
+    },
+    {
+      "label": "cleanup-cancel",
+      "from": 49.166,
+      "to": 54.9,
+      "caption": "the reframed opt-in cleanup: visible progress (phase + elapsed) and a REAL Cancel that keeps the rules result",
+      "shown_start_s": 49.2,
+      "shown_end_s": 54.9,
+      "shown_duration_s": 5.7
+    },
+    {
+      "label": "cleanup-applied",
+      "from": 58.085,
+      "to": 66.982,
+      "caption": "the same opt-in completes for real: the guard-verified result",
+      "shown_start_s": 58.1,
+      "shown_end_s": 67,
+      "shown_duration_s": 8.9
+    },
+    {
+      "label": "host-round-trip",
+      "from": 66.968,
+      "to": 71.27,
+      "caption": "a host app on a second origin embeds PostClip and receives the text",
+      "shown_start_s": 67,
+      "shown_end_s": 71.3,
+      "shown_duration_s": 4.3
+    }
+  ],
+  "source_capture": {
+    "path": "artifacts/dv3/postclip-full-run.webm",
+    "sha256": "be2d0badce1198489e254debbbac9db4d5696e3b6d8b8e0f5dc625cb2ebc7eee",
+    "size_bytes": 3328877
+  }
+}
