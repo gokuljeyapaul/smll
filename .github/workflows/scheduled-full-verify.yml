@@ -59,7 +59,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1   # --all/--only never diff against a base; no history needed
+          # full history: --all/--only never diff against a base, but project
+          # tests check that recorded merge SHAs are ancestors of origin/main
+          # (inboxpilot test_i157_ledger_consistency); a depth-1 clone fails them (#191)
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
