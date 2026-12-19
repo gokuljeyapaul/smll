@@ -44,6 +44,29 @@ No `claude -p`, no Agent SDK, no API key for Claude. Keel is a **Claude Code plu
 - **Codex** via `codex mcp-server` → a cross-family second judge / second opinion, signed in with your ChatGPT plan (or API key).
 - **Ollama Cloud** via a small MCP tool → cheap bulk jobs and a third opinion. Optionally Claude Code itself pointed at Ollama's Anthropic-compatible endpoint, only if measurement says it works.
 
+### 2.1 Any host: Keel core + host adapters
+
+Claude Code is the first host, not the only one. Keel is split so a user with **only Codex**, or **only Ollama Cloud**, gets the same product:
+
+- **Keel core (host-neutral):** spec, work graph, ledger, receipts, cost ledger, policy, the `keel` CLI, the `keel-mcp` server, git hooks, and the CI re-check. Skills are written once as `SKILL.md` (supported by Claude Code, Codex and others) and the map file as `AGENTS.md`.
+- **Host adapters:** each maps Keel's roles, model ladder, enforcement and cost indicators onto what that host offers.
+
+| | **Claude Code** (Claude plan) | **Codex** (ChatGPT plan or API key) | **Ollama Cloud only** (via Pi) |
+|---|---|---|---|
+| Agent loop | Claude Code | Codex CLI / IDE | **Pi** coding agent (MIT, TypeScript, Ollama-capable) with a Keel extension. Alternatives if measured better: Codex CLI's Ollama provider, or Claude Code on Ollama's Anthropic-compatible endpoint |
+| How Keel installs | Plugin: skills, subagents, hooks, MCP, status line | `AGENTS.md` + skills + `keel-mcp` + Codex profiles + git hooks | Pi extension + skills + `keel-mcp` + git hooks |
+| Model ladder | Haiku → Sonnet → Opus | Codex's small/fast model → standard model; reasoning effort low → high, via profiles | Small open model → large open model (e.g. coder vs. frontier-size models on Ollama Cloud), chosen by measurement |
+| Roles in fresh context | Subagents | Separate Codex runs/threads per slice, started by Keel | Pi sessions per slice, started by the extension |
+| In-session enforcement | Hooks (strongest) | Sandbox + approval mode, MCP-gated state, git pre-commit/pre-push hooks | Pi extension intercepts tool calls; git hooks |
+| Final enforcement | CI re-check | CI re-check | CI re-check |
+| Cross-family judge | Codex or Ollama via MCP | Claude (if available) or Ollama via MCP | A second, different open model on Ollama |
+| Cost indicators | Status line + `/keel:cost` | `keel watch` pane + `keel cost` + Codex notify hook | Pi footer via extension + `keel cost` |
+| Limits to respect | 5-hour + weekly plan windows | ChatGPT plan usage windows, or API spend | Ollama Cloud plan usage limits |
+
+**Ollama-only caveats.** Open models are generally less reliable at long tool-use sequences, so on that host Keel defaults to smaller slices, more tier-0 (deterministic) work, stricter gates, and a judge from a different model family; the measurement suite decides which Ollama models fill which roles, and Keel refuses a role for a model that fails it.
+
+**Codex note.** A ChatGPT plan includes Codex usage with its own limits (no extra bill); an API key bills per token. Keel's cost system reads whichever applies and shows plan usage or money accordingly. Exact Codex hook/subagent capabilities are confirmed when the adapter is built; where a host lacks an enforcement point, git hooks and the CI re-check cover it.
+
 ---
 
 ## 3. The workflow
@@ -218,7 +241,7 @@ Channels: in-session messages, Claude Code's notification hooks (desktop/termina
 | **M3** | Receipts + CI re-check + replay | Any PASS re-verified independently |
 | **M4** | **Budgets, forecasting, alerts and notifications, `/keel:cost`, PR cost sections** | Budget pause and runaway detection triggered on purpose in tests |
 | **M5** | `/keel:new`: PRD or prompt → full product (intake, lint, spec, architecture, graph, slice loop) | One-line prompt → working app on a preview deploy, with a full cost report |
-| **M6** | Second judges via Codex and Ollama MCP | Cross-family judging measured against Claude-only judging |
+| **M6** | **Codex adapter and Pi/Ollama adapter** + cross-family judges via MCP | The same prompt → product run on all three hosts, checked by the same gates; per-host cost and pass rates published |
 | **M7** | `/keel:adopt`, `/keel:migrate`, `/keel:fix` | Safe changes and one real framework migration on pinned repos |
 | **M8** | Long autonomous runs (loop, scheduled resume after plan reset) + tuning of routing and thresholds from measurement | Multi-hour build that pauses and resumes across plan windows; published routing table |
 
