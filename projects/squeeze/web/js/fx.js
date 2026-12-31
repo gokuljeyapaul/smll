@@ -104,20 +104,26 @@ export class Finish {
   constructor() {
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.before = new THREE.Matrix4(); this.ready = false;
     this.u = { tScene: { value: null }, tDepth: { value: null }, uInv: { value: new THREE.Matrix4() }, uPrev: { value: new THREE.Matrix4() }, uBlur: { value: 0 }, uBloom: { value: 0.1 }, uVignette: { value: 0.3 }, uSize: { value: new THREE.Vector2() } };
-    this.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+    this.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat = new THREE.ShaderMaterial({ defines: {}, uniforms: this.u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
       fragmentShader: `varying vec2 vUv; uniform sampler2D tScene,tDepth; uniform mat4 uInv,uPrev; uniform float uBlur,uBloom,uVignette; uniform vec2 uSize;
         vec3 glowAt(float l){ vec2 e=exp2(l)*.6/uSize; vec3 c=textureLod(tScene,vUv+e*vec2(1,.4),l).rgb+textureLod(tScene,vUv+e*vec2(-.4,1),l).rgb+textureLod(tScene,vUv+e*vec2(-1,-.4),l).rgb+textureLod(tScene,vUv+e*vec2(.4,-1),l).rgb; c*=.25; float m=max(c.r,max(c.g,c.b)); return c*max(m-.95,0.)/max(m,1e-4); }
+        #ifdef LITE
+        void main(){ vec3 c=textureLod(tScene,vUv,0.).rgb; vec2 k=vUv-.5; c*=1.-uVignette*dot(k,k)*1.5; gl_FragColor=vec4(c,1.);
+        #else
         void main(){ float z=texture2D(tDepth,vUv).x; vec4 w=uInv*vec4(vec3(vUv,z)*2.-1.,1.); w/=w.w; vec4 q=uPrev*w; vec2 v=(vUv-(q.xy/q.w*.5+.5))*uBlur; float l=length(v); v*=min(1.,.045/max(l,1e-5)); if(q.w<=0.) v=vec2(0.);
           float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5; vec3 c=vec3(0.);
           if(l*uSize.y<.8) c=textureLod(tScene,vUv,0.).rgb; else { for(int i=0;i<9;i++) c+=textureLod(tScene,vUv+v*((float(i)+j)/8.-.5),0.).rgb; c/=9.; }
           c+=(glowAt(3.)+glowAt(4.5)+glowAt(6.))*uBloom; vec2 k=vUv-.5; c*=1.-uVignette*dot(k,k)*1.5; gl_FragColor=vec4(c,1.);
+        #endif
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }` })));
   }
-  resize(w, h, samples) {
+  // The weakest machines get the picture without glow or blur.
+  resize(w, h, samples, lite = false) {
+    if (lite !== ('LITE' in this.mat.defines)) { if (lite) this.mat.defines.LITE = 1; else delete this.mat.defines.LITE; this.mat.needsUpdate = true; }
     this.rt?.depthTexture?.dispose(); this.rt?.dispose();
-    this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthTexture: new THREE.DepthTexture(w, h) }); this.u.tScene.value = this.rt.texture; this.u.tDepth.value = this.rt.depthTexture; this.u.uSize.value.set(w, h); this.ready = false;
+    this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples, generateMipmaps: !lite, minFilter: lite ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter, depthTexture: new THREE.DepthTexture(w, h) }); this.u.tScene.value = this.rt.texture; this.u.tDepth.value = this.rt.depthTexture; this.u.uSize.value.set(w, h); this.ready = false;
   }
   // `amount` is the shutter: how much of the last frame's movement is smeared.
   draw(r, cam, amount) {

@@ -23,8 +23,14 @@ button:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--acce
 /* The menu is a road sign planted beside the street. */
 #menu { flex-direction: column; left: 0; top: 0; bottom: 0; width: min(430px, 44vw); padding: 32px 32px 24px; gap: 8px; background: var(--accent); color: #fff; box-shadow: inset 0 0 0 8px var(--accent), inset 0 0 0 11px #fff; overflow: hidden; }
 #menu h1 { font-size: clamp(38px, 4.6vw, 60px); line-height: .98; font-weight: 800; letter-spacing: -.02em; max-width: 7em; }
-.tag { font-size: 18px; margin-bottom: 8px; }
-#levels { flex: 1; overflow-y: auto; touch-action: pan-y; margin: 0 -8px; padding: 0 8px; }
+.tag { font-size: 18px; }
+#card { display: grid; gap: 4px; padding: 10px 0 6px; } #when { font-size: 15px; font-weight: 600; } #role { font-size: 26px; line-height: 1.1; font-weight: 800; } #story { font-size: 17px; }
+#facts { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; } #facts li { font-size: 14px; font-weight: 600; background: #ffffff2b; border-radius: 6px; padding: 3px 10px; }
+#credits { color: #fff; font-size: 14px; padding: 4px; }
+#nav { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); display: none; align-items: center; gap: 10px; background: var(--accent); color: #fff; border-radius: 10px; padding: 6px 18px 6px 8px; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 4.5px #fff; }
+#nav svg { width: 44px; height: 44px; fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } [data-state=drive][data-kind=shift] #nav { display: flex; }
+#care { display: none; } [data-kind=shift] #care { display: grid; font-size: 13px; } #care-bar { width: 118px; height: 12px; }
+#levels { flex: 1; min-height: 88px; overflow-y: auto; touch-action: pan-y; margin: 0 -8px; padding: 0 8px; }
 #levels h2 { font-size: 15px; font-weight: 600; padding: 4px 12px; }
 .level { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; color: #fff; font-size: 18px; text-align: left; border-radius: 6px; padding: 8px 12px; }
 .level:hover { background: #ffffff26; }
@@ -71,17 +77,19 @@ button:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--acce
 #wheel { width: min(38vw, 34vh, 170px); display: block; fill: none; stroke: #1d2230e0; stroke-width: 11; } #grip { background: #fffdf766; border-radius: 50%; } .mk { stroke: var(--danger); }
 #pedals { display: flex; gap: 8px; align-items: flex-end; } #pedals button { height: 84px; width: 66px; padding: 0; touch-action: none; background: #fffdf7dc; } #pedals [data-pedal=go] { height: 112px; } #pedals .down { background: var(--accent); color: #fff; }
 @media (pointer: coarse) {
+  #nav { bottom: calc(min(38vw, 34vh, 170px) + 154px); right: auto; left: 50%; transform: translateX(-50%); font-size: 17px; } #nav svg { width: 32px; height: 32px; }
   #dash { left: 50%; transform: translateX(-50%); } .dial { width: 96px; height: 96px; } #kmh { font-size: 27px; } .speed small { display: none; }
   [data-state=drive] #touch { display: flex; }
 }
 @media (max-width: 720px), (max-aspect-ratio: 1/1) {
   /* Keep the gap and the round corners: Chromium drops the canvas behind an opaque full-width panel. */
-  #menu { width: auto; left: 10px; right: 10px; top: auto; bottom: max(10px, env(safe-area-inset-bottom)); max-height: 68vh; padding: 24px; border-radius: 16px; }
+  #menu { width: auto; left: 10px; right: 10px; top: auto; bottom: max(10px, env(safe-area-inset-bottom)); max-height: 74vh; padding: 20px 22px; border-radius: 16px; }
   #menu h1 { font-size: 36px; max-width: none; } .tag { font-size: 16px; margin-bottom: 0; }
   #top { gap: 8px; } #top > div:first-child { max-width: 300px; padding: 7px 12px; } #street { font-size: 16px; } #brief { font-size: 13px; line-height: 1.3; }
   .tools { display: grid; grid-template-columns: auto auto; gap: 4px; flex: none; max-width: none; } .tools button { font-size: 13px; padding: 4px 8px; }
   #note { top: 40%; font-size: 16px; }
   .dial { width: 92px; height: 92px; } #kmh { font-size: 26px; } .speed small { display: none; } #gear { font-size: 13px; margin-top: 3px; } .speed { padding-top: 6px; }
+  #story { font-size: 15px; } #role { font-size: 22px; } #care-bar { width: 84px; } #nav { bottom: calc(min(38vw, 34vh, 170px) + 154px); right: auto; left: 50%; transform: translateX(-50%); font-size: 17px; } #nav svg { width: 32px; height: 32px; }
   #dash { gap: 8px; padding: 5px 14px 5px 5px; font-size: 14px; } #dents { font-size: 15px; } .facts { min-width: 5.4em; }
 }
 @media (pointer: coarse) and (max-aspect-ratio: 1/1) { #dash { bottom: calc(min(38vw, 34vh, 170px) + 34px); } }
@@ -92,7 +100,11 @@ button:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--acce
   .dial { width: 120px; height: 120px; } #kmh { font-size: 33px; } #dents { font-size: 18px; } .tools button { font-size: 15px; padding: 6px 12px; }
 }
 @media (pointer: coarse) and (min-width: 700px) and (min-height: 700px) and (max-aspect-ratio: 1/1) { #dash { bottom: 260px; } #brief { font-size: 15px; } }
-@media (max-height: 480px) { .dial { width: 84px; height: 84px; } #kmh { font-size: 24px; } #menu { padding: 18px 24px; } #menu h1 { font-size: 28px; max-width: none; } .tag, #help { display: none; } .level { min-height: 40px; padding: 4px 12px; font-size: 16px; } #brief { display: none; } }
+@media (max-height: 480px) { .dial { width: 84px; height: 84px; } #kmh { font-size: 24px; } #menu { padding: 18px 24px; } #menu h1 { font-size: 28px; max-width: none; } .tag, #help, #credits { display: none; } #role { font-size: 20px; } #story { font-size: 14px; } #facts li { font-size: 12px; }  .level { min-height: 40px; padding: 4px 12px; font-size: 16px; } #brief { display: none; } }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) { .tools { display: grid; grid-template-columns: auto auto; gap: 4px; } .tools button { font-size: 13px; padding: 4px 8px; } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { #nav { left: max(14px, env(safe-area-inset-left)); right: auto; transform: none; top: 58px; bottom: auto; font-size: 14px; padding: 2px 12px 2px 6px; } #nav svg { width: 28px; height: 28px; } }
+@media (pointer: coarse) and (min-width: 700px) and (min-height: 700px) { #nav { bottom: 400px; font-size: 22px; } }
+@media (pointer: coarse) and (min-width: 700px) and (min-height: 700px) and (min-aspect-ratio: 1/1) { #nav { bottom: 200px; } }
+@media (pointer: fine) and (max-aspect-ratio: 1/1) { #nav { bottom: 150px; } }
 @media (max-height: 480px) and (pointer: coarse) { #dash { left: calc(max(18px, env(safe-area-inset-left)) + 34vh + 14px); transform: none; font-size: 13px; padding-right: 12px; } #dents { font-size: 14px; } .dial { width: 74px; height: 74px; } #kmh { font-size: 21px; } .facts { min-width: 0; } #pedals button { width: 60px; } }
 @media (prefers-reduced-motion: reduce) { #sheet, [data-state=crash] #sheet { animation: none; } }

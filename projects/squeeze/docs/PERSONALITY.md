@@ -3,7 +3,7 @@
 > Style authority for every screen. Machine half: [personality.json](personality.json). **Status: DRAFT**, waiting for the owner.
 
 ## 1. Promise
-You’ll fit. Probably. Tight bays, bad roads, one unbothered cow.
+You’ll fit. Probably. A different driver every day, bad roads, one unbothered cow.
 ## 2. If it were a person
 The friend in the passenger seat who has seen worse, says one dry thing, and hands you the keys back.
 ## 3. Tone

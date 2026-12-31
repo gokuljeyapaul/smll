@@ -4,16 +4,19 @@
 /// Ground plane: +x is right, +z is toward the viewer, metres and radians. Heading 0 faces -z and
 /// a positive angle turns left (counter-clockwise from above). All buffers are flat f64 arrays:
 ///
-///   state (32)     0 x, 1 z (rear axle)  2 heading  3 speed  4 steer angle  5-6 spare
+///   state (32)     0 x, 1 z (rear axle)  2 heading  3 speed  4 steer angle  5 slope ahead (rise/run, input)  6 brake strength
 ///                  7 tyre slip 0..1  8 wheel jolt m/s  9 grip
 ///                  10 wheelbase  11 axle-to-front  12 axle-to-rear  13 half width  14 steer lock
 ///                  15 acceleration  16 top speed  17 top reverse speed
+///                  18 trailer: hitch to axle (0 none)  19 its heading  20 hitch ahead of rear axle
+///                  21 its nose past the hitch  22 its tail past the axle  23 its half width
 ///                  24-27 wheel heights: front-left, front-right, rear-left, rear-right
 ///   obstacle (6)   0 x  1 z  2 half x  3 half z  4 angle  5 kind
-///   zone (6)       same layout; kind 1 speed breaker, 2 pothole, 3 water, 4 gravel
-///   mover (16)     0-1 from  2-3 to  4 wanted speed  5 progress 0..1  6 direction  7 obstacle index
-///                  8 pause at each end  9 pause left  10 wraps to start  11 waiting for the car
-///                  12 speed now  13 braking
+///   zone (6)       same layout; kind 1 speed breaker, 2 pothole, 3 water, 4 gravel, 5 pavement
+///   mover (16)     0 first lane point  1 lane points  2 closed lane  3 lane length  4 wanted speed
+///                  5 distance along the lane  6 wheelbase  7 obstacle index  8 towed by mover n - 1
+///                  9 tow distance  10 on foot  11 waiting for you  12 speed now  13 braking
+///                  14 where it rejoins an open lane  15 metres pulled over to the right
 namespace core;
 
 pub const GRAVITY: f64 = 9.81
@@ -58,6 +61,15 @@ pub fn body(s: [f64], back: f64, front: f64, margin: f64) -> Rect {
     let r = rect(s[0], s[1], s[13] + margin, (front - back) / 2.0, s[2])
     let mid = (front + back) / 2.0
     let c = local_point(r, 0.0, -mid)
+    Rect { x: c.x, z: c.z, hx: r.hx, hz: r.hz, sin: r.sin, cos: r.cos }
+}
+
+/// The trailer's body, hinged at the hitch.
+pub fn trailer(s: [f64], margin: f64) -> Rect {
+    let hitch = local_point(rect(s[0], s[1], 0.0, 0.0, s[2]), 0.0, -s[20])
+    let half = (s[21] + s[18] + s[22]) / 2.0
+    let r = rect(hitch.x, hitch.z, s[23] + margin, half, s[19])
+    let c = local_point(r, 0.0, half - s[21])
     Rect { x: c.x, z: c.z, hx: r.hx, hz: r.hz, sin: r.sin, cos: r.cos }
 }
 
@@ -109,11 +121,12 @@ pub fn road_height(zones: [f64], p: Point) -> f64 {
     let i: u64 = 0
     while i + OBS <= zones.len() {
         let kind = zones[i + 5]
-        if kind == 1.0 || kind == 2.0 {
+        if kind == 1.0 || kind == 2.0 || kind == 5.0 {
             let r = rect_at(zones, i)
             let q = to_local(r, p)
             if std.f64.abs(q.x) < r.hx && std.f64.abs(q.z) < r.hz {
-                if kind == 1.0 { y += 0.1 * hump(q.z, r.hz) }
+                if kind == 5.0 { y += 0.13 }
+                else if kind == 1.0 { y += 0.1 * hump(q.z, r.hz) }
                 else { y -= 0.09 * hump(q.z, r.hz) * hump(q.x, r.hx) }
             }
         }
@@ -144,9 +157,22 @@ pub fn wheel(s: [f64], i: u64) -> Point {
 /// Index + 1 of the first obstacle touching the car, or 0.
 pub fn touching(s: [f64], obs: [f64]) -> u64 {
     let me = car(s)
+    let towing = s[18] > 0.0
+    let tail = trailer(s, 0.0)
     let i: u64 = 0
     while i + OBS <= obs.len() {
-        if overlap(me, rect_at(obs, i)) { return i / OBS + 1 }
+        // Most things are far away: skip them before the exact test.
+        let reach = obs[i + 2] + obs[i + 3]
+        let dx = obs[i] - me.x
+        let dz = obs[i + 1] - me.z
+        let near = reach + me.hx + me.hz
+        if dx * dx + dz * dz < near * near && overlap(me, rect_at(obs, i)) { return i / OBS + 1 }
+        if towing {
+            let tx = obs[i] - tail.x
+            let tz = obs[i + 1] - tail.z
+            let far = reach + tail.hx + tail.hz
+            if tx * tx + tz * tz < far * far && overlap(tail, rect_at(obs, i)) { return i / OBS + 1 }
+        }
         i += OBS
     }
     0
@@ -161,13 +187,14 @@ pub fn omd_step(mut s: [f64], obs: [f64], zones: [f64], steer: f64, throttle: f6
     let x0 = s[0]
     let z0 = s[1]
     let h0 = s[2]
+    let t0 = s[19]
     let v = s[3]
     let ahead = local_point(rect(x0, z0, 0.0, 0.0, h0), 0.0, -s[10] / 2.0)
     let grip = grip_at(zones, ahead)
     s[9] = grip
 
     // The steering rack is quick near centre-speed zero and calmer once rolling.
-    let rate = 1.5 / (1.0 + std.f64.abs(v) * 0.12)
+    let rate = 1.5 / (1.0 + std.f64.abs(v) * 0.1)
     s[4] = approach(s[4], std.f64.clamp(steer, -1.0, 1.0) * s[14], rate * dt)
 
     let thr = std.f64.clamp(throttle, -1.0, 1.0)
@@ -177,11 +204,13 @@ pub fn omd_step(mut s: [f64], obs: [f64], zones: [f64], steer: f64, throttle: f6
     let tyre = grip * GRAVITY
     if !against && stop == 0.0 {
         let top = if thr < 0.0 { s[17] } else { s[16] }
-        let push = std.f64.min(s[15], tyre) * thr * (1.0 - std.f64.min(std.f64.abs(v) / top, 1.0))
+        let push = std.f64.min(s[15], tyre) * thr * (1.0 - std.f64.min(v * v / (top * top), 1.0))
         v += push * dt
     }
-    // Rolling drag, then brakes; both can only bring the car to rest.
-    v = approach(v, 0.0, (0.25 + std.f64.abs(v) * 0.12 + stop * std.f64.min(7.0, tyre)) * dt)
+    // Hills pull; drag and brakes can only bring the car to rest, so it rolls back if you let it.
+    v -= GRAVITY * s[5] / std.f64.sqrt(1.0 + s[5] * s[5]) * dt
+    let drag = 0.12 + std.f64.abs(v) * 0.012 + v * v * 0.0014
+    v = approach(v, 0.0, (drag + stop * std.f64.min(s[6], tyre)) * dt)
 
     // Bicycle model about the rear axle. Tyres cap how hard the car can turn, so it runs wide on
     // water instead of following the wheels.
@@ -196,6 +225,12 @@ pub fn omd_step(mut s: [f64], obs: [f64], zones: [f64], steer: f64, throttle: f6
     s[1] = z0 - cos * v * dt
     s[2] = h
     s[3] = v
+    if s[18] > 0.0 {
+        // The trailer's axle rolls toward the hitch; past 80 degrees the cab holds it.
+        let side = yaw * s[20]
+        let bend = std.f64.sin(h - t0) * v + std.f64.cos(h - t0) * side
+        s[19] = std.f64.clamp(t0 + bend / s[18] * dt, h - 1.4, h + 1.4)
+    }
 
     let hit = touching(s, obs)
     if hit > 0 {
@@ -204,7 +239,7 @@ pub fn omd_step(mut s: [f64], obs: [f64], zones: [f64], steer: f64, throttle: f6
         s[2] = h0
         s[3] = 0.0
         s[8] = 0.0
-        s[6] = std.f64.abs(v)
+        s[19] = t0
         let n = hit.to_i32()
         return if std.f64.abs(v) > SCUFF_SPEED { n } else { -n }
     }
@@ -227,7 +262,10 @@ pub fn omd_gap(s: [f64], obs: [f64], end: i32) -> f64 {
     let best = std.f64.INFINITY
     let i: u64 = 0
     while i + OBS <= obs.len() {
-        best = std.f64.min(best, gap(half, rect_at(obs, i)))
+        let dx = obs[i] - half.x
+        let dz = obs[i + 1] - half.z
+        let near = obs[i + 2] + obs[i + 3] + half.hx + half.hz + 6.0
+        if dx * dx + dz * dz < near * near { best = std.f64.min(best, gap(half, rect_at(obs, i))) }
         i += OBS
     }
     best
@@ -246,102 +284,144 @@ pub fn omd_corners_in(s: [f64], bay: [f64]) -> i32 {
     n
 }
 
-/// How far `me` can move ahead before touching `other`, or infinity when it is not in the way.
-pub fn headway(me: Rect, other: Rect) -> f64 {
-    let near = std.f64.INFINITY
-    let left = std.f64.INFINITY
-    let right = std.f64.NEG_INFINITY
-    let far = std.f64.NEG_INFINITY
-    for i: u64 in 0..4 {
-        let q = to_local(me, corner(other, i))
-        left = std.f64.min(left, q.x)
-        right = std.f64.max(right, q.x)
-        near = std.f64.min(near, -q.z - me.hz)
-        far = std.f64.max(far, -q.z)
+/// A place on a lane: position, direction of travel and the safe speed there.
+@derive(Copy)
+pub struct Spot { x: f64, z: f64, limit: f64 }
+
+pub const POINT: u64 = 4
+
+/// Lane points are 4 numbers: x, z, distance from the lane's start, and the safe speed there.
+/// `first` and `count` pick one lane out of the shared list; a closed lane wraps round.
+pub fn lane_at(lanes: [f64], first: u64, count: u64, length: f64, closed: bool, at: f64) -> Spot {
+    let d = at
+    if closed {
+        if d < 0.0 { d += length }
+        if d >= length { d -= length }
     }
-    let side = me.hx + 0.2
-    if right < -side || left > side || far < 0.0 { return std.f64.INFINITY }
-    std.f64.max(near, 0.0)
+    d = std.f64.clamp(d, 0.0, length)
+    let lo = first
+    let hi = first + count - 1
+    while hi - lo > 1 {
+        let mid = (lo + hi) / 2
+        if lanes[mid * POINT + 2] <= d { lo = mid } else { hi = mid }
+    }
+    let a = lo * POINT
+    let b = hi * POINT
+    let span = std.f64.max(lanes[b + 2] - lanes[a + 2], 0.000001)
+    let t = (d - lanes[a + 2]) / span
+    Spot { x: lanes[a] + (lanes[b] - lanes[a]) * t, z: lanes[a + 1] + (lanes[b + 1] - lanes[a + 1]) * t, limit: std.f64.min(lanes[a + 3], lanes[b + 3]) }
 }
 
-/// Traffic by the intelligent driver model: everyone wants their own speed, follows whoever is in
-/// front (another vehicle, a cow, or you) at a gap that grows with speed, and brakes to keep it.
+/// Free road ahead of a mover before `other` is in its lane, looking along the lane's own curve.
+pub fn lane_gap(lanes: [f64], m: [f64], i: u64, half_w: f64, half_l: f64, other: Rect) -> f64 {
+    let first = m[i].to_u64()
+    let count = m[i + 1].to_u64()
+    let closed = m[i + 2] > 0.0
+    let here = lane_at(lanes, first, count, m[i + 3], closed, m[i + 5])
+    let dx = other.x - here.x
+    let dz = other.z - here.z
+    let reach = 34.0 + half_l + other.hz + other.hx
+    if dx * dx + dz * dz > reach * reach { return std.f64.INFINITY }
+    let ahead = half_l
+    while ahead < 34.0 + half_l {
+        if !closed && m[i + 5] + ahead > m[i + 3] { return std.f64.INFINITY }
+        let p = lane_at(lanes, first, count, m[i + 3], closed, m[i + 5] + ahead)
+        let q = to_local(other, Point { x: p.x, z: p.z })
+        if std.f64.abs(q.x) < other.hx + half_w + 0.1 && std.f64.abs(q.z) < other.hz + half_w + 0.1 { return std.f64.max(ahead - half_l - 0.4, 0.0) }
+        ahead += 0.8
+    }
+    std.f64.INFINITY
+}
+
+/// Traffic by the intelligent driver model. Everyone follows a lane, slows for its bends, keeps a
+/// gap that grows with speed, and brakes for whatever is in the way: the vehicle in front, you, or
+/// anything on foot.
 @export("omd_movers")
-pub fn omd_movers(mut m: [f64], mut obs: [f64], s: [f64], dt: f64) {
+pub fn omd_movers(mut m: [f64], lanes: [f64], mut obs: [f64], s: [f64], dt: f64) {
     let me = body(s, -s[12], s[11], 0.1)
+    let tail = trailer(s, 0.1)
     let i: u64 = 0
     while i + MOVER <= m.len() {
-        let dx = m[i + 2] - m[i]
-        let dz = m[i + 3] - m[i + 1]
-        let length = std.f64.max(std.f64.sqrt(dx * dx + dz * dz), 0.001)
         let o = m[i + 7].to_u64() * OBS
-        let t = m[i + 5]
-        let dir = m[i + 6]
-        let v = m[i + 12]
-        let want = m[i + 4]
-        let angle = std.f64.atan2(-dx * dir, -dz * dir)
-        let here = rect(m[i] + dx * t, m[i + 1] + dz * t, obs[o + 2], obs[o + 3], angle)
-
-        // Nearest thing ahead, and how fast it is moving away along my own direction.
-        let gap = headway(here, me)
-        let lead = s[3] * std.f64.cos(s[2] - angle)
-        m[i + 11] = if gap < 4.0 { 1.0 } else { 0.0 }
-        let j: u64 = 0
-        while j + MOVER <= m.len() {
-            if j != i {
-                let p = m[j + 7].to_u64() * OBS
-                let d = headway(here, rect_at(obs, p))
-                if d < gap {
-                    gap = d
-                    lead = m[j + 12] * std.f64.cos(obs[p + 4] - angle)
-                }
-            }
-            j += MOVER
-        }
-
-        if m[i + 9] > 0.0 {
-            m[i + 9] = m[i + 9] - dt
-            v = 0.0
+        let closed = m[i + 2] > 0.0
+        let length = m[i + 3]
+        let first = m[i].to_u64()
+        let count = m[i + 1].to_u64()
+        if m[i + 8] > 0.0 {
+            // A trailer keeps its distance along the lane behind the vehicle that pulls it.
+            let k = (m[i + 8].to_u64() - 1) * MOVER
+            m[i + 5] = m[k + 5] - m[i + 9]
+            if closed && m[i + 5] < 0.0 { m[i + 5] = m[i + 5] + length }
+            m[i + 12] = m[k + 12]
+            m[i + 13] = m[k + 13]
         } else {
-            let calm = if want < 1.0 { 0.8 } else { 1.5 }
-            let accel = if want < 1.0 { 0.8 } else { 1.8 }
-            let ratio = v / std.f64.max(want, 0.01)
+            let v = m[i + 12]
+            let gap = lane_gap(lanes, m, i, obs[o + 2], obs[o + 3], me)
+            let lead = std.f64.max(s[3] * std.f64.cos(s[2] - obs[o + 4]), 0.0)
+            if s[18] > 0.0 { gap = std.f64.min(gap, lane_gap(lanes, m, i, obs[o + 2], obs[o + 3], tail)) }
+            m[i + 11] = if gap < 5.0 { 1.0 } else { 0.0 }
+            let j: u64 = 0
+            while j + MOVER <= m.len() {
+                if j != i && m[j + 8] != (i / MOVER + 1).to_f64() {
+                    let p = m[j + 7].to_u64() * OBS
+                    if m[j] == m[i] {
+                        let ahead = m[j + 5] - m[i + 5]
+                        if closed && ahead < 0.0 { ahead += length }
+                        let d = ahead - obs[o + 3] - obs[p + 3]
+                        if ahead > 0.0 && d < gap {
+                            gap = std.f64.max(d, 0.0)
+                            lead = m[j + 12]
+                        }
+                    } else if m[j + 10] > 0.0 && m[i + 10] == 0.0 {
+                        let d = lane_gap(lanes, m, i, obs[o + 2], obs[o + 3], rect_at(obs, p))
+                        if d < gap {
+                            gap = d
+                            lead = 0.0
+                        }
+                    }
+                }
+                j += MOVER
+            }
+            let bend = lane_at(lanes, first, count, length, closed, m[i + 5] + 1.0 + v * 1.3).limit
+            let want = std.f64.max(std.f64.min(m[i + 4], bend), 0.3)
+            let calm = if m[i + 4] < 2.0 { 0.8 } else { 2.0 }
+            let accel = if m[i + 4] < 2.0 { 0.8 } else { 1.7 }
+            let ratio = std.f64.min(v / want, 3.0)
             let push = 1.0 - ratio * ratio * ratio * ratio
             if gap < std.f64.INFINITY {
-                let close = calm + std.f64.max(v * 1.1 + v * (v - lead) / 4.6, 0.0)
+                let close = calm + std.f64.max(v * 1.2 + v * (v - lead) / 4.6, 0.0)
                 let press = close / std.f64.max(gap, 0.05)
                 push -= press * press
             }
-            let a = std.f64.clamp(accel * push, -9.0, accel)
+            let a = std.f64.clamp(accel * push, -8.0, accel)
             m[i + 13] = if a < -0.4 || v < 0.1 { 1.0 } else { 0.0 }
             v = std.f64.max(v + a * dt, 0.0)
-            if gap < 0.35 { v = 0.0 }
-            let next = std.f64.clamp(t + dir * v * dt / length, 0.0, 1.0)
-            let ended = next <= 0.0 && dir < 0.0 || next >= 1.0 && dir > 0.0
-            if ended && m[i + 10] > 0.0 {
-                // Rejoin at the far end once there is room.
-                let entry = rect(m[i], m[i + 1], obs[o + 2] + 0.3, obs[o + 3] + 2.5, angle)
-                let free = !overlap(entry, me)
+            if gap < 0.4 { v = 0.0 }
+            let next = m[i + 5] + v * dt
+            if closed && next >= length { next -= length }
+            else if !closed && next >= length {
+                // Rejoin at the start once there is room, out of sight.
+                let free = true
                 let k: u64 = 0
                 while k + MOVER <= m.len() {
-                    if k != i && overlap(entry, rect_at(obs, m[k + 7].to_u64() * OBS)) { free = false }
+                    if k != i && m[k] == m[i] && m[k + 5] < 26.0 { free = false }
                     k += MOVER
                 }
-                if free {
-                    next = 0.0
-                    m[i + 9] = m[i + 8]
-                }
-            } else if ended {
-                m[i + 9] = m[i + 8]
-                m[i + 6] = -dir
-                v = 0.0
+                next = if free { m[i + 14] } else { length }
             }
             m[i + 5] = next
-            obs[o] = m[i] + dx * next
-            obs[o + 1] = m[i + 1] + dz * next
-            obs[o + 4] = angle
+            m[i + 12] = v
         }
-        m[i + 12] = v
+        // The body sits between its two axles, both on the lane, so long vehicles cut corners.
+        let half = m[i + 6] / 2.0
+        let f = lane_at(lanes, first, count, length, closed, m[i + 5] + half)
+        let b = lane_at(lanes, first, count, length, closed, m[i + 5] - half)
+        obs[o] = (f.x + b.x) / 2.0
+        obs[o + 1] = (f.z + b.z) / 2.0
+        if std.f64.abs(f.x - b.x) + std.f64.abs(f.z - b.z) > 0.001 { obs[o + 4] = std.f64.atan2(b.x - f.x, b.z - f.z) }
+        // Pulled over for a siren.
+        obs[o] = obs[o] + std.f64.cos(obs[o + 4]) * m[i + 15]
+        obs[o + 1] = obs[o + 1] - std.f64.sin(obs[o + 4]) * m[i + 15]
         i += MOVER
     }
 }

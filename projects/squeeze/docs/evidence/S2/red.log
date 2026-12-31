@@ -1,0 +1,182 @@
+$ node --test tests/shifts.test.mjs   (before the shift engine exists; a stand-in keeps every import working)
+TAP version 13
+# Subtest: there are at least six different jobs, each with its own vehicle
+not ok 1 - there are at least six different jobs, each with its own vehicle
+  ---
+  duration_ms: 0.808191
+  type: 'test'
+  location: '/home/user/smll/projects/squeeze/tests/shifts.test.mjs:19:3'
+  failureType: 'testCodeFailure'
+  error: 'found 1 jobs'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/shifts.test.mjs:20:43)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: every day is a different driver, and the same day is the same for everyone
+not ok 2 - every day is a different driver, and the same day is the same for everyone
+  ---
+  duration_ms: 0.306772
+  type: 'test'
+  location: '/home/user/smll/projects/squeeze/tests/shifts.test.mjs:23:3'
+  failureType: 'testCodeFailure'
+  error: 'day 1'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'driver'
+  actual: 'driver'
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/shifts.test.mjs:25:50)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: hills hold you back going up and push you going down
+ok 3 - hills hold you back going up and push you going down
+  ---
+  duration_ms: 4.101023
+  type: 'test'
+  ...
+# Subtest: a crash costs time and care, and puts you back on the road
+not ok 4 - a crash costs time and care, and puts you back on the road
+  ---
+  duration_ms: 3.57181
+  type: 'test'
+  location: '/home/user/smll/projects/squeeze/tests/shifts.test.mjs:33:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(shift.time > t && shift.care < c)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/shifts.test.mjs:35:92)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: driver, shift 1: can be finished on time without a dent
+not ok 5 - driver, shift 1: can be finished on time without a dent
+  ---
+  duration_ms: 8.283624
+  type: 'test'
+  location: '/home/user/smll/projects/squeeze/tests/shifts.test.mjs:38:112'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'stuck at 60 s, stop 0, x NaN z NaN'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'stuck at 60 s, stop 0, x NaN z NaN'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/shifts.test.mjs:40:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# driver 1: street, clear, none: 0/1 stops, 60 s of 1 s, care 100, top 0 km/h, climbed 0 m
+# Subtest: driver, shift 2: can be finished on time without a dent
+not ok 6 - driver, shift 2: can be finished on time without a dent
+  ---
+  duration_ms: 3.187286
+  type: 'test'
+  location: '/home/user/smll/projects/squeeze/tests/shifts.test.mjs:38:112'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'stuck at 60 s, stop 0, x NaN z NaN'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'stuck at 60 s, stop 0, x NaN z NaN'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/shifts.test.mjs:40:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# driver 2: street, clear, none: 0/1 stops, 60 s of 1 s, care 100, top 0 km/h, climbed 0 m
+# Subtest: driver, shift 3: can be finished on time without a dent
+not ok 7 - driver, shift 3: can be finished on time without a dent
+  ---
+  duration_ms: 4.402975
+  type: 'test'
+  location: '/home/user/smll/projects/squeeze/tests/shifts.test.mjs:38:112'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'stuck at 60 s, stop 0, x NaN z NaN'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'stuck at 60 s, stop 0, x NaN z NaN'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/shifts.test.mjs:40:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# driver 3: street, clear, none: 0/1 stops, 60 s of 1 s, care 100, top 0 km/h, climbed 0 m
+1..7
+# tests 7
+# suites 0
+# pass 1
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81.271233
+exit 1

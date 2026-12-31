@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, Sim, VEHICLES, X, Z, H, V, STEER, JOLT, RAD } from '../web/js/core.js';
+import { Traffic, survey } from '../web/js/lanes.js';
 import { SOURCE_SHA256 } from '../web/js/core-wasm.js';
 import { sourceDigest } from '../scripts/source_digest.mjs';
 
@@ -66,8 +67,9 @@ test('parked means all four corners are inside the bay', () => {
 });
 
 test('a wet patch lengthens braking', () => {
-  const stop = zones => { const s = new Sim(core, VEHICLES.hatch, { zones }); run(s, 3, 0, 1); const z = s.s[Z]; run(s, 8, 0, 0, 1); return z - s.s[Z]; };
-  assert.ok(stop([[0, 0, 50, 200, 0, 3]]) > stop([]) * 1.8);
+  // Compared as braking strength, because the wet car also gathers less speed first.
+  const bite = zones => { const s = new Sim(core, VEHICLES.hatch, { zones }); run(s, 3, 0, 1); const z = s.s[Z], v = s.s[V]; run(s, 8, 0, 0, 1); return v * v / 2 / (z - s.s[Z]); };
+  assert.ok(bite([]) > bite([[0, 0, 50, 200, 0, 3]]) * 1.8);
 });
 
 test('a speed breaker jolts at speed and is gentle at a crawl', () => {
@@ -77,10 +79,10 @@ test('a speed breaker jolts at speed and is gentle at a crawl', () => {
 
 test('traffic moves, and waits for you instead of driving through you', () => {
   const auto = wall(0, 0, 0.7, 1.4);
-  const mover = [-20, -1, 20, -1, 4, 0, 1, 0, 0, 0, 1, 0, 4, 0, 0, 0];
-  const clear = new Sim(core, VEHICLES.hatch, { obstacles: [auto], movers: [mover], start: { x: 0, z: 40, r: 0 } });
-  run(clear, 5, 0, 0); near(clear.obs[0], 0, 0.1);
-  const blocked = new Sim(core, VEHICLES.hatch, { obstacles: [auto], movers: [mover] });
+  const road = new Traffic(), lane = road.lane(survey([[-40, -1], [40, -1]])); road.add(lane, { speed: 4, at: 20, wheelbase: 1.8 }); const at = { lanes: road.lanes, movers: road.movers(0) };
+  const clear = new Sim(core, VEHICLES.hatch, { obstacles: [auto], ...at, start: { x: 0, z: 40, r: 0 } });
+  run(clear, 5, 0, 0); assert.ok(clear.obs[0] > -5 && clear.obs[0] < 3, `got to ${clear.obs[0]}`);
+  const blocked = new Sim(core, VEHICLES.hatch, { obstacles: [auto], ...at });
   assert.equal(run(blocked, 20, 0, 0), 0, 'never touches a stationary car');
   assert.ok(blocked.obs[0] < -2 && blocked.obs[0] > -8);
 });
