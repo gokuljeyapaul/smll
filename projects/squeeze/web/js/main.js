@@ -173,7 +173,7 @@ function horn() { if (time - honked < 2.6) return; const o = sim.obs, s = sim.s;
 const ARROWS = { left: 'M36 42V26a10 10 0 0 0-10-10H8M18 6 8 16l10 10', right: 'M12 42V26a10 10 0 0 1 10-10h18M30 6l10 10-10 10', hairleft: 'M38 44V20a12 12 0 0 0-24 0v18M4 28l10 10 10-10', hairright: 'M10 44V20a12 12 0 0 1 24 0v18M44 28 34 38 24 28', stop: 'M24 42V8M10 22 24 8l14 14' };
 let drawn = '';
 function guide() {
-  const n = shift.next; if (!n) return; const kind = (n.hairpin ? 'hair' : '') + n.side, d = COPY.near(n.d), near = n.side === 'stop' && shift.away < 14;
+  const n = shift.next; if (!n || !shift.target) return; const kind = (n.hairpin ? 'hair' : '') + n.side, d = COPY.near(n.d), near = n.side === 'stop' && shift.away < 14;
   if (drawn !== kind) { drawn = kind; $('arrow').setAttribute('d', ARROWS[kind]); } text('turn', near ? COPY.nav.here : COPY.nav[kind](d));
   text('dest', `${spot(shift.target)}. ${COPY.eta(shift.left, seconds(shift.left))}`); ring(); if (!view.inside) small.draw({ built, s: sim.s, route: shift.route, at: shift.at, target: shift.target, night: view.T.night });
   const left = shift.limit - shift.time; text('time', left >= 0 ? COPY.clock(COPY.mins(left)) : COPY.over(COPY.mins(-left))); $('care-bar').value = shift.care;

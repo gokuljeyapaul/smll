@@ -1,0 +1,69 @@
+{
+  "slice": "S2",
+  "tested_on": {
+    "node": "22",
+    "browser": "Chromium via Playwright, software rendering",
+    "blood": "0.0.19"
+  },
+  "acceptance": {
+    "A10": "PASS",
+    "A22": "PASS",
+    "A23": "PASS",
+    "A24": "PASS",
+    "A25": "PASS",
+    "A26": "PASS",
+    "A27": "PASS",
+    "A28": "PASS",
+    "A29": "PASS",
+    "A30": "PASS"
+  },
+  "commands": {
+    "red": {
+      "command": "node --test tests/shifts.test.mjs",
+      "exit_code": 1,
+      "evidence": "red.log"
+    },
+    "red_licence": {
+      "command": "node --test --test-name-pattern='law|weaving|commuter, shift 1' tests/shifts.test.mjs",
+      "exit_code": 1,
+      "evidence": "red-licence.log"
+    },
+    "red_licence_ui": {
+      "command": "node --test --test-name-pattern='bad driving' tests/e2e.test.mjs",
+      "exit_code": 1,
+      "evidence": "red-licence-ui.log"
+    },
+    "red_satnav": {
+      "command": "node --test --test-name-pattern=sat-nav tests/shifts.test.mjs",
+      "exit_code": 1,
+      "evidence": "red-satnav.log"
+    },
+    "red_phone": {
+      "command": "node --test --test-name-pattern='sat-nav|a phone on' tests/e2e.test.mjs",
+      "exit_code": 1,
+      "evidence": "red-phone.log"
+    },
+    "green": {
+      "command": "bash scripts/test.sh",
+      "exit_code": 0,
+      "evidence": "green.log"
+    },
+    "verify": {
+      "command": "bash scripts/verify.sh",
+      "exit_code": 0,
+      "evidence": "verify.log"
+    },
+    "demo": {
+      "command": "bash scripts/demo.sh",
+      "exit_code": 0,
+      "evidence": "demo.log"
+    }
+  },
+  "limitations": [
+    "frame rate not measured on real hardware",
+    "Chromium only",
+    "sound not listened to",
+    "GitHub Pages workflow not run",
+    "hands and drawing tests were written with the code"
+  ]
+}
