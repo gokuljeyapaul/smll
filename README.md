@@ -33,10 +33,6 @@ The pitch says a tiny model does the heavy lifting. Here is the measured scoreca
 
 **The lesson so far, measured:** small *specialist* models earn their place — OCR, NER, ASR and embeddings ship as product. A general chat SLM has now cleared its measured ship rule once: inboxpilot's triage, where the rules answer what they are sure of and qwen3-4b answers only the rest. Everywhere else the boring deterministic baseline still wins. The fair-bench standard (independently authored gold, a saturation alarm, gold-independence gates, meaning-based faithfulness scoring, a binding headroom bar) keeps the fights honest, and every follow-up is linked: inboxpilot [#158](https://github.com/gokuljeyapaul/smll/issues/158), [#159](https://github.com/gokuljeyapaul/smll/issues/159), [#160](https://github.com/gokuljeyapaul/smll/issues/160) and [#184](https://github.com/gokuljeyapaul/smll/issues/184); folderchat [#161](https://github.com/gokuljeyapaul/smll/issues/161); postclip [#162](https://github.com/gokuljeyapaul/smll/issues/162).
 
-### 🕹️ Off the clock
-
-🚗 [**Squeeze**](projects/squeeze/) has no model in it at all: a browser game about tight parking, bad roads and one unbothered cow. 🚧 Two packs playable. [Status](projects/squeeze/docs/status.md)
-
 ### 🚧 Up next
 
 Planned and queued for the agent, built one at a time in this order. Each picks its model by measurement against a non-AI baseline; if the small model loses, the baseline ships and the numbers get published anyway.
