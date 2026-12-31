@@ -1,0 +1,8 @@
+/// One More Dent simulation core. Freestanding WebAssembly: no host imports, no capabilities.
+Package {
+    name: "core"
+    src: "."
+    entry: "core.root"
+    caps: []
+    ffi: Ffi { symbols: ["omd_*"] }
+}

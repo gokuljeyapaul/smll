@@ -1,0 +1,12 @@
+{
+  "slice": "S0",
+  "tested_on": { "node": "22.24.0", "browser": "Chromium via Playwright 1.63.0, software rendering", "blood": "0.0.19", "clang": "20.1.2" },
+  "acceptance": { "A01": "PASS", "A02": "PASS", "A03": "PASS", "A04": "PASS", "A05": "PASS", "A06": "PASS", "A07": "PASS", "A08": "PASS" },
+  "commands": {
+    "red": { "command": "node --test tests/core.test.mjs", "exit_code": 1, "evidence": "red.log" },
+    "green": { "command": "bash scripts/test.sh", "exit_code": 0, "evidence": "green.log" },
+    "verify": { "command": "bash scripts/verify.sh", "exit_code": 0, "evidence": "verify.log" },
+    "demo": { "command": "bash scripts/demo.sh", "exit_code": 0, "evidence": "demo.log" }
+  },
+  "limitations": ["frame rate not measured on real hardware", "Chromium only", "Pages workflow not yet run", "RED covers the physics core only"]
+}

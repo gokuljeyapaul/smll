@@ -1,0 +1,60 @@
+plan_lint OK: 4 use cases, 13 acceptance IDs, 6 slices, 3 owner-visual items
+✔ committed WASM was built from the committed Blood source (1.434924ms)
+✔ throttle moves the car straight along its heading, and brakes stop it (1.51942ms)
+✔ turning circle matches wheelbase / tan(steer) (5.29618ms)
+✔ driving into a wall is a crash that names the obstacle; creeping into it is a scuff (0.452634ms)
+✔ collision respects rotation: a diagonal post line is missed until really touched (0.127333ms)
+✔ parking sensors report true clearance front and rear (0.184411ms)
+✔ parked means all four corners are inside the bay (0.192273ms)
+✔ a wet patch lengthens braking (0.984991ms)
+✔ a speed breaker jolts at speed and is gentle at a crawl (3.571978ms)
+✔ traffic moves, and waits for you instead of driving through you (4.808839ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.565004
+== core: exit 0
+  out-of-the-gate: beaten in 37 s, 19 legs, 0 direction changes, 236 positions searched
+  between-two-hatchbacks: beaten in 27 s, 12 legs, 0 direction changes, 6587 positions searched
+  with-an-audience: beaten in 25 s, 9 legs, 1 direction changes, 162159 positions searched
+  basement-two: beaten in 31 s, 12 legs, 1 direction changes, 148255 positions searched
+  after-the-rain: beaten in 90 s, 40 legs, 0 direction changes, 1836 positions searched
+  boxed-in: beaten in 32 s, 16 legs, 3 direction changes, 207 positions searched
+✔ pack and level ids are unique (0.635453ms)
+✔ first-dents/out-of-the-gate: starts clear, not already won, and can be beaten without a scratch (61.664516ms)
+✔ first-dents/between-two-hatchbacks: starts clear, not already won, and can be beaten without a scratch (323.408844ms)
+✔ first-dents/with-an-audience: starts clear, not already won, and can be beaten without a scratch (5017.438416ms)
+✔ first-dents/basement-two: starts clear, not already won, and can be beaten without a scratch (5393.925008ms)
+✔ first-dents/after-the-rain: starts clear, not already won, and can be beaten without a scratch (135.903673ms)
+✔ first-dents/boxed-in: starts clear, not already won, and can be beaten without a scratch (18.846122ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11005.204632
+== packs: exit 0
+▶ the game in Chromium
+  ✔ the menu lists every street and Drive starts one (17910.83448ms)
+  ✔ arrow keys drive the car (18256.77834ms)
+  ✔ a crash counts a dent, names what was hit, and one key puts you back at the start (26606.042005ms)
+  ✔ parking properly wins, awards marks, survives a reload, and leads to the next street (31125.982393ms)
+  ✔ all three mirrors show a picture that changes as the car moves, and V gives the top view (24658.498041ms)
+  ✔ on a phone the touch wheel and pedals drive, and nothing spills off the screen (24255.447745ms)
+  ✔ a missing pack gives a plain error screen instead of a blank page (383.073413ms)
+✔ the game in Chromium (50863.380463ms)
+ℹ tests 7
+ℹ suites 1
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51221.624965
+== e2e: exit 0

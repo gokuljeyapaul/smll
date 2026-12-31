@@ -1,0 +1,23 @@
+namespace core;
+
+test "rotated rectangles separate on the diagonal even when their bounds overlap" {
+    let a = rect(0.0, 0.0, 1.0, 1.0, 0.0)
+    let b = rect(1.9, 1.9, 1.0, 1.0, std.f64.PI / 4.0)
+    assert !overlap(a, b)
+    assert overlap(a, rect(1.5, 1.5, 1.0, 1.0, std.f64.PI / 4.0))
+}
+
+test "local_point and to_local undo each other" {
+    let r = rect(3.0, -2.0, 1.0, 1.0, 0.7)
+    let p = to_local(r, local_point(r, 1.25, -4.5))
+    assert std.f64.abs(p.x - 1.25) < 0.000001
+    assert std.f64.abs(p.z + 4.5) < 0.000001
+}
+
+test "gap is symmetric for any two rectangles" (seed: u64, mut random: std.Tape) {
+    let n = (random.pick(100).to_f64(), random.pick(100).to_f64(), random.pick(314).to_f64())
+    let (x, z, turn) = n
+    let a = rect(0.0, 0.0, 1.0, 2.0, 0.3)
+    let b = rect(x / 5.0, z / 5.0, 0.5, 1.5, turn / 100.0)
+    assert std.f64.abs(gap(a, b) - gap(b, a)) < 0.000001
+}

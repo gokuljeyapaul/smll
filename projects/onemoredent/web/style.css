@@ -1,0 +1,87 @@
+/* Colours and type mirror docs/personality.json. */
+:root { color-scheme: light; --accent: #1c62c4; --accent-text: #fff; --surface: #fffdf7; --surface-2: #f0ebdf; --text: #1d2230; --muted: #585d69; --border: #d8d1c1; --danger: #c22f24; --success: #1f7446; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: #c9b796; color: var(--text); font: 16px/1.45 Overpass, "Trebuchet MS", system-ui, sans-serif; -webkit-user-select: none; user-select: none; touch-action: none; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#crack { pointer-events: none; display: none; }
+[data-state=crash] #crack { display: block; }
+button { font: inherit; font-weight: 600; color: var(--text); background: var(--surface); border: 0; border-radius: 8px; min-height: 44px; padding: 8px 16px; cursor: pointer; touch-action: manipulation; }
+button:hover { background: var(--surface-2); }
+button:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--accent); }
+.primary { background: var(--accent); color: var(--accent-text); font-size: 20px; font-weight: 800; padding: 10px 28px; min-height: 52px; }
+.primary:hover { background: #164f9f; }
+
+#menu, #top, #dash, #touch, #sheet, #error, #loading { position: fixed; display: none; }
+[data-state=loading] #loading { display: grid; inset: 0; place-items: center; font-size: 20px; }
+[data-state=menu] #menu { display: flex; }
+[data-state=drive] :is(#top, #dash), [data-state=crash] :is(#top, #dash), [data-state=won] :is(#top, #dash) { display: flex; }
+[data-state=crash] #sheet, [data-state=won] #sheet { display: block; }
+[data-state=error] #error { display: grid; inset: 0; place-content: center; justify-items: start; gap: 16px; padding: 24px; background: var(--surface); max-width: none; }
+
+/* The menu is a road sign planted beside the street. */
+#menu { flex-direction: column; left: 0; top: 0; bottom: 0; width: min(430px, 44vw); padding: 32px 32px 24px; gap: 8px; background: var(--accent); color: #fff; box-shadow: inset 0 0 0 8px var(--accent), inset 0 0 0 11px #fff; overflow: hidden; }
+#menu h1 { font-size: clamp(38px, 4.6vw, 60px); line-height: .98; font-weight: 800; letter-spacing: -.02em; max-width: 7em; }
+.tag { font-size: 18px; margin-bottom: 8px; }
+#levels { flex: 1; overflow-y: auto; touch-action: pan-y; margin: 0 -8px; padding: 0 8px; }
+#levels h2 { font-size: 15px; font-weight: 600; padding: 4px 12px; }
+.level { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; color: #fff; font-size: 18px; text-align: left; border-radius: 6px; padding: 8px 12px; }
+.level:hover { background: #ffffff26; }
+.level[aria-current=true] { background: #fff; color: var(--accent); }
+.level:focus-visible { outline-offset: -3px; box-shadow: none; }
+.tally { display: flex; gap: 5px; }
+.tally i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; }
+.tally i.got { background: currentColor; }
+#play { background: #fff; color: var(--accent); }
+#play:hover { background: #e6eefb; }
+#help { font-size: 14px; padding: 4px 4px 0; }
+
+#top { top: max(12px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 12px; }
+#top > div:first-child { background: var(--accent); color: #fff; padding: 8px 14px; border-radius: 8px; box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 4.5px #fff; max-width: 32vw; }
+#street { font-size: 18px; line-height: 1.2; }
+#brief { font-size: 15px; }
+#brief.faded { display: none; }
+.tools { display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; max-width: 33vw; }
+.tools button { padding: 6px 12px; font-size: 15px; background: #fffdf7ec; }
+#note { position: fixed; left: 50%; top: 32%; transform: translateX(-50%); background: var(--text); color: #fff; padding: 8px 18px; border-radius: 8px; font-weight: 600; font-size: 18px; opacity: 0; transition: opacity .15s; pointer-events: none; white-space: nowrap; }
+[data-state=drive] #note.on { opacity: 1; }
+#dash { bottom: max(12px, env(safe-area-inset-bottom)); left: max(14px, env(safe-area-inset-left)); align-items: center; gap: 18px; background: #1d2230e8; color: #fff; border-radius: 10px; padding: 6px 18px; font-weight: 600; pointer-events: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.speed { display: flex; align-items: baseline; gap: 6px; }
+#kmh { font-size: 30px; font-weight: 800; min-width: 1.25em; text-align: right; line-height: 1.2; }
+#gear { background: #fff; color: var(--text); border-radius: 4px; width: 24px; text-align: center; align-self: center; }
+#dents { min-width: 6.2em; } #time { min-width: 3em; text-align: right; }
+#sensors { width: 58px; height: 40px; } #sensors rect { fill: #fff; } #sensors path { stroke: #ffffff38; stroke-width: 3.5; stroke-linecap: round; }
+#sensors [data-near="1"] path:nth-child(3), #sensors [data-near="2"] path:nth-child(n+2) { stroke: #ffd34d; }
+#sensors [data-near="3"] path { stroke: #ff6a5c; }
+
+#sheet { left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--surface); border-radius: 12px; padding: 26px 30px; width: min(440px, calc(100vw - 32px)); box-shadow: 0 18px 60px #0007; animation: drop .28s cubic-bezier(.2, 1.3, .5, 1); }
+#sheet h2, #error h2 { font-size: 32px; line-height: 1.08; font-weight: 800; }
+[data-state=crash] #sheet h2 { color: var(--danger); }
+#sheet p { margin: 8px 0 18px; font-size: 17px; }
+#sheet div { display: flex; gap: 10px; flex-wrap: wrap; } #sheet #second { background: var(--surface-2); }
+#marks { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; } #marks:empty { display: none; }
+#marks li { padding: 5px 12px; border-radius: 6px; font-weight: 600; border: 2px solid var(--border); color: var(--muted); }
+#marks li.got { background: var(--success); border-color: var(--success); color: #fff; }
+@keyframes drop { from { transform: translate(-50%, -62%) rotate(-2deg); opacity: 0; } }
+
+#touch { left: 0; right: 0; bottom: 0; justify-content: space-between; align-items: flex-end; padding: 0 max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); pointer-events: none; }
+#grip, #pedals { pointer-events: auto; touch-action: none; }
+#wheel { width: min(38vw, 34vh, 170px); display: block; fill: none; stroke: #1d2230e0; stroke-width: 11; } #grip { background: #fffdf766; border-radius: 50%; } .mk { stroke: var(--danger); }
+#pedals { display: flex; gap: 8px; align-items: flex-end; } #pedals button { height: 84px; width: 66px; padding: 0; touch-action: none; background: #fffdf7dc; } #pedals [data-pedal=go] { height: 112px; } #pedals .down { background: var(--accent); color: #fff; }
+@media (pointer: coarse) {
+  #dash { left: 50%; transform: translateX(-50%); }
+  [data-state=drive] #touch { display: flex; }
+}
+@media (max-width: 720px), (max-aspect-ratio: 1/1) {
+  /* Keep the gap and the round corners: Chromium drops the canvas behind an opaque full-width panel. */
+  #menu { width: auto; left: 10px; right: 10px; top: auto; bottom: max(10px, env(safe-area-inset-bottom)); max-height: 68vh; padding: 24px; border-radius: 16px; }
+  #menu h1 { font-size: 36px; max-width: none; } .tag { font-size: 16px; margin-bottom: 0; }
+  #top > div:first-child { max-width: 42vw; } #street { font-size: 16px; }
+  .tools { max-width: 52vw; } .tools button { font-size: 14px; padding: 4px 10px; }
+  #note { top: 40%; font-size: 16px; }
+  #dash { gap: 10px; padding: 4px 12px; font-size: 14px; } #dents { min-width: 0; }
+}
+@media (pointer: coarse) and (max-aspect-ratio: 1/1) { #dash { bottom: 200px; } }
+@media (max-height: 480px) { #menu { padding: 18px 24px; } #menu h1 { font-size: 28px; max-width: none; } .tag, #help { display: none; } .level { min-height: 40px; padding: 4px 12px; font-size: 16px; } #brief { display: none; } }
+@media (prefers-reduced-motion: reduce) { #sheet { animation: none; } }
