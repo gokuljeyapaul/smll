@@ -5,8 +5,8 @@
 
 | Slice | Status | Evidence |
 |---|---|---|
-| S0 Playable first pack | READY_FOR_REVIEW | [evidence/S0](evidence/S0): `red.log` (9 of 10 physics tests failing on a stub core), `green.log`, `verify.log`, `demo.log`, screenshots |
-| S1 Spectacle and Night shift | READY_FOR_REVIEW | [evidence/S1](evidence/S1): `red.log` (6 of 6 geometry, traffic and debris tests failing on stubs), `green.log`, `verify.log`, `demo.log`, `layout-red.log` (all 8 screen sizes failing before the layout fix), screenshots |
+| S0 Playable first pack | READY_FOR_MERGE, https://github.com/gokuljeyapaul/smll/pull/203 | [evidence/S0](evidence/S0): `red.log` (9 of 10 physics tests failing on a stub core), `green.log`, `verify.log`, `demo.log`, screenshots |
+| S1 Spectacle and Night shift | READY_FOR_MERGE, https://github.com/gokuljeyapaul/smll/pull/203 | [evidence/S1](evidence/S1): `red.log` (6 of 6 geometry, traffic and debris tests failing on stubs), `green.log`, `verify.log`, `demo.log`, `layout-red.log` (all 8 screen sizes failing before the layout fix), screenshots |
 | S2–S5 | NOT_STARTED | - |
 
 A01–A09 and A14–A21 `PASS`; A10–A13 `NOT_RUN`.
