@@ -1,4 +1,4 @@
-# One More Dent — build plan
+# Squeeze — build plan
 
 ## Purpose and honesty statement
 A browser driving game about tricky parking, tight exits and bad roads. You crash, you retry at once. It is a toy, not driver training: tyres, suspension and damage are simplified.
@@ -6,7 +6,7 @@ A browser driving game about tricky parking, tight exits and bad roads. You cras
 ## Owner decisions and defaults
 | Topic | Default taken | Owner can change by |
 |---|---|---|
-| Name | One More Dent | saying so; it appears in `copy.js`, `index.html` and docs |
+| Name | Squeeze, chosen by the owner | saying so; it appears in `copy.js`, `index.html` and docs |
 | Traffic | keep left, driver sits on the right | asking for a per-pack setting |
 | Language | rules in Blood 0.0.19 (WASM), drawing in JavaScript + three.js | see Architecture |
 | Hosting | static files on GitHub Pages, no accounts, no tracking | - |
@@ -47,6 +47,7 @@ A browser driving game about tricky parking, tight exits and bad roads. You cras
 | A18 | P0 | web | UC01 | Headlights, street lamps and fires light night streets; L switches the headlights | effects.test |
 | A19 | P0 | web | UC01 | Motion blur follows the car's movement and is off when the device asks for reduced motion | effects.test |
 | A20 | P0 | web | UC01 | Every street draws from the seat and from above with no shader or WebGL error | effects.test |
+| A21 | P0 | web | UC01 | One page adapts to phone, tablet and desktop, either way up: controls, gauges, buttons and mirrors stay on screen, apart, and at least 44 px to touch | layout.test |
 | A10 | P1 | host | UC01 | Slopes: roll-back, hill starts and basement ramps | core.test |
 | A11 | P1 | host | UC03 | Valet streets: move several cars, and tow a trailer | packs.test |
 | A12 | P1 | web | UC01 | UI audit clean on every screen, phone and desktop | ui audit |
@@ -65,7 +66,7 @@ A browser driving game about tricky parking, tight exits and bad roads. You cras
 **Acceptance IDs:** A01 A02 A03 A04 A05 A06 A07 A08
 Observable result: six streets, three vehicles, seat and top views, crash and retry, hosted as static files.
 ### S1 — Spectacle and Night shift
-**Acceptance IDs:** A09 A14 A15 A16 A17 A18 A19 A20
+**Acceptance IDs:** A09 A14 A15 A16 A17 A18 A19 A20 A21
 Observable result: three night streets in a second pack, with hard-surface vehicles, a driver whose arms follow the wheel, generated buildings, flowing traffic, wet reflections, live lights, breakage, fire, motion blur and a new instrument cluster.
 ### S2 — Hills and ramps
 **Acceptance IDs:** A10

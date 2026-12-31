@@ -1,0 +1,200 @@
+▶ one page, turned and resized through every screen size, keeps everything visible and apart
+  ✖ small phone 360x640 (631.247599ms)
+  ✖ phone 390x844 (614.844417ms)
+  ✖ phone on its side 844x390 (504.637015ms)
+  ✖ small phone on its side 667x375 (480.980039ms)
+  ✖ tablet 820x1180 (532.594321ms)
+  ✖ tablet on its side 1180x820 (536.560655ms)
+  ✖ laptop 1280x720 (664.987052ms)
+  ✖ desktop 1920x1080 (582.002637ms)
+✖ one page, turned and resized through every screen size, keeps everything visible and apart (12801.921734ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 0
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13156.724829
+
+✖ failing tests:
+
+test at tests/layout.test.mjs:19:75
+✖ small phone 360x640 (631.247599ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '#top > div:first-child covers centre mirror',
+  +   '#home covers centre mirror',
+  +   'centre mirror covers left mirror',
+  +   'centre mirror covers right mirror'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:33:14)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:19:67)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '#top > div:first-child covers centre mirror', '#home covers centre mirror', 'centre mirror covers left mirror', 'centre mirror covers right mirror' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/layout.test.mjs:19:75
+✖ phone 390x844 (614.844417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '#top > div:first-child covers centre mirror'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:33:14)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:19:67)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '#top > div:first-child covers centre mirror' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/layout.test.mjs:19:75
+✖ phone on its side 844x390 (504.637015ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'One More Dent'
+  - 'Squeeze'
+  
+      at TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:33:70)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:19:67)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'One More Dent',
+    expected: 'Squeeze',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/layout.test.mjs:19:75
+✖ small phone on its side 667x375 (480.980039ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '#pedals [data-pedal=back] covers #dash',
+  +   '#view covers centre mirror',
+  +   '#restart covers centre mirror'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:33:14)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:19:67)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '#pedals [data-pedal=back] covers #dash', '#view covers centre mirror', '#restart covers centre mirror' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/layout.test.mjs:19:75
+✖ tablet 820x1180 (532.594321ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'One More Dent'
+  - 'Squeeze'
+  
+      at TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:33:70)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:19:67)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'One More Dent',
+    expected: 'Squeeze',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/layout.test.mjs:19:75
+✖ tablet on its side 1180x820 (536.560655ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'One More Dent'
+  - 'Squeeze'
+  
+      at TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:33:70)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:19:67)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'One More Dent',
+    expected: 'Squeeze',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/layout.test.mjs:19:75
+✖ laptop 1280x720 (664.987052ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'One More Dent'
+  - 'Squeeze'
+  
+      at TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:33:70)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:19:67)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'One More Dent',
+    expected: 'Squeeze',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/layout.test.mjs:19:75
+✖ desktop 1920x1080 (582.002637ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'One More Dent'
+  - 'Squeeze'
+  
+      at TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:33:70)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async TestContext.<anonymous> (file:///home/user/smll/projects/squeeze/tests/layout.test.mjs:19:67)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'One More Dent',
+    expected: 'Squeeze',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

@@ -1,0 +1,119 @@
+plan_lint OK: 4 use cases, 21 acceptance IDs, 6 slices, 4 owner-visual items
+✔ committed WASM was built from the committed Blood source (1.801649ms)
+✔ throttle moves the car straight along its heading, and brakes stop it (15.32674ms)
+✔ turning circle matches wheelbase / tan(steer) (19.908237ms)
+✔ driving into a wall is a crash that names the obstacle; creeping into it is a scuff (0.852078ms)
+✔ collision respects rotation: a diagonal post line is missed until really touched (8.668626ms)
+✔ parking sensors report true clearance front and rear (0.483524ms)
+✔ parked means all four corners are inside the bay (0.305728ms)
+✔ a wet patch lengthens braking (1.033935ms)
+✔ a speed breaker jolts at speed and is gentle at a crawl (19.020201ms)
+✔ traffic moves, and waits for you instead of driving through you (25.225633ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 245.536639
+== core: exit 0
+✔ a two-bone limb reaches its target with fixed bone lengths, bending toward the pole (1.005397ms)
+✔ shattering a slab makes many separate chunks that add up to exactly the same volume (65.194828ms)
+✔ buildings are generated from a seed, differ between seeds, and keep the pavement clear (17.029292ms)
+✔ traffic follows the car in front: a fast vehicle closes up, then holds a gap (17.809241ms)
+✔ a queue forms behind your stopped car and clears when you leave, with no vehicle ever touching (31.915268ms)
+✔ debris falls, bounces, never sinks into the road, and comes to rest (1.025809ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 260.189984
+== spectacle: exit 0
+  out-of-the-gate: beaten in 48 s, 19 legs, 0 direction changes, 236 positions searched
+  between-two-hatchbacks: beaten in 27 s, 12 legs, 0 direction changes, 6587 positions searched
+  with-an-audience: beaten in 28 s, 9 legs, 1 direction changes, 162159 positions searched
+  basement-two: beaten in 31 s, 12 legs, 1 direction changes, 148255 positions searched
+  after-the-rain: beaten in 90 s, 40 legs, 0 direction changes, 1836 positions searched
+  boxed-in: beaten in 32 s, 16 legs, 3 direction changes, 207 positions searched
+  last-chai: beaten in 28 s, 9 legs, 1 direction changes, 138438 positions searched
+  cloudburst: beaten in 54 s, 23 legs, 0 direction changes, 244 positions searched
+  fire-lane: beaten in 35 s, 10 legs, 0 direction changes, 17797 positions searched
+✔ pack and level ids are unique (0.668434ms)
+✔ first-dents/out-of-the-gate: starts clear, not already won, and can be beaten without a scratch (126.089257ms)
+✔ first-dents/between-two-hatchbacks: starts clear, not already won, and can be beaten without a scratch (472.265328ms)
+✔ first-dents/with-an-audience: starts clear, not already won, and can be beaten without a scratch (4944.232712ms)
+✔ first-dents/basement-two: starts clear, not already won, and can be beaten without a scratch (5772.997294ms)
+✔ first-dents/after-the-rain: starts clear, not already won, and can be beaten without a scratch (199.791682ms)
+✔ first-dents/boxed-in: starts clear, not already won, and can be beaten without a scratch (35.815608ms)
+✔ night-shift/last-chai: starts clear, not already won, and can be beaten without a scratch (5547.221082ms)
+✔ night-shift/cloudburst: starts clear, not already won, and can be beaten without a scratch (102.132134ms)
+✔ night-shift/fire-lane: starts clear, not already won, and can be beaten without a scratch (801.872067ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18095.272828
+== packs: exit 0
+▶ the game in Chromium
+  ✔ the menu lists every street and Drive starts one (44067.96186ms)
+  ✔ arrow keys drive the car (47239.57375ms)
+  ✔ a crash counts a dent, names what was hit, and one key puts you back at the start (53124.86034ms)
+  ✔ parking properly wins, awards marks, survives a reload, and leads to the next street (66771.161628ms)
+  ✔ all three mirrors show a picture that changes as the car moves, and V gives the top view (34809.70228ms)
+  ✔ on a phone the touch wheel and pedals drive, and nothing spills off the screen (28704.886869ms)
+  ✔ a missing pack gives a plain error screen instead of a blank page (419.978078ms)
+✔ the game in Chromium (142722.691535ms)
+ℹ tests 7
+ℹ suites 1
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143391.987011
+== e2e: exit 0
+▶ effects in Chromium
+  ✔ every street draws in every view without a WebGL or shader error (37618.198127ms)
+  ✔ the hands stay on the wheel through the whole steering range (12536.979163ms)
+  ✔ a hard crash breaks the scenery, bends the car and starts a fire; a retry keeps only the dents (19410.883657ms)
+  ✔ wet roads mirror the street, and puddles sit where the physics has water (15323.096125ms)
+  ✔ at night the headlights, street lamps and fires light the road (12119.20053ms)
+  ✔ motion blur smears the street but not a parked view, and is off for reduced motion (25229.36442ms)
+  ✔ traffic flows without overlapping and the radar follows it (9352.337942ms)
+✔ effects in Chromium (72502.222723ms)
+ℹ tests 7
+ℹ suites 1
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73227.385445
+== effects: exit 0
+▶ one page, turned and resized through every screen size, keeps everything visible and apart
+  ✔ small phone 360x640 (1003.492495ms)
+  ✔ phone 390x844 (968.791332ms)
+  ✔ phone on its side 844x390 (700.089605ms)
+  ✔ small phone on its side 667x375 (937.58834ms)
+  ✔ tablet 820x1180 (599.12206ms)
+  ✔ tablet on its side 1180x820 (846.734245ms)
+  ✔ laptop 1280x720 (781.102139ms)
+  ✔ desktop 1920x1080 (876.705681ms)
+✔ one page, turned and resized through every screen size, keeps everything visible and apart (20097.048251ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20682.468688
+== layout: exit 0
+exit 0

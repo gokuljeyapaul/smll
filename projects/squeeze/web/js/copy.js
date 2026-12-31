@@ -1,6 +1,6 @@
 // Every word the player reads.
 export const COPY = {
-  title: 'One More Dent', tagline: 'Park it. Dent it. Park it again.',
+  title: 'Squeeze', tagline: 'You\u2019ll fit. Probably.',
   play: 'Drive', resume: 'Keep driving', next: 'Next street', again: 'Try again', replay: 'Drive it again', menu: 'All streets',
   view: { seat: 'Seat view', top: 'Top view' }, sound: { on: 'Sound on', off: 'Sound off' }, restart: 'Restart',
   controls: { keys: 'Arrow keys or WASD drive. Space brakes. V changes view. Q and E glance sideways. L is headlights. R restarts.', touch: 'Turn the wheel with your left thumb. Pedals are on the right. Drag the view to look around.' },

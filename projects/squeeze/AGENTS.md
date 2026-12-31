@@ -1,4 +1,4 @@
-# AGENTS.md — onemoredent
+# AGENTS.md — squeeze
 
 Browser driving game. Read `docs/BUILD_PLAN.md` first; root `AGENTS.md` rules apply.
 

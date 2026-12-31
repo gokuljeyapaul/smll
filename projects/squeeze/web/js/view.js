@@ -43,10 +43,10 @@ export class View {
     const W = Math.round(w * ratio), Hh = Math.round(h * ratio); this.finish.resize(W, Hh, this.quality > 1 ? 4 : 0); this.wet.resize(W, Hh);
     this.w = w; this.h = h; this.cam.aspect = w / h;
     Object.assign(this.hudCam, { right: w, top: h }); this.hudCam.updateProjectionMatrix();
-    const wide = w > h, cw = Math.min(w * (wide ? 0.3 : 0.62), 430), sh = Math.min(h * (wide ? 0.21 : 0.13), 170), pad = Math.max(12, w * 0.014);
+    const wide = w > h, cw = Math.min(w * (wide ? 0.3 : 0.62), 430), sh = Math.min(h * (wide ? 0.21 : 0.13), 170), pad = Math.max(12, w * 0.014, parseFloat(getComputedStyle(document.getElementById('top')).left) || 0);
     for (const m of this.mirrors) {
       const k = m.name === 'centre' ? cw / m.aspect : sh; m.g.scale.set(k, k, 1);
-      const y = wide ? h * 0.57 : h * 0.66;
+      const y = wide ? h * 0.57 : Math.min(h * 0.66, h - 126 - cw / 3.5 - 18 - sh / 2);
       m.g.position.set(m.name === 'centre' ? w / 2 : m.name === 'left' ? pad + sh * m.aspect / 2 + 6 : w - pad - sh * m.aspect / 2 - 6, m.name === 'centre' ? h - k / 2 - (wide ? 14 : 126) : y, 0);
     }
   }

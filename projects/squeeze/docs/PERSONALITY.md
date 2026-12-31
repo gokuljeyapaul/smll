@@ -1,9 +1,9 @@
-# One More Dent — personality: The patient passenger
+# Squeeze — personality: The patient passenger
 
 > Style authority for every screen. Machine half: [personality.json](personality.json). **Status: DRAFT**, waiting for the owner.
 
 ## 1. Promise
-Tight bays, bad roads, one unbothered cow. You will get it next time.
+You’ll fit. Probably. Tight bays, bad roads, one unbothered cow.
 ## 2. If it were a person
 The friend in the passenger seat who has seen worse, says one dry thing, and hands you the keys back.
 ## 3. Tone

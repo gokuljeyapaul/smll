@@ -7,9 +7,9 @@ import { Hud } from './hud.js';
 import { COPY } from './copy.js';
 
 const $ = id => document.getElementById(id), DT = 1 / 120, TEST = new URLSearchParams(location.search).has('test');
-const save = (() => { try { return JSON.parse(localStorage.getItem('one-more-dent')) ?? {}; } catch { return {}; } })();
+const save = (() => { try { return JSON.parse(localStorage.getItem('squeeze') ?? localStorage.getItem('one-more-dent')) ?? {}; } catch { return {}; } })();
 save.levels ??= {}; save.muted ??= false;
-const store = () => { try { localStorage.setItem('one-more-dent', JSON.stringify(save)); } catch {} };
+const store = () => { try { localStorage.setItem('squeeze', JSON.stringify(save)); } catch {} };
 
 let core, levels, view, cluster, brakes = false, input, audio = new Audio(), sim, level, built, index = 0;
 let state = 'loading', time = 0, scuffs = 0, dents = 0, settled = 0, noteUntil = 0, lastJolt = -9, stateAt = 0, auto = null;

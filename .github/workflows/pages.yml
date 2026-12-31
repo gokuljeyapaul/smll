@@ -5,7 +5,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["projects/onemoredent/web/**", ".github/workflows/pages.yml"]
+    paths: ["projects/squeeze/web/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -23,10 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}onemoredent/
+      url: ${{ steps.deploy.outputs.page_url }}squeeze/
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir _site && cp -r projects/onemoredent/web _site/onemoredent
+      - run: mkdir _site && cp -r projects/squeeze/web _site/squeeze
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,8 +1,10 @@
-# One More Dent
+# Squeeze
 
-Park it. Dent it. Park it again. A browser driving game about tight bays, bad roads and one unbothered cow.
+You’ll fit. Probably. A browser driving game about tight bays, bad roads and one unbothered cow, for phone, tablet and desktop.
 
 ![Fire lane, after a small misjudgement](docs/evidence/S1/fire-crash.jpg)
+
+**Play online:** <https://gokuljeyapaul.github.io/smll/squeeze/>, once GitHub Pages is switched on for this repository.
 
 **Play locally:** `node scripts/serve.mjs`, then open the printed address. There is no build step.
 
@@ -15,7 +17,7 @@ Park it. Dent it. Park it again. A browser driving game about tight bays, bad ro
 | L | headlights |
 | R | restart |
 
-On a phone: wheel on the left, pedals on the right.
+On a phone or tablet, held either way: wheel on the left, pedals on the right.
 
 ## Add a street
 

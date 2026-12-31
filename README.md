@@ -35,7 +35,7 @@ The pitch says a tiny model does the heavy lifting. Here is the measured scoreca
 
 ### 🕹️ Off the clock
 
-🚗 [**One More Dent**](projects/onemoredent/) has no model in it at all: a browser game about tight parking, bad roads and one unbothered cow. 🚧 First pack playable. [Status](projects/onemoredent/docs/status.md)
+🚗 [**Squeeze**](projects/squeeze/) has no model in it at all: a browser game about tight parking, bad roads and one unbothered cow. 🚧 Two packs playable. [Status](projects/squeeze/docs/status.md)
 
 ### 🚧 Up next
 

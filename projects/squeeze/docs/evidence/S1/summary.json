@@ -13,7 +13,8 @@
     "A17": "PASS",
     "A18": "PASS",
     "A19": "PASS",
-    "A20": "PASS"
+    "A20": "PASS",
+    "A21": "PASS"
   },
   "commands": {
     "red": {
@@ -35,6 +36,11 @@
       "command": "bash scripts/demo.sh",
       "exit_code": 0,
       "evidence": "demo.log"
+    },
+    "layout_red": {
+      "command": "node --test tests/layout.test.mjs",
+      "exit_code": 1,
+      "evidence": "layout-red.log"
     }
   },
   "limitations": [
