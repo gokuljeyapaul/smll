@@ -16,7 +16,7 @@ async function open(level, opts = {}) {
   await p.goto(base + '?test'); await p.waitForFunction(() => window.game?.state === 'menu', null, { timeout: 60000 });
   await p.evaluate(async l => {
     window.requestAnimationFrame = () => 0; await new Promise(r => setTimeout(r, 60));
-    game.view.fixed = true; game.load(l); game.drive();
+    game.view.fixed = true; game.view.quality = 3; game.view.resize(); game.load(l); game.drive();
     window.shot = (dt = 0.016) => { const v = game.view; v.draw(game.sim, dt); const gl = v.r.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, b = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); return b; };
     window.apart = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / a.length; };
   }, level);

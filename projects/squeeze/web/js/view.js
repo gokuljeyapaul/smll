@@ -22,7 +22,7 @@ export class View {
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.autoClear = false;
     this.cam = new THREE.PerspectiveCamera(60, 1, 0.05, 300);
-    this.wet = new WetRoad(); this.finish = new Finish(); this.broken = new Breakage(core); this.fires = []; this.quality = 3; this.slow = 0; this.still = matchMedia('(prefers-reduced-motion: reduce)').matches; this.lit = true;
+    this.wet = new WetRoad(); this.finish = new Finish(); this.broken = new Breakage(core); this.fires = []; this.quality = this.software() ? 0 : 3; this.slow = 0; this.still = matchMedia('(prefers-reduced-motion: reduce)').matches; this.lit = true;
     this.look = { yaw: 0, pitch: 0 }; this.shake = 0; this.top = this.hero = false; this.topPos = new THREE.Vector3(); this.marks = [];
     this.hud = new THREE.Scene(); this.hudCam = new THREE.OrthographicCamera(0, 1, 1, 0, -10, 10);
     this.mirrors = [['centre', 26, 3.5], ['left', 34, 1.45], ['right', 34, 1.45]].map(([name, fov, aspect]) => {
@@ -37,6 +37,8 @@ export class View {
     });
     this.resize();
   }
+  // No graphics card, so every pixel is drawn by the processor: start at the lowest detail.
+  software() { const gl = this.r.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); }
   resize() {
     const c = this.r.domElement, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight;
     const ratio = Math.min(devicePixelRatio || 1, [0.5, 0.85, 1.25, 2][this.quality]); this.r.setPixelRatio(ratio); this.r.setSize(w, h, false);
