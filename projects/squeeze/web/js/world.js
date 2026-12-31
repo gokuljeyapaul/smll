@@ -168,5 +168,5 @@ export function routePass(world, from, stop) {
 
 export function buildWorld(plan) {
   const w = plan.map === 'pass' ? pass(plan) : town(plan), vehicle = VEHICLES[plan.vehicle];
-  return { ...w, vehicle, seed: plan.seed, route: (from, stop) => w.map === 'pass' ? routePass(w, from, stop) : routeTown(from, stop) };
+  return { ...w, vehicle, seed: plan.seed, street: (x, z) => w.map === 'pass' ? ['pass', 0] : (() => { const n = (l, v) => l.reduce((b, q, i) => Math.abs(q - v) < Math.abs(l[b] - v) ? i : b, 0), i = n(XS, x), j = n(ZS, z); return Math.abs(XS[i] - x) < Math.abs(ZS[j] - z) ? ['x', i] : ['z', j]; })(), route: (from, stop) => w.map === 'pass' ? routePass(w, from, stop) : routeTown(from, stop) };
 }

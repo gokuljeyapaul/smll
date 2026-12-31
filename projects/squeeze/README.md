@@ -26,6 +26,7 @@ You start each shift with 12 points on your licence. Speeding, the wrong side of
 | Arrows or WASD | steer, go, brake then reverse |
 | Space | brake |
 | V | seat view, chase view, top view |
+| M, or click the phone | open the map and choose where to go |
 | Q, E, or drag | look around |
 | L | headlights |
 | R | restart, or carry on after a crash |

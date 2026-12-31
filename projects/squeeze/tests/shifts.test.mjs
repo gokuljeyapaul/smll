@@ -57,3 +57,11 @@ if (only || !process.env.ONLY_RULES) for (const job of Object.keys(JOBS)) if (!o
   const plan = planShift(job, seed), { shift, hits, top, climbed } = run(plan, 1); t.diagnostic(`${job} ${seed}: ${plan.map}, ${plan.weather}, ${plan.twist}: ${shift.n}/${plan.stops.length} stops, ${shift.time.toFixed(0)} s of ${shift.limit} s, care ${shift.care.toFixed(0)}, top ${(top * 3.6).toFixed(0)} km/h, climbed ${climbed.toFixed(0)} m`);
   assert.deepEqual(hits, []); assert.ok(shift.done, 'finished'); assert.ok(shift.time <= shift.limit, `took ${shift.time.toFixed(0)} s of ${shift.limit} s`); assert.ok(shift.care >= 70, `care ${shift.care}`); assert.equal(shift.points, 12, 'a clean licence: ' + JSON.stringify(shift.offences));
 });
+if (!only) test('the sat-nav takes you to any place on the map, then back to the job', () => {
+  for (const plan of [{ ...planShift('commuter', 1), busy: 0, cows: false, works: 0, twist: 'none' }, { ...planShift('lorry', 2), busy: 0, cows: false, twist: 'none' }]) {
+    const shift = new Shift(plan), w = shift.world, sim = new Sim(core, w.vehicle, w); sim.place(shift.start); const job = shift.stop, places = shift.places(sim); assert.ok(places.length >= (w.map === 'town' ? 12 : 3), `${w.map}: ${places.length}`);
+    for (const q of places) { shift.visit(q, sim); assert.equal(shift.target, q); assert.ok(shift.left > 5 && shift.left < 1500); const end = shift.route.pts.at(-1); assert.ok(Math.hypot(end[0] - q.x, end[1] - q.z) < 6, `route to ${q.id} ends at the place`); }
+    const q = places.find(p => p !== job); shift.visit(q, sim); const mid = (w.vehicle.front - w.vehicle.rear) / 2; sim.place({ x: q.x + Math.sin(q.r * Math.PI / 180) * mid, z: q.z + Math.cos(q.r * Math.PI / 180) * mid, r: q.r }); shift.events = []; shift.before(sim); shift.after(sim, DT);
+    assert.ok(shift.events.includes('arrived')); assert.equal(shift.target, job); assert.equal(shift.n, 0, 'the job is still to do'); sim.free();
+  }
+});

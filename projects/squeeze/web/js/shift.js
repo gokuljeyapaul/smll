@@ -56,7 +56,11 @@ export class Shift {
   hit() { this.struck = true; this.law.book('crash'); this.caught(['crash']); }
   scuff() { if (this.law.book('scuff')) this.caught(['scuff']); }
   get stop() { return this.stops[this.n]; }
-  guide(from) { this.route = this.stop ? this.world.route(from, this.stop) : null; this.at = 0; this.lost = 0; }
+  // The sat-nav goes to the next stop of the job, or anywhere you choose; the job waits, the clock does not.
+  get target() { return this.side ?? this.stop; }
+  places(sim) { const s = sim.s, w = this.world, here = w.lane ? project(w.lane, s[X], s[Z]).d : 0; return w.stops.filter(q => w.lane ? q.at > here + 15 && q.at <= this.stop.at : Math.hypot(q.x - s[X], q.z - s[Z]) > 14); }
+  visit(q, sim) { this.side = q && q !== this.stop ? q : null; this.guide({ x: sim.s[X], z: sim.s[Z], h: sim.s[H] }); }
+  guide(from) { this.route = this.stop ? this.world.route(from, this.target) : null; this.at = 0; this.lost = 0; }
   // What the road does to the car this instant, before the physics step.
   before(sim) {
     const s = sim.s, w = this.world, L = s[10]; if (w.height) { const f = w.height(s[X] - Math.sin(s[H]) * L, s[Z] - Math.cos(s[H]) * L), b = w.height(s[X], s[Z]); s[SLOPE] = (f - b) / L; }
@@ -72,9 +76,10 @@ export class Shift {
     this.push += ((v - this.v0) / dt - this.push) * Math.min(1, dt * 9); this.v0 = v; const swing = Math.abs(v * v * Math.tan(s[STEER]) / s[10]), rough = Math.max(0, Math.abs(this.push) - 4.4) * 1.6 + Math.max(0, swing - 4.2) * 2.2;
     this.lose((rough + (s[JOLT] > 1.6 ? 30 : 0)) * dt * this.job.fuss); this.rough = rough;
     if (!this.late && this.time > this.limit) { this.late = true; this.events.push('late'); }
-    const q = this.stop, mid = (s[11] - s[12]) / 2, cx = s[X] - Math.sin(s[H]) * mid, cz = s[Z] - Math.cos(s[H]) * mid, dx = cx - q.x, dz = cz - q.z, c = Math.cos(q.r * RAD), n = Math.sin(q.r * RAD), side = dx * c - dz * n, on = dx * n + dz * c, turn = Math.abs(Math.atan2(Math.sin(s[H] - q.r * RAD), Math.cos(s[H] - q.r * RAD)));
+    const q = this.target, mid = (s[11] - s[12]) / 2, cx = s[X] - Math.sin(s[H]) * mid, cz = s[Z] - Math.cos(s[H]) * mid, dx = cx - q.x, dz = cz - q.z, c = Math.cos(q.r * RAD), n = Math.sin(q.r * RAD), side = dx * c - dz * n, on = dx * n + dz * c, turn = Math.abs(Math.atan2(Math.sin(s[H] - q.r * RAD), Math.cos(s[H] - q.r * RAD)));
     this.inside = Math.abs(side) < 1.5 && Math.abs(on) < 2.6 && turn < 0.5; this.away = Math.hypot(dx, dz);
     if (this.dwell > 0) { this.dwell -= dt; if (this.dwell <= 0) { this.dwell = 0; this.n++; if (this.n >= this.stops.length) { this.done = true; this.events.push('done'); } else { this.guide({ x: s[X], z: s[Z], h: s[H] }); this.events.push('go'); } } return; }
+    if (this.side && this.inside && Math.abs(v) < 0.25) { this.visit(null, sim); this.events.push('arrived'); return; }
     if (this.inside && Math.abs(v) < 0.25) { this.dwell = 2.2; this.events.push('stop'); return; }
     const p = project(this.route, s[X], s[Z], this.at, 30); this.at = p.d; this.off = p.off;
     // Took another road? The sat-nav does not argue, it just finds another way.

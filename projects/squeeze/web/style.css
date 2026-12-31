@@ -117,3 +117,17 @@ button:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--acce
 @media (prefers-reduced-motion: reduce) { #sheet, [data-state=crash] #sheet { animation: none; } }
 @media (max-height: 480px), (max-width: 700px) { [data-kind=shift] #limit { width: 28px; height: 28px; border-width: 3.5px; font-size: 12px; right: -14px; bottom: -8px; } #note.bad { font-size: 16px; padding: 8px 14px; } }
 @media (max-height: 480px) and (pointer: coarse) { #dash { gap: 8px; } #dents { font-size: 12.5px; } #points { gap: 1.5px; } #points i { width: 6px; height: 8px; } #care-bar { width: 84px; } }
+/* Sat-nav: a map on the dashboard where there is room, a sign everywhere, and the full map one tap away. */
+#nav { flex-direction: column; align-items: stretch; gap: 4px; text-align: left; line-height: 1.15; min-height: 44px; } #nav:hover { background: #164f9f; } #nav .way { display: flex; align-items: center; gap: 10px; } #nav em { font-style: normal; font-size: 14px; font-weight: 600; margin-left: auto; background: #fff; color: var(--accent); border-radius: 5px; padding: 4px 8px 2px; }
+#satnav { display: none; } #dest { font-size: 14px; font-weight: 600; }
+@media (pointer: fine) and (min-width: 900px) and (min-height: 600px) { #satnav { display: block; position: static; width: 300px; height: 200px; border-radius: 6px; } #nav { padding: 8px 8px 10px; } #dest { padding-left: 4px; } }
+@media (max-height: 480px), (max-width: 700px) { #dest { display: none; } }
+#map { position: fixed; inset: 0; display: none; flex-direction: column; background: var(--surface); padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); gap: 10px; } [data-state=map] #map { display: flex; }
+#map header { display: flex; justify-content: space-between; align-items: center; } #map h2 { font-size: 28px; font-weight: 800; line-height: 1; } #map button:not(.primary), #map select { background: var(--surface-2); }
+#bigmap { position: static; flex: 1; height: auto; min-height: 0; border-radius: 10px; cursor: pointer; touch-action: manipulation; }
+#map footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } #map-hint { flex: 1 1 100%; font-size: 15px; color: var(--muted); } #places { font: inherit; font-weight: 600; color: var(--text); border: 0; border-radius: 8px; min-height: 48px; padding: 0 12px; flex: 0 1 280px; } #map-eta { flex: 1 1 130px; }
+@media (max-height: 480px) { #map-hint { display: none; } #map .primary { font-size: 17px; min-height: 44px; padding: 6px 18px; } #map { gap: 6px; } #map h2 { font-size: 20px; } }
+#nav { pointer-events: auto; } [data-inside=true] #satnav { display: none; } /* In the seat, the phone on the dashboard has the map. */
+@media (max-height: 480px) { #nav em { font-size: 12px; padding: 3px 6px 1px; } #nav .way { gap: 6px; } }
+@media (max-height: 380px) { #nav { font-size: 12.5px; padding-right: 6px; } }
+#nav { justify-content: center; }

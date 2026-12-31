@@ -7,10 +7,10 @@
 |---|---|---|
 | S0 Playable first pack | BUILT, not merged | [evidence/S0](evidence/S0): `red.log`, `green.log`, `verify.log`, `demo.log`, screenshots |
 | S1 Spectacle and Night shift | BUILT, not merged | [evidence/S1](evidence/S1): `red.log`, `green.log`, `verify.log`, `demo.log`, `layout-red.log`, screenshots |
-| S2 A different driver every day | BUILT, not merged | [evidence/S2](evidence/S2): `red.log` (6 of 7 shift tests failing on stubs), `red-licence.log`, `red-licence-ui.log`, `green.log`, `verify.log`, `demo.log`, `summary.json`, screenshots |
+| S2 A different driver every day | BUILT, not merged | [evidence/S2](evidence/S2): `red.log` (6 of 7 shift tests failing on stubs), `red-licence.log`, `red-licence-ui.log`, `red-satnav.log`, `red-phone.log`, `green.log`, `verify.log`, `demo.log`, `summary.json`, screenshots |
 | S3–S5 | NOT_STARTED | - |
 
-A01–A10 and A14–A28 `PASS`; A11–A13 `NOT_RUN`.
+A01–A10 and A14–A30 `PASS`; A11–A13 `NOT_RUN`.
 
 ## Known limits
 - RED evidence for S2 covers jobs, shifts and hills. The licence was tested first; the new hands and drawing tests were written with the code, not before it.
@@ -23,5 +23,6 @@ A01–A10 and A14–A28 `PASS`; A11–A13 `NOT_RUN`.
 - S1's hand-made cars and generated buildings are replaced by real models; the S1 screenshots show the old look.
 - Traffic gives way and makes room but does not overtake, and there are no traffic lights or people on foot.
 - Points are taken for what the car does, not for ignoring right of way: there is no red light or give-way offence. Driving manners do not count in the nine tight spots.
+- The phone's map shows the game's own streets; it is not connected to any real map service. On the mountain pass you can only choose places between you and the next stop, because the road goes one way.
 - Breakage and fire are for show: rubble does not stop the car.
 - The GitHub Pages workflow has not run.

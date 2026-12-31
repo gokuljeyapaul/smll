@@ -34,7 +34,7 @@
     <button id="view"></button><button id="restart">Restart</button><button id="sound"></button><button id="home">All jobs</button>
   </div>
 </header>
-<div id="nav" aria-live="off"><svg viewBox="0 0 48 48" aria-hidden="true"><path id="arrow" d=""/></svg><span id="turn"></span></div>
+<button id="nav" aria-live="off"><canvas id="satnav" aria-hidden="true"></canvas><span class="way"><svg viewBox="0 0 48 48" aria-hidden="true"><path id="arrow" d=""/></svg><span id="turn"></span><em id="map-open"></em></span><span id="dest"></span></button>
 <p id="note" role="status"></p>
 <section id="dash" aria-label="Dashboard">
   <div class="dial"><canvas id="gauge" aria-hidden="true"></canvas><span class="speed"><b id="kmh">0</b><small>km/h</small><b id="gear">D</b></span><b id="limit"></b></div>
@@ -49,6 +49,10 @@
 <section id="sheet" role="dialog" aria-labelledby="sheet-title">
   <h2 id="sheet-title"></h2><p id="sheet-body"></p><ul id="marks"></ul>
   <div><button id="primary" class="primary"></button><button id="second" hidden></button></div>
+</section>
+<section id="map" role="dialog" aria-labelledby="map-title">
+  <header><h2 id="map-title"></h2><button id="map-close"></button></header><canvas id="bigmap" aria-hidden="true"></canvas>
+  <footer><p id="map-hint"></p><select id="places"></select><strong id="map-eta"></strong><button id="map-go" class="primary"></button><button id="map-job"></button></footer>
 </section>
 <section id="error" role="alert"><h2 id="error-title"></h2><p id="error-body"></p><button id="reload" class="primary">Try again</button></section>
 <noscript>Squeeze needs JavaScript.</noscript>

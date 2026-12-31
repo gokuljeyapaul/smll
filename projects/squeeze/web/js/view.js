@@ -25,6 +25,7 @@ const THEMES = {
   basement: { sky: ['#34383c', '#34383c'], fog: '#34383c', near: 16, far: 46, sun: '#fff4dc', power: 0.9, dir: [2, 14, 3], fill: ['#e9efe9', '#6f6a60', 1.25], ground: '#83807a', road: '#83807a' },
 };
 
+import { Phone } from './phone.js';
 export class View {
   constructor(canvas, core) {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: false, powerPreference: 'high-performance' });
@@ -124,7 +125,7 @@ export class View {
     if (v.color === '#c22a1e') this.shell.traverse(o => { if (/PaintClean/.test(o.material?.name)) { o.material = o.material.clone(); o.material.metalness = 0.4; o.material.roughness = 0.28; } });
     this.glow = new THREE.Mesh(new THREE.PlaneGeometry(9, 26).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: canvasTexture(128, 256, c => { const im = c.createImageData(128, 256); for (let y = 0; y < 256; y++) for (let x = 0; x < 128; x++) { const far = 1 - y / 256, w = 0.2 + far * 0.75, u = Math.abs(x / 64 - 1) / w, a = Math.max(0, 1 - u * u) ** 2 * Math.min(1, far * 9) * (1 - far) ** 1.4 * 0.62, k = (y * 128 + x) * 4; im.data[k] = 255; im.data[k + 1] = 230; im.data[k + 2] = 186; im.data[k + 3] = a * 255; } c.putImageData(im, 0, 0); }), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); this.glow.position.set(0, 0.05, -v.front - 11.5); this.car.add(this.glow);
     this.trailer = null; if (v.tow) { const t = vehicleOf(art.models[v.model], 1, { trailer: true }); this.trailer = new THREE.Group(); this.trailer.rotation.order = 'YXZ'; t.group.position.z = -(5.04 - v.tow.axle); t.group.traverse(o => o.layers.set(EXTERIOR)); this.trailer.add(t.group); this.trailer.userData = t; s.add(this.trailer); }
-    this.cockpit = cabin(v, art.models, this.body); this.cockpit.group.traverse(o => o.layers.set(INTERIOR)); this.car.add(this.cockpit.group); this.panes = []; this.car.traverse(o => { if (o.userData.glass) { o.material = o.material.clone(); this.panes.push(o.material); o.userData.opacity = o.material.opacity; } });
+    this.cockpit = cabin(v, art.models, this.body); this.phone ??= new Phone(); this.cockpit.group.add(this.phone.group); this.phone.group.visible = !!built.map; this.phone.seat(this.cockpit.eye, 58, 1.8); this.cockpit.group.traverse(o => o.layers.set(INTERIOR)); this.car.add(this.cockpit.group); this.panes = []; this.car.traverse(o => { if (o.userData.glass) { o.material = o.material.clone(); this.panes.push(o.material); o.userData.opacity = o.material.opacity; } });
     const e = this.cockpit.eye, place = { centre: v.cab ? [0, v.height - 0.35, v.rear + (v.tow ? 13.2 : 0.1), 0, -0.12] : [0, e.y + 0.12, e.z - 0.1, 0, -0.035], left: [-v.halfW - 0.16, e.y - 0.1, e.z - 0.62, -0.2, -0.13], right: [v.halfW + 0.16, e.y - 0.1, e.z - 0.62, 0.2, -0.13] };
     for (const m of this.mirrors) { const [x, y, z, yaw, pitch] = place[m.name]; this.car.add(m.cam); m.cam.position.set(x, y, z); m.cam.rotation.set(pitch, Math.PI + yaw, 0, 'YXZ'); }
     this.marks = []; this.topPos.set(0, 0, 0); s.traverse(o => { if (o.isLight) o.layers.enableAll(); }); this.look.yaw = this.look.pitch = 0; this.snap = this.snap2 = true; this.ignite = 0;
@@ -165,6 +166,7 @@ export class View {
     for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, r = k * (0.93 + 0.09 * Math.sin(a * 3 + z.x) + 0.05 * Math.sin(a * 7 + z.z)); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r * z.w / 2, Math.sin(a) * r * z.l / 2); }
     const b = new THREE.Mesh(new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), m); b.position.set(z.x, y, z.z); b.receiveShadow = true; this.scene.add(b);
   }
+  seatPhone() { const wide = this.w > this.h; if (this.cockpit) this.phone.seat(this.cockpit.eye, wide ? 58 : 80, this.w / this.h, this.h < 500); }
   goal(g) {
     for (const o of [this.bay, this.sign]) if (o) o.removeFromParent(); const y = this.built.height?.(g.x, g.z) ?? 0; this.signY = y;
     const t = canvasTexture(256, Math.round(256 * g.l / g.w), (c, w, h) => {
@@ -291,7 +293,7 @@ export class View {
     } else {
       NEAR.value = 0;
       this.scene.fog.near = this.T.near; this.scene.fog.far = this.T.far;
-      c.fov = this.w > this.h ? 58 : 80; c.up.set(0, 1, 0);
+      this.seatPhone(); c.fov = this.w > this.h ? 58 : 80; c.up.set(0, 1, 0);
       const e = ck.eye; c.position.set(e.x + j() * 0.3, e.y + j() * 0.3, e.z).applyMatrix4(this.car.matrixWorld);
       c.quaternion.copy(this.car.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(this.look.pitch - (this.w > this.h ? 0.07 : 0.2) + j() * 0.06, this.look.yaw - 0.05, j() * 0.06, 'YXZ')));
       c.layers.set(0); c.layers.enable(INTERIOR);

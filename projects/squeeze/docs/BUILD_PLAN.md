@@ -47,6 +47,8 @@ A browser driving game in which you are a different driver every day: taxi, moun
 | A14 | P0 | host | UC01 | Traffic follows, queues and never touches another vehicle or a stopped player | spectacle.test, effects.test |
 | A15 | P0 | web | UC02 | A hard crash breaks scenery into falling chunks, bends the body and starts a fire; a retry clears all but the dents | effects.test |
 | A16 | P0 | web | UC01 | The driver's hands stay within 5 mm of the wheel rim over the steering range | effects.test |
+| A29 | P0 | web | UC05 | A map shows the route, distance and time left; any marked place can be chosen by tap or from a list, and the job is one tap away again | shifts.test, e2e.test |
+| A30 | P0 | web | UC05 | From the seat, a phone on the dashboard runs live navigation with the next turn, street and arrival time; tapping it opens the map | e2e.test |
 | A17 | P0 | web | UC01 | Wet roads mirror the street, with puddles exactly where the physics has water | effects.test |
 | A18 | P0 | web | UC01 | Headlights, street lamps and fires light night streets; L switches the headlights | effects.test |
 | A19 | P0 | web | UC01 | Motion blur follows the car's movement and is off when the device asks for reduced motion | effects.test |
@@ -81,7 +83,7 @@ Observable result: six streets, three vehicles, seat and top views, crash and re
 **Acceptance IDs:** A09 A14 A15 A16 A17 A18 A19 A20 A21
 Observable result: three night streets in a second pack, with hard-surface vehicles, a driver whose arms follow the wheel, generated buildings, flowing traffic, wet reflections, live lights, breakage, fire, motion blur and a new instrument cluster.
 ### S2 — A different driver every day
-**Acceptance IDs:** A10 A22 A23 A24 A25 A26 A27 A28
+**Acceptance IDs:** A10 A22 A23 A24 A25 A26 A27 A28 A29 A30
 Observable result: open the page and you are today's driver, in a realistic vehicle, in a living town or on a mountain pass.
 ### S3 — Valet and trailer
 **Acceptance IDs:** A11
