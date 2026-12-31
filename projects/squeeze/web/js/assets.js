@@ -18,7 +18,7 @@ export function model(name) {
     });
     // Every part of one wheel turns about the same hub: the widest part of it.
     for (const p of parts) if (p.wheel || p.steer) { const best = parts.filter(q => q.id === p.id).reduce((a, b) => b.r > a.r ? b : a); p.hub = best.hub; p.r = best.r; }
-    return { name, parts, box };
+    return { name, parts, box, scene: g.scene };
   }));
   return models.get(name);
 }

@@ -37,14 +37,15 @@
 <div id="nav" aria-live="off"><svg viewBox="0 0 48 48" aria-hidden="true"><path id="arrow" d=""/></svg><span id="turn"></span></div>
 <p id="note" role="status"></p>
 <section id="dash" aria-label="Dashboard">
-  <div class="dial"><canvas id="gauge" aria-hidden="true"></canvas><span class="speed"><b id="kmh">0</b><small>km/h</small><b id="gear">D</b></span></div>
+  <div class="dial"><canvas id="gauge" aria-hidden="true"></canvas><span class="speed"><b id="kmh">0</b><small>km/h</small><b id="gear">D</b></span><b id="limit"></b></div>
   <div class="dial"><canvas id="radar" role="img" aria-label="Radar with parking sensors and dents"></canvas></div>
-  <div class="facts"><span id="dents"></span><span id="time"></span><label id="care"><span id="care-name"></span><meter id="care-bar" min="0" max="100" low="70" high="70" optimum="100" value="100"></meter></label><span id="beams"></span></div>
+  <div class="facts"><span id="dents"></span><span id="points" aria-hidden="true"></span><span id="time"></span><label id="care"><span id="care-name"></span><meter id="care-bar" min="0" max="100" low="70" high="70" optimum="100" value="100"></meter></label><span id="beams"></span></div>
 </section>
 <div id="touch">
   <div id="grip" role="slider" aria-label="Steering wheel" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><svg id="wheel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/><path d="M8 50h84M50 50v42"/><path class="mk" d="M46 8h8"/></svg></div>
   <div id="pedals"><button data-pedal="back">Back</button><button data-pedal="brake">Brake</button><button data-pedal="go">Go</button></div>
 </div>
+<div id="blues" aria-hidden="true"></div>
 <section id="sheet" role="dialog" aria-labelledby="sheet-title">
   <h2 id="sheet-title"></h2><p id="sheet-body"></p><ul id="marks"></ul>
   <div><button id="primary" class="primary"></button><button id="second" hidden></button></div>

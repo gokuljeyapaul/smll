@@ -2,7 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { prop, cabin, mat, canvasTexture, stripes, box } from './models.js';
 import { gather, farOf, Fleet, vehicleOf, MODEL_OF } from './assets.js';
-import { drawTown, drawPass, drawPlots, metres, scaled } from './scenery.js';
+import { drawTown, drawPass, drawPlots, metres, scaled, NEAR } from './scenery.js';
 import { Sky } from './sky.js';
 import { PROPS } from './level.js';
 import { WetRoad, Fire, Finish, Breakage, rain } from './fx.js';
@@ -64,7 +64,7 @@ export class View {
   }
   // Fetch the models and surfaces a street needs, then build it.
   async load(level, built, tell) {
-    const want = new Set([built.vehicle.model]); if (built.vehicle.cab) want.add('cab');
+    const want = new Set([built.vehicle.model, 'arms']); if (built.vehicle.cab) want.add('cab');
     built.things.forEach((t, i) => { t.model ??= { car: ['hatch', 'modern', 'sedan', 'classic'][i % 4], suv: 'safari', auto: 'auto', bike: 'bike' }[t.t]; if (t.model) { const m = MODEL_OF[t.model]; want.add(m); if (farOf(m)) want.add(farOf(m)); } if (t.t === 'cow') want.add('cow'); });
     for (const b of built.buildings ?? []) want.add('b_' + b.m); if (built.map === 'town') for (const m of ['t_birch', 't_ash', 't_beech', 's_lamp', 's_bench', 's_hydrant']) want.add(m); else if (built.map === 'pass') want.add('t_pine'); else { if (built.things.some(t => t.t === 'building')) for (const m of ['brick', 'villa', 'corner', 'loft', 'old']) want.add('b_' + m); if (built.things.some(t => t.t === 'tree')) want.add('t_ash'); if (built.things.some(t => t.t === 'lamp')) want.add('s_lamp'); }
     const run = this.run = (this.run ?? 0) + 1, art = await gather([...want], built.map === 'town' ? ['road', 'pavement', 'grass', 'stone'] : built.map === 'pass' ? ['road', 'hill', 'rock', 'stone'] : ['road', 'pavement', 'hill', 'stone'], tell); if (run !== this.run) return false;
@@ -277,17 +277,19 @@ export class View {
     this.scene.updateMatrixWorld();
     if (this.hero) {
       const w = this.w > this.h, big = (v.front + v.rear) / 4.2, y = rise, a = s[H] + (this.level.hero ?? 0.62) + Math.sin(performance.now() / 9000) * 0.12, d = (w ? 6.2 : 5.9) * (this.far ? big ** 0.8 : 1), mx = s[X] - Math.sin(s[H]) * (this.far ? (v.front - v.rear) / 2 : 0), mz = s[Z] - Math.cos(s[H]) * (this.far ? (v.front - v.rear) / 2 : 1);
-      c.fov = w ? 42 : 74; c.up.set(0, 1, 0); c.position.set(mx - Math.sin(a) * d - (this.far ? 0 : 0.4), y + (w ? 1.6 : 1.9) * big ** 0.6, mz - Math.cos(a) * d); c.lookAt(mx, y + 0.8 * big ** 0.6, mz); c.layers.set(0); c.layers.enable(EXTERIOR);
+      NEAR.value = d * 0.8; c.fov = w ? 42 : 74; c.up.set(0, 1, 0); c.position.set(mx - Math.sin(a) * d - (this.far ? 0 : 0.4), y + (w ? 1.6 : 1.9) * big ** 0.6, mz - Math.cos(a) * d); c.lookAt(mx, y + 0.8 * big ** 0.6, mz); c.layers.set(0); c.layers.enable(EXTERIOR);
       if (w) c.setViewOffset(this.w, this.h, -this.w * 0.2, 0, this.w, this.h); else c.setViewOffset(this.w, this.h, 0, this.h * 0.31, this.w, this.h); this.scene.fog.near = this.T.near; this.scene.fog.far = this.T.far;
     } else if (this.top) {
+      NEAR.value = 0;
       const roomy = this.far ? 1.9 : 1, high = rise + (this.w > this.h ? 21 : 30) * roomy, goal = this.far ? { x: s[X] - Math.sin(s[H]) * 24, z: s[Z] - Math.cos(s[H]) * 24 } : this.level.goal, k = this.snap ? 1 : 1 - Math.exp(-dt * 5), tx = s[X] * 0.65 + goal.x * 0.35, tz = s[Z] * 0.65 + goal.z * 0.35;
       this.topPos.x += (Math.max(s[X] - 8, Math.min(s[X] + 8, tx)) - this.topPos.x) * k; this.topPos.z += (Math.max(s[Z] - 5, Math.min(s[Z] + 5, tz)) - this.topPos.z) * k;
       c.fov = 48; c.position.set(this.topPos.x + j(), high, this.topPos.z + 1.5 + j()); c.up.set(0, 0, -1); c.lookAt(this.topPos.x, rise, this.topPos.z); c.layers.set(0); c.layers.enable(EXTERIOR);
       this.scene.fog.near = 600; this.scene.fog.far = 1200;
     } else if (this.chase) {
-      const l = v.front + v.rear + (v.tow ? 9 : 0), d = 3.4 + l * 0.95, k = this.snap ? 1 : 1 - Math.exp(-dt * 5), yaw = s[H] + this.look.yaw; this.swing = this.snap ? yaw : (this.swing ?? yaw) + Math.atan2(Math.sin(yaw - this.swing), Math.cos(yaw - this.swing)) * k;
+      NEAR.value = 0.85 * (3.4 + (v.front + v.rear + (v.tow ? 9 : 0)) * 0.95); const l = v.front + v.rear + (v.tow ? 9 : 0), d = 3.4 + l * 0.95, k = this.snap ? 1 : 1 - Math.exp(-dt * 5), yaw = s[H] + this.look.yaw; this.swing = this.snap ? yaw : (this.swing ?? yaw) + Math.atan2(Math.sin(yaw - this.swing), Math.cos(yaw - this.swing)) * k;
       const x = s[X] + Math.sin(this.swing) * d, z = s[Z] + Math.cos(this.swing) * d, y = Math.max(rise, high ? high(x, z) : 0) + 1.2 + v.height * 0.95 - this.look.pitch * 3; this.chaseY = this.snap ? y : (this.chaseY ?? y) + (y - (this.chaseY ?? y)) * k; c.fov = this.w > this.h ? 50 : 68; c.up.set(0, 1, 0); c.position.set(x + j(), this.chaseY + j(), z); c.lookAt(s[X] - Math.sin(s[H]) * 3.5, rise + v.height * 0.62 + s[SLOPE] * 3.5, s[Z] - Math.cos(s[H]) * 3.5); c.layers.set(0); c.layers.enable(EXTERIOR); this.scene.fog.near = this.T.near; this.scene.fog.far = this.T.far;
     } else {
+      NEAR.value = 0;
       this.scene.fog.near = this.T.near; this.scene.fog.far = this.T.far;
       c.fov = this.w > this.h ? 58 : 80; c.up.set(0, 1, 0);
       const e = ck.eye; c.position.set(e.x + j() * 0.3, e.y + j() * 0.3, e.z).applyMatrix4(this.car.matrixWorld);

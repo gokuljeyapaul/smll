@@ -124,7 +124,21 @@ test('a shift is played from first stop to pay day, and a crash puts you back on
     game.pilot(s => a.drive(s)); game.frame(120 * 400); return { at, clock, state: game.state, title: text('#sheet-title'), body: text('#sheet-body'), marks: [...document.querySelectorAll('#marks li')].map(l => [l.textContent, l.className]) };
   });
   assert.ok(Math.hypot(back.at[0] - r.at[0], back.at[1] - r.at[1]) < 40, 'back near the crash, not at the start'); assert.ok(back.clock >= r.clock + 11);
-  assert.equal(back.state, 'won', JSON.stringify(back)); assert.equal(back.title, 'Shift done.'); assert.equal(back.marks.length, 3); assert.deepEqual(back.marks[2], ['No dents', 'missed']);
+  assert.equal(back.state, 'won', JSON.stringify(back)); assert.equal(back.title, 'Shift done.'); assert.equal(back.marks.length, 3); assert.deepEqual(back.marks[2], ['Clean licence', 'missed']);
+  assert.deepEqual(p.errors, []); await p.close();
+});
+
+test('bad driving is called out at once, costs points and pay, and an empty licence ends the shift', async () => {
+  const p = await open('?test&job=taxi&shift=3');
+  const r = await p.evaluate(() => {
+    const text = q => document.querySelector(q).textContent, seen = []; game.drive(); game.frame(2); const full = text('#dents'), pips = document.querySelectorAll('#points i').length;
+    const wild = () => { game.pilot(() => [0, 1, 0]); for (let i = 0; i < 400 && game.state === 'drive'; i++) { game.frame(12); const n = document.querySelector('#note.bad'); if (n && seen.at(-1) !== n.textContent) seen.push(n.textContent); } };
+    wild(); return { full, pips, limit: text('#limit'), seen, state: game.state, points: game.shift.points, body: text('#sheet-body') };
+  });
+  assert.equal(r.full, 'Licence: 12 points'); assert.equal(r.pips, 12); assert.match(r.limit, /^(50|60)$/); assert.equal(r.state, 'crash'); assert.ok(r.points < 12); assert.match(r.body, /3 points/);
+  const end = await p.evaluate(() => { for (let k = 0; k < 12 && !game.shift.banned; k++) { game.shift.law.t += 20; game.shift.scuff(); } if (game.state === 'crash') game.go(); game.frame(2); return { state: game.state, title: document.querySelector('#sheet-title').textContent, flash: document.body.dataset.banned, go: document.querySelector('#primary').textContent, saved: JSON.parse(localStorage.squeeze ?? '{}').levels?.['job/taxi'] }; });
+  assert.deepEqual(end, { state: 'won', title: 'Pulled over.', flash: 'true', go: 'Drive it again', saved: undefined });
+  await p.waitForTimeout(500); await p.screenshot({ path: shots + 'pulled-over.png' }); await p.click('#primary'); assert.equal(await state(p), 'drive'); assert.equal(await p.evaluate(() => game.shift.points), 12);
   assert.deepEqual(p.errors, []); await p.close();
 });
 

@@ -43,7 +43,9 @@ test('the hands stay on the wheel through the whole steering range', async () =>
   const p = await open(0);
   const worst = await p.evaluate(() => { const { drive, arms, hub, rim } = game.view.cockpit; let off = 0;
     for (let t = -2.4; t <= 2.4; t += 0.02) { drive(t); hub.updateMatrix(); for (const a of arms) { const q = a.hand.position.clone().applyMatrix4(hub.matrix.clone().invert()); off = Math.max(off, Math.abs(Math.hypot(q.x, q.y) - rim)); } } return off; });
-  assert.ok(worst < 0.005, `a hand left the rim by ${worst} m`); await p.close();
+  assert.ok(worst < 0.005, `a hand left the rim by ${worst} m`);
+  const grip = await p.evaluate(() => { const { hub, rim, drive, group } = game.view.cockpit; let worst = 0, tips = 0; for (const t of [-1, -0.4, 0, 0.4, 1]) { for (let i = 0; i < 40; i++) drive(t); group.updateMatrixWorld(true); const inv = group.matrixWorld.clone().multiply(hub.matrix).invert(); tips = 0; group.traverse(o => { if (!o.isBone || !/(point|middle|ring|pink)4/.test(o.name)) return; tips++; const q = o.getWorldPosition(o.position.clone()).applyMatrix4(inv); worst = Math.max(worst, Math.hypot(Math.hypot(q.x, q.y) - rim, q.z)); }); } return { worst, tips }; });
+  assert.equal(grip.tips, 8); assert.ok(grip.worst < 0.065, `a fingertip is ${grip.worst} m from the rim`); await p.close();
 });
 
 test('a hard crash breaks the scenery, bends the car and starts a fire; a retry keeps only the dents', async () => {

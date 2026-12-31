@@ -53,7 +53,11 @@ export function drawTown(scene, w, art, wet, night) {
 }
 // A wall whose stones keep their size on every face.
 function wallBox(w, h, l) { const g = new THREE.BoxGeometry(w, h, l).toNonIndexed(), p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const a = Math.abs(n.getX(i)) > 0.5 ? p.getZ(i) : p.getX(i), b = Math.abs(n.getY(i)) > 0.5 ? p.getZ(i) : p.getY(i); uv.setXY(i, a, b); } return g; }
-function leafy(kit) { for (const p of kit.parts) { p.material.side = THREE.DoubleSide; if (p.material.alphaTest || p.material.transparent) { p.material.alphaTest = 0.4; p.material.transparent = false; } } return kit; }
+// Trees between the camera and the car thin out, so following a tall vehicle never means looking at leaves.
+export const NEAR = { value: 0 };
+const thin = s => { s.uniforms.uNear = NEAR; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNear;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  if (vViewPosition.z < uNear && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= smoothstep(uNear * 0.7, uNear, vViewPosition.z)) discard;`); };
+function leafy(kit) { for (const p of kit.parts) { p.material.onBeforeCompile = thin; p.material.needsUpdate = true; p.material.side = THREE.DoubleSide; if (p.material.alphaTest || p.material.transparent) { p.material.alphaTest = 0.4; p.material.transparent = false; } } return kit; }
 // Far-off ridges, faded by the haze.
 function hills(scene, cx, cz, S, night) {
   const N = 120, pos = [], ix = []; for (let k = 0; k < 3; k++) for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, d = 330 + k * 70, h = k === 0 ? -2 : (18 + 26 * k) * (0.55 + 0.45 * Math.sin(a * 5 + k) * Math.sin(a * 11 + 1.3 * k) + 0.18 * Math.sin(a * 29 + k)); pos.push(cx + Math.cos(a) * d, h, cz + Math.sin(a) * d); if (k && i) { const q = k * (N + 1) + i, p = q - N - 1; ix.push(p - 1, q - 1, p, p, q - 1, q); } }

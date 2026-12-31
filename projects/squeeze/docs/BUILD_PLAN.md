@@ -58,6 +58,8 @@ A browser driving game in which you are a different driver every day: taxi, moun
 | A24 | P0 | web | UC05 | In the browser a shift runs from first stop to pay, and a crash costs 12 seconds and puts you back on the road nearby | e2e.test, shifts.test |
 | A25 | P0 | web | UC05 | Every job draws its real models from the seat, from behind and from above with no shader or WebGL error | effects.test |
 | A26 | P0 | web | UC05 | Every model's author, licence and link is shown in the game | verify.sh, credits page |
+| A27 | P0 | web | UC05 | Every shift starts with 12 licence points; speeding, the wrong side, the pavement, swerving, scrapes and crashes cost points and money; at zero you are pulled over unpaid; careful driving loses none | shifts.test, e2e.test |
+| A28 | P0 | web | UC05 | The driver has modelled hands with jointed fingers that stay closed round the rim through the whole steering range | effects.test |
 | A11 | P1 | host | UC03 | Valet streets: move several cars, and tow a trailer | packs.test |
 | A12 | P1 | web | UC01 | UI audit clean on every screen, phone and desktop | ui audit |
 | A13 | P1 | web | UC01 | 60 frames a second on the owner's phone with mirrors on | owner device |
@@ -79,7 +81,7 @@ Observable result: six streets, three vehicles, seat and top views, crash and re
 **Acceptance IDs:** A09 A14 A15 A16 A17 A18 A19 A20 A21
 Observable result: three night streets in a second pack, with hard-surface vehicles, a driver whose arms follow the wheel, generated buildings, flowing traffic, wet reflections, live lights, breakage, fire, motion blur and a new instrument cluster.
 ### S2 — A different driver every day
-**Acceptance IDs:** A10 A22 A23 A24 A25 A26
+**Acceptance IDs:** A10 A22 A23 A24 A25 A26 A27 A28
 Observable result: open the page and you are today's driver, in a realistic vehicle, in a living town or on a mountain pass.
 ### S3 — Valet and trailer
 **Acceptance IDs:** A11

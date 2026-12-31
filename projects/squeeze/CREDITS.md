@@ -36,5 +36,6 @@ Models were cut down, split into parts and compressed for the game; colours were
 | Street lamp | [Street Lamp](https://sketchfab.com/3d-models/6881aa1e84b047d79860fa9297e05e22) | bez_glaza | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Hydrant | [Fire Hydrant](https://sketchfab.com/3d-models/d012d05e8bca49928a2944e043d93fb7) | TraianDumbrava | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Bench | [Park Bench](https://sketchfab.com/3d-models/2ee2bc87756d4bf0932d83ab860ddb8f) | RBG_illustrations | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Driver's arms, recoloured | [First Person arms](https://sketchfab.com/3d-models/e3c42c05b22944e5839deb8e003f0987) | DJMaesen | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 Surfaces: [Poly Haven](https://polyhaven.com), CC0. Code: three.js and meshoptimizer, MIT.

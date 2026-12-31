@@ -38,5 +38,8 @@ export class Audio {
   crash() { this.hiss(0.7, 1.4, 700); this.hiss(0.25, 1, 3200); this.tone(120, 0.35, 0.9, 'square', 38); }
   scuff() { this.hiss(0.35, 0.5, 1800); }
   thud() { this.tone(80, 0.18, 0.8, 'sine', 40); this.hiss(0.1, 0.4, 300); }
+  honk() { for (const h of [392, 494]) { this.tone(h, 0.42, 0.16, 'sawtooth'); this.tone(h, 0.2, 0.12, 'sawtooth', h, 0.55); } }
+  ticket() { this.tone(660, 0.12, 0.25, 'triangle'); this.tone(440, 0.24, 0.25, 'triangle', 440, 0.13); }
+  blues() { for (let i = 0; i < 4; i++) { this.tone(620, 0.32, 0.14, 'sine', 960, i * 0.64); this.tone(960, 0.32, 0.14, 'sine', 620, i * 0.64 + 0.32); } }
   win() { [523, 659, 784].forEach((h, i) => this.tone(h, 0.28, 0.22, 'triangle', h, i * 0.11)); }
 }

@@ -15,6 +15,8 @@ You’ll fit. Probably. A browser driving game where you are a different driver 
 
 Every day picks a job, a place, the weather and some trouble. You can also pick any job yourself, or one of nine tight streets. A crash costs 12 seconds, then you drive on.
 
+You start each shift with 12 points on your licence. Speeding, the wrong side of the road, the pavement, swerving and hitting things all cost points and pay. Lose all 12 and you are pulled over, unpaid.
+
 **Play online:** <https://gokuljeyapaul.github.io/smll/squeeze/>, once GitHub Pages is switched on for this repository.
 
 **Play locally:** `node scripts/serve.mjs`, then open the printed address. There is no build step.

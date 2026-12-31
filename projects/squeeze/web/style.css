@@ -52,6 +52,13 @@ button:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--acce
 .tools button { padding: 6px 12px; font-size: 15px; background: #fffdf7ec; }
 #note { position: fixed; left: 50%; top: 32%; transform: translateX(-50%); background: var(--text); color: #fff; padding: 8px 18px; border-radius: 8px; font-weight: 600; font-size: 18px; opacity: 0; transition: opacity .15s; pointer-events: none; white-space: nowrap; }
 [data-state=drive] #note.on { opacity: 1; }
+#note.bad { background: #fff; color: var(--text); font-weight: 800; font-size: 20px; border-radius: 10px; padding: 10px 20px; box-shadow: inset 0 0 0 5px var(--danger); }
+#points, #limit { display: none; } [data-kind=shift] #points { display: flex; gap: 2px; } #points i { width: 8px; height: 10px; border-radius: 2px; background: #ffffff33; } #points i.on { background: #fff; } #points.low i.on { background: #ff6a5c; }
+[data-kind=shift] #limit { display: grid; place-items: center; position: absolute; right: -20px; bottom: -4px; z-index: 1; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--text); border: 5px solid var(--danger); font-size: 16px; line-height: 1; padding-top: 2px; }
+/* Pulled over: slow blue and red lights from behind. */
+#blues { position: fixed; inset: 0; display: none; pointer-events: none; } [data-state=won][data-banned=true] #blues { display: block; }
+#blues::before, #blues::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 90% at 0 60%, #2b62ffcc, #2b62ff00); animation: blues 1.3s ease-in-out infinite; } #blues::after { background: radial-gradient(ellipse 70% 90% at 100% 60%, #ff2b2bbb, #ff2b2b00); animation-delay: -.65s; }
+@keyframes blues { 50% { opacity: .08; } } @media (prefers-reduced-motion: reduce) { #blues::before, #blues::after { animation: none; } }
 #dash { bottom: max(12px, env(safe-area-inset-bottom)); left: max(14px, env(safe-area-inset-left)); align-items: center; gap: 12px; background: #161b27e6; color: #fff; border-radius: 84px 16px 16px 84px; padding: 8px 18px 8px 8px; font-weight: 600; pointer-events: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dial { position: relative; width: 132px; height: 132px; } .dial canvas { position: static; width: 100%; height: 100%; }
 .speed { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; line-height: 1; padding-top: 12px; }
@@ -77,7 +84,7 @@ button:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--acce
 #wheel { width: min(38vw, 34vh, 170px); display: block; fill: none; stroke: #1d2230e0; stroke-width: 11; } #grip { background: #fffdf766; border-radius: 50%; } .mk { stroke: var(--danger); }
 #pedals { display: flex; gap: 8px; align-items: flex-end; } #pedals button { height: 84px; width: 66px; padding: 0; touch-action: none; background: #fffdf7dc; } #pedals [data-pedal=go] { height: 112px; } #pedals .down { background: var(--accent); color: #fff; }
 @media (pointer: coarse) {
-  #nav { bottom: calc(min(38vw, 34vh, 170px) + 154px); right: auto; left: 50%; transform: translateX(-50%); font-size: 17px; } #nav svg { width: 32px; height: 32px; }
+  #nav { bottom: calc(min(38vw, 34vh, 170px) + 174px); right: auto; left: 50%; transform: translateX(-50%); font-size: 17px; } #nav svg { width: 32px; height: 32px; }
   #dash { left: 50%; transform: translateX(-50%); } .dial { width: 96px; height: 96px; } #kmh { font-size: 27px; } .speed small { display: none; }
   [data-state=drive] #touch { display: flex; }
 }
@@ -89,7 +96,7 @@ button:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--acce
   .tools { display: grid; grid-template-columns: auto auto; gap: 4px; flex: none; max-width: none; } .tools button { font-size: 13px; padding: 4px 8px; }
   #note { top: 40%; font-size: 16px; }
   .dial { width: 92px; height: 92px; } #kmh { font-size: 26px; } .speed small { display: none; } #gear { font-size: 13px; margin-top: 3px; } .speed { padding-top: 6px; }
-  #story { font-size: 15px; } #role { font-size: 22px; } #care-bar { width: 84px; } #nav { bottom: calc(min(38vw, 34vh, 170px) + 154px); right: auto; left: 50%; transform: translateX(-50%); font-size: 17px; } #nav svg { width: 32px; height: 32px; }
+  #story { font-size: 15px; } #role { font-size: 22px; } #care-bar { width: 84px; } #nav { bottom: calc(min(38vw, 34vh, 170px) + 174px); right: auto; left: 50%; transform: translateX(-50%); font-size: 17px; } #nav svg { width: 32px; height: 32px; }
   #dash { gap: 8px; padding: 5px 14px 5px 5px; font-size: 14px; } #dents { font-size: 15px; } .facts { min-width: 5.4em; }
 }
 @media (pointer: coarse) and (max-aspect-ratio: 1/1) { #dash { bottom: calc(min(38vw, 34vh, 170px) + 34px); } }
@@ -105,6 +112,8 @@ button:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--acce
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) { #nav { left: max(14px, env(safe-area-inset-left)); right: auto; transform: none; top: 58px; bottom: auto; font-size: 14px; padding: 2px 12px 2px 6px; } #nav svg { width: 28px; height: 28px; } }
 @media (pointer: coarse) and (min-width: 700px) and (min-height: 700px) { #nav { bottom: 400px; font-size: 22px; } }
 @media (pointer: coarse) and (min-width: 700px) and (min-height: 700px) and (min-aspect-ratio: 1/1) { #nav { bottom: 200px; } }
-@media (pointer: fine) and (max-aspect-ratio: 1/1) { #nav { bottom: 150px; } }
+@media (pointer: fine) and (max-aspect-ratio: 1/1) { #nav { bottom: 166px; } }
 @media (max-height: 480px) and (pointer: coarse) { #dash { left: calc(max(18px, env(safe-area-inset-left)) + 34vh + 14px); transform: none; font-size: 13px; padding-right: 12px; } #dents { font-size: 14px; } .dial { width: 74px; height: 74px; } #kmh { font-size: 21px; } .facts { min-width: 0; } #pedals button { width: 60px; } }
 @media (prefers-reduced-motion: reduce) { #sheet, [data-state=crash] #sheet { animation: none; } }
+@media (max-height: 480px), (max-width: 700px) { [data-kind=shift] #limit { width: 28px; height: 28px; border-width: 3.5px; font-size: 12px; right: -14px; bottom: -8px; } #note.bad { font-size: 16px; padding: 8px 14px; } }
+@media (max-height: 480px) and (pointer: coarse) { #dash { gap: 8px; } #dents { font-size: 12.5px; } #points { gap: 1.5px; } #points i { width: 6px; height: 8px; } #care-bar { width: 84px; } }

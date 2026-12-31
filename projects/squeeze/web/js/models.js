@@ -1,16 +1,13 @@
 // Small street furniture built in code, and the driver's place.
 import * as THREE from '../vendor/three.module.min.js';
 import { mat, box, bake, glow, canvasTexture, stripes } from './kit.js';
-import { solveLimb } from './ik.js';
+import { driverArms } from './driver.js';
 import { vehicleOf } from './assets.js';
 export { mat, box, canvasTexture, stripes };
 
 const dark = () => mat('#1d1d1f', { roughness: 0.7 });
 function group(...kids) { const g = new THREE.Group(); g.add(...kids); return g; }
 
-function bone(r1, r2, m) { const b = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, 1, 12).translate(0, 0.5, 0), m); b.castShadow = true; return b; }
-const A = new THREE.Vector3(), B = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-function stretch(b, from, to) { A.fromArray(from); B.fromArray(to).sub(A); const l = B.length(); b.position.copy(A); b.scale.set(1, l, 1); b.quaternion.setFromUnitVectors(UP, B.divideScalar(l || 1)); }
 
 
 function brazier() {
@@ -69,23 +66,15 @@ export function cabin(v, kits, own) {
     g.add(box(w * 2, 0.1, 0.12, trim, 0, roof, head), box(w * 2 - 0.1, 0.05, 1.7, cloth, 0, roof + 0.04, eye.z + 0.45), box(0.5, 0.17, 0.02, cloth, eye.x, roof - 0.1, head + 0.07), box(w * 2, 0.06, 0.35, trim, 0, eye.y - 0.4, cowl - 0.02));
   } else { hub = steer ? steer.hub.clone() : new THREE.Vector3(v.eye[0], v.eye[1] - 0.27, v.eye[2] - 0.42); hub.z -= v.axle; r = steer?.r ?? 0.18; }
   const wheelTilt = new THREE.Group(); wheelTilt.position.copy(hub); wheelTilt.rotation.x = -tilt; wheelTilt.updateMatrix(); const R = r / Math.cos(tilt) * 0.97;
-  // The driver: two arms solved every frame so the hands stay on the rim as it turns.
-  const sleeve = mat('#2a3440', { roughness: 1 }), skin = mat('#2b2320', { roughness: 0.62 }), arms = [-1, 1].map(s => {
-    const hand = new THREE.Group(); hand.add(box(0.038, 0.082, 0.05, skin, 0, 0, 0.012));
-    for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.0105, 0.035, 4, 8).rotateZ(Math.PI / 2), skin); f.position.set(-s * 0.012, 0.031 - i * 0.021, -0.022); hand.add(f); }
-    const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.04, 4, 8), skin); thumb.position.set(-s * 0.022, 0.02, 0.03); thumb.rotation.z = s * 0.7; hand.add(thumb);
-    const a = { s, shoulder: [eye.x + s * 0.21, eye.y - 0.38, eye.z + 0.06], up: bone(0.062, 0.048, sleeve), low: bone(0.047, 0.031, sleeve), cuff: bone(0.034, 0.028, skin), hand, at: 0 };
-    g.add(a.up, a.low, a.cuff, hand); return a;
-  });
-  const P = new THREE.Vector3(), Q = new THREE.Quaternion(), LIMIT = 1.05;
+  // The driver's hands on the rim as it turns.
+  const { rig, arms, place } = driverArms(kits.arms, [-1, 1].map(s => [eye.x + s * 0.2, eye.y - 0.3, eye.z + 0.02])); g.add(rig);
+  const grip = new THREE.Vector3(), up = new THREE.Vector3(), reach = new THREE.Vector3(), LIMIT = 1.05;
   const drive = turn => {
     for (const a of arms) {
       // Hold the rim until the arm is crossed too far, then let go and take a fresh grip.
       const off = ((turn + LIMIT + a.s * 0.5) % (2 * LIMIT) + 2 * LIMIT) % (2 * LIMIT) - LIMIT; a.at += (off - a.at) * (Math.abs(off - a.at) > 0.5 ? 0.24 : 0.7);
-      const lift = Math.min(0.05, Math.abs(off - a.at) * 0.06), th = (a.s > 0 ? 0.25 : Math.PI - 0.25) + a.at * 0.8;
-      P.set(Math.cos(th) * R, Math.sin(th) * R, lift).applyMatrix4(wheelTilt.matrix); a.hand.position.copy(P); a.hand.quaternion.copy(wheelTilt.quaternion).multiply(Q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), th + (a.s > 0 ? 0 : Math.PI)));
-      const wrist = [P.x + a.s * 0.012, P.y - 0.012, P.z + 0.05], { joint, end } = solveLimb(a.shoulder, wrist, 0.29, 0.27, [a.s * 0.75, -1, 0.1]);
-      stretch(a.up, a.shoulder, joint); stretch(a.low, joint, end); stretch(a.cuff, end.map((q, i) => q + (joint[i] - end[i]) * 0.14), [P.x, P.y, P.z + 0.02]);
+      const lift = Math.min(0.05, Math.abs(off - a.at) * 0.06), th = (a.s > 0 ? 0.32 : Math.PI - 0.32) + a.at * 0.8, c = Math.cos(th), n = Math.sin(th);
+      grip.set(c * R, n * R, lift).applyMatrix4(wheelTilt.matrix); up.set(-n * a.s, c * a.s, 0).applyQuaternion(wheelTilt.quaternion); reach.set(-c * 0.3, -n * 0.3 + 0.25, -0.92).normalize().applyQuaternion(wheelTilt.quaternion); place(a, grip, up, reach);
     }
   };
   const move = turn => { turner?.turn(turn, axis); drive(turn); };
