@@ -29,7 +29,7 @@
         { "t": "tree", "x": -6.8, "z": -16.6 },
         { "t": "cow", "x": -13, "z": -14.6, "r": 70 }
       ],
-      "movers": [{ "t": "auto", "path": [[-34, -13], [34, -13]], "speed": 5, "wait": 3, "wrap": true }]
+      "traffic": [{ "path": [[-45, -13], [45, -13]], "speed": 6, "every": 18, "mix": ["auto", "car", "suv"], "colors": ["#fff", "#f2efe6", "#46656f"] }]
     },
     {
       "id": "between-two-hatchbacks", "name": "Between two hatchbacks", "vehicle": "hatch",
@@ -81,7 +81,7 @@
         { "t": "building", "x": 18, "z": -11, "w": 12, "l": 8, "h": 6, "c": "#e9d18f" },
         { "t": "building", "x": 2, "z": 13, "w": 44, "l": 8, "h": 8, "c": "#c7a9b5" }
       ],
-      "movers": [{ "t": "auto", "path": [[34, 3.9], [-34, 3.9]], "speed": 4.5, "wait": 4, "wrap": true }]
+      "traffic": [{ "path": [[45, 3.9], [-45, 3.9]], "speed": 5.5, "every": 18, "mix": ["car", "auto", "bike"], "colors": ["#b04a3a", "#fff", "#2f4858"] }]
     },
     {
       "id": "basement-two", "name": "Basement two", "vehicle": "suv",

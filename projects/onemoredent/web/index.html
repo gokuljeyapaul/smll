@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>One More Dent</title>
-<meta name="claude:search" content="One More Dent is a browser driving game about tricky parking and tight exits. The player drives a hatchback, SUV or van from the driver's seat with a centre mirror and two side mirrors, or from a top view, crashes, and tries again. Sunny low-poly streets, a basement car park, potholes, auto-rickshaws and a cow. A 3D parking simulator.">
+<meta name="claude:search" content="One More Dent is a browser driving game about tricky parking and tight exits. The player drives a hatchback, SUV or van from the driver's seat with a centre mirror and two side mirrors, or from a top view, crashes, and tries again. Sunny low-poly streets, a basement car park, potholes, night streets, rain, traffic, auto-rickshaws and a cow. A 3D parking simulator.">
 <meta name="description" content="Tight bays, bad roads, one unbothered cow. A driving game about parking, denting and trying again.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c62c4">
@@ -34,10 +34,9 @@
 </header>
 <p id="note" role="status"></p>
 <section id="dash" aria-label="Dashboard">
-  <span id="dents"></span>
-  <span class="speed"><b id="gear">D</b><b id="kmh">0</b><small>km/h</small></span>
-  <svg id="sensors" viewBox="0 0 64 44" role="img" aria-label="Parking sensors"><g id="front" data-near="0"><path d="M19 13v18"/><path d="M13 10v24"/><path d="M7 7v30"/></g><rect x="23" y="13" width="18" height="18" rx="5"/><g id="rear" data-near="0"><path d="M45 13v18"/><path d="M51 10v24"/><path d="M57 7v30"/></g></svg>
-  <span id="time"></span>
+  <div class="dial"><canvas id="gauge" aria-hidden="true"></canvas><span class="speed"><b id="kmh">0</b><small>km/h</small><b id="gear">D</b></span></div>
+  <div class="dial"><canvas id="radar" role="img" aria-label="Radar with parking sensors and dents"></canvas></div>
+  <div class="facts"><span id="dents"></span><span id="time"></span><span id="beams"></span></div>
 </section>
 <div id="touch">
   <div id="grip" role="slider" aria-label="Steering wheel" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><svg id="wheel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/><path d="M8 50h84M50 50v42"/><path class="mk" d="M46 8h8"/></svg></div>

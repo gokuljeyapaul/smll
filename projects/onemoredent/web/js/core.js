@@ -1,7 +1,7 @@
 // Thin wrapper over the Blood/WASM simulation core. All driving rules live in core/sim.blood.
 import { WASM_BASE64 } from './core-wasm.js';
 
-export const STATE = 32, OBS = 6, ZONE = 6, MOVER = 12;
+export const STATE = 32, OBS = 6, ZONE = 6, MOVER = 16, DEBRIS = 16;
 // Indices into the car state array (see core/sim.blood).
 export const X = 0, Z = 1, H = 2, V = 3, STEER = 4, SLIP = 7, JOLT = 8, WHEELS = 24;
 export const RAD = Math.PI / 180;
@@ -62,4 +62,13 @@ export class Sim {
   // Clearance in metres from the front (0) or rear (1) half of the car to the nearest obstacle.
   gap(end) { return this.e.omd_gap(this.pS, STATE, this.pO, this.nObs * OBS, end); }
   cornersIn(bay) { this.view(this.pB, 5).set(bay); return this.e.omd_corners_in(this.pS, STATE, this.pB, 5); }
+}
+
+// Loose pieces after an impact. Layout in core/sim.blood.
+export class Debris {
+  constructor(core, n) { this.e = core; this.n = n; this.p = core.blood_alloc(n * DEBRIS * 8, 16) >>> 0; this.clear(); }
+  get a() { return new Float64Array(this.e.memory.buffer, this.p, this.n * DEBRIS); }
+  clear() { const a = this.a; a.fill(0); for (let i = 0; i < this.n; i++) { a[i * DEBRIS + 6] = 1; a[i * DEBRIS + 15] = 1; } }
+  set(i, { p, v, w, r, bounce = 0.3 }) { this.a.set([...p, 0, 0, 0, 1, ...v, ...w, r, bounce, 0], i * DEBRIS); }
+  step(dt) { this.e.omd_debris?.(this.p, this.n * DEBRIS, dt); }
 }

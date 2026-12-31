@@ -19,16 +19,16 @@ async function open(opts = {}) {
   page.errors = [];
   page.on('pageerror', e => page.errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_/.test(m.text())) page.errors.push(m.text()); });
-  await page.goto(base + '?test'); await page.waitForFunction(() => window.game?.state === 'menu', null, { timeout: 30000 });
+  await page.goto(base + '?test'); await page.waitForFunction(() => window.game?.state === 'menu', null, { timeout: 60000 });
   return page;
 }
 const state = p => p.evaluate(() => game.state);
 
-// Software-rendered pages are slow; three at a time keeps the run short.
-describe('the game in Chromium', { concurrency: 3 }, () => {
+// Software-rendered pages are slow; two at a time keeps the run short.
+describe('the game in Chromium', { concurrency: 2 }, () => {
 test('the menu lists every street and Drive starts one', async () => {
   const p = await open();
-  assert.equal(await p.locator('.level').count(), pack.levels.length);
+  assert.equal(await p.locator('.level').count(), pack.levels.length + 3);
   await p.screenshot({ path: shots + 'menu.png' });
   await p.click('#play'); assert.equal(await state(p), 'drive');
   assert.deepEqual(p.errors, []); await p.close();
@@ -62,7 +62,7 @@ test('parking properly wins, awards marks, survives a reload, and leads to the n
   const i = 1, { path } = plan(await loadCore(), pack.levels[i]);
   const p = await open();
   await p.evaluate(([i, legs, src]) => {
-    const Pilot = new Function('STEER', 'RAD', `return (${src})`)(4, Math.PI / 180), pilot = new Pilot(legs);
+    const Pilot = new Function('STEER', 'RAD', 'MOVER', `return (${src})`)(4, Math.PI / 180, 16), pilot = new Pilot(legs);
     game.load(i); game.drive(); game.pilot((s, dt) => pilot.control(s, dt)); game.frame(120 * 90);
   }, [i, path, Autopilot.toString()]);
   assert.equal(await state(p), 'won');
@@ -70,7 +70,7 @@ test('parking properly wins, awards marks, survives a reload, and leads to the n
   assert.equal(await p.locator('#marks li.got', { hasText: 'No scuffs' }).count(), 1);
   await p.waitForTimeout(600); await p.screenshot({ path: shots + 'parked.png' });
   await p.click('#primary'); assert.equal(await p.textContent('#street'), pack.levels[i + 1].name);
-  await p.reload(); await p.waitForFunction(() => window.game?.state === 'menu');
+  await p.reload(); await p.waitForFunction(() => window.game?.state === 'menu', null, { timeout: 60000 });
   assert.ok(await p.locator('.level').nth(i).locator('i.got').count() > 0);
   assert.deepEqual(p.errors, []); await p.close();
 });

@@ -11,13 +11,14 @@
 ///                  24-27 wheel heights: front-left, front-right, rear-left, rear-right
 ///   obstacle (6)   0 x  1 z  2 half x  3 half z  4 angle  5 kind
 ///   zone (6)       same layout; kind 1 speed breaker, 2 pothole, 3 water, 4 gravel
-///   mover (12)     0-1 from  2-3 to  4 speed  5 progress 0..1  6 direction  7 obstacle index
+///   mover (16)     0-1 from  2-3 to  4 wanted speed  5 progress 0..1  6 direction  7 obstacle index
 ///                  8 pause at each end  9 pause left  10 wraps to start  11 waiting for the car
+///                  12 speed now  13 braking
 namespace core;
 
 pub const GRAVITY: f64 = 9.81
 pub const OBS: u64 = 6
-pub const MOVER: u64 = 12
+pub const MOVER: u64 = 16
 /// Contact below this speed scuffs the paint; anything faster is a crash.
 pub const SCUFF_SPEED: f64 = 0.45
 
@@ -245,10 +246,29 @@ pub fn omd_corners_in(s: [f64], bay: [f64]) -> i32 {
     n
 }
 
-/// Move traffic. Everyone looks a couple of metres ahead and waits while the car is in the way.
+/// How far `me` can move ahead before touching `other`, or infinity when it is not in the way.
+pub fn headway(me: Rect, other: Rect) -> f64 {
+    let near = std.f64.INFINITY
+    let left = std.f64.INFINITY
+    let right = std.f64.NEG_INFINITY
+    let far = std.f64.NEG_INFINITY
+    for i: u64 in 0..4 {
+        let q = to_local(me, corner(other, i))
+        left = std.f64.min(left, q.x)
+        right = std.f64.max(right, q.x)
+        near = std.f64.min(near, -q.z - me.hz)
+        far = std.f64.max(far, -q.z)
+    }
+    let side = me.hx + 0.2
+    if right < -side || left > side || far < 0.0 { return std.f64.INFINITY }
+    std.f64.max(near, 0.0)
+}
+
+/// Traffic by the intelligent driver model: everyone wants their own speed, follows whoever is in
+/// front (another vehicle, a cow, or you) at a gap that grows with speed, and brakes to keep it.
 @export("omd_movers")
 pub fn omd_movers(mut m: [f64], mut obs: [f64], s: [f64], dt: f64) {
-    let me = body(s, -s[12], s[11], 0.25)
+    let me = body(s, -s[12], s[11], 0.1)
     let i: u64 = 0
     while i + MOVER <= m.len() {
         let dx = m[i + 2] - m[i]
@@ -257,27 +277,118 @@ pub fn omd_movers(mut m: [f64], mut obs: [f64], s: [f64], dt: f64) {
         let o = m[i + 7].to_u64() * OBS
         let t = m[i + 5]
         let dir = m[i + 6]
-        let next = std.f64.clamp(t + dir * m[i + 4] * dt / length, 0.0, 1.0)
+        let v = m[i + 12]
+        let want = m[i + 4]
         let angle = std.f64.atan2(-dx * dir, -dz * dir)
-        let here = rect(m[i] + dx * next, m[i + 1] + dz * next, obs[o + 2], obs[o + 3], angle)
-        let look = 0.8 + m[i + 4] * 0.5
-        let c = local_point(here, 0.0, -look / 2.0)
-        let sweep = Rect { x: c.x, z: c.z, hx: here.hx, hz: here.hz + look / 2.0, sin: here.sin, cos: here.cos }
-        let blocked = overlap(sweep, me)
-        m[i + 11] = if blocked { 1.0 } else { 0.0 }
+        let here = rect(m[i] + dx * t, m[i + 1] + dz * t, obs[o + 2], obs[o + 3], angle)
+
+        // Nearest thing ahead, and how fast it is moving away along my own direction.
+        let gap = headway(here, me)
+        let lead = s[3] * std.f64.cos(s[2] - angle)
+        m[i + 11] = if gap < 4.0 { 1.0 } else { 0.0 }
+        let j: u64 = 0
+        while j + MOVER <= m.len() {
+            if j != i {
+                let p = m[j + 7].to_u64() * OBS
+                let d = headway(here, rect_at(obs, p))
+                if d < gap {
+                    gap = d
+                    lead = m[j + 12] * std.f64.cos(obs[p + 4] - angle)
+                }
+            }
+            j += MOVER
+        }
+
         if m[i + 9] > 0.0 {
             m[i + 9] = m[i + 9] - dt
-        } else if !blocked {
-            m[i + 5] = next
-            obs[o] = here.x
-            obs[o + 1] = here.z
-            obs[o + 4] = angle
-            if next <= 0.0 && dir < 0.0 || next >= 1.0 && dir > 0.0 {
-                m[i + 9] = m[i + 8]
-                if m[i + 10] > 0.0 { m[i + 5] = 0.0 } else { m[i + 6] = -dir }
+            v = 0.0
+        } else {
+            let calm = if want < 1.0 { 0.8 } else { 1.5 }
+            let accel = if want < 1.0 { 0.8 } else { 1.8 }
+            let ratio = v / std.f64.max(want, 0.01)
+            let push = 1.0 - ratio * ratio * ratio * ratio
+            if gap < std.f64.INFINITY {
+                let close = calm + std.f64.max(v * 1.1 + v * (v - lead) / 4.6, 0.0)
+                let press = close / std.f64.max(gap, 0.05)
+                push -= press * press
             }
+            let a = std.f64.clamp(accel * push, -9.0, accel)
+            m[i + 13] = if a < -0.4 || v < 0.1 { 1.0 } else { 0.0 }
+            v = std.f64.max(v + a * dt, 0.0)
+            if gap < 0.35 { v = 0.0 }
+            let next = std.f64.clamp(t + dir * v * dt / length, 0.0, 1.0)
+            let ended = next <= 0.0 && dir < 0.0 || next >= 1.0 && dir > 0.0
+            if ended && m[i + 10] > 0.0 {
+                // Rejoin at the far end once there is room.
+                let entry = rect(m[i], m[i + 1], obs[o + 2] + 0.3, obs[o + 3] + 2.5, angle)
+                let free = !overlap(entry, me)
+                let k: u64 = 0
+                while k + MOVER <= m.len() {
+                    if k != i && overlap(entry, rect_at(obs, m[k + 7].to_u64() * OBS)) { free = false }
+                    k += MOVER
+                }
+                if free {
+                    next = 0.0
+                    m[i + 9] = m[i + 8]
+                }
+            } else if ended {
+                m[i + 9] = m[i + 8]
+                m[i + 6] = -dir
+                v = 0.0
+            }
+            m[i + 5] = next
+            obs[o] = m[i] + dx * next
+            obs[o + 1] = m[i + 1] + dz * next
+            obs[o + 4] = angle
         }
+        m[i + 12] = v
         i += MOVER
+    }
+}
+
+/// Loose pieces after an impact. Each is 16 numbers: 0-2 position, 3-6 rotation (x y z w),
+/// 7-9 velocity, 10-12 spin, 13 radius, 14 bounce, 15 at rest.
+@export("omd_debris")
+pub fn omd_debris(mut d: [f64], dt: f64) {
+    let i: u64 = 0
+    while i + 16 <= d.len() {
+        if d[i + 15] == 0.0 {
+            d[i + 8] = d[i + 8] - GRAVITY * dt
+            for k: u64 in 0..3 { d[i + k] = d[i + k] + d[i + 7 + k] * dt }
+            let r = d[i + 13]
+            if d[i + 1] < r {
+                d[i + 1] = r
+                let fall = -d[i + 8]
+                if fall > 0.0 { d[i + 8] = if fall > 0.5 { fall * d[i + 14] } else { 0.0 } }
+                // The road grabs the bottom of the piece: sliding turns into rolling, then stops.
+                let grab = std.f64.exp(-7.0 * dt)
+                d[i + 7] = d[i + 7] * grab
+                d[i + 9] = d[i + 9] * grab
+                let roll = 1.0 - grab
+                d[i + 10] = d[i + 10] * grab + d[i + 9] / r * roll * 0.5
+                d[i + 11] = d[i + 11] * grab
+                d[i + 12] = d[i + 12] * grab - d[i + 7] / r * roll * 0.5
+                let moving = d[i + 7] * d[i + 7] + d[i + 8] * d[i + 8] + d[i + 9] * d[i + 9]
+                if moving < 0.002 { d[i + 15] = 1.0 }
+            }
+            let x = d[i + 3]
+            let y = d[i + 4]
+            let z = d[i + 5]
+            let w = d[i + 6]
+            let a = d[i + 10] * dt / 2.0
+            let b = d[i + 11] * dt / 2.0
+            let c = d[i + 12] * dt / 2.0
+            let nx = x + a * w + b * z - c * y
+            let ny = y + b * w + c * x - a * z
+            let nz = z + c * w + a * y - b * x
+            let nw = w - a * x - b * y - c * z
+            let n = std.f64.sqrt(nx * nx + ny * ny + nz * nz + nw * nw)
+            d[i + 3] = nx / n
+            d[i + 4] = ny / n
+            d[i + 5] = nz / n
+            d[i + 6] = nw / n
+        }
+        i += 16
     }
 }
 

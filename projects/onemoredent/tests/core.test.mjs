@@ -77,7 +77,7 @@ test('a speed breaker jolts at speed and is gentle at a crawl', () => {
 
 test('traffic moves, and waits for you instead of driving through you', () => {
   const auto = wall(0, 0, 0.7, 1.4);
-  const mover = [-20, -1, 20, -1, 4, 0, 1, 0, 0, 0, 1, 0];
+  const mover = [-20, -1, 20, -1, 4, 0, 1, 0, 0, 0, 1, 0, 4, 0, 0, 0];
   const clear = new Sim(core, VEHICLES.hatch, { obstacles: [auto], movers: [mover], start: { x: 0, z: 40, r: 0 } });
   run(clear, 5, 0, 0); near(clear.obs[0], 0, 0.1);
   const blocked = new Sim(core, VEHICLES.hatch, { obstacles: [auto], movers: [mover] });

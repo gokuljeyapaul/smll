@@ -1,0 +1,139 @@
+$ node --test tests/spectacle.test.mjs   (stubs for limbs, fracture, buildings; S0 traffic; no debris)
+✖ a two-bone limb reaches its target with fixed bone lengths, bending toward the pole (5.13481ms)
+✖ shattering a slab makes many separate chunks that add up to exactly the same volume (0.129346ms)
+✖ buildings are generated from a seed, differ between seeds, and keep the pavement clear (1.033218ms)
+✖ traffic follows the car in front: a fast vehicle closes up, then holds a gap (5.489522ms)
+✖ a queue forms behind your stopped car and clears when you leave, with no vehicle ever touching (1.464637ms)
+✖ debris falls, bounces, never sinks into the road, and comes to rest (0.870191ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.865639
+
+✖ failing tests:
+
+test at tests/spectacle.test.mjs:12:1
+✖ a two-bone limb reaches its target with fixed bone lengths, bending toward the pole (5.13481ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(dist(end, t) < 1e-9)
+  
+      at TestContext.<anonymous> (file://./tests/spectacle.test.mjs:15:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/spectacle.test.mjs:21:1
+✖ shattering a slab makes many separate chunks that add up to exactly the same volume (0.129346ms)
+  AssertionError [ERR_ASSERTION]: 0 chunks
+      at TestContext.<anonymous> (file://./tests/spectacle.test.mjs:23:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/spectacle.test.mjs:29:1
+✖ buildings are generated from a seed, differ between seeds, and keep the pavement clear (1.033218ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" not to be strictly deep-equal to:
+  
+  {
+    parts: [],
+    sign: null,
+    windows: []
+  }
+  
+      at TestContext.<anonymous> (file://./tests/spectacle.test.mjs:31:51)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { parts: [], windows: [], sign: null },
+    expected: { parts: [], windows: [], sign: null },
+    operator: 'notDeepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/spectacle.test.mjs:42:1
+✖ traffic follows the car in front: a fast vehicle closes up, then holds a gap (5.489522ms)
+  AssertionError [ERR_ASSERTION]: closest -2.68 m
+      at TestContext.<anonymous> (file://./tests/spectacle.test.mjs:46:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/spectacle.test.mjs:50:1
+✖ a queue forms behind your stopped car and clears when you leave, with no vehicle ever touching (1.464637ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(a[j] - a[j - 1] > 2.75)
+  
+      at file://./tests/spectacle.test.mjs:53:159
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file://./tests/spectacle.test.mjs:53:102)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/spectacle.test.mjs:59:1
+✖ debris falls, bounces, never sinks into the road, and comes to rest (0.870191ms)
+  AssertionError [ERR_ASSERTION]: travelled
+      at TestContext.<anonymous> (file://./tests/spectacle.test.mjs:64:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit code: 1

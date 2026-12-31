@@ -1,6 +1,6 @@
 // Hybrid A*: searches real car motions, with the game's own collision core, for a drive that
 // finishes a level. Used to prove that every scenario in every pack can be beaten.
-import { Sim, X, Z, H, STEER, RAD } from '../web/js/core.js';
+import { Sim, X, Z, H, STEER, RAD, MOVER } from '../web/js/core.js';
 import { buildLevel, goalMet } from '../web/js/level.js';
 
 const STEP = 0.3, CELL = 0.2, TURN = 3 * RAD, MARGIN = 0.08;
@@ -101,7 +101,7 @@ export class Autopilot {
     const [dir, steer, dist] = leg;
     // Give way like a person would: wait for anything moving that is close in the direction of travel.
     const lead = dir > 0 ? s[11] : -s[12], cx = s[0] - Math.sin(s[2]) * lead, cz = s[1] - Math.cos(s[2]) * lead;
-    const near = Array.from({ length: sim.nMover }, (_, i) => sim.movers[i * 12 + 7] * 6)
+    const near = Array.from({ length: sim.nMover }, (_, i) => sim.movers[i * MOVER + 7] * 6)
       .some(o => Math.hypot(sim.obs[o] - cx, sim.obs[o + 1] - cz) < sim.obs[o + 3] + 2.4);
     if (near) { this.done += Math.abs(v) * dt; return [s[STEER] / (sim.vehicle.lock * RAD), 0, 1]; }
     this.done += Math.abs(v) * dt;

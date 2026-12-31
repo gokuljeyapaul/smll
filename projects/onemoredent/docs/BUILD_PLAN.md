@@ -20,8 +20,8 @@ A browser driving game about tricky parking, tight exits and bad roads. You cras
 | UC04 | Add a pack | Drop a JSON file in and get new streets without touching code |
 
 ## Architecture
-- `core/sim.blood`: vehicle motion, contact, clearance, parking and traffic. Pure functions over flat buffers, no imports, 120 steps a second, so a drive is repeatable. Compiled to WASM and committed as `web/js/core-wasm.js`; a digest test fails if it is stale.
-- `web/js/`: `core.js` wraps the module, `level.js` turns pack JSON into buffers, `view.js` and `models.js` draw, `input.js`, `audio.js`, `copy.js`, `main.js` runs the loop.
+- `core/sim.blood`: vehicle motion, contact, clearance, parking, traffic and falling debris. Pure functions over flat buffers, no imports, 120 steps a second, so a drive is repeatable. Compiled to WASM and committed as `web/js/core-wasm.js`; a digest test fails if it is stale.
+- `web/js/`: `core.js` wraps the module, `level.js` turns pack JSON into buffers, `view.js` draws the street with `carbody.js` (vehicle shells and dents), `models.js` (props, cow, cockpit), `architecture.js` (seeded buildings), `ik.js` (two-bone limbs), `fracture.js` (Voronoi pieces), `fx.js` (wet road, fire, rain, breakage, motion blur) and `hud.js`; `input.js`, `audio.js`, `copy.js`, `main.js` runs the loop.
 - `web/packs/`: scenario packs. No build step; `web/` is exactly what is hosted.
 - Blood is pre-1.0 and changes without notice, so its reach is limited to the core, its version is pinned, and nobody needs the compiler unless they edit `core/`.
 
@@ -40,6 +40,13 @@ A browser driving game about tricky parking, tight exits and bad roads. You cras
 | A07 | P0 | web | UC01 | Touch wheel and pedals work at 390 px wide with nothing off screen | e2e.test |
 | A08 | P1 | web | UC04 | A missing pack gives a plain error screen | e2e.test |
 | A09 | P1 | host | UC04 | A second pack ships with no change to code outside `web/packs/` | packs.test |
+| A14 | P0 | host | UC01 | Traffic follows, queues and never touches another vehicle or a stopped player | spectacle.test, effects.test |
+| A15 | P0 | web | UC02 | A hard crash breaks scenery into falling chunks, bends the body and starts a fire; a retry clears all but the dents | effects.test |
+| A16 | P0 | web | UC01 | The driver's hands stay within 5 mm of the wheel rim over the steering range | effects.test |
+| A17 | P0 | web | UC01 | Wet roads mirror the street, with puddles exactly where the physics has water | effects.test |
+| A18 | P0 | web | UC01 | Headlights, street lamps and fires light night streets; L switches the headlights | effects.test |
+| A19 | P0 | web | UC01 | Motion blur follows the car's movement and is off when the device asks for reduced motion | effects.test |
+| A20 | P0 | web | UC01 | Every street draws from the seat and from above with no shader or WebGL error | effects.test |
 | A10 | P1 | host | UC01 | Slopes: roll-back, hill starts and basement ramps | core.test |
 | A11 | P1 | host | UC03 | Valet streets: move several cars, and tow a trailer | packs.test |
 | A12 | P1 | web | UC01 | UI audit clean on every screen, phone and desktop | ui audit |
@@ -50,15 +57,16 @@ A browser driving game about tricky parking, tight exits and bad roads. You cras
 |---|---|---|---|---|
 | O01 | S0 | UC01 | playable page | the car feels natural from the seat, and the mirrors help |
 | O02 | S0 | UC02 | playable page | crashing is funny enough to retry |
+| O04 | S1 | UC01 | playable page | the effects help the mood without hiding the driving |
 | O03 | S4 | UC01 | playable page | the name and the look |
 
 ## Slices
 ### S0 — Playable first pack
 **Acceptance IDs:** A01 A02 A03 A04 A05 A06 A07 A08
 Observable result: six streets, three vehicles, seat and top views, crash and retry, hosted as static files.
-### S1 — Second pack: Monsoon city
-**Acceptance IDs:** A09
-Observable result: a second pack appears in the menu after adding one JSON file.
+### S1 — Spectacle and Night shift
+**Acceptance IDs:** A09 A14 A15 A16 A17 A18 A19 A20
+Observable result: three night streets in a second pack, with hard-surface vehicles, a driver whose arms follow the wheel, generated buildings, flowing traffic, wet reflections, live lights, breakage, fire, motion blur and a new instrument cluster.
 ### S2 — Hills and ramps
 **Acceptance IDs:** A10
 Observable result: a hill start and a basement ramp exit that roll back if you hesitate.
@@ -85,5 +93,5 @@ Root `AGENTS.md` applies. Pages publishes only from `main`.
 | Risk | Answer |
 |---|---|
 | A Blood release breaks the core | version pinned, generated module committed, core is one small file that ports to any WASM language |
-| Four renders a frame are heavy on old phones | small mirror targets, shadows drawn once a frame; measured on a device in S5 |
+| Several renders a frame are heavy on old phones | four quality steps chosen from measured frame time: lower resolution, no reflections, side mirrors in turn, fewer shadow updates; to be measured on a device in S5 |
 | A new pack is impossible to finish | the planner fails the build |

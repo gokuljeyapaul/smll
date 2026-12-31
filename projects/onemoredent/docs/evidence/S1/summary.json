@@ -1,0 +1,46 @@
+{
+  "slice": "S1",
+  "tested_on": {
+    "node": "22",
+    "browser": "Chromium via Playwright 1.63.0, software rendering",
+    "blood": "0.0.19"
+  },
+  "acceptance": {
+    "A09": "PASS",
+    "A14": "PASS",
+    "A15": "PASS",
+    "A16": "PASS",
+    "A17": "PASS",
+    "A18": "PASS",
+    "A19": "PASS",
+    "A20": "PASS"
+  },
+  "commands": {
+    "red": {
+      "command": "node --test tests/spectacle.test.mjs",
+      "exit_code": 1,
+      "evidence": "red.log"
+    },
+    "green": {
+      "command": "bash scripts/test.sh",
+      "exit_code": 0,
+      "evidence": "green.log"
+    },
+    "verify": {
+      "command": "bash scripts/verify.sh",
+      "exit_code": 0,
+      "evidence": "verify.log"
+    },
+    "demo": {
+      "command": "bash scripts/demo.sh",
+      "exit_code": 0,
+      "evidence": "demo.log"
+    }
+  },
+  "limitations": [
+    "frame rate not measured on real hardware",
+    "Chromium only",
+    "sound not listened to",
+    "RED covers geometry, traffic and debris only; the browser effect tests came with the code"
+  ]
+}

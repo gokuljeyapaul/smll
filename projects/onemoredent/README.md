@@ -2,7 +2,7 @@
 
 Park it. Dent it. Park it again. A browser driving game about tight bays, bad roads and one unbothered cow.
 
-![From the driver's seat](docs/evidence/S0/seat.jpg)
+![Fire lane, after a small misjudgement](docs/evidence/S1/fire-crash.jpg)
 
 **Play locally:** `node scripts/serve.mjs`, then open the printed address. There is no build step.
 
@@ -12,6 +12,7 @@ Park it. Dent it. Park it again. A browser driving game about tight bays, bad ro
 | Space | brake |
 | V | seat view or top view |
 | Q, E, or drag | look around |
+| L | headlights |
 | R | restart |
 
 On a phone: wheel on the left, pedals on the right.
@@ -35,13 +36,14 @@ Packs are JSON files in `web/packs/`, listed in `index.json`. Metres; `+x` is ri
 }
 ```
 
-- **Vehicles:** `hatch`, `suv`, `van`. **Themes:** `street`, `lot`, `basement`, `wet`.
+- **Vehicles:** `hatch`, `suv`, `van`. **Themes:** `street`, `lot`, `basement`, `wet`, `night`, `storm`.
 - **Goals:** `park` (stop inside; `"nose": true` also fixes the direction) or `reach`.
-- **Props:** `car suv auto bike cow tree cone bin bollard pillar`, plus `wall kerb building` with `w`, `l` (and `h`).
+- **Props:** `car suv auto bike cow tree cone bin bollard pillar lamp brazier`, plus `wall kerb building` with `w`, `l` (and `h`).
 - **Zones:** `breaker pothole water gravel`. **Movers** walk their path and wait for you.
+- **Traffic:** `"traffic": [{ "path": [[45, 3.6], [-45, 3.6]], "speed": 6, "every": 15, "mix": ["car", "auto"], "colors": ["#fff"] }]` fills a lane with a vehicle every 15 m. They keep their distance and queue behind you.
 
 Then run `bash scripts/demo.sh`. It drives every street itself and fails if one cannot be finished without a scratch.
 
 ## How it is built
 
-Driving, contact and parking rules are written in [Blood](https://github.com/anomalyco/blood) (`core/sim.blood`) and compiled to a 21 KB WebAssembly module with no imports. JavaScript and [three.js](https://threejs.org) (MIT) draw the street, the cockpit and the three mirrors. Plan: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md). Status: [docs/status.md](docs/status.md).
+Driving, contact, parking, traffic and debris rules are written in [Blood](https://github.com/anomalyco/blood) (`core/sim.blood`) and compiled to a 28 KB WebAssembly module with no imports. JavaScript and [three.js](https://threejs.org) (MIT) draw the rest: no model or texture files, every car, building, flame and puddle is made in code. Dents stay on the car until you change street. Plan: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md). Status: [docs/status.md](docs/status.md).
